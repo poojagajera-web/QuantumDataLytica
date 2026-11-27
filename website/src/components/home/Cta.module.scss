@@ -1,0 +1,329 @@
+@use "breakpoints" as *;
+
+// "Let's talk", the page's closing statement. Monumental type on deep black. Beside the
+// actions runs the data's voice ("what yours is saying"): a full-width waveform,
+// loudest beside them and fading to silence at both edges. It sweeps outward from the
+// actions as they arrive, then a pulse of light travels out along it. A slow band of
+// light crosses the headline now and then, and a light travels round the actions' rim.
+//
+// JS sets data-live (start states), data-lit (headline in place: the sheen may run) and
+// data-done (the voice is in: the pulses may run). Without JS or with reduced motion
+// everything is simply there. Every loop is a transform on a small layer; nothing
+// repaints while idle.
+
+// Painted black (the page's own colour): <main> is a stacking context, so without it the
+// sheen would blend with nothing and show as a pale bar.
+.cta {
+  position: relative;
+  padding-block: 150px 80px;
+  overflow-x: clip;
+  background: var(--c-night);
+}
+
+// Quiet light: one low pool where the line meets the actions, reaching transparent well
+// inside the section so no edge shows. The headline itself sits on pure black.
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 130px at 50% calc(100% - 170px), rgb(255 255 255 / 0.055), transparent),
+    radial-gradient(
+      1100px 210px at 50% calc(100% - 170px),
+      rgb(168 176 192 / 0.05),
+      rgb(120 128 145 / 0.02) 55%,
+      transparent
+    );
+}
+
+// ---------- Words ----------
+.head {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+
+  :global(.kicker) {
+    justify-self: center;
+  }
+}
+
+// Not isolated: the sheen blends with the section's black, which it leaves black.
+.titleWrap {
+  position: relative;
+  width: 100%;
+  margin-top: 30px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+// Each line rises out of its own mask, padded so descenders are never clipped.
+.line {
+  display: block;
+  overflow: hidden;
+  padding: 0.05em 0.08em 0.14em;
+  margin: -0.05em -0.08em -0.14em;
+}
+
+.lineIn {
+  display: inline-block;
+}
+
+// The first line in plain white, like every other section title.
+.silver {
+  color: var(--c-white);
+}
+
+.body {
+  margin-top: 34px;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--c-text-2);
+}
+
+// ---------- The sheen ----------
+// A soft band of light crossing the headline every few seconds. It is blended
+// (overlay), so it brightens the letters and leaves the black around them black; one
+// translate loop on one small layer, so nothing repaints and nothing can drift.
+.sheen {
+  position: absolute;
+  inset: -4% 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+// 25% of the headline's width; it travels from just off the left (-100%) to just off
+// the right (100% / 25% = 400% of itself).
+.beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  translate: -100% 0;
+  background: linear-gradient(
+    100deg,
+    transparent 14%,
+    rgb(255 255 255 / 0.4) 38%,
+    rgb(255 255 255 / 0.9) 50%,
+    rgb(255 255 255 / 0.4) 62%,
+    transparent 86%
+  );
+  mix-blend-mode: overlay;
+
+  .cta[data-lit] & {
+    animation: cta-beam 11s 0.6s infinite;
+  }
+}
+
+@keyframes cta-beam {
+  0% {
+    translate: -100% 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+
+  30%,
+  100% {
+    translate: 400% 0;
+  }
+}
+
+// ---------- The voice ----------
+// Full bleed: a waveform fills the space on each side of the actions, in a 260px band
+// centred on them. The bars are one static SVG per side.
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: -30px;
+}
+
+.side {
+  position: relative;
+  flex: 1;
+  height: 260px;
+  overflow: hidden;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// Start state: clipped shut at the actions, then opened outward (JS).
+.cta[data-live]:not([data-done]) {
+  .left {
+    clip-path: inset(0% 0% 0% 100%);
+  }
+
+  .right {
+    clip-path: inset(0% 100% 0% 0%);
+  }
+}
+
+// A pulse of light travelling out along the voice every few seconds. Blended
+// (overlay) so it lifts the bars and leaves the black between them black; a soft
+// ellipse, so where it passes over the glow under the actions no edge shows.
+.pulse {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--rgb-rich-100)),
+    rgb(var(--rgb-rich-300) / 0.6) 45%,
+    transparent
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+
+  .left & {
+    right: 0;
+    translate: 100% 0;
+  }
+
+  .right & {
+    left: 0;
+    translate: -100% 0;
+  }
+
+  .cta[data-done] .left & {
+    animation: cta-pulse-left 7s 0.4s infinite;
+  }
+
+  .cta[data-done] .right & {
+    animation: cta-pulse-right 7s 0.4s infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+// Out from the actions to just past the far edge (100% / 34% ≈ 300% of itself).
+@keyframes cta-pulse-left {
+  0% {
+    translate: 100% 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.45, 1);
+  }
+
+  42%,
+  100% {
+    translate: -300% 0;
+  }
+}
+
+@keyframes cta-pulse-right {
+  0% {
+    translate: -100% 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.45, 1);
+  }
+
+  42%,
+  100% {
+    translate: 300% 0;
+  }
+}
+
+// ---------- The actions ----------
+.panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline: 30px;
+  padding: 10px;
+  border-radius: var(--radius-pill);
+  isolation: isolate;
+  box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+// The rim: a faint hairline all round, with one light travelling along it. The light
+// is a conic gradient turning behind the fill; only the 1px ring shows.
+.rim {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.09);
+}
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  background: conic-gradient(
+    transparent 0deg 220deg,
+    rgb(255 255 255 / 0) 220deg,
+    rgb(255 255 255 / 0.85) 300deg,
+    rgb(255 255 255 / 0) 352deg,
+    transparent 352deg
+  );
+  animation: cta-orbit 10s linear infinite;
+}
+
+@keyframes cta-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.fill {
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01) 60%),
+    rgb(10 12 18);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+// ---------- Start states (JS only) ----------
+.cta[data-live] {
+  [data-kicker],
+  [data-line],
+  [data-body],
+  [data-panel] {
+    opacity: 0;
+  }
+}
+
+// ---------- Smaller screens ----------
+// Phones: the two actions stack inside the panel; the waveform keeps a sliver either side.
+@include mq(575) {
+  .row {
+    margin-top: -10px;
+  }
+
+  .side {
+    min-width: 0;
+    height: 200px;
+  }
+
+  .panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-inline: 10px;
+    padding: 8px;
+    border-radius: 32px;
+  }
+}

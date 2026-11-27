@@ -1,0 +1,421 @@
+// The instrument: a watch-grade dial for the whole business (see BizDial.tsx). Drawn on a
+// 500-unit grid: --d is its diameter, --u one unit. Every light and shadow on it is drawn
+// once (gradients, fine inset hairlines), never a big blur; the parts that move by scroll
+// are layers of their own while live (Business.module.scss).
+@function u($n) {
+  @return calc(#{$n} * var(--u));
+}
+
+.dial {
+  --d: 500px;
+  --u: calc(var(--d) / 500);
+  --a: 1;
+  --lumes: 8;
+  --ink: #121418;
+  --ink-2: #5e636d;
+  --ink-3: rgb(18 20 24 / 0.46);
+  --cobalt: #2f6bff;
+  --green: #17a865;
+
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  color: var(--ink);
+
+  > * {
+    position: absolute;
+  }
+}
+
+// Its shadow on the paper: soft round the lower edge, a firmer contact shadow under it.
+.shadow {
+  inset: u(-16) u(-16) u(-28);
+  border-radius: 50%;
+  background:
+    radial-gradient(40% 6% at 50% 97%, rgb(18 20 24 / 0.16), transparent),
+    radial-gradient(closest-side, rgb(18 20 24 / 0.08) 88%, rgb(18 20 24 / 0.03) 95%, transparent 100%);
+  translate: 0 u(8);
+  pointer-events: none;
+}
+
+// The light that comes up round the dial when every source is connected: green and
+// silver, soft, just outside the bezel (pre-drawn; only its opacity moves).
+.halo {
+  inset: u(-120);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 66%,
+    rgb(23 168 101 / 0.2) 72%,
+    rgb(150 156 168 / 0.08) 82%,
+    rgb(150 156 168 / 0.025) 92%,
+    transparent 100%
+  );
+  // (Settled, as it ends in the scene; JS sets it while live.)
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+// Polished steel: light and dark bands round the ring, a bright edge inside it and a fine
+// dark line outside.
+.bezel {
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      closest-side,
+      transparent 92.6%,
+      rgb(18 20 24 / 0.16) 92.9%,
+      rgb(255 255 255 / 0.75) 93.6%,
+      transparent 95.5%,
+      transparent 98.6%,
+      rgb(18 20 24 / 0.18) 100%
+    ),
+    conic-gradient(
+      from 200deg,
+      #fbfcfd 0deg,
+      #c3cad4 38deg,
+      #eef1f5 70deg,
+      #a3acb9 112deg,
+      #f6f8fa 160deg,
+      #b8c0cb 205deg,
+      #fdfdfe 246deg,
+      #a8b0bc 296deg,
+      #e6eaf0 332deg,
+      #fbfcfd 360deg
+    );
+  box-shadow: 0 0 0 1px rgb(18 20 24 / 0.14);
+}
+
+// One sweep of light across the steel as the scene builds (turned by the scroll).
+.sweep {
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 292deg,
+    rgb(255 255 255 / 0.55) 330deg,
+    rgb(255 255 255 / 0.85) 342deg,
+    rgb(255 255 255 / 0.2) 352deg,
+    transparent 358deg
+  );
+  mask: radial-gradient(closest-side, transparent 92.8%, #000 93.4%, #000 99.4%, transparent 100%);
+  opacity: 0;
+}
+
+// The chapter ring: satin, a step down from the bezel.
+.chapter {
+  inset: u(18);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #eef1f5 86%, #f9fafc 92%, #f3f5f8 97%, #e6e9ef 100%);
+  box-shadow:
+    0 0 0 1px rgb(18 20 24 / 0.12),
+    inset 0 u(1.5) u(2.5) rgb(18 20 24 / 0.14);
+}
+
+// The face: porcelain, lit from above, set into the chapter ring.
+.face {
+  inset: u(46);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #fdfdfe 36%, #f3f5f8 76%, #e9ecf1 100%);
+  box-shadow:
+    0 0 0 1px rgb(18 20 24 / 0.1),
+    0 0 0 u(2) rgb(255 255 255 / 0.8),
+    inset 0 u(2) u(5) rgb(18 20 24 / 0.08);
+}
+
+// The guilloché: an engraved rosette, graphite, very fine.
+.gui {
+  inset: u(64);
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0.16;
+  mask: radial-gradient(closest-side, rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0.55) 46%, #000 82%, rgb(0 0 0 / 0.7) 100%);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.marks,
+.lumes {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.minor,
+.major {
+  fill: none;
+  stroke: rgb(18 20 24 / 0.42);
+  stroke-linecap: round;
+}
+
+.minor {
+  stroke-width: 1;
+}
+
+.major {
+  stroke: rgb(18 20 24 / 0.6);
+  stroke-width: 2.2;
+}
+
+// A lume plot, unlit: a small engraved capsule.
+.plot {
+  fill: rgb(18 20 24 / 0.06);
+  stroke: rgb(18 20 24 / 0.26);
+  stroke-width: 0.9;
+}
+
+// Lit: green, with a fine soft rim.
+.lume {
+  fill: var(--green);
+  stroke: rgb(23 168 101 / 0.28);
+  stroke-width: 4;
+  paint-order: stroke;
+  opacity: clamp(0, calc(var(--lumes) - var(--k)), 1);
+}
+
+// The health arc: its track, and the arc itself (silver to green, round from twelve),
+// a round cap where it starts and a bead where it ends.
+.track,
+.arc {
+  inset: u(51);
+  border-radius: 50%;
+}
+
+.track {
+  box-shadow: inset 0 0 0 u(5) rgb(18 20 24 / 0.06);
+}
+
+.arc {
+  background: conic-gradient(from 0deg, #a9aeb7 0deg, #86a399 130deg, #3bb07b 230deg, #17a865 300deg, #17a865 360deg);
+  mask:
+    radial-gradient(closest-side, transparent calc(100% - #{u(5)} - 0.6px), #000 calc(100% - #{u(5)}), #000 calc(100% - 0.6px), transparent 100%),
+    conic-gradient(#000 calc(var(--a) * 338.4deg), transparent 0);
+  mask-composite: intersect;
+}
+
+.cap {
+  left: 50%;
+  top: u(51);
+  width: u(5);
+  height: u(5);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #a9aeb7;
+  opacity: clamp(0, calc(var(--a) * 200), 1);
+}
+
+.arm {
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  rotate: calc(var(--a) * 338.4deg);
+  opacity: clamp(0, calc(var(--a) * 200), 1);
+
+  i {
+    position: absolute;
+    left: u(-7.5);
+    top: u(-204);
+    width: u(15);
+    height: u(15);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--green) 0 34%, #fff 40%);
+    box-shadow:
+      0 0 0 1px rgb(18 20 24 / 0.12),
+      0 u(1) u(3) rgb(18 20 24 / 0.24);
+  }
+}
+
+// The mark at twelve, like the maker's name on a watch.
+.logo {
+  left: 50%;
+  top: u(108);
+  width: u(76);
+  translate: -50% 0;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+// One glint across the mark when the last source connects (masked to it).
+.shine {
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  mask: url("/brand/chart-mark.svg") center / 100% 100% no-repeat;
+
+  .logo[data-shine] & {
+    display: block;
+  }
+
+  i {
+    position: absolute;
+    left: 0;
+    top: -10%;
+    width: 70%;
+    height: 120%;
+    background: linear-gradient(
+      100deg,
+      transparent 10%,
+      rgb(47 160 120 / 0.5) 36%,
+      rgb(200 250 225 / 0.95) 50%,
+      rgb(47 160 120 / 0.5) 64%,
+      transparent 90%
+    );
+  }
+}
+
+// The readings, in the middle of the face.
+.read {
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  translate: -50% calc(-50% + #{u(20)});
+  white-space: nowrap;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: u(12);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink-3);
+
+  i {
+    margin: 0 0.35em;
+    font-style: normal;
+  }
+}
+
+.big {
+  display: flex;
+  align-items: flex-start;
+  margin-top: u(14);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86;
+  color: var(--ink);
+
+  b {
+    font-size: u(108);
+    font-weight: 200;
+    letter-spacing: -0.055em;
+  }
+
+  small {
+    font-size: u(40);
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  small:first-child {
+    margin: u(8) u(5) 0 0;
+    color: var(--cobalt);
+  }
+
+  small:last-child {
+    align-self: flex-end;
+    margin: 0 0 u(4) u(4);
+    color: var(--ink-2);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: u(6);
+  margin-top: u(16);
+  padding: u(6) u(12) u(6) u(9);
+  border-radius: 999px;
+  background: rgb(23 168 101 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(23 168 101 / 0.24);
+  font-size: u(14);
+  font-weight: 600;
+  line-height: 1;
+  color: #0f7a4a;
+
+  svg {
+    width: u(13);
+    height: u(13);
+    rotate: 180deg;
+  }
+
+  em {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+}
+
+.rule {
+  width: u(130);
+  height: 1px;
+  margin: u(18) 0 u(14);
+  background: linear-gradient(90deg, transparent, rgb(18 20 24 / 0.18), transparent);
+}
+
+.health {
+  display: flex;
+  align-items: baseline;
+  gap: u(6);
+  line-height: 1;
+
+  b {
+    font-family: var(--font-body);
+    font-size: u(24);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  span {
+    font-size: u(14);
+    color: var(--ink-3);
+  }
+
+  em {
+    margin-left: u(6);
+    font-size: u(11.5);
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+}
+
+// ---------- In the tile of 02's dashboard ----------
+// Sized by its box, and drawn in with the panel (--in, 0 → 1, set by the scroll; 1
+// without JS). Its fine label and the scene's lights are left out at this size.
+.dial[data-tile] {
+  --a: clamp(0, calc(var(--in, 1) * 1.6 - 0.45), 1);
+  --lumes: calc(var(--in, 1) * 11 - 2.6);
+
+  .label {
+    visibility: hidden;
+  }
+
+  .halo,
+  .sweep {
+    display: none;
+  }
+
+  .chip,
+  .health em {
+    opacity: clamp(0, calc(var(--in, 1) * 2.4 - 1.4), 1);
+  }
+}

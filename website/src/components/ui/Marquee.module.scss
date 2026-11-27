@@ -1,0 +1,140 @@
+@use "breakpoints" as *;
+
+.marquee {
+  position: relative;
+  overflow: hidden;
+  // Spacing: 180px of clear space from the hero dashboard above to the line, and from the
+  // line to the How it works kicker below, the same gap as between every section.
+  margin-top: 111px;
+  padding-block: 35px;
+  border-block: 1px solid var(--line-night);
+
+  // The line comes in from the dark and leaves into it (static veils, not a mask, so the
+  // moving track stays a plain composited layer).
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    z-index: 1;
+    width: 14%;
+    pointer-events: none;
+  }
+
+  &::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--c-night) 8%, rgb(0 0 0 / 0));
+  }
+
+  &::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--c-night) 8%, rgb(0 0 0 / 0));
+  }
+
+  @include mq(1199) {
+    padding-block: 36px 40px;
+  }
+
+  @include mq(767) {
+    padding-block: 24px 28px;
+  }
+}
+
+.dark {
+  background: var(--c-night-4);
+  color: var(--c-white);
+  border-color: var(--line-night);
+}
+
+.light {
+  background: transparent;
+  color: var(--c-white);
+}
+
+// A pause between sections: a quiet lead-in, the payoff in silver, one cobalt star.
+.dim {
+  background: transparent;
+  color: rgb(255 255 255 / 0.2);
+  border-color: var(--line-night);
+}
+
+// Giant logo-blue type on black (large text, so the logo blue passes contrast).
+.blue {
+  background: transparent;
+  color: var(--c-rich-400);
+  border-color: transparent;
+
+  .star {
+    fill: var(--c-white);
+  }
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.group {
+  display: flex;
+  flex: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: var(--fs-mega);
+  font-weight: 400;
+  font-stretch: 85%;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+  white-space: nowrap;
+}
+
+// "From scattered information": Geist at its lightest, airy and receding.
+.lead {
+  font-family: var(--font-body);
+  font-weight: 200;
+  letter-spacing: -0.055em;
+}
+
+// "to": the hinge, a quiet italic.
+.link {
+  margin-inline: 0.2em 0.16em;
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.03em;
+  color: rgb(255 255 255 / 0.36);
+}
+
+// "meaningful action": a polished silver italic, with a cobalt full stop.
+.payoff {
+  // Room for the paint past the last letter and below the line (g); net 0.04em after.
+  padding: 0 0.1em 0.2em 0;
+  margin: 0 -0.06em -0.2em 0;
+  font-style: italic;
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #ffffff 12%, #e3e8f1 46%, #9aa5ba 92%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.stop {
+  color: var(--c-rich-400);
+  -webkit-text-fill-color: var(--c-rich-400);
+}
+
+.star {
+  flex: none;
+  align-self: center;
+  width: 0.27em;
+  height: 0.27em;
+  margin-inline: 0.46em 0.48em;
+  fill: var(--c-rich-400);
+}

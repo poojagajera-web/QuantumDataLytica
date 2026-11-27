@@ -1,0 +1,664 @@
+@use "breakpoints" as *;
+
+// "Your business", full screen: the dark story turns into light. Cool porcelain paper with
+// a faint white light from above and a faint green bloom behind the instrument (minimal blue);
+// graphite type; Instrument Sans for display, Geist for numerals and small-caps labels; hairlines;
+// cobalt and green used sparingly. Everything sits on one axis: the title above, the dial
+// in the middle with four sources a side, one clear decision below. Its light and shadows
+// are drawn once (gradients), never big blurred shadows.
+.biz {
+  --ink: #121418;
+  --ink-2: #5e636d;
+  --ink-3: rgb(18 20 24 / 0.46);
+  --rule: rgb(18 20 24 / 0.08);
+  --cobalt: #2f6bff;
+  --green: #17a865;
+
+  position: relative;
+  color: var(--ink);
+}
+
+.scrim {
+  display: none;
+}
+
+.clip,
+.scene {
+  position: relative;
+}
+
+.scene {
+  // The dial's centre: midway between the title and the decision.
+  --cy: calc(50% + 52px);
+
+  height: max(100vh, 880px);
+  overflow: hidden;
+  background: #f5f5f6;
+}
+
+.paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0 0.09 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(34% 38% at 50% calc(50% + 52px), rgb(23 168 101 / 0.07), transparent 100%),
+    radial-gradient(70% 46% at 50% 0%, rgb(255 255 255 / 0.7), transparent 100%),
+    radial-gradient(120% 80% at 50% 50%, transparent 55%, rgb(18 20 24 / 0.035) 100%),
+    linear-gradient(180deg, #f8f8f8 0%, #f5f5f6 55%, #f0f0f1 100%);
+}
+
+// ---------- The title ----------
+.top {
+  position: absolute;
+  top: 112px;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 0 0 1px rgb(18 20 24 / 0.08),
+    0 1px 2px rgb(18 20 24 / 0.05);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink-2);
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgb(23 168 101 / 0.16);
+  }
+
+  span {
+    color: var(--ink-3);
+  }
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  color: var(--ink);
+
+  em {
+    font-style: normal;
+    background: linear-gradient(95deg, #2552d6 0%, #1f78c8 45%, #148a57 100%);
+    background-clip: text;
+    color: transparent;
+    padding: 0 0.08em 0.12em 0;
+    margin-right: -0.08em;
+  }
+}
+
+// The business in numbers, quiet, under the decision.
+.meta {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  translate: -50% 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  white-space: nowrap;
+
+  > span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0 18px;
+
+    & + span {
+      border-left: 1px solid var(--rule);
+    }
+  }
+
+  b {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+
+.updated {
+  align-items: center !important;
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgb(23 168 101 / 0.15);
+  }
+}
+
+// ---------- The dial and its sources ----------
+// Zero-size at the dial's centre: everything round it is placed from here.
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: var(--cy);
+  width: 0;
+  height: 0;
+}
+
+.dialBox {
+  position: absolute;
+  left: -250px;
+  top: -250px;
+}
+
+.threads {
+  position: absolute;
+  left: -720px;
+  top: -310px;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+// The scale engraved round the dial.
+.ring,
+.scale {
+  fill: none;
+  stroke: rgb(18 20 24 / 0.09);
+  stroke-width: 1;
+}
+
+.scale {
+  stroke: rgb(18 20 24 / 0.12);
+}
+
+// A thread: a faint engraved guide from the first moment, then the silk itself, drawn
+// from the plaque into the dial (cobalt to green), a dot at its foot, and a node at the
+// bezel that turns green as it arrives.
+.thread {
+  --t: 1;
+}
+
+.guide {
+  fill: none;
+  stroke: rgb(18 20 24 / 0.1);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.silk {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--t));
+}
+
+.foot {
+  fill: var(--ink);
+  opacity: clamp(0, calc(var(--t) * 20), 1);
+}
+
+.node {
+  fill: #fff;
+  stroke: rgb(18 20 24 / 0.28);
+  stroke-width: 1.2;
+}
+
+.nodeOn {
+  fill: var(--green);
+  stroke: #fff;
+  stroke-width: 2;
+  opacity: 0;
+
+  .biz:not([data-live]) &,
+  [data-on] > & {
+    opacity: 1;
+  }
+}
+
+// A source: a porcelain plaque, its icon in a steel-rimmed medallion, its name, and a
+// green check (once connected) on the side its thread leaves from. Mirrored on the left.
+.plaques {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plaque {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  // As wide as its words (no hollow beside the check), pinned at the edge its thread
+  // leaves from: on the left of the dial, its right edge.
+  width: max-content;
+  height: 66px;
+  padding: 0 16px 0 12px;
+  translate: -100% -50%;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #ffffff 0%, #fbfcfd 55%, #f3f5f8 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(18 20 24 / 0.08),
+    inset 0 1px 0 #fff,
+    0 1px 1px rgb(18 20 24 / 0.05),
+    0 6px 14px -8px rgb(18 20 24 / 0.22);
+
+  // (Left of the dial: the check on the right, the side its thread leaves from.)
+  &[data-side="r"] {
+    flex-direction: row-reverse;
+    padding: 0 12px 0 16px;
+    translate: 0 -50%;
+    text-align: right;
+  }
+}
+
+.pIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 35%, #ffffff, #f1f3f7 80%) padding-box,
+    conic-gradient(from 200deg, #fbfcfd, #b7bfca, #f2f4f7, #a3acb9, #fbfcfd, #b9c0cb, #fbfcfd) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 1px 2px rgb(18 20 24 / 0.14);
+  color: #1d2026;
+
+  > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.pText {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  line-height: 1.15;
+
+  b {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  em {
+    font-size: 12.5px;
+    font-style: normal;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+}
+
+.pCheck {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(18 20 24 / 0.16);
+  color: transparent;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .biz:not([data-live]) &,
+  [data-on] > & {
+    background: var(--green);
+    box-shadow:
+      0 0 0 3px rgb(23 168 101 / 0.14),
+      inset 0 -1px 0 rgb(0 0 0 / 0.12);
+    color: #fff;
+  }
+}
+
+// ---------- One clear decision ----------
+// A deep navy pill, the strongest contrast on the page, on the axis below the dial.
+.decision {
+  position: absolute;
+  left: 50%;
+  bottom: 74px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 66px;
+  padding: 0 11px 0 26px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background:
+    radial-gradient(60% 140% at 0% 0%, rgb(255 255 255 / 0.09), transparent 60%),
+    radial-gradient(50% 140% at 100% 100%, rgb(23 168 101 / 0.16), transparent 60%),
+    linear-gradient(135deg, #131417, #1e2024);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  color: #fff;
+  white-space: nowrap;
+}
+
+// A soft shadow under it, drawn once.
+.decShadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -14px;
+  z-index: -1;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(18 20 24 / 0.26), transparent);
+}
+
+.decLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-right: 22px;
+  border-right: 1px solid rgb(255 255 255 / 0.14);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8ff0c0;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3fd68f;
+    box-shadow: 0 0 0 3px rgb(63 214 143 / 0.2);
+  }
+}
+
+.decText {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.review {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-left: 6px;
+  padding: 0 16px 0 20px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+
+  svg {
+    width: 15px;
+    height: 15px;
+    rotate: -90deg;
+  }
+}
+
+// ---------- Live: a layer of the hero's sticky stage ----------
+// Above everything in the stage. The scene opens from the central tile's rect to the
+// whole screen (JS sets the clip on .clip, eased, its corners straightening; .scene is
+// one layer, so the clip never repaints it) as the dark story dims behind (.scrim), and
+// later closes back into it. The parts that move by scroll are layers of their own.
+.biz[data-live] {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  visibility: hidden;
+  pointer-events: none;
+
+  &[data-shown] {
+    visibility: visible;
+  }
+
+  // Open: the header reads its light theme from here.
+  &[data-open] {
+    pointer-events: auto;
+  }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: #04050a;
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  .clip {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    will-change: transform;
+  }
+
+  .top,
+  .meta,
+  .decision,
+  .plaque,
+  .threads,
+  .dialBox > *,
+  [data-bz="gui"],
+  [data-bz="sweep"],
+  [data-bz="halo"],
+  [data-bz="arc"],
+  [data-bz="arm"],
+  [data-bz="logo"],
+  [data-bz="read"] {
+    will-change: transform, opacity;
+  }
+
+  // Hidden starting states (JS takes over at once; this only guards a first frame).
+  .top,
+  .meta,
+  .decision,
+  .plaque,
+  [data-bz="halo"] {
+    opacity: 0;
+  }
+}
+
+// ---------- Smaller screens (static only: the story runs from 992px up) ----------
+// One column on one axis: the title, the dial, the eight sources as a grid of plaques
+// (no threads), the decision, then the numbers.
+@include mq(991) {
+  .scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    height: auto;
+    padding: 120px 5% 88px;
+  }
+
+  .top,
+  .orbit,
+  .meta,
+  .decision {
+    position: relative;
+    inset: auto;
+    translate: none;
+  }
+
+  .top {
+    order: 0;
+  }
+
+  .orbit {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    width: 100%;
+    height: auto;
+  }
+
+  .threads {
+    display: none;
+  }
+
+  .dialBox {
+    position: relative;
+    inset: auto;
+
+    > div {
+      --d: min(460px, 88vw);
+    }
+  }
+
+  .plaques {
+    order: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: min(640px, 100%);
+  }
+
+  // (Static, so the inline places from the desktop layout don't apply.)
+  .plaque,
+  .plaque[data-side="r"] {
+    position: static;
+    flex-direction: row;
+    width: auto;
+    height: 62px;
+    padding: 0 14px 0 10px;
+    translate: none;
+    text-align: left;
+  }
+
+  .decision {
+    order: 2;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 18px;
+    max-width: 100%;
+    height: auto;
+    padding: 16px 12px 16px 24px;
+    border-radius: 28px;
+    white-space: normal;
+  }
+
+  .meta {
+    order: 3;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 10px;
+    white-space: normal;
+  }
+}
+
+@include mq(575) {
+  .scene {
+    gap: 32px;
+    padding: 104px 16px 72px;
+  }
+
+  .orbit {
+    gap: 32px;
+  }
+
+  .plaques {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .decision {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 18px 18px 22px;
+    border-radius: 22px;
+  }
+
+  .decLabel {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .decText {
+    font-size: 18px;
+  }
+
+  .review {
+    margin-left: 0;
+  }
+
+  .meta {
+    font-size: 13px;
+
+    > span {
+      padding: 0 12px;
+    }
+  }
+}
+
+// ---------- Live on smaller screens: the dial and its sources fit the screen ----------
+// The composition round the dial is about 1480px wide, and the dial needs about 524px of
+// height between the title and the decision; the orbit (zero-size, at the dial's centre)
+// scales to whichever is shorter. (Hero.tsx reads this scale for the dial's flight.)
+.biz[data-live] .orbit {
+  scale: min(1, tan(atan2(100vw - 64px, 1480px)), tan(atan2(100vh - 416px, 524px)));
+}
+
+// Short screens: the title closer to the header, the decision and numbers lower, and the
+// dial centred between them.
+@media (max-height: 860px) {
+  .biz[data-live] {
+    .scene {
+      --cy: calc(50% + 35px);
+    }
+
+    .top {
+      top: calc(var(--header-h) + 8px);
+    }
+
+    .decision {
+      bottom: 54px;
+    }
+
+    .meta {
+      bottom: 16px;
+    }
+
+    .orbit {
+      scale: min(1, tan(atan2(100vw - 64px, 1480px)), tan(atan2(100vh - 346px, 524px)));
+    }
+  }
+}

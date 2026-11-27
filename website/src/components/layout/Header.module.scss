@@ -1,0 +1,554 @@
+@use "breakpoints" as *;
+
+// Floating header: the nav is a centred glass pill; once the page scrolls, the logo
+// and the CTA get their own glass chips instead of a full-width bar.
+.header {
+  --fg: var(--c-white);
+  --glass: rgb(20 20 20 / 0.72);
+  --glass-line: rgb(255 255 255 / 0.09);
+
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  padding-top: 12px;
+  color: var(--fg);
+  transition: transform 0.7s var(--ease-out), color 0.4s var(--ease-out);
+
+  &[data-theme="light"] {
+    --fg: var(--c-black);
+    --glass: rgb(255 255 255 / 0.66);
+    --glass-line: rgb(17 17 17 / 0.07);
+  }
+
+  &[data-hidden] {
+    transform: translateY(-120%);
+  }
+
+  @include mq(767) {
+    padding-top: 8px;
+  }
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 32px;
+  height: var(--header-h);
+
+  @include mq(1199) {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+}
+
+// The logo stands on its own (no pill behind it, scrolled or not); over light sections
+// it cross-fades to its dark lockup, so it always has contrast.
+.brand {
+  position: relative;
+  display: grid;
+  justify-self: start;
+  height: 34px;
+
+  img {
+    grid-area: 1 / 1;
+    height: 100%;
+    width: auto;
+    transition: opacity 0.4s var(--ease-out);
+  }
+
+  @include mq(1439) {
+    height: 30px;
+  }
+
+  @include mq(991) {
+    height: 28px;
+  }
+
+  @include mq(480) {
+    height: 25px;
+  }
+
+  @include mq(374) {
+    height: 22px;
+  }
+}
+
+.logoOnLight {
+  opacity: 0;
+
+  .header[data-theme="light"] & {
+    opacity: 1;
+  }
+}
+
+.logoOnDark {
+  .header[data-theme="light"] & {
+    opacity: 0;
+  }
+}
+
+.nav {
+  justify-self: center;
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-line),
+    0 20px 40px -24px rgb(17 17 17 / 0.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  transition:
+    background 0.4s var(--ease-out),
+    color 0.4s var(--ease-out);
+
+  // Solid white with dark type while a menu is open or the pointer/focus is on the nav.
+  .header[data-menu-open] &,
+  &:hover,
+  &:focus-within {
+    --fg: var(--c-black);
+    --glass-line: rgb(17 17 17 / 0.08);
+
+    background: var(--c-white);
+    color: var(--fg);
+  }
+
+  @include mq(1199) {
+    display: none;
+  }
+}
+
+.navList {
+  display: flex;
+  gap: 2px;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: background 0.35s var(--ease-out);
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+  }
+
+  &[data-active]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 1px;
+    background: var(--c-rich-400);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  @include mq(1439) {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}
+
+.caret {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.4s var(--ease-out);
+
+  [aria-expanded="true"] > & {
+    transform: translateY(2px) rotate(-135deg);
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 12px;
+}
+
+.cta {
+  @include mq(767) {
+    display: none;
+  }
+}
+
+.burger {
+  position: relative;
+  display: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+
+  span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.5s var(--ease-out);
+
+    &:first-child {
+      transform: translate(-50%, -4px);
+    }
+
+    &:last-child {
+      transform: translate(-50%, 3px);
+    }
+  }
+
+  &[aria-expanded="true"] span {
+    &:first-child {
+      transform: translate(-50%, 0) rotate(45deg);
+    }
+
+    &:last-child {
+      transform: translate(-50%, 0) rotate(-45deg);
+    }
+  }
+
+  @include mq(1199) {
+    display: block;
+  }
+
+  @include mq(480) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+// ---------- Mega menu ----------
+.mega {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgb(8 8 8 / 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  color: var(--c-white);
+  border-top: 1px solid var(--line-night);
+  border-bottom: 1px solid var(--line-night);
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.7);
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+
+  @include mq(1199) {
+    display: none;
+  }
+}
+
+.megaInner {
+  display: grid;
+  grid-template-columns: 0.8fr 3fr 1.25fr;
+  gap: 48px;
+  padding-block: 48px 56px;
+
+  @include mq(1439) {
+    grid-template-columns: 2.6fr 1.2fr;
+
+    .megaIntro {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+}
+
+.megaIntro {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+
+.megaAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: rgb(255 255 255 / 0.55);
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  &:hover svg {
+    transform: translate(3px, -3px);
+  }
+}
+
+.megaLinks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px 24px;
+
+  &[data-count="6"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.megaLink {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 8px;
+  padding: 18px 18px 18px 14px;
+  border-radius: var(--radius);
+  transition: background 0.35s var(--ease-out);
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.megaIndex {
+  padding-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 0.45);
+}
+
+.megaText {
+  display: grid;
+  gap: 4px;
+}
+
+.megaLabel {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.megaDesc {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--c-gray-400);
+}
+
+.feature {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 14px;
+  min-height: 280px;
+  padding: 30px;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(90% 80% at 100% 0%, rgb(255 255 255 / 0.08), transparent 60%), #111;
+  box-shadow: inset 0 0 0 1px var(--line-night-strong);
+  color: var(--c-white);
+  overflow: hidden;
+  isolation: isolate;
+
+  :global(.kicker) {
+    color: var(--c-gray-400);
+  }
+}
+
+.featureGrid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(255 255 255 / 0.22) 1.2px, transparent 1.6px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 65%);
+  transition: transform 1.2s var(--ease-out);
+
+  .feature:hover & {
+    transform: scale(1.08);
+  }
+}
+
+.featureStat {
+  font-family: var(--font-display);
+  font-size: 88px;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  color: var(--c-white);
+}
+
+.featureText {
+  max-width: 24ch;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.featureGo {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-rich-400);
+  color: var(--c-black);
+  transition: transform 0.5s var(--ease-out);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .feature:hover & {
+    transform: rotate(45deg) scale(1.08);
+  }
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(17 17 17 / 0.35);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  // Hidden once faded out, so the full-screen blur doesn't hold a GPU layer while closed.
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease-out),
+    visibility 0s linear 0.5s;
+
+  &[data-visible] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+
+// ---------- Mobile menu ----------
+.mobile {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: var(--c-black);
+  color: var(--c-white);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+}
+
+.mobileInner {
+  display: grid;
+  align-content: space-between;
+  gap: 48px;
+  min-height: 100%;
+  padding-top: calc(var(--header-h) + 32px);
+  padding-bottom: 40px;
+}
+
+.mobileList > li {
+  border-bottom: 1px solid var(--c-line-dark);
+}
+
+.mobileLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 18px 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-align: left;
+}
+
+.mobilePlus {
+  position: relative;
+  width: 22px;
+  height: 22px;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1.5px;
+    background: var(--c-white);
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  &::after {
+    transform: rotate(90deg);
+  }
+
+  [aria-expanded="true"] > &::after {
+    transform: rotate(0deg);
+  }
+}
+
+.mobileSub {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease-out);
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  ul {
+    overflow: hidden;
+  }
+
+  li:last-child {
+    padding-bottom: 18px;
+  }
+
+  a {
+    display: block;
+    padding: 9px 0;
+    font-size: 18px;
+    color: var(--c-gray-400);
+    transition: color 0.3s;
+
+    &:hover {
+      color: var(--c-white);
+    }
+  }
+}
+
+.mobileFoot {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}
+
+.mobileContact {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--c-gray-400);
+}

@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import { home } from "@/content/home";
+import { SITE } from "@/lib/site";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { Marquee, MarqueePhrase } from "@/components/ui/Marquee";
+import { Hero } from "@/components/home/Hero";
+import { HowItWorks } from "@/components/home/HowItWorks";
+import { Changes } from "@/components/home/Changes";
+import { Routine } from "@/components/home/Routine";
+import { Signal } from "@/components/home/Signal";
+import { Industries } from "@/components/home/Industries";
+import { Difference } from "@/components/home/Difference";
+import { Impact } from "@/components/home/Impact";
+import { Uses } from "@/components/home/Uses";
+import { FaqSection } from "@/components/home/FaqSection";
+
+export const metadata: Metadata = {
+  title: home.meta.title,
+  description: home.meta.description,
+  alternates: { canonical: "/" },
+  openGraph: { title: home.meta.ogTitle, description: home.meta.description, url: "/" },
+};
+
+// FAQPage text must match the visible FAQ word for word, so both read from the same source.
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${SITE.url}/#faq`,
+  mainEntity: home.faq.items.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+
+export default function HomePage() {
+  return (
+    <>
+      <JsonLd data={faqSchema} />
+      {/* One scroll stage: the hero, "The reality" (01), and "Bring it together" (02). */}
+      <Hero />
+      <Marquee items={[<MarqueePhrase key="phrase" {...home.hero.marquee} />]} tone="dim" />
+      <HowItWorks />
+      <Changes />
+      <Routine />
+      <Signal />
+      <Industries />
+      <Difference />
+      <Impact />
+      <Uses />
+      <FaqSection />
+    </>
+  );
+}

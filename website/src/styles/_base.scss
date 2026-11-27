@@ -1,0 +1,318 @@
+@use "breakpoints" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+// Dark theme: black page, white type, charcoal surfaces, rich-blue light.
+body {
+  margin: 0;
+  background: var(--c-night);
+  color: var(--c-white);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+#main {
+  position: relative;
+  z-index: 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--c-rich-600);
+  color: var(--c-white);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-rich-400);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+// ---------- Layout ----------
+.container {
+  width: 100%;
+  max-width: 90%;
+  margin-inline: auto;
+}
+
+.section {
+  position: relative;
+  padding-block: var(--space-section);
+}
+
+// Cobalt light washing in from one edge of a section (the "Aura" reference). Glass
+// cards in the section pick it up through their blur. A bright core inside a wide
+// ultramarine haze, mostly off-canvas at the side. The haze reaches transparent at 78%
+// of --gh, so keep 0.78 × --gh within --gy of both the top and bottom edges: a glow
+// that runs past the section is cut off in a hard line against the next one.
+[data-glow] {
+  --gx: 100%;
+  --gy: 50%;
+  --gw: 58%;
+  --gh: 58%;
+
+  // Neutral soft light (minimal blue, user 2026-11-25), never white-hot.
+  background:
+    radial-gradient(calc(var(--gw) * 0.4) calc(var(--gh) * 0.42) at var(--gx) var(--gy), rgb(255 255 255 / 0.055), transparent),
+    radial-gradient(var(--gw) var(--gh) at var(--gx) var(--gy), rgb(168 176 192 / 0.07), rgb(120 128 145 / 0.035) 45%, transparent 78%);
+}
+
+[data-glow="left"] {
+  --gx: 0%;
+}
+
+// A low pool of light near the bottom, still ending inside the section.
+[data-glow="bottom"] {
+  --gx: 50%;
+  --gy: 76%;
+  --gw: 72%;
+  --gh: 29%;
+}
+
+.theme-dark {
+  color: var(--c-white);
+}
+
+// Looping animations far from the viewport, parked by MotionBudget to free GPU layers.
+[data-parked],
+[data-parked]::before,
+[data-parked]::after {
+  animation-name: none !important;
+}
+
+// ---------- Type ----------
+h1,
+h2,
+h3,
+h4,
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+// Section titles: one size and one style everywhere (Instrument Sans 500, tight, the
+// accent words in the periwinkle-to-cobalt gradient below).
+h2,
+.h2 {
+  font-size: var(--fs-title);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+h3,
+.h3 {
+  font-size: var(--fs-h3);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+// Accent words: a soft periwinkle-to-cobalt gradient (the Aura reference's accent).
+h1 em,
+h2 em,
+h3 em,
+.display em,
+.statement em,
+.grad {
+  font-style: normal;
+  color: var(--c-rich-400);
+  background: linear-gradient(100deg, rgb(var(--rgb-rich-100)) 0%, var(--c-rich-300) 35%, var(--c-rich-400) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  // Room for the paint past the last letter (tight tracking trims the box) and below the
+  // line (g, y, p); the margin gives the space back, so nothing moves.
+  padding: 0 0.08em 0.12em 0;
+  margin-right: -0.08em;
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--c-text-2);
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+
+// Small charcoal pill label above headings.
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  justify-self: start;
+  padding: 8px 16px 8px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  box-shadow: inset 0 0 0 1px var(--line-night-strong);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c-rich-400);
+    box-shadow: 0 0 10px var(--c-rich-400);
+    flex: none;
+  }
+}
+
+.statement {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.section-head {
+  display: grid;
+  gap: 24px;
+  margin-bottom: var(--space-head);
+}
+
+.center {
+  justify-items: center;
+  text-align: center;
+
+  .kicker {
+    justify-self: center;
+  }
+}
+
+// ---------- Utilities ----------
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--c-rich-600);
+  color: var(--c-white);
+  font-weight: 500;
+  transform: translateY(-160%);
+  transition: transform 0.3s var(--ease-out);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+// Below-the-fold split headings wait for GSAP (JS only). A CSS fallback
+// reveals them after 1.5s in case scripts fail to run.
+html.js [data-split] {
+  visibility: hidden;
+  animation: split-fallback 0s 1.5s forwards;
+}
+
+@keyframes split-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+// The line masks clip top and bottom only. While a line rolls up in 3D, perspective
+// projects it wider than its box, and a side clip cut off its first and last letters.
+// (Overrides the inline overflow SplitText sets.)
+[data-split] .split-line-mask {
+  overflow-x: visible !important;
+  // Room inside the clip for what hangs below the line (g, y, p, q, j) and above it
+  // (accents), which the tight title line-height would otherwise cut off; the negative
+  // margins give it back, so the lines sit exactly where they did.
+  padding-block: 0.08em 0.24em;
+  margin-block: -0.08em -0.24em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-split] {
+    visibility: visible;
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

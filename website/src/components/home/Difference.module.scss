@@ -1,0 +1,800 @@
+@use "breakpoints" as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+// ---------- From moving information to using it: one card under a scanner ----------
+// --t (0 → 1) is how far the scan has gone: "Before" drains, "After" fills.
+.difference {
+  --t: 0;
+  --coral: 255 122 102;
+  --green: 47 210 122;
+  --mint: 126 240 184;
+
+  position: relative;
+  // clip, not hidden: hidden would make this a scroll box and stop the pin from sticking.
+  overflow: clip;
+
+  // Without JS (or with reduced motion), it is shown finished.
+  &:not([data-live]) {
+    --t: 1;
+  }
+}
+
+.pin {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 40px;
+  min-height: 100vh;
+  padding: calc(var(--header-h) + 12px) 0 36px;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(26% 34% at 50% 50%, rgb(var(--green) / 0.08), transparent 75%),
+    radial-gradient(60% 50% at 50% 50%, rgb(220 228 236 / 0.035), transparent 78%);
+  pointer-events: none;
+}
+
+.title {
+  max-width: none;
+  text-align: center;
+}
+
+// ---------- Before | the card | After ----------
+.stage {
+  // Room above the card for the scanner chip, clear of the title.
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 780px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 44px;
+  width: 100%;
+}
+
+.word {
+  position: relative;
+  display: grid;
+  font-family: var(--font-display);
+  font-size: 120px;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  white-space: nowrap;
+
+  &[data-side="l"] {
+    --f: calc(1 - var(--t));
+
+    justify-self: end;
+  }
+
+  &[data-side="r"] {
+    --f: var(--t);
+
+    justify-self: start;
+  }
+
+  > span {
+    grid-area: 1 / 1;
+    // Room for the paint past the last letter and below the line; given back.
+    padding: 0 0.1em 0.22em 0;
+    margin: 0 -0.1em -0.22em 0;
+  }
+
+  // The glowing cursor at the edge of the fill, while it moves.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 6%;
+    bottom: 4%;
+    left: calc(100% * var(--f));
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, transparent, #ffffff 25%, rgb(var(--mint)) 75%, transparent);
+    box-shadow: 0 0 14px 2px rgb(var(--mint) / 0.75);
+    opacity: clamp(0, min(var(--f), 1 - var(--f)) * 24, 1);
+    pointer-events: none;
+  }
+}
+
+.dim {
+  color: rgb(238 240 244 / 0.08);
+}
+
+.fillText {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(180deg, #ffffff 20%, #9ea5b1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  clip-path: inset(-20% calc((1 - var(--f)) * 100%) -20% 0);
+
+  [data-side="r"] > & {
+    background-image: linear-gradient(90deg, #2fd27a 0%, #7ef0b8 50%, #ffffff 100%);
+  }
+}
+
+// ---------- The card ----------
+.cardWrap {
+  position: relative;
+  width: 780px;
+  height: 380px;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 50px 100px -40px rgb(0 0 0 / 0.95);
+}
+
+.cut,
+.cutIn {
+  position: absolute;
+  inset: 0;
+}
+
+.cut {
+  overflow: hidden;
+
+  .difference[data-live] & {
+    will-change: transform;
+  }
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 30px 28px;
+  border-radius: 26px;
+
+  // Today: coral, a little worn.
+  &[data-side="before"] {
+    border: 1px solid rgb(var(--coral) / 0.42);
+    background:
+      radial-gradient(60% 70% at 100% 0%, rgb(var(--coral) / 0.1), transparent 70%),
+      linear-gradient(160deg, rgb(26 22 22), rgb(9 8 8));
+  }
+
+  // With QuantumDataLytica: green, lit.
+  &[data-side="after"] {
+    border: 1px solid rgb(var(--mint) / 0.6);
+    background:
+      radial-gradient(60% 70% at 100% 0%, rgb(var(--green) / 0.14), transparent 70%),
+      linear-gradient(160deg, rgb(16 28 24), rgb(5 10 9));
+    box-shadow: inset 0 0 50px -12px rgb(var(--green) / 0.35);
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+// A small lamp before the card's label: coral before, mint after.
+.logo {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 2px -2px;
+  border-radius: 50%;
+  background: rgb(var(--coral));
+  box-shadow:
+    0 0 0 4px rgb(var(--coral) / 0.14),
+    0 0 8px rgb(var(--coral) / 0.5);
+
+  [data-side="after"] & {
+    background: rgb(var(--mint));
+    box-shadow:
+      0 0 0 4px rgb(var(--mint) / 0.14),
+      0 0 8px rgb(var(--mint) / 0.5);
+  }
+}
+
+.cardMeta {
+  margin-right: auto;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.4);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--coral));
+  background: rgb(var(--coral) / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--coral) / 0.3);
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+
+  [data-side="after"] & {
+    color: rgb(var(--mint));
+    background: rgb(var(--green) / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(var(--mint) / 0.35);
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 30px;
+  margin-top: 18px;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.faceTitle {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: rgb(255 255 255 / 0.72);
+
+  [data-side="after"] & {
+    color: var(--c-white);
+  }
+}
+
+.rows {
+  margin: 14px 0 0;
+
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 9px;
+    border-bottom: 1px dashed rgb(255 255 255 / 0.12);
+  }
+
+  dt {
+    font-size: 15px;
+    color: rgb(255 255 255 / 0.5);
+    text-decoration: line-through;
+    text-decoration-color: rgb(var(--coral) / 0.55);
+
+    [data-side="after"] & {
+      color: rgb(255 255 255 / 0.88);
+      text-decoration: none;
+    }
+  }
+
+  dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: rgb(var(--coral));
+
+    [data-side="after"] & {
+      color: rgb(var(--mint));
+    }
+  }
+}
+
+.mark svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// The ring: barely begun before, full after.
+.ringWrap {
+  position: relative;
+  display: grid;
+  flex: none;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 156px;
+  height: 156px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.ringTrack {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.18);
+  stroke-width: 3.5;
+  stroke-dasharray: 2 4;
+}
+
+.ringFill {
+  fill: none;
+  stroke: rgb(var(--coral));
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 213.6;
+  stroke-dashoffset: 180;
+
+  [data-side="after"] & {
+    stroke: rgb(var(--mint));
+    stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 6px rgb(var(--mint)));
+  }
+}
+
+.ringLabel {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgb(var(--coral));
+
+  [data-side="after"] & {
+    color: rgb(var(--mint));
+  }
+}
+
+.ringSub {
+  position: relative;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
+}
+
+// ---------- The scanner ----------
+.scan {
+  position: absolute;
+  top: -30px;
+  bottom: -30px;
+  left: 0;
+  z-index: 3;
+  width: 0;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.5s $ease;
+  pointer-events: none;
+
+  .difference[data-live] & {
+    display: block;
+    will-change: transform;
+  }
+
+  .difference[data-scanning] & {
+    opacity: 1;
+  }
+}
+
+.beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, #d6ffc9 14%, rgb(var(--mint)) 50%, #d6ffc9 86%, transparent);
+  box-shadow: 0 0 18px 3px rgb(var(--mint) / 0.5);
+}
+
+.dust {
+  position: absolute;
+  top: 0;
+  left: -130px;
+  width: 260px;
+  height: 100%;
+}
+
+.chip {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  translate: -50% -100%;
+  border-radius: 999px;
+  background: rgb(10 20 16 / 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--mint) / 0.45),
+    0 0 18px -4px rgb(var(--mint) / 0.5);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(201 247 223);
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgb(var(--green));
+    box-shadow: 0 0 8px rgb(var(--green) / 0.8);
+  }
+
+  b {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+}
+
+// ---------- What changes, under the card ----------
+.notes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: min(1480px, calc(100% - 192px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 18px 20px 20px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.025);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  opacity: 0.45;
+  transition:
+    opacity 0.6s $ease,
+    background 0.6s $ease,
+    box-shadow 0.6s $ease;
+
+  &[data-on],
+  .difference:not([data-live]) & {
+    opacity: 1;
+    background: rgb(var(--green) / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(var(--mint) / 0.32);
+  }
+}
+
+.noteIdx {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgb(var(--mint));
+}
+
+.noteTitle {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--c-white);
+}
+
+.noteText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--c-text-2);
+}
+
+.noteMove {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+
+  s {
+    color: rgb(var(--coral) / 0.85);
+  }
+
+  i {
+    font-style: normal;
+    color: rgb(255 255 255 / 0.35);
+  }
+
+  b {
+    color: rgb(var(--mint));
+  }
+}
+
+// ---------- Live: pinned while the scan crosses ----------
+.difference[data-live] {
+  height: calc(100vh + 1700px);
+  padding-block: 0;
+
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust {
+    display: none;
+  }
+}
+
+// ---------- Smaller screens ----------
+// Laptops: the words scale down to stay beside the card. Up to 1199px: "Before" and
+// "After" sit above the card, at its two ends, and the card takes the width. Phones: a
+// shorter card (a smaller ring beside the rows) and the four notes as a 2 × 2 grid of
+// their headlines, so the whole scene fits one screen.
+@include mq(1699) {
+  .word {
+    font-size: 104px;
+  }
+}
+
+@include mq(1499) {
+  .word {
+    font-size: 88px;
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr) 720px minmax(0, 1fr);
+    column-gap: 36px;
+  }
+
+  .cardWrap {
+    width: 720px;
+  }
+}
+
+@include mq(1299) {
+  .word {
+    font-size: 74px;
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr) 680px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .cardWrap {
+    width: 680px;
+  }
+
+  .notes {
+    width: calc(100% - 96px);
+  }
+}
+
+@include mq(1199) {
+  .pin {
+    gap: 32px;
+    padding-inline: 5vw;
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "l r"
+      "card card";
+    row-gap: 18px;
+    width: min(780px, 100%);
+    margin-top: 0;
+  }
+
+  .word {
+    font-size: 64px;
+
+    &[data-side="l"] {
+      grid-area: l;
+      justify-self: start;
+    }
+
+    &[data-side="r"] {
+      grid-area: r;
+      justify-self: end;
+    }
+  }
+
+  // Room above the card for the scanner chip.
+  .cardWrap {
+    grid-area: card;
+    width: 100%;
+    margin-top: 34px;
+  }
+
+  .notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(780px, 100%);
+    gap: 12px;
+  }
+}
+
+@include mq(767) {
+  .pin {
+    gap: 22px;
+    padding-bottom: 24px;
+  }
+
+  .stage {
+    row-gap: 8px;
+  }
+
+  .word {
+    font-size: 44px;
+  }
+
+  .cardWrap {
+    height: 292px;
+    margin-top: 30px;
+  }
+
+  .card,
+  .face {
+    border-radius: 20px;
+  }
+
+  .face {
+    padding: 16px 16px 18px;
+  }
+
+  .cardMeta,
+  .tag {
+    font-size: 10.5px;
+  }
+
+  .body {
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .faceTitle {
+    font-size: 23px;
+  }
+
+  .rows {
+    margin-top: 8px;
+
+    > div {
+      gap: 10px;
+      padding-block: 7px;
+    }
+
+    dt,
+    dd {
+      font-size: 12.5px;
+    }
+
+    dd {
+      gap: 5px;
+      text-align: right;
+    }
+  }
+
+  .mark svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  // The ring in the card's top corner, beside the title, so each row keeps one line.
+  .face {
+    position: absolute;
+  }
+
+  .faceTitle {
+    display: flex;
+    align-items: center;
+    min-height: 70px;
+    padding-right: 76px;
+  }
+
+  .ringWrap {
+    position: absolute;
+    top: 58px;
+    right: 16px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .ringLabel {
+    font-size: 14px;
+  }
+
+  .ringSub {
+    font-size: 7.5px;
+    letter-spacing: 0.06em;
+  }
+
+  // The chip leans inward near the card's edges, so it stays on screen.
+  .chip {
+    padding: 5px 10px 5px 8px;
+    translate: calc(-50% - (var(--t) - 0.5) * 80%) -100%;
+    font-size: 10.5px;
+  }
+
+  .note {
+    gap: 4px;
+    padding: 12px 14px 14px;
+    border-radius: 14px;
+  }
+
+  .noteIdx {
+    font-size: 10.5px;
+  }
+
+  .noteTitle {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .noteText {
+    display: none;
+  }
+
+  .noteMove {
+    font-size: 11.5px;
+  }
+}
+
+@include mq(991) {
+  .difference[data-live] .pin {
+    height: 100svh;
+  }
+}
+
+// ---------- Short screens ----------
+// Pinned, the card and the notes zoom down to the height the screen leaves under the
+// title (zoom keeps them in the layout, so the scene stays centred).
+.difference[data-live] {
+  .stage,
+  .notes {
+    zoom: min(1, tan(atan2(100vh - 300px, 590px)));
+  }
+}
+
+@include mq(1199) {
+  .difference[data-live] {
+    .stage,
+    .notes {
+      zoom: min(1, tan(atan2(100vh - 290px, 760px)));
+    }
+  }
+}
+
+@include mq(767) {
+  .difference[data-live] {
+    .stage,
+    .notes {
+      zoom: min(1, tan(atan2(100svh - 236px, 590px)));
+    }
+  }
+}

@@ -1,0 +1,719 @@
+@use "breakpoints" as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+// ---------- "Built around the way business moves": six stat boxes, 01 to 06 ----------
+// Static by default (no JS, reduced motion): the grid, finished. JS (motion) sets
+// data-live (pinned; the boxes come in one by one, in number order), data-in on a box as
+// it lands (its value rises, its picture plays), data-active on the newest (it glows) and
+// data-on on the indicator numbers already in.
+
+.uses {
+  overflow-x: clip;
+}
+
+.pin {
+  position: relative;
+  isolation: isolate;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(50% 44% at 50% 62%, rgb(220 228 236 / 0.05), transparent 76%),
+    radial-gradient(30% 30% at 30% 60%, rgb(var(--rgb-rich-400) / 0.05), transparent 72%);
+  pointer-events: none;
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+.title {
+  max-width: none;
+}
+
+.aside {
+  text-align: center;
+}
+
+.lead {
+  max-width: none;
+}
+
+// 01–06, lighting as each box comes in.
+.marks {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+    color: rgb(255 255 255 / 0.3);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    transition:
+      color 0.5s $ease,
+      box-shadow 0.5s $ease,
+      background 0.5s $ease;
+  }
+
+  li[data-on],
+  .uses:not([data-live]) & li {
+    color: #ffffff;
+    background: rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  }
+}
+
+// ---------- The grid: three by two, in number order ----------
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 290px;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// ---------- A box ----------
+// Its tones are variables, so the light theme on hover is one switch.
+.box {
+  --ink: #ffffff;
+  --mute: rgb(255 255 255 / 0.5);
+  --soft: rgb(255 255 255 / 0.12);
+  --chip: rgb(255 255 255 / 0.04);
+  --core: #0e0f12;
+  --accent: var(--c-rich-400);
+  --good: #2fd27a;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  column-gap: 20px;
+  padding: 24px 26px;
+  border-radius: 26px;
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(160deg, #15161a 0%, #0c0d0f 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 30px 60px -40px rgb(0 0 0 / 0.95);
+  outline: none;
+  transition:
+    translate 0.7s $ease,
+    box-shadow 0.7s $ease;
+
+  // The newest to arrive glows until the next comes in.
+  &[data-active] {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.22),
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 30px 60px -40px rgb(0 0 0 / 0.95),
+      0 0 70px -24px rgb(255 255 255 / 0.22);
+  }
+
+  &:hover,
+  &:focus-visible {
+    --ink: #0d0f13;
+    --mute: #5a5f69;
+    --soft: rgb(13 15 19 / 0.12);
+    --chip: rgb(13 15 19 / 0.035);
+    --core: #ffffff;
+
+    translate: 0 -6px;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.9),
+      0 40px 70px -40px rgb(0 0 0 / 0.95),
+      0 0 60px -20px rgb(255 255 255 / 0.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 0.8);
+    outline-offset: 3px;
+  }
+}
+
+// The light theme floods in as a growing circle from where the pointer came in.
+.flood {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: var(--fy, 0%);
+  z-index: -1;
+  width: 360%;
+  aspect-ratio: 1;
+  margin: -180% 0 0 -180%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff 0%, #f6f7f9 40%, #eaedf2 100%);
+  transform: scale(0);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+
+  .box:hover &,
+  .box:focus-visible & {
+    transform: scale(1);
+  }
+}
+
+// A cobalt line across the top edge: on the newest box, and on hover.
+.edge {
+  position: absolute;
+  top: 0;
+  left: 26px;
+  right: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-rich-400) 30%, var(--c-rich-400) 70%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s $ease;
+
+  .box[data-active] &,
+  .box:hover &,
+  .box:focus-visible & {
+    transform: scaleX(1);
+  }
+}
+
+// Everything that recolours does it a beat after the light starts to flood.
+.idx,
+.h,
+.line,
+.unit,
+.value,
+.icon {
+  transition:
+    color 0.5s $ease,
+    background 0.5s $ease,
+    box-shadow 0.5s $ease,
+    rotate 0.6s $ease;
+
+  .box:hover & {
+    transition-delay: 0.12s;
+  }
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.idx {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+
+  .box[data-active] &,
+  .box:hover & {
+    color: var(--accent);
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--soft);
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .box:hover &,
+  .box:focus-visible & {
+    rotate: -8deg;
+    color: #ffffff;
+    background: var(--accent);
+    box-shadow: none;
+  }
+}
+
+.text {
+  display: grid;
+  gap: 6px;
+}
+
+.h {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.line {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.stat {
+  margin-top: auto;
+}
+
+// The value rises into view as its box lands.
+.value {
+  overflow: hidden;
+  padding: 0 0.1em 0.12em 0;
+  margin: 0 -0.1em -0.12em 0;
+  font-family: var(--font-display);
+  font-size: 62px;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+
+  span {
+    display: inline-block;
+    transform: translateY(0);
+    transition: transform 0.9s $ease 0.1s;
+
+    .uses[data-live] .box:not([data-in]) & {
+      transform: translateY(110%);
+    }
+  }
+}
+
+.unit {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--mute);
+}
+
+// The picture, centred in its column.
+.vis {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+// ---------- The pictures ----------
+// Data flowing from five sources into one.
+.flow {
+  position: relative;
+  width: 240px;
+  height: 190px;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+.flowLine {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.2;
+  transition: stroke 0.5s $ease;
+}
+
+.srcChip {
+  fill: var(--chip);
+  stroke: var(--soft);
+  transition:
+    fill 0.5s $ease,
+    stroke 0.5s $ease;
+}
+
+.srcDot {
+  fill: var(--mute);
+}
+
+.srcText {
+  font-size: 10.5px;
+  fill: var(--ink);
+  transition: fill 0.5s $ease;
+}
+
+.coreHalo {
+  fill: rgb(var(--rgb-rich-400) / 0.08);
+}
+
+.coreRing {
+  fill: var(--core);
+  stroke: var(--accent);
+  stroke-width: 2;
+  transition: fill 0.5s $ease;
+}
+
+.coreNum {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  fill: var(--ink);
+  transition: fill 0.5s $ease;
+}
+
+.drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 7px rgb(var(--rgb-rich-400) / 0.7);
+  offset-rotate: 0deg;
+  opacity: 0;
+  animation: drop 3s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--i) * 0.55s) infinite;
+}
+
+@keyframes drop {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  12%,
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+// Customer groups, each its share.
+.groups {
+  display: grid;
+  gap: 14px;
+  width: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) 34px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  i {
+    height: 7px;
+    border-radius: 4px;
+    background: var(--soft);
+  }
+
+  b {
+    display: block;
+    width: calc(var(--v) * 100%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ink);
+    opacity: 0.8;
+    transform-origin: 0 50%;
+    transition:
+      transform 1s $ease calc(var(--i) * 80ms),
+      background 0.5s $ease;
+
+    .uses[data-live] .box:not([data-in]) & {
+      transform: scaleX(0);
+    }
+  }
+
+  li[data-hot] b {
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  em {
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    text-align: right;
+    color: var(--ink);
+  }
+}
+
+// The small pictures, drawn larger in their column.
+.mini {
+  display: block;
+  width: 220px;
+  height: auto;
+  overflow: visible;
+
+  &[data-square] {
+    width: 120px;
+  }
+}
+
+.miniRule,
+.miniLine {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.2;
+}
+
+.miniLine {
+  stroke: var(--mute);
+  stroke-width: 1.4;
+}
+
+.miniDot {
+  fill: var(--mute);
+}
+
+.miniHot {
+  fill: var(--accent);
+}
+
+.miniPulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.4s ease-out infinite;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+.miniTrack {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 3.5;
+}
+
+.miniArc {
+  fill: none;
+  stroke: var(--good);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke-dashoffset 1.3s $ease 0.2s;
+
+  .uses[data-live] .box:not([data-in]) & {
+    stroke-dashoffset: 1;
+  }
+}
+
+.miniHand {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.miniHub {
+  fill: var(--ink);
+}
+
+.miniBar,
+.miniHotBar {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition: transform 0.9s $ease calc(var(--i) * 70ms);
+
+  .uses[data-live] .box:not([data-in]) & {
+    transform: scaleX(0);
+  }
+}
+
+.miniBar {
+  fill: var(--soft);
+}
+
+.miniHotBar {
+  fill: #ff7a66;
+}
+
+.miniGoal {
+  fill: none;
+  stroke: var(--good);
+  stroke-width: 2;
+}
+
+// ---------- Live: pinned while the boxes come in, one by one ----------
+.uses[data-pin] {
+  height: calc(100vh + 1300px);
+  padding-block: 0;
+  // Spacing: Impact's last word sits 247px above its end; pull this section up so the
+  // clear space to this title is 180px, like every other gap.
+  margin-top: -196px;
+
+  .pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: center;
+    height: 100vh;
+    padding-top: var(--header-h);
+  }
+
+  .box {
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop,
+  .miniPulse {
+    animation: none;
+  }
+}
+
+// ---------- Smaller screens ----------
+// The pictures scale down with their column (zoom keeps them in the layout); below
+// 1300px the grid is two across and the section is not pinned (each box rises in as it
+// comes into view); one across from 991px; on phones each box stacks its picture under
+// its words.
+@include mq(1599) {
+  .box {
+    grid-template-columns: minmax(0, 1fr) 190px;
+    column-gap: 14px;
+    padding: 22px;
+  }
+
+  .vis > * {
+    zoom: 0.79;
+  }
+
+  .grid {
+    grid-auto-rows: 270px;
+  }
+
+  .h {
+    font-size: 20px;
+  }
+
+  .value {
+    font-size: 54px;
+  }
+}
+
+@include mq(1439) {
+  .box {
+    grid-template-columns: minmax(0, 1fr) 168px;
+    column-gap: 12px;
+  }
+
+  .vis > * {
+    zoom: 0.7;
+  }
+}
+
+@include mq(1299) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 250px;
+    gap: 16px;
+  }
+
+  .box {
+    grid-template-columns: minmax(0, 1fr) 190px;
+    column-gap: 14px;
+  }
+
+  .vis > * {
+    zoom: 0.79;
+  }
+}
+
+@include mq(991) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .box {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    min-height: 236px;
+  }
+
+  .vis > * {
+    zoom: 0.9;
+  }
+}
+
+@include mq(575) {
+  .head {
+    margin-bottom: 28px;
+  }
+
+  .marks {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+
+    li {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+  }
+
+  .box {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+    padding: 20px 18px 22px;
+    border-radius: 22px;
+  }
+
+  .vis > * {
+    zoom: 1;
+  }
+
+  .value {
+    font-size: 46px;
+  }
+}

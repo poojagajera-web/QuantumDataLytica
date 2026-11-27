@@ -1,0 +1,786 @@
+@use "glass" as *;
+
+// "One view". Two product screens stand apart like two photographs, then slide together
+// into one picture, which opens out to fill the stage (see OneView.tsx).
+//
+// Layout: the stage is a size container. Everything is placed on a 1920 × 945 design
+// frame (.board) centred in it and scaled to fit by --px, so the composition keeps its
+// proportions on any desktop screen without scaling anything with transforms. u(n) is
+// n design px.
+//
+// Without JS (or with reduced motion) the opened view shows as a still: the scene fills
+// the stage, the halves and the foreground chips stay hidden. JS sets data-live on
+// desktop: the section grows to 260vh, the stage sticks, and the start states below hide
+// what the timeline brings in. GSAP owns the transforms of .half, .chip, .card, .port,
+// .outcome and .checkLit, and the scene's clip-path.
+
+@function u($n) {
+  @return calc(#{$n} * var(--px));
+}
+
+.oneView {
+  position: relative;
+  padding: 0;
+  overflow-x: clip;
+}
+
+.stage {
+  --px: min(calc(100cqw / 1920), calc(100cqh / 945));
+
+  position: relative;
+  height: 100vh;
+  min-height: 600px;
+  overflow: hidden;
+  container-type: size;
+  background: #000;
+}
+
+// The design frame, centred in the stage (or in a half's copy of it).
+.board {
+  position: absolute;
+  left: calc(50cqw - #{u(960)});
+  top: calc(50cqh - #{u(472.5)});
+  width: u(1920);
+  height: u(945);
+}
+
+// ---------- The picture: a graphite night ----------
+// Deep and quiet: black at the top (under the header) and the bottom (into the next
+// section), a soft neutral light pooled behind the screen.
+.sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(30% 30% at 50% 50%, rgb(255 255 255 / 0.045), transparent 72%),
+    radial-gradient(66% 58% at 50% 56%, rgb(150 158 174 / 0.07), rgb(150 158 174 / 0.02) 55%, transparent 80%),
+    linear-gradient(180deg, #000 0%, #050506 20%, #0c0d10 52%, #060607 84%, #000 100%);
+
+  // A faint drafting grid, squared to the design frame (a line runs down the seam), that
+  // fades out toward the edges. In the halves it starts out of register and lines up as
+  // they meet.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: u(64) u(64);
+    background-position: calc(50cqw - #{u(960)}) calc(50cqh - #{u(472.5)});
+    -webkit-mask-image: radial-gradient(58% 62% at 50% 50%, #000 35%, transparent 88%);
+    mask-image: radial-gradient(58% 62% at 50% 50%, #000 35%, transparent 88%);
+  }
+}
+
+.scene,
+.sceneIn {
+  position: absolute;
+  inset: 0;
+}
+
+.scene {
+  z-index: 0;
+}
+
+// ---------- The two halves ----------
+// Windows onto copies of the picture: .halfIn is the stage again, shifted so that the
+// copy lines up with the scene exactly.
+.half {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  top: calc(50cqh + (var(--win-y) - 472.5) * var(--px));
+  width: calc(var(--win-w) / 2 * var(--px));
+  height: calc(var(--win-h) * var(--px));
+  border-radius: calc(var(--radius) * var(--px));
+  overflow: hidden;
+
+  &[data-half="left"] {
+    left: calc(50cqw + (var(--win-x) - 960) * var(--px));
+  }
+
+  &[data-half="right"] {
+    left: calc(50cqw + (var(--win-x) + var(--win-w) / 2 - 960) * var(--px));
+  }
+}
+
+// A hairline frame while the halves stand apart, like two prints on black. It fades as
+// they meet (the scene that takes over has none).
+.edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  pointer-events: none;
+}
+
+.halfIn {
+  position: absolute;
+  top: calc((472.5 - var(--win-y)) * var(--px) - 50cqh);
+  width: 100cqw;
+  height: 100cqh;
+
+  [data-half="left"] > & {
+    left: calc((960 - var(--win-x)) * var(--px) - 50cqw);
+  }
+
+  [data-half="right"] > & {
+    left: calc((960 - var(--win-x) - var(--win-w) / 2) * var(--px) - 50cqw);
+  }
+}
+
+// ---------- The screen ----------
+// Dense glass (it is part of the moving picture, so no backdrop blur).
+.panel {
+  position: absolute;
+  left: u(480);
+  top: u(412);
+  width: u(960);
+  height: u(490);
+  border-radius: u(22);
+  background:
+    linear-gradient(164deg, rgb(255 255 255 / 0.075) 0%, rgb(255 255 255 / 0.02) 34%, rgb(255 255 255 / 0.03) 100%),
+    rgb(var(--rgb-glass) / 0.9);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 u(40) u(90) u(-30) rgb(0 0 0 / 0.85);
+  font-size: u(14);
+
+  &::after {
+    @include glass-edge;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: u(54);
+  padding: 0 u(22);
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.barSide {
+  display: flex;
+  align-items: center;
+  gap: u(10);
+}
+
+.appIcon {
+  display: grid;
+  place-items: center;
+  width: u(26);
+  height: u(26);
+  border-radius: u(8);
+  background: linear-gradient(160deg, #eef0f4, #9ea6b3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  color: #0c0d10;
+
+  svg {
+    width: u(14);
+    height: u(14);
+  }
+}
+
+.appName {
+  font-family: var(--font-display);
+  font-size: u(15);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.slash {
+  color: rgb(255 255 255 / 0.22);
+}
+
+.scope {
+  display: inline-flex;
+  align-items: center;
+  gap: u(7);
+  font-size: u(13.5);
+  color: var(--c-text-2);
+
+  svg {
+    width: u(9);
+    height: u(6);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.tag {
+  padding: u(5) u(12);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  font-size: u(12.5);
+  color: var(--c-text-2);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: u(7);
+  font-size: u(12.5);
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.78);
+
+  i {
+    width: u(6);
+    height: u(6);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    box-shadow: 0 0 0 u(3) rgb(255 255 255 / 0.08);
+  }
+}
+
+// Four figures; the seam falls between the second and the third.
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: u(16);
+  padding: u(16) u(22) 0;
+}
+
+.kpi {
+  display: grid;
+  gap: u(5);
+  padding: u(13) u(16) u(12);
+
+  @include glass-inset(u(14));
+}
+
+.kpiLabel,
+.lowerTitle {
+  font-size: u(10.5);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+}
+
+.kpiValue {
+  font-family: var(--font-display);
+  font-size: u(25);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiNote {
+  font-size: u(12);
+  line-height: 1;
+  color: rgb(255 255 255 / 0.55);
+}
+
+// The line through the whole business: it crosses the seam mid-climb.
+.chartBox {
+  padding: u(16) u(24) 0;
+}
+
+.chartTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: u(10);
+  font-size: u(13.5);
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.88);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: u(7);
+    font-size: u(12);
+    font-weight: 400;
+    color: var(--c-text-2);
+  }
+
+  i {
+    display: inline-block;
+    width: u(14);
+    height: 0;
+    margin-left: u(8);
+    border-top: 2px solid rgb(255 255 255 / 0.85);
+  }
+
+  .keyPrev {
+    border-top: 1.5px dashed rgb(255 255 255 / 0.32);
+  }
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: u(120);
+  overflow: visible;
+  fill: none;
+}
+
+.grid {
+  stroke: rgb(255 255 255 / 0.06);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  vector-effect: non-scaling-stroke;
+}
+
+.base {
+  stroke: rgb(255 255 255 / 0.12);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.prev {
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.area {
+  fill: url(#ov-area);
+}
+
+.line {
+  stroke: url(#ov-line);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+// A short light that runs along the line once the halves have joined (live only).
+.glint {
+  stroke: rgb(255 255 255 / 0.9);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.07 1.2;
+  stroke-dashoffset: 0.07;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+// Now: the one cobalt point on the screen.
+.nowHalo {
+  fill: rgb(var(--rgb-rich-400) / 0.2);
+}
+
+.nowDot {
+  fill: var(--c-rich-300);
+}
+
+.weeks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: u(8);
+  font-size: u(11);
+  color: rgb(255 255 255 / 0.36);
+}
+
+// Two columns either side of the seam.
+.lower {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: u(48);
+  padding: u(20) u(24) 0;
+
+  > div {
+    display: grid;
+    gap: u(12);
+    align-content: start;
+  }
+}
+
+.branches,
+.next {
+  display: grid;
+  gap: u(8);
+}
+
+.branches li {
+  display: grid;
+  grid-template-columns: u(72) 1fr;
+  align-items: center;
+  height: u(20);
+  font-size: u(13);
+  color: rgb(255 255 255 / 0.8);
+}
+
+.track {
+  height: u(4);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.06);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.72));
+  }
+}
+
+.next li {
+  display: grid;
+  grid-template-columns: u(30) 1fr u(16);
+  align-items: center;
+  height: u(34);
+  padding: 0 u(12);
+  font-size: u(13);
+  color: rgb(255 255 255 / 0.86);
+
+  @include glass-inset(u(10));
+
+  svg {
+    width: u(14);
+    height: u(14);
+    rotate: -90deg;
+    color: rgb(255 255 255 / 0.6);
+  }
+}
+
+.nextNum {
+  font-size: u(11);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 0.45);
+}
+
+// ---------- The areas of the business, wired to the screen ----------
+.links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.22);
+    stroke-width: 1;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.port {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  width: u(9);
+  height: u(9);
+  margin: u(-4.5) 0 0 u(-4.5);
+  border-radius: 50%;
+  background: #e6e9ee;
+  box-shadow: 0 0 0 u(3) rgb(255 255 255 / 0.07);
+}
+
+.rail {
+  position: absolute;
+  top: u(462);
+  display: grid;
+  gap: u(18);
+  width: u(288);
+
+  &[data-side="left"] {
+    left: u(96);
+  }
+
+  &[data-side="right"] {
+    left: u(1536);
+  }
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: u(40) 1fr u(64);
+  align-items: center;
+  gap: u(14);
+  height: u(84);
+  padding: 0 u(18) 0 u(16);
+  border-radius: u(18);
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.02) 42%, rgb(255 255 255 / 0.035) 100%),
+    rgb(var(--rgb-glass) / 0.86);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11);
+
+  &::after {
+    @include glass-edge(0.8);
+  }
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: u(40);
+  height: u(40);
+  border-radius: u(12);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+  color: #e6e9ee;
+
+  svg {
+    width: u(19);
+    height: u(19);
+  }
+}
+
+.cardText {
+  display: grid;
+  gap: u(6);
+  min-width: 0;
+
+  b {
+    font-family: var(--font-display);
+    font-size: u(17.5);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+}
+
+.cardSub {
+  display: inline-flex;
+  align-items: center;
+  gap: u(6);
+  font-size: u(10);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+
+  svg {
+    width: u(11);
+    height: u(11);
+    color: rgb(255 255 255 / 0.6);
+  }
+}
+
+.spark {
+  width: u(64);
+  height: u(24);
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.75);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+// ---------- Copy, outcomes and chips (above the picture) ----------
+// A zero-size origin at the frame's top-left corner. A full-frame box here would overlap
+// the halves' GPU layers and be promoted to a 1920 × 945 layer of its own.
+.over {
+  z-index: 2;
+  width: 0;
+  height: 0;
+}
+
+.copy {
+  position: absolute;
+  left: u(96);
+  top: u(104);
+  width: u(820);
+  display: grid;
+  justify-items: start;
+  gap: u(18);
+}
+
+.title {
+  font-size: var(--fs-title);
+
+  em {
+    display: block;
+  }
+}
+
+.body {
+  max-width: u(300);
+  font-size: u(21);
+  line-height: 1.45;
+  color: var(--c-text-2);
+  text-wrap: balance;
+}
+
+.outcomes {
+  position: absolute;
+  left: u(1536);
+  top: u(154);
+  display: grid;
+  gap: u(12);
+  width: u(288);
+}
+
+// Glass pills (dense: they move).
+.outcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: u(12);
+  height: u(48);
+  padding: 0 u(18) 0 u(9);
+  border-radius: 999px;
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.025) 40%, rgb(255 255 255 / 0.04) 100%),
+    rgb(var(--rgb-glass) / 0.88);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  font-size: u(16.5);
+  font-weight: 500;
+  white-space: nowrap;
+
+  &::after {
+    @include glass-edge;
+  }
+}
+
+.outcomeNum {
+  margin-left: auto;
+  font-size: u(11);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 0.42);
+}
+
+// Unlit, a faint ring; lit, a polished silver badge laid over it.
+.check,
+.checkLit {
+  display: grid;
+  place-items: center;
+  width: u(30);
+  height: u(30);
+  border-radius: 50%;
+
+  svg {
+    width: u(14);
+    height: u(14);
+  }
+}
+
+.check {
+  position: relative;
+  flex: none;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  color: rgb(255 255 255 / 0.3);
+}
+
+.checkLit {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #f4f5f8, #b4bbc6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8);
+  color: #0c0d10;
+}
+
+// The foreground chips frame the two screens at the start, then drift away.
+.chips {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.chip {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  display: none;
+  width: max-content;
+
+  span {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: u(8);
+    padding: u(8) u(15) u(8) u(11);
+    border-radius: 999px;
+    background:
+      linear-gradient(155deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 45%, rgb(255 255 255 / 0.05) 100%),
+      rgb(var(--rgb-glass) / 0.92);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 u(14) u(28) u(-12) rgb(0 0 0 / 0.8);
+    font-size: u(13.5);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  span::after {
+    @include glass-edge;
+  }
+
+  i {
+    width: u(6);
+    height: u(6);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.7);
+  }
+}
+
+// ---------- Live: the sticky stage and the scroll story ----------
+.oneView[data-live] {
+  height: 260vh;
+
+  .stage {
+    position: sticky;
+    top: 0;
+  }
+
+  // The scene waits behind the halves until they meet. Its content keeps a layer of its
+  // own, so opening the clip-path (on .scene) is done by the compositor instead of
+  // repainting the whole view every frame.
+  .scene {
+    visibility: hidden;
+  }
+
+  .sceneIn {
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .half {
+    display: block;
+    will-change: transform;
+
+    &[data-half="left"] {
+      transform: translate(u(-32), u(152));
+    }
+
+    &[data-half="right"] {
+      transform: translate(u(32), u(-20));
+    }
+  }
+
+  .chip {
+    display: block;
+  }
+
+  // Starting states, kept in CSS too, so a refresh that reverts the timeline never
+  // flashes them.
+  .card,
+  .port,
+  .outcome,
+  .checkLit {
+    opacity: 0;
+  }
+
+  .links path {
+    stroke-dashoffset: 1;
+  }
+}

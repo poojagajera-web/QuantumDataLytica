@@ -1,0 +1,37 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.quantumdatalytica.com/developer/getting-started/#webpage",
+      "url": "https://www.quantumdatalytica.com/developer/getting-started/",
+      "name": "Build a No-Code Data Pipeline | QDL Getting Started",
+      "description": "Plan a first QDL workflow, choose ready-made Quantum Machines and check the output. Learn the visual path from data source to a repeatable scheduled.",
+      "inLanguage": "en-US",
+      "about": {
+        "@id": "https://www.quantumdatalytica.com/#organization"
+      },
+      "breadcrumb": {
+        "@id": "https://www.quantumdatalytica.com/developer/getting-started/#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.quantumdatalytica.com/developer/getting-started/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.quantumdatalytica.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Getting Started Guide",
+          "item": "https://www.quantumdatalytica.com/developer/getting-started/"
+        }
+      ]
+    }
+  ]
+}

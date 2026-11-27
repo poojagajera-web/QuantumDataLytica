@@ -1,0 +1,909 @@
+@use "breakpoints" as *;
+@use "glass" as *;
+
+// 02 / Bring it together: every piece, solved, in one QuantumDataLytica dashboard.
+//
+// Static (no JS, reduced motion): a section with the copy above one app window, the
+// "Your business" panel in its centre and the eight solved cards round it. Live
+// (`data-live`, set by Hero.tsx) it is a layer of the hero's sticky stage: the core and
+// its connectors come in over the ring of cards, then the hero's own cards fly into the
+// empty cells (the static ones are hidden) and the window forms round them.
+//
+// The bento is five columns by two rows: two cards a side, a taller panel in the middle.
+// It mirrors the ring of cards (left-hand cards land on the left, right-hand on the
+// right) and lets each card stand large, about three quarters of its full-screen size.
+
+.solution {
+  position: relative;
+  padding-block: var(--space-section);
+}
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+// ---------- Copy: a band above the window ----------
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 48px;
+}
+
+.copyHead {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.title {
+  font-size: var(--fs-title);
+  line-height: 1.02;
+  white-space: nowrap;
+
+  em {
+    display: inline-block;
+  }
+}
+
+.copySide {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  padding-bottom: 4px;
+  text-align: right;
+}
+
+.body {
+  max-width: 44ch;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--c-text-2);
+}
+
+// The answer: a green check (solved) and the line itself.
+.closing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.closingMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #3dd68c, #30a46c);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  color: var(--c-white);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// ---------- The window ----------
+.window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 760px;
+  padding: 14px 16px 16px;
+}
+
+// The same drawn glass as the cards: deep charcoal, a faint light from the top left, a
+// fine rim, and a hairline bezel just outside.
+.frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgb(255 255 255 / 0.05), transparent 60%),
+    radial-gradient(60% 50% at 50% 100%, rgb(61 214 140 / 0.035), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.02), rgb(255 255 255 / 0.005)),
+    #0c0d11;
+  // (No drop shadow: on black it shows nothing, and its blur made the window's first
+  // paint, as it forms, the slowest frame of the story.)
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.09);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 36px;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    pointer-events: none;
+  }
+}
+
+// Its top bar: the logo, a few views, and "Live".
+.bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 28px;
+  height: 40px;
+  padding: 0 10px 0 8px;
+}
+
+.barLogo {
+  width: auto;
+  height: 19px;
+  max-width: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+
+  i {
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1;
+    color: rgb(255 255 255 / 0.48);
+  }
+
+  i[data-on] {
+    background: rgb(255 255 255 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+}
+
+.liveTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgb(61 214 140 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(61 214 140 / 0.3);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #72e8b0;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3dd68c;
+  box-shadow: 0 0 8px rgb(61 214 140 / 0.8);
+}
+
+@keyframes sol-live {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+// ---------- The bento ----------
+.bento {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr 1.36fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+  min-height: 0;
+}
+
+// A cell holds one solved card, scaled to fit (live, the card flies in instead).
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bento .cell > * {
+  left: 50%;
+  top: 50%;
+  scale: var(--fit, 0.72);
+}
+
+// ---------- The central panel: the whole business at a glance ----------
+// The result of the whole story, so it stands apart from everything round it: a light
+// panel in the dark dashboard. Pearl, with a faint cobalt light from the top left and a
+// faint green from the bottom right, deep navy type in a calm editorial order, a fine
+// silver hairline, cobalt and green used sparingly. It tells the story in one look: every
+// piece (a thread from each source) braids into one line, and it ends on a clear
+// decision. Its emblem is the mark (live, the core's own mark flies in and lands there).
+// Its light is drawn once (gradients), never big shadows.
+.panel {
+  --in: 1;
+  --ink: #121418;
+  --ink-2: #5e636d;
+  --ink-3: rgb(18 20 24 / 0.44);
+  --rule: rgb(18 20 24 / 0.08);
+  --green: #17a865;
+  --cobalt: #2f6bff;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 16px;
+  padding: 22px 24px 18px;
+  border-radius: 26px;
+  color: var(--ink);
+
+  [style*="--k"] {
+    --p: clamp(0, calc(var(--in) * 1.6 - var(--k) * 0.08), 1);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      radial-gradient(80% 42% at 0% 0%, rgb(255 255 255 / 0.9), transparent 65%),
+      radial-gradient(75% 38% at 100% 100%, rgb(23 168 101 / 0.06), transparent 66%),
+      linear-gradient(172deg, #fcfcfc 0%, #f5f5f6 50%, #eff1f0 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(18 20 24 / 0.07),
+      inset 0 1px 0 #fff;
+  }
+
+  // The hairline: silver, a touch brighter at the top.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(170deg, rgb(255 255 255 / 0.95), rgb(200 203 210 / 0.6) 45%, rgb(160 164 172 / 0.55));
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+}
+
+// A soft pale light round the panel on the dark window (drawn once).
+.pHalo {
+  position: absolute;
+  inset: -34px -30px;
+  z-index: -2;
+  border-radius: 60px;
+  background: radial-gradient(closest-side, rgb(220 222 228 / 0.1), rgb(220 222 228 / 0.03) 70%, transparent);
+  pointer-events: none;
+}
+
+.pHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.pTitle {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.pSub {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.pPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgb(23 168 101 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(23 168 101 / 0.2);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #0f7a4a;
+  white-space: nowrap;
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgb(23 168 101 / 0.15);
+  }
+}
+
+// The dial: as large as the space between the header and the decision allows (its box
+// is a size container; the dial is sized by it).
+.pDialBox {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+
+  > div {
+    --d: min(100cqw, 100cqh);
+  }
+}
+
+// One clear decision, in a refined inset.
+.pInsight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, rgb(18 20 24 / 0.035), rgb(23 168 101 / 0.05));
+  box-shadow: inset 0 0 0 1px rgb(18 20 24 / 0.08);
+  opacity: clamp(0, calc(var(--in) * 2 - 1), 1);
+
+  > span {
+    display: grid;
+    gap: 3px;
+  }
+
+  em {
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cobalt);
+  }
+
+  b {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      rotate: -90deg;
+    }
+  }
+}
+
+// The business in three numbers, a strip with hairline dividers.
+.pStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+
+  span {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 7px;
+    opacity: clamp(0, calc(var(--in) * 2 - 1), 1);
+
+    & + span {
+      border-left: 1px solid var(--rule);
+    }
+  }
+
+  b {
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  em {
+    font-size: 11.5px;
+    font-style: normal;
+    color: var(--ink-2);
+  }
+}
+
+// ---------- The core (live only) ----------
+// Zero-size, at the stage's top left: JS places it (centre) with transforms. The
+// QuantumDataLytica cloud, large, the focal point of the stage: a calm glow behind it
+// (pre-drawn, only faded), a soft light round its own lines, and now and then a fine sheen
+// across it. When the last piece is solved, one sweep of light crosses the cloud (masked
+// to it), the green halo behind it blooms and settles (.lit), and one wave goes out
+// (.wave): all set by the scroll, by transform and opacity.
+.core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.glow,
+.lit,
+.wave,
+.mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+}
+
+.glow,
+.lit,
+.wave {
+  border-radius: 50%;
+}
+
+.glow {
+  width: 440px;
+  height: 440px;
+  // (A faint neutral pool, well behind the mark.)
+  background: radial-gradient(
+    closest-side,
+    rgb(220 224 232 / 0.06),
+    rgb(180 186 198 / 0.025) 52%,
+    transparent
+  );
+}
+
+.lit {
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(closest-side, rgb(61 214 140 / 0.2), rgb(61 214 140 / 0.07) 50%, transparent);
+  opacity: 0;
+}
+
+.wave {
+  width: 250px;
+  height: 250px;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(61 214 140 / 0.7),
+    0 0 24px rgb(61 214 140 / 0.25);
+  opacity: 0;
+}
+
+// The mark, exactly as the logo: 320px wide (it is 127.8 × 76.7). On a layer of its own,
+// so its build-in redraws it alone, not the light behind it. Nothing glows on it.
+.mark {
+  width: 320px;
+  height: 192px;
+  will-change: transform;
+
+  > svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// Both lights are masked to the mark's own shape (its cloud, bars, line and dots).
+.sheen,
+.shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: url("/brand/chart-mark.svg") center / 100% 100% no-repeat;
+
+  i {
+    position: absolute;
+    left: 0;
+    top: -10%;
+    height: 120%;
+  }
+}
+
+// A fine sheen that crosses the cloud now and then while the core is on the stage.
+.sheen i {
+  width: 36%;
+  translate: -120% 0;
+  background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.4) 50%, transparent 85%);
+
+  .core[data-run] & {
+    animation: core-sheen 7s var(--ease-in-out) 1.2s infinite;
+  }
+}
+
+@keyframes core-sheen {
+  0% {
+    translate: -120% 0;
+  }
+
+  38%,
+  100% {
+    translate: 300% 0;
+  }
+}
+
+// The sweep at 8 of 8: a broad band of mint-white light (white alone would not show on
+// the white outline). Shown only while it runs (data-shine); moved by the scroll.
+.shine {
+  display: none;
+
+  .core[data-shine] & {
+    display: block;
+  }
+
+  i {
+    width: 62%;
+    background: linear-gradient(
+      100deg,
+      transparent 8%,
+      rgb(120 240 180 / 0.55) 32%,
+      rgb(228 255 240 / 1) 50%,
+      rgb(120 240 180 / 0.55) 68%,
+      transparent 92%
+    );
+  }
+}
+
+.count {
+  position: absolute;
+  left: 0;
+  top: 112px;
+  translate: -50% 0;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.55);
+
+  b {
+    font-weight: 600;
+    color: #72e8b0;
+  }
+}
+
+// ---------- The connectors (live only) ----------
+.links {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+// Each connector: zero-size at the card end, turned toward the core (JS). The line is
+// 1000px long and scaled to the gap; the pulses run along it. All transforms.
+// Each line takes its card's state colour (--hero-st, registered in Hero.module.scss):
+// red while the problem stands, green once the piece is connected, with a soft glow and a
+// node at each end.
+.link {
+  --hero-st: #f2555a;
+
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+
+  // (Switched, not transitioned: easing the colour would repaint every long line. The
+  // stage sets every connector "ok": each is the solution reaching out, green.)
+  &[data-state="ok"] {
+    --hero-st: #3dd68c;
+  }
+}
+
+.linkLine {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  width: 1000px;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hero-st) 85%, transparent), color-mix(in srgb, var(--hero-st) 35%, transparent));
+  box-shadow: 0 0 5px color-mix(in srgb, var(--hero-st) 55%, transparent);
+  transform-origin: 0 50%;
+}
+
+// The node at the line's tip: it runs out from the core as the line draws, and rests
+// where the line meets the card.
+.node {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hero-st);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--hero-st) 70%, transparent);
+}
+
+// The node where the connector meets the cloud.
+.end {
+  position: absolute;
+  top: -3.5px;
+  left: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0b0c10;
+  box-shadow:
+    inset 0 0 0 1.5px var(--hero-st),
+    0 0 8px color-mix(in srgb, var(--hero-st) 70%, transparent);
+}
+
+.pulse {
+  position: absolute;
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hero-st) 40%, white);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--hero-st) 60%, transparent);
+  opacity: 0;
+}
+
+
+// ---------- Live: a layer of the hero's sticky stage ----------
+.solution[data-live] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  pointer-events: none;
+
+  // Out of the way (not painted or composited) until the story reaches it; the
+  // timeline shows it as the core appears.
+  visibility: hidden;
+
+  // The core and its connectors are there only from the moment the core appears until
+  // the dashboard has formed (the stage sets data-core): no layers before or after.
+  &[data-core] .links,
+  &[data-core] .core {
+    display: block;
+  }
+
+  // Above the dashboard's window, so its mark can be seen landing in the central panel.
+  .core {
+    z-index: 2;
+  }
+
+  // The central panel on a layer of its own: it fades and rises in (compositor), and
+  // its draw-in redraws it alone. (The mark on its dial too: the core's mark lands there
+  // and replays its build, and only it redraws.)
+  .panel,
+  .panel [data-pmark] {
+    will-change: opacity, transform;
+  }
+
+  // The band of copy below the header, the window filling the rest of the screen.
+  .wrap {
+    position: absolute;
+    inset: 0;
+    gap: 22px;
+    margin-inline: auto;
+    padding: 104px 0 24px;
+  }
+
+  .window {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  // The hero's own cards fly into the cells.
+  .bento .cell > * {
+    display: none;
+  }
+
+  // Hidden starting states live in CSS too, so a refresh that reverts the scroll
+  // timeline can never flash them.
+  .core,
+  .frame,
+  .bar,
+  .panel,
+  [data-skicker],
+  [data-stitle],
+  [data-sbody],
+  [data-sclosing] {
+    opacity: 0;
+  }
+
+  .liveDot {
+    animation: none;
+  }
+}
+
+// Once complete, the live dot breathes (the stage sets data-done).
+.solution[data-live][data-done] .liveDot {
+  animation: sol-live 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .sheen i,
+  .liveDot {
+    animation: none !important;
+  }
+}
+
+// ---------- Smaller screens (static only: the story runs from 992px up) ----------
+// The copy stacks, the window grows to its content, the panel leads and the eight
+// solved cards follow: two to a row on tablets, a row to swipe through on phones.
+@include mq(1199) {
+  .copy {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .title {
+    white-space: normal;
+  }
+
+  .copySide {
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+@include mq(991) {
+  .window {
+    height: auto;
+  }
+
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .panel {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    height: 600px;
+  }
+
+  // Each card at its own size in its cell (zoom keeps it in the layout).
+  .cell {
+    display: grid;
+    place-items: center;
+  }
+
+  .bento .cell > * {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    scale: none;
+    zoom: 1.9;
+  }
+}
+
+@include mq(800) {
+  .bento .cell > * {
+    zoom: 1.82;
+  }
+}
+
+@include mq(767) {
+  .wrap {
+    gap: 28px;
+  }
+
+  .body {
+    font-size: 16px;
+  }
+
+  .closing {
+    font-size: 17px;
+  }
+
+  .window {
+    padding: 12px 10px 14px;
+  }
+
+  .frame {
+    border-radius: 22px;
+
+    &::before {
+      inset: -6px;
+      border-radius: 28px;
+    }
+  }
+
+  .bar {
+    gap: 12px;
+    height: 34px;
+  }
+
+  .barLogo {
+    height: 16px;
+  }
+
+  .tabs {
+    display: none;
+  }
+
+  // The panel first, then the cards in one row to swipe through.
+  .bento {
+    display: flex;
+    gap: 12px;
+    margin-inline: -10px;
+    padding: 4px 10px 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 10px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .panel {
+    flex: 0 0 min(340px, 86%);
+    height: 560px;
+    padding: 18px 18px 16px;
+    scroll-snap-align: start;
+  }
+
+  .pHalo {
+    display: none;
+  }
+
+  .pTitle {
+    font-size: 20px;
+  }
+
+  .cell {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .bento .cell > * {
+    zoom: 1.72;
+  }
+}
+
+@include mq(389) {
+  .bento .cell > * {
+    zoom: 1.6;
+  }
+
+  .panel {
+    height: 520px;
+  }
+}

@@ -1,0 +1,136 @@
+@use "sass:map";
+@use "breakpoints" as *;
+
+:root {
+  // Logo colours: blue #2B8DC8, black #111111, white.
+  --c-blue: #2b8dc8; // logo blue: large text, icons, accents, anything on black
+  --c-blue-50: #eef8ff;
+  --c-blue-100: #d9f1ff;
+  --c-blue-200: #b8e1ff;
+  --c-blue-300: #87c6f2;
+  --c-blue-400: #57abe2;
+  --c-blue-600: #1479b0; // small text, links, buttons on white (4.78:1)
+  --c-blue-700: #0e6492; // hover
+  --c-blue-800: #0d4d71;
+  --c-blue-900: #0a3149;
+  --c-blue-950: #031d2d;
+
+  // Rich blue: a deep cobalt in the logo's blue family, taken from the user's "Aura"
+  // reference (2026-10-27) for glows, gradients and accents. Kept as RGB channels so
+  // any alpha can be drawn from one source: rgb(var(--rgb-rich) / 0.4).
+  --rgb-rich-100: 214 228 255; // white-hot tint at the heart of a glow
+  --rgb-rich-300: 150 186 255; // light accent text, highlights
+  --rgb-rich-400: 92 146 255; // bright accent, lines, dots
+  --rgb-rich: 61 126 255; // #3D7EFF, the reference accent
+  --rgb-rich-600: 37 99 235; // button fill with white text (5.17:1)
+  --rgb-rich-700: 26 69 196;
+  --rgb-rich-900: 6 31 150; // deep ultramarine at the edge of a glow
+  --c-rich-300: rgb(var(--rgb-rich-300));
+  --c-rich-400: rgb(var(--rgb-rich-400));
+  --c-rich: rgb(var(--rgb-rich));
+  --c-rich-600: rgb(var(--rgb-rich-600));
+  --c-rich-700: rgb(var(--rgb-rich-700));
+
+  // Dark theme: black page, neutral graphite surfaces (minimal blue, user 2026-11-25).
+  --c-night: #000000;
+  --c-night-2: #0a0a0c;
+  --c-night-3: #111214;
+  --c-night-4: #17181b;
+
+  --surface: #0f1012;
+  --surface-strong: #141518; // reference "dark accent" for cards and panels
+  --surface-hover: #1c1d21;
+  --line-night: rgb(255 255 255 / 0.07);
+  --line-night-strong: rgb(255 255 255 / 0.13);
+
+  // Glass (frosted panels): fill colour, hairline and blur. Neutral graphite; the blur no
+  // longer saturates, so light behind glass doesn't turn blue.
+  --rgb-glass: 22 23 27;
+  --glass-line: rgb(255 255 255 / 0.1);
+  --glass-blur: blur(22px) saturate(1.1);
+
+  --c-text-2: #a4a7ae; // secondary text on black, neutral silver (about 8.6:1)
+  --c-text-dim: #37393f; // unrevealed words in scroll-reveal text
+
+  --c-black: #111111; // logo black
+  --c-black-2: #191919;
+  --c-black-3: #232323;
+  --c-line-dark: #2e2e2e;
+  --c-gray-700: #4d4d4d;
+  --c-gray-600: #666666; // body text on white (5.74:1)
+  --c-gray-400: #aeaeae; // body text on black (8.51:1)
+  --c-gray-300: #d4d4d4;
+  --c-line: #e6e6e6;
+  --c-gray-100: #f3f3f3;
+  --c-white: #ffffff;
+
+  --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+}
+
+// Type and spacing per breakpoint (px). "u" scales the 3D scenes.
+$scale: (
+  base: (hero: 88, h1: 104, h2: 84, h3: 30, xl: 56, mega: 176, drum: 150, lead: 24, body: 18, sm: 15, xs: 13, section: 180, head: 96, header: 92, gap: 32, u: 1),
+  1699: (hero: 80, h1: 94, h2: 76, h3: 29, xl: 52, mega: 158, drum: 136, lead: 23, body: 18, sm: 15, xs: 13, section: 168, head: 88, header: 88, gap: 30, u: 0.92),
+  1679: (hero: 76, h1: 90, h2: 72, h3: 28, xl: 50, mega: 150, drum: 130, lead: 23, body: 18, sm: 15, xs: 13, section: 160, head: 84, header: 88, gap: 30, u: 0.88),
+  1599: (hero: 72, h1: 86, h2: 70, h3: 28, xl: 48, mega: 144, drum: 124, lead: 22, body: 17, sm: 15, xs: 12, section: 152, head: 80, header: 84, gap: 28, u: 0.85),
+  1499: (hero: 68, h1: 80, h2: 66, h3: 27, xl: 46, mega: 136, drum: 116, lead: 22, body: 17, sm: 15, xs: 12, section: 144, head: 76, header: 84, gap: 28, u: 0.8),
+  1439: (hero: 66, h1: 78, h2: 64, h3: 26, xl: 44, mega: 130, drum: 110, lead: 21, body: 17, sm: 14, xs: 12, section: 136, head: 72, header: 80, gap: 26, u: 0.78),
+  1399: (hero: 64, h1: 76, h2: 62, h3: 26, xl: 42, mega: 126, drum: 106, lead: 21, body: 17, sm: 14, xs: 12, section: 128, head: 70, header: 80, gap: 26, u: 0.76),
+  1299: (hero: 60, h1: 70, h2: 58, h3: 25, xl: 40, mega: 118, drum: 98, lead: 20, body: 17, sm: 14, xs: 12, section: 120, head: 66, header: 76, gap: 24, u: 0.72),
+  1199: (hero: 56, h1: 64, h2: 54, h3: 24, xl: 38, mega: 108, drum: 90, lead: 20, body: 16, sm: 14, xs: 12, section: 112, head: 60, header: 72, gap: 24, u: 0.68),
+  1023: (hero: 52, h1: 60, h2: 50, h3: 23, xl: 36, mega: 100, drum: 80, lead: 19, body: 16, sm: 14, xs: 12, section: 104, head: 56, header: 72, gap: 22, u: 0.64),
+  991: (hero: 50, h1: 56, h2: 48, h3: 22, xl: 34, mega: 92, drum: 72, lead: 19, body: 16, sm: 14, xs: 12, section: 96, head: 52, header: 68, gap: 22, u: 0.62),
+  800: (hero: 46, h1: 52, h2: 44, h3: 22, xl: 32, mega: 84, drum: 64, lead: 18, body: 16, sm: 14, xs: 12, section: 92, head: 48, header: 68, gap: 20, u: 0.58),
+  767: (hero: 44, h1: 48, h2: 42, h3: 21, xl: 30, mega: 78, drum: 56, lead: 18, body: 16, sm: 14, xs: 11, section: 88, head: 44, header: 64, gap: 20, u: 0.56),
+  575: (hero: 40, h1: 44, h2: 38, h3: 20, xl: 28, mega: 68, drum: 46, lead: 17, body: 16, sm: 14, xs: 11, section: 80, head: 40, header: 64, gap: 18, u: 0.5),
+  480: (hero: 38, h1: 40, h2: 35, h3: 20, xl: 26, mega: 60, drum: 40, lead: 17, body: 16, sm: 14, xs: 11, section: 72, head: 36, header: 60, gap: 16, u: 0.46),
+  389: (hero: 36, h1: 38, h2: 33, h3: 19, xl: 25, mega: 56, drum: 37, lead: 17, body: 15, sm: 13, xs: 11, section: 68, head: 34, header: 60, gap: 16, u: 0.44),
+  374: (hero: 32, h1: 34, h2: 30, h3: 18, xl: 23, mega: 50, drum: 33, lead: 16, body: 15, sm: 13, xs: 11, section: 64, head: 32, header: 56, gap: 14, u: 0.4),
+);
+
+$var-names: (
+  hero: fs-hero, h1: fs-h1, h2: fs-h2, h3: fs-h3, xl: fs-xl, mega: fs-mega, drum: fs-drum,
+  lead: fs-lead, body: fs-body, sm: fs-sm, xs: fs-xs,
+  section: space-section, head: space-head, header: header-h, gap: gap,
+);
+
+@mixin scale-vars($values) {
+  @each $key, $value in $values {
+    @if $key == u {
+      --u: #{$value};
+    } @else {
+      --#{map.get($var-names, $key)}: #{$value}px;
+    }
+  }
+}
+
+:root {
+  @include scale-vars(map.get($scale, base));
+  // Every section title, one size (60px at full width, the "How it works" title the user
+  // chose as the reference), following h2's scale down the breakpoints.
+  --fs-title: calc(var(--fs-h2) * 0.7143);
+}
+
+@each $bp in $breakpoints {
+  @include mq($bp) {
+    :root {
+      @include scale-vars(map.get($scale, $bp));
+    }
+  }
+}
+
+// Phones: section titles a little larger against the narrow measure (about 27px at 390).
+@include mq(767) {
+  :root {
+    --fs-title: calc(var(--fs-h2) * 0.8);
+  }
+}

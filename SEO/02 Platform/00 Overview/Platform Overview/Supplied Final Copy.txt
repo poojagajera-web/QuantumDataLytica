@@ -1,0 +1,485 @@
+QuantumDataLytica — Platform Overview Page
+Final copy + developer handoff · /platform/
+Owner: Vicky Lalwani (Fractional CMO & Growth Lead) · Developer: Nirav Bhadani · Updated: September 28, 2026
+Read this first. This is the next page after the homepage. It is the first page where the product is explained, so the "no technical words" rule from the homepage is relaxed here: product names (Workflow Designer, Quantum Machines, QuantumLoop) and search terms (no-code data pipeline, ETL automation, data orchestration) are allowed. Every section still opens with the business benefit before the technical detail. A design reference, QDL-Platform-Overview.html, is supplied with this document. It uses the exact colours, fonts and components of the Vercel homepage build.
+1. Page snapshot
+Item
+Value
+URL / slug
+/platform/  (canonical: https://www.quantumdatalytica.com/platform/)
+Sitemap row
+Platform Overview · Section: Platform · Template: Product Overview · Tier 1
+Primary keyword
+no code data pipeline
+Page job
+Explain what the platform is and how it works in four steps, show the four core features, prove it (Hotel Switchboard), and route visitors to feature pages, templates, pricing and the demo.
+Audience
+Primary: ops/data leads evaluating tools. Secondary: business owners arriving from the homepage ("See how it works") and developers.
+Primary CTA
+Request a demo → /request-demo/
+Secondary CTAs
+See how it works (#how) · Browse templates (/templates/) · See pricing (/pricing/)
+Design
+Same system as the homepage build: paper/ink sections, Geist + Instrument Serif italic accent words in blue, Geist Mono kickers, chapter numbers, pill buttons, grain overlay. Reference: QDL-Platform-Overview.html
+
+2. SEO tags
+Tag
+Content
+Length
+Title
+No-Code Data Pipeline Platform | QuantumDataLytica
+50 chars
+Meta description
+Build no-code data pipelines on one platform. Connect your systems, automate routine data work, schedule and monitor every run — pay only for what you use.
+155 chars
+H1 (only one)
+The no-code data pipeline platform that keeps your business moving.
+—
+OG title
+No-Code Data Pipeline Platform | QuantumDataLytica
+—
+OG description
+Connect every system, build pipelines visually and let routine data work run on its own.
+—
+Canonical
+https://www.quantumdatalytica.com/platform/
+—
+Breadcrumb
+Home / Platform (visible + BreadcrumbList schema)
+—
+
+3. Keyword map (Semrush, US database, pulled Sept 28, 2026)
+The primary keyword comes from the sitemap. Supporting keywords were checked in Semrush and chosen because they are low difficulty (KD under 26) and informational/commercial intent that fits a product overview. Each one has a fixed place on the page so it appears naturally, never stuffed.
+Keyword
+Vol/mo
+KD
+Role
+Where it appears on the page
+no code data pipeline
+90
+13
+PRIMARY
+Title, meta, H1, first FAQ question, schema
+data pipeline tools
+720
+25
+Supporting
+Meta intent + body copy (Platform section lead). Also a candidate for a future comparison blog post
+data pipeline automation
+390
+15
+Supporting
+FAQ 08 answer + link to the pillar guide (/blog/data-pipeline-automation-guide/ owns this keyword)
+data orchestration platform
+320
+17
+Supporting
+FAQ 04 question + answer
+etl automation
+260
+17
+Supporting
+Automation statement ("ETL automation, without the ETL project.") + FAQ 03
+data automation platform
+210
+19
+Supporting
+Section 01 lead paragraph
+automated data pipeline
+210
+23
+Supporting
+Section 02 H2 (How it works)
+data workflow automation
+90
+10
+Supporting
+Section 05 lead paragraph
+visual data pipeline builder
+—
+—
+Link anchor
+Section 03 H2 → hands off to /platform/workflow-designer/ (that page's primary keyword)
+no code etl / no code etl tools
+50 / 70
+18 / 17
+Semantic
+Covered by the ETL comparison FAQ; do not force the exact phrase
+
+Cannibalisation guardrails
+Homepage keyword: "unified data platform" (720/mo) belongs to the homepage (KT file). It is deliberately NOT used on this page.
+Conflict to resolve: The sitemap lists the homepage keyword as "no code data pipeline platform", while the newer KT file (Sept 25) moves the homepage to business language and "unified data platform". Recommendation: follow the KT. The homepage owns "unified data platform" and /platform/ owns "no code data pipeline". Please update the sitemap row so the two pages don't compete for the same keyword.
+Feature pages: Each feature card links to its feature page, and those pages own their own keywords (visual data pipeline builder, reusable data microservices, data pipeline scheduling, real time data monitoring). This page introduces each feature in 1–2 lines and does not go deeper, so it doesn't compete with them.
+4. Section map
+Order and anchors match the HTML reference. Colour key: Amber = new pattern not on the homepage · Green = reuses a homepage component with new copy · White = standard.
+#
+Section
+Anchor
+Background
+Reuses homepage component
+Effort
+P00
+Nav
+—
+Fixed, blend-difference
+site-nav (links point to site pages, not homepage anchors; Platform = active)
+Light edit
+P01
+Hero + breadcrumb + pipeline diagram
+#top
+Ink (dark)
+hero layout; new right-side pipeline diagram
+New
+—
+Marquee
+—
+Paper
+marquee-light (new words)
+Text swap
+P02
+01 / The platform: 4 pillars + chips
+#platform
+Paper
+chapter + chapter-number
+New
+P03
+02 / How it works: 4 steps
+#how
+Ink
+transformation steps pattern
+Story work
+P04
+03 / Workflow Designer
+#designer
+Paper
+split layout + product mock (replace with screenshot)
+New
+P05
+04 / Quantum Machines: 6 tiles
+#machines
+Ink
+outcomes grid
+Story work
+P06
+05 / Automation: 3 cards + statement
+#automation
+Paper
+statement pattern
+New
+P07
+06 / Monitoring: run log
+#monitoring
+Ink
+split layout (reversed)
+New
+P08
+07 / Integrations: 5 categories
+#integrations
+Paper
+use-cases list
+Light edit
+P09
+08 / Templates: 4 rows
+#templates
+Paper tint
+use-cases list
+Light edit
+P10
+09 / Proof: Hotel Switchboard
+#proof
+Ink
+impact big-number
+Needs approval
+P11
+10 / Built for: 3 audiences
+#teams
+Paper
+—
+New
+P12
+11 / Security + Pricing band
+#trust
+Ink
+—
+Needs confirmation
+P13
+12 / FAQ (8 Qs)
+#faq
+Paper
+homepage S14 FAQ accordion
+Light edit
+P14
+13 / Get started CTA
+#contact
+Accent blue
+final-cta (nav-on-accent)
+Text swap
+P15
+Footer (site-wide link columns)
+footer
+Ink
+footer + wordmark
+Light edit
+
+5. Final on-page copy
+Copy is final and ready to paste. Words in [brackets] are the italic serif accent words (<em> in the HTML, blue Instrument Serif). Headings are H2 unless marked otherwise.
+P00 · Navigation
+LINKS   Platform (active) · Solutions · Templates · Case Studies · Pricing
+BUTTON   Request a demo → /request-demo/
+DEV NOTE  Same component as the homepage nav. On this page the links go to real URLs, not homepage anchors. Mobile: reuse the full-screen site-menu.
+P01 · Hero (#top): ink background
+BREADCRUMB   Home / Platform
+H1   The no-code data pipeline platform that [keeps your business moving.]
+INTRO   Connect every system you use, shape the data visually, and let routine data work run on schedule. No code, no long IT project, and nothing to install.
+BUTTON 1   Request a demo → /request-demo/
+BUTTON 2   See how it works → #how
+HIGHLIGHTS   Visual builder · Reusable machines · Scheduling · Live monitoring · Pay as you go
+DIAGRAM   Pipeline · Nightly revenue view (Running). Sources: CRM, Bookings, Spreadsheets, Database → Machines: Extract, Clean, Merge, Analyse → Delivered: Dashboard, Daily report, Team alert. Footer: Schedule · 02:00 daily | Last run · 41s · no errors
+DEV NOTE  Only H1 on the page. The diagram is illustrative. Keep it as live HTML (not an image) or replace it with a short product video. The animated dashed wires can use the homepage canvas style if preferred.
+Marquee
+WORDS   Connect · Transform · Automate · Schedule · Monitor · Scale
+P02 · 01 / The platform (#platform)
+H2   One platform. [Every step] from raw data to action.
+LEAD   Most businesses hold their data together with scripts, spreadsheets and separate tools. QuantumDataLytica replaces all of that with one data automation platform, where every pipeline is built, run and watched in the same place.
+CARD 01 · BUILD   Workflow Designer: A drag-and-drop canvas for building data pipelines. Anyone on the team can see how the data moves. → Explore the designer (/platform/workflow-designer/)
+CARD 02 · ASSEMBLE   Quantum Machines: Ready-made, reusable steps that extract, clean, merge and analyse data. Snap them together; no code needed. → Meet the machines (/platform/quantum-machines/)
+CARD 03 · AUTOMATE   Scheduling & Automation: Run pipelines on a timetable, on an event, or right after another workflow finishes. → See scheduling (/platform/scheduling/)
+CARD 04 · WATCH   Real-Time Monitoring: See every run as it happens, and get alerted the moment something needs attention. → View monitoring (/platform/monitoring/)
+ALSO INSIDE (CHIPS)   Data Integration · QuantumLoop · Nested Workflows · Security & Compliance · Templates Hub
+DEV NOTE  Cards are H3. Whole card is the link.
+P03 · 02 / How it works (#how): ink
+H2   From scattered sources to an [automated data pipeline] in four steps.
+LEAD   No tickets to engineering and no months-long implementation. Here is how a pipeline gets from idea to running.
+01 CONNECT   Link the systems you already use: databases, SaaS tools, cloud storage, files and APIs.
+02 BUILD   Drag Quantum Machines onto the canvas and join them into a flow. Filter, clean, merge and enrich your data visually.
+03 AUTOMATE   Run it on a schedule, on an event, or after another workflow. Loop through large batches without extra work.
+04 MONITOR   Watch every run live. If something fails, you're alerted right away and can see exactly which step failed.
+STATEMENT   Clean data, on time, [where decisions get made.]
+DEV NOTE  Progress bars under each step fill left-to-right on scroll (staggered 0.25s). Mirrors the homepage Data → Understanding → Action section.
+P04 · 03 / Workflow Designer (#designer)
+KICKER   Build visually
+H2   A visual data pipeline builder [your whole team can read.]
+BODY   The Workflow Designer is a drag-and-drop canvas. Each block is a step and each line is data moving between steps. Operations leads can follow the logic, and data teams can go further with conditions, loops and reusable sub-workflows.
+BULLETS   Drag-and-drop canvas, no code to write · Conditional branches for "if this, then that" logic · Loops over large batches with QuantumLoop · Workflows inside workflows for complex jobs
+LINK   Explore the Workflow Designer → /platform/workflow-designer/
+DEV NOTE  IMPORTANT: KT §7 says there are no product screenshots anywhere on the site. The HTML shows an illustrative canvas mock (Guest review insights: Review sites + Booking system → Sentiment score → Alert GM / Weekly report). Replace it with a real annotated screenshot or a 10–15s GIF of the Workflow Designer as soon as possible. Keep the alt text descriptive.
+P05 · 04 / Quantum Machines (#machines): ink
+H2   Building blocks, [not code.]
+LEAD   Quantum Machines are ready-made, reusable data services. Each one does a single job well. Snap them together and your pipeline is built. Use the same machine in many workflows, and swap one out without rebuilding the rest.
+01 EXTRACT   Pull data in: Collect records from databases, apps, files and websites on a schedule.
+02 TRANSFORM   Clean & shape: Fix formats, remove duplicates and standardise fields so every number matches.
+03 INTEGRATE   Join the pieces: Merge data from different systems into one consistent view of the business.
+04 ANALYSE   Find what matters: Calculate trends, scores and summaries that are ready for a report or dashboard.
+05 PREDICT   Look ahead: Run machine-learning models inside the pipeline to forecast demand and flag what's unusual.
+06 DEVELOPER HUB (ACCENT TILE)   Build your own →: Developers can build custom machines in Python with the Quantum CLI and publish them for any team to use. (/developer/)
+LINK   How Quantum Machines work → /platform/quantum-machines/
+P06 · 05 / Automation (#automation)
+H2   Set it once. [It keeps running.]
+LEAD   Data workflow automation built into the platform, not bolted on. Three ways to take routine data work off your team's plate.
+01 SCHEDULING   Runs by the clock or by the event: Trigger pipelines on a timetable, when new data arrives, or when another job completes. Your reports are ready before the morning meeting. (/platform/scheduling/)
+02 QUANTUMLOOP   Repeat at scale, build once: Apply the same steps to thousands of records, files or locations without copying a single block. (/platform/quantumloop/)
+03 NESTED WORKFLOWS   Reuse what already works: Package a proven workflow and drop it inside others. Complex pipelines stay modular and easy to maintain. (/platform/nested-workflows/)
+STATEMENT   ETL automation, [without the ETL project.]
+P07 · 06 / Monitoring (#monitoring): ink
+KICKER   Real-time monitoring
+H2   See every run. [Catch every failure.]
+BODY   One screen shows what has run, what is running and what needs attention. Alerts reach the right person before a wrong number reaches a report.
+BULLETS   Live status for every pipeline and step · Instant alerts when a run fails or slows down · Run history to see what changed and when
+LINK   Explore real-time monitoring → /platform/monitoring/
+VISUAL   Illustrative run log: Nightly revenue view (OK), Guest review sentiment (OK), Rate shopping · 120 properties (Running, QuantumLoop 84/120), Inventory sync (Retrying), Weekly branch report (Queued) + alert card.
+DEV NOTE  Visual data is illustrative. Replace with a real monitoring screenshot when available. Confirm with engineering that "alerts when a run slows down" and "run history" exist; otherwise remove those bullets.
+P08 · 07 / Integrations (#integrations)
+H2   Connect the tools [you already run on.]
+LEAD   Keep the systems your teams rely on. QuantumDataLytica connects to them and moves the data where it's needed.
+01 DATABASES   Read from and write to the databases behind your operations. (/integrations/databases/)
+02 SAAS TOOLS   CRM, marketing, finance and booking platforms your teams use every day. (/integrations/saas-tools/)
+03 CLOUD STORAGE   Pick up and drop off files in the cloud automatically. (/integrations/cloud-storage/)
+04 APIS & WEBHOOKS   Connect any system with an API, and trigger pipelines from events. (/integrations/apis-webhooks/)
+05 FILES & SHEETS   Spreadsheets and exports come in and are cleaned automatically. (/platform/data-integration/)
+LINK   See all integrations → /integrations/
+DEV NOTE  Add connector logos only for integrations that are confirmed live. No placeholder logos.
+P09 · 08 / Templates (#templates): tinted paper
+H2   Don't start from a [blank canvas.]
+LEAD   The Templates Hub has ready-to-run pipelines for common jobs. Pick one, connect your systems and change whatever you need.
+01   Hotel Rate Intelligence: Track competitor rates automatically, every day. [Hospitality] (/templates/hotel-rate-intelligence/)
+02   Hotel Sentiment Analysis: Score guest reviews across sites and spot trends. [Hospitality] (/templates/hotel-sentiment-analysis/)
+03   Clinical Data Pipeline: Bring trial data together, clean and ready to review. [Healthcare] (/templates/clinical-data-pipeline/)
+04   HubSpot → Airtable → Gmail Sync: Keep CRM, tracker and inbox in step without copy-paste. [Sales & Ops] (/templates/hubspot-airtable-sync/)
+BUTTON   Browse all templates → /templates/
+DEV NOTE  Templates Hub replaces the broken Marketplace (KT §7). If the template pages aren't live at launch, point the rows to /templates/ temporarily. Don't ship links that return 404.
+P10 · 09 / Proof (#proof): ink
+BIG NUMBER   51%
+LABEL   Hotel Switchboard · Hospitality
+LINE   Lower cloud costs across more than 500 properties, after moving their data pipelines onto QuantumDataLytica.
+LINK   Read the case study → /case-studies/hotel-switchboard/
+DEV NOTE  BLOCKER (KT §9): client approval to name Hotel Switchboard and use "51% / 500+ properties" is still open. If it isn't approved, hide this section. Do not anonymise the number without sign-off.
+P11 · 10 / Built for (#teams)
+H2   One platform. [Three ways to use it.]
+LEADERS   See the business clearly: Get reports and alerts that build themselves, from every branch and system, without asking IT for another export. → Solutions by industry (/solutions/)
+DATA & OPS TEAMS   Ship pipelines in days: Build, schedule and monitor data pipelines visually, and spend your time on analysis instead of fixing broken scripts. → Start from a template (/templates/)
+DEVELOPERS   Extend it in Python: Build custom Quantum Machines with the CLI, Docker and Git, then publish them for your team or the community. → Visit the Developer Hub (/developer/)
+P12 · 11 / Security & pricing (#trust): ink
+H2   Built for data [that matters.]
+ROWS   Encryption: In transit and at rest · Access control: Role-based permissions per team · Audit trail: Every run and change is logged · Compliance: Built to support regulated industries
+LINK   Security & compliance → /platform/security/
+PRICING CARD   Pay as you go. [Only for what runs.]  No upfront licence and no minimum seat count. You pay for the compute your pipelines use, so cost grows only as your usage grows.  Button: See pricing → /pricing/
+DEV NOTE  Every security row must be confirmed by engineering before launch (KT §9: trust claims must hold up). Do NOT name HIPAA or SOC 2 unless certified or formally aligned; the sitemap mentions both for /platform/security/, but that page needs its own evidence. Confirm "no minimum seat count" with sales.
+P13 · 12 / FAQ (#faq)
+H2   Questions, [answered.]
+Q1   What is a no-code data pipeline?
+A1   A no-code data pipeline moves data from where it is created to where it is used, cleaning and combining it along the way, without anyone writing code. In QuantumDataLytica you build it by dragging ready-made steps, called Quantum Machines, onto a visual canvas and connecting them.
+Q2   Do I need engineers to use QuantumDataLytica?
+A2   No. Operations and business teams can build and run pipelines in the visual Workflow Designer. Data teams can add conditions, loops and nested workflows, and developers can build custom Quantum Machines in Python when a job needs something specific.
+Q3   How is QuantumDataLytica different from traditional ETL tools?
+A3   Traditional ETL tools usually need specialist engineers, long set-up projects and fixed licences. QuantumDataLytica gives you ETL automation through a visual builder and reusable building blocks, with pay-as-you-go pricing, so teams can launch and change pipelines in days instead of months. Read the full comparison (/blog/quantumdatalytica-vs-traditional-etl-tools/).
+Q4   Is QuantumDataLytica a data orchestration platform?
+A4   Yes. Beyond moving data, QuantumDataLytica orchestrates the order and timing of every step: pipelines can run on a schedule, on an event, or after another workflow finishes, and the platform monitors each run and alerts you if something fails.
+Q5   What can QuantumDataLytica connect to?
+A5   QuantumDataLytica connects to databases, SaaS tools, cloud storage, files, and any system with an API or webhook. See the Integrations directory (/integrations/) for the full list of supported connections.
+Q6   What are Quantum Machines?
+A6   Quantum Machines are reusable, self-contained data services. Each one does a single job, such as extracting, transforming, integrating, analysing or scoring data, and they snap together to form a pipeline. Developers can also build and publish their own.
+Q7   How does QuantumDataLytica pricing work?
+A7   QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use, so it scales from a single workflow to thousands of runs without an upfront licence. See pricing (/pricing/).
+Q8   Can data pipelines run automatically?
+A8   Yes. Data pipeline automation is built in. Schedule pipelines by time, trigger them from events, chain them after other workflows, and use QuantumLoop to repeat steps across large batches of records or files. Learn more in our data pipeline automation guide (/blog/data-pipeline-automation-guide/).
+DEV NOTE  Use native <details>/<summary> (as in the HTML) or the homepage S14 accordion. All answers must be real HTML text on page load, and must match the FAQPage schema word for word. First item is open by default.
+P14 · 13 / Get started (#contact): accent blue
+H2   Your data is ready to work. [Let's build your first pipeline.]
+BODY   In a 30-minute demo, we'll map one routine data job in your business and show you what it looks like running on its own.
+BUTTON 1   Request a demo → /request-demo/
+BUTTON 2   Browse templates → /templates/
+DEV NOTE  Confirm the demo length (30 minutes) with sales.
+P15 · Footer
+TAGLINE   Turning business information into meaningful action.
+CONTACT   info@quantumdatalytica.com · +1 (512) 733-3085
+PLATFORM   Overview · Workflow Designer · Quantum Machines · Data Integration · Monitoring · Security
+SOLUTIONS   Hospitality · Healthcare · Retail · Financial Services · Manufacturing
+RESOURCES   Templates Hub · Integrations · Case Studies · Blog · Developer Hub
+COMPANY   About · Pricing · Contact · Request a demo
+BOTTOM   © 2026 QuantumDataLytica · Privacy · Terms
+DEV NOTE  KT §9: the build uses hello@ and the live site uses info@. Confirm which inbox is monitored and use it everywhere. The same footer should become the site-wide footer for all new pages.
+6. Internal linking plan
+Anchor text uses each destination page's sitemap keyword where it reads naturally. This page is the hub for the Platform cluster: it links down to every feature page, and every feature page should link back here with the anchor "no-code data pipeline platform".
+Anchor text on this page
+Destination
+Destination keyword (sitemap)
+Workflow Designer / visual data pipeline builder
+/platform/workflow-designer/
+visual data pipeline builder
+Quantum Machines / How Quantum Machines work
+/platform/quantum-machines/
+reusable data microservices
+Scheduling & Automation
+/platform/scheduling/
+data pipeline scheduling
+Real-Time Monitoring / Explore real-time monitoring
+/platform/monitoring/
+real time data monitoring
+Data Integration / Files & sheets
+/platform/data-integration/
+data integration platform
+QuantumLoop
+/platform/quantumloop/
+no code workflow loop automation
+Nested Workflows
+/platform/nested-workflows/
+nested data workflows
+Security & Compliance
+/platform/security/
+data pipeline security compliance
+Templates Hub / Browse all templates
+/templates/
+data pipeline templates
+4 template rows
+/templates/hotel-rate-intelligence/ · /templates/hotel-sentiment-analysis/ · /templates/clinical-data-pipeline/ · /templates/hubspot-airtable-sync/
+hotel rate shopping automation · hotel sentiment analysis · clinical trial data automation · hubspot airtable integration
+See all integrations (+4 category tiles)
+/integrations/ (+ /databases/ /saas-tools/ /cloud-storage/ /apis-webhooks/)
+data pipeline integrations
+Read the case study
+/case-studies/hotel-switchboard/
+hotel data automation case study
+Solutions by industry
+/solutions/
+data pipeline solutions by industry
+Visit the Developer Hub / Build your own
+/developer/
+data pipeline developer platform
+Read the full comparison
+/blog/quantumdatalytica-vs-traditional-etl-tools/
+quantumdatalytica vs ETL tools
+data pipeline automation guide
+/blog/data-pipeline-automation-guide/
+data pipeline automation
+See pricing
+/pricing/
+data pipeline pricing
+Request a demo (×3)
+/request-demo/
+request demo data platform
+
+Links INTO this page (update elsewhere)
+Homepage S04 "See how it works" and the S13 secondary button → /platform/ (anchor: "see how the platform works").
+Every /platform/* feature page → breadcrumb Home / Platform / [Feature] + one in-body link back with the anchor "no-code data pipeline platform".
+Blog pillar /blog/data-pipeline-automation-guide/ and the ETL comparison post → /platform/.
+Main nav "Platform" on every page.
+7. Schema (JSON-LD, place in <head>)
+SoftwareApplication + BreadcrumbList + FAQPage in one @graph. The FAQ text must match the visible FAQ exactly. The publisher @id points to the Organization schema from the homepage copy doc; make sure that Organization node uses @id https://www.quantumdatalytica.com/#organization. Validate with Google's Rich Results Test before launch.
+{  "@context": "https://schema.org",  "@graph": [    {      "@type": "SoftwareApplication",      "@id": "https://www.quantumdatalytica.com/platform/#software",      "name": "QuantumDataLytica",      "applicationCategory": "BusinessApplication",      "applicationSubCategory": "No-code data pipeline platform",      "operatingSystem": "Web",      "url": "https://www.quantumdatalytica.com/platform/",      "description": "A no-code data pipeline and data automation platform. Connect business systems, build pipelines visually with reusable Quantum Machines, and schedule and monitor every run.",      "offers": { "@type": "Offer", "description": "Pay-as-you-go pricing based on compute used", "url": "https://www.quantumdatalytica.com/pricing/" },      "featureList": ["Visual Workflow Designer", "Reusable Quantum Machines", "Scheduling and event triggers", "QuantumLoop batch processing", "Nested workflows", "Real-time monitoring and alerts", "Integrations with databases, SaaS tools, cloud storage and APIs", "Templates Hub"],      "publisher": { "@id": "https://www.quantumdatalytica.com/#organization" }    },    {      "@type": "BreadcrumbList",      "itemListElement": [        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.quantumdatalytica.com/" },        { "@type": "ListItem", "position": 2, "name": "Platform", "item": "https://www.quantumdatalytica.com/platform/" }      ]    },    {      "@type": "FAQPage",      "mainEntity": [        { "@type": "Question", "name": "What is a no-code data pipeline?", "acceptedAnswer": { "@type": "Answer", "text": "A no-code data pipeline moves data from where it is created to where it is used, cleaning and combining it along the way, without anyone writing code. In QuantumDataLytica you build it by dragging ready-made steps, called Quantum Machines, onto a visual canvas and connecting them." } },        { "@type": "Question", "name": "Do I need engineers to use QuantumDataLytica?", "acceptedAnswer": { "@type": "Answer", "text": "No. Operations and business teams can build and run pipelines in the visual Workflow Designer. Data teams can add conditions, loops and nested workflows, and developers can build custom Quantum Machines in Python when a job needs something specific." } },        { "@type": "Question", "name": "How is QuantumDataLytica different from traditional ETL tools?", "acceptedAnswer": { "@type": "Answer", "text": "Traditional ETL tools usually need specialist engineers, long set-up projects and fixed licences. QuantumDataLytica gives you ETL automation through a visual builder and reusable building blocks, with pay-as-you-go pricing, so teams can launch and change pipelines in days instead of months." } },        { "@type": "Question", "name": "Is QuantumDataLytica a data orchestration platform?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Beyond moving data, QuantumDataLytica orchestrates the order and timing of every step: pipelines can run on a schedule, on an event, or after another workflow finishes, and the platform monitors each run and alerts you if something fails." } },        { "@type": "Question", "name": "What can QuantumDataLytica connect to?", "acceptedAnswer": { "@type": "Answer", "text": "QuantumDataLytica connects to databases, SaaS tools, cloud storage, files, and any system with an API or webhook. See the Integrations directory for the full list of supported connections." } },        { "@type": "Question", "name": "What are Quantum Machines?", "acceptedAnswer": { "@type": "Answer", "text": "Quantum Machines are reusable, self-contained data services. Each one does a single job, such as extracting, transforming, integrating, analysing or scoring data, and they snap together to form a pipeline. Developers can also build and publish their own." } },        { "@type": "Question", "name": "How does QuantumDataLytica pricing work?", "acceptedAnswer": { "@type": "Answer", "text": "QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use, so it scales from a single workflow to thousands of runs without an upfront licence." } },        { "@type": "Question", "name": "Can data pipelines run automatically?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Data pipeline automation is built in. Schedule pipelines by time, trigger them from events, chain them after other workflows, and use QuantumLoop to repeat steps across large batches of records or files." } }      ]    }  ]}
+8. Developer checklist
+Build as a new route /platform/ in the same React/Vite codebase and reuse the homepage components (site-nav, chapter, chapter-number, kicker, story-btn, marquee, final-cta, footer, grain).
+Only one H1 (hero). Every section headline is an H2; cards, steps and tiles are H3.
+All copy, including the FAQ answers and the text in the hero diagram, run log and designer mock, must be real HTML text on page load. None of it in canvas or images.
+Accent words in headings = <em> styled Instrument Serif italic in --accent (on dark sections use a lighter tint of the accent).
+Animation: use the homepage GSAP split-line reveal for H2s and the fade-up for cards. Respect prefers-reduced-motion. The HTML reference uses a simple IntersectionObserver that you can replace.
+Set the title, meta description, canonical, OG/Twitter tags and breadcrumb as in §2.
+Add the JSON-LD from §7. Validate it in the Rich Results Test.
+Replace the two illustrative visuals (Workflow Designer mock, monitoring run log) with real screenshots or GIFs when they're available. Keep descriptive alt text.
+Check every internal link returns 200. Temporarily point links to pages that aren't built yet at their hub page (/templates/, /integrations/, /platform/).
+Mobile: 16px side gutter, no horizontal scroll, and the hero diagram stacks vertically (already handled in the HTML reference at under 560px).
+Lighthouse targets: Performance ≥ 90 on mobile, Accessibility ≥ 95, and a CLS under 0.1 (the fonts are preloaded the same way as on the homepage).
+9. Open items before launch
+Item
+Owner
+Needs
+Hotel Switchboard proof (P10)
+Vicky / Sales
+Client approval to name them and use 51% / 500+ properties. If not approved, hide the section.
+Security rows (P12)
+Engineering
+Confirm encryption, RBAC and audit-trail claims. No compliance names (HIPAA/SOC 2) without evidence.
+Product screenshots (P04, P07)
+Design / Product
+Real Workflow Designer and monitoring screenshots or GIFs.
+Monitoring features
+Engineering
+Confirm slow-run alerts and run history exist.
+Pricing wording
+Sales
+Confirm "no minimum seat count" and that pay-as-you-go is still the model.
+Demo length
+Sales
+Confirm "30-minute demo".
+Contact inbox
+Vicky
+info@ vs hello@: pick one and use it site-wide.
+Sitemap keyword conflict
+Vicky
+Change the homepage sitemap keyword to "unified data platform" (per KT) so it doesn't compete with /platform/.
+Template/feature pages live?
+Nirav
+Where a destination isn't built yet, link to its hub page temporarily.
+
+10. Files
+File
+What it is
+QDL-Platform-Overview.html
+Design + build reference. Open it in a browser. Uses the homepage's exact tokens, fonts and components; self-contained except for Google Fonts and the brand SVGs (loaded from the Vercel build).
+QDL-Platform-Overview-HTML.txt
+The same HTML as plain text, for pasting into Claude Design or a chat.
+QuantumDataLytica — Platform Overview Page (Copy + Developer Handoff).docx
+This document.
+QuantumDataLytica — Website Redesign KT & Handoff.docx
+Project context, golden rule, keyword strategy and open items (homepage).
+QDL-Website-Redesign-Planning: Sitemap
+84-page sitemap with the primary keyword per URL. Source of all link targets in §6.

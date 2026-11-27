@@ -1,0 +1,116 @@
+@use "breakpoints" as *;
+
+.page {
+  position: relative;
+  min-height: 100svh;
+  padding-block: calc(var(--header-h) + 80px) var(--space-section);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.floor {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: -8%;
+  height: 60%;
+  z-index: -1;
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 1.3px, transparent 1.8px);
+  background-size: 36px 36px;
+  transform: perspective(600px) rotateX(72deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000, transparent 85%);
+  animation: travel 2.4s linear infinite;
+}
+
+@keyframes travel {
+  to {
+    background-position: 0 36px;
+  }
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+
+  @include mq(991) {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+.copy {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}
+
+.title {
+  max-width: 12ch;
+  font-size: var(--fs-h1);
+  letter-spacing: -0.05em;
+  line-height: 0.96;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.next {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px;
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid var(--c-line-dark);
+
+  @include mq(991) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.nextTitle {
+  font-size: var(--fs-h3);
+}
+
+.nextBody {
+  color: var(--c-gray-400);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid currentColor;
+    font-weight: 500;
+    transition: color 0.3s;
+
+    svg {
+      width: 13px;
+      height: 13px;
+      transition: transform 0.4s var(--ease-out);
+    }
+
+    &:hover {
+      color: var(--c-rich-400);
+
+      svg {
+        transform: translate(3px, -3px);
+      }
+    }
+  }
+}

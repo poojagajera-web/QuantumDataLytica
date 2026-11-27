@@ -1,0 +1,13 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.quantumdatalytica.com/blog/#webpage",
+      "url": "https://www.quantumdatalytica.com/blog/",
+      "name": "Data Pipeline Blog | QuantumDataLytica",
+      "description": "Explore data pipeline guides, hotel reporting ideas and visual workflow tutorials from QuantumDataLytica. Find a practical starting point for your team.",
+      "inLanguage": "en-US"
+    }
+  ]
+}

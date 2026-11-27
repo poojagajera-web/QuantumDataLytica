@@ -1,0 +1,77 @@
+@use "glass" as *;
+
+.card {
+  --mx: 50%;
+  --my: 0%;
+
+  position: relative;
+  border-radius: 28px;
+  transform-style: preserve-3d;
+  will-change: transform;
+
+  // Content sits above the light layers.
+  > :not(.pane, .spot, .edge) {
+    position: relative;
+  }
+}
+
+// The glass itself lives on its own layer: a backdrop blur on the tilting card
+// would flatten its 3D.
+.pane {
+  position: absolute;
+  inset: 0;
+
+  @include glass(inherit);
+
+  transition: box-shadow 0.5s var(--ease-out);
+
+  &::after {
+    @include glass-edge;
+  }
+
+  .card:hover & {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 60px 110px -50px rgb(var(--rgb-rich) / 0.45);
+  }
+}
+
+// Glare that follows the cursor across the glass.
+.spot {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(380px circle at var(--mx) var(--my), rgb(255 255 255 / 0.08), transparent 55%),
+    radial-gradient(520px circle at var(--mx) var(--my), rgb(var(--rgb-rich-400) / 0.14), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+  pointer-events: none;
+
+  .card:hover & {
+    opacity: 1;
+  }
+}
+
+// Cobalt light running along the border near the cursor.
+.edge {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx) var(--my), var(--c-rich-300), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+  pointer-events: none;
+
+  .card:hover & {
+    opacity: 1;
+  }
+}

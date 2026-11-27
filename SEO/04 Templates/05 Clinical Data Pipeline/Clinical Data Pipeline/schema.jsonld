@@ -1,0 +1,76 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.quantumdatalytica.com/templates/clinical-data-pipeline/#webpage",
+      "url": "https://www.quantumdatalytica.com/templates/clinical-data-pipeline/",
+      "name": "Clinical trial data automation | QDL",
+      "description": "Explore clinical trial data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://www.quantumdatalytica.com/#website"
+      },
+      "about": {
+        "@id": "https://www.quantumdatalytica.com/#organization"
+      },
+      "breadcrumb": {
+        "@id": "https://www.quantumdatalytica.com/templates/clinical-data-pipeline/#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.quantumdatalytica.com/templates/clinical-data-pipeline/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.quantumdatalytica.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Templates",
+          "item": "https://www.quantumdatalytica.com/templates/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Clinical Data Pipeline",
+          "item": "https://www.quantumdatalytica.com/templates/clinical-data-pipeline/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.quantumdatalytica.com/templates/clinical-data-pipeline/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this a ready-to-run template?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. This template is included in the approved QuantumDataLytica template set. You still need to connect your systems and adapt the workflow to your process. Confirm source coverage, field mapping and the expected output in a demo before using it with your operational data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What should we prepare for a demo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bring a description of the source systems, a non-sensitive sample and the output your team needs. Include the preparation rules you currently follow and any exceptions that require review. These details help assess the workflow fit without assuming support for a particular connection or data format."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can we change the workflow?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "QuantumDataLytica uses reusable Quantum Machines in a visual Workflow Designer, so a process can be assembled around the required data tasks. The changes needed for your use case depend on the available machines and connections. A developer can build a custom Python machine when a required capability is missing."
+          }
+        }
+      ]
+    }
+  ]
+}

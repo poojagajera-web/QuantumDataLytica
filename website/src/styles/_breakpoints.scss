@@ -1,0 +1,19 @@
+@use "sass:list";
+
+// Desktop-first. Base styles target the 1920px design.
+// Each value is the upper bound of a screen range:
+//   1680–1699, 1600–1679, 1536–1599, 1440–1499, 1400–1439, 1366–1399,
+//   1280–1299, 1024–1199, 992–1023, 801–991, 768–800, 576–767,
+//   481–575, 390–480, 375–389, 320–374
+// Widths between ranges (1700–1919, 1500–1535, 1300–1365, 1200–1279)
+// inherit the next larger range through the cascade.
+$breakpoints: 1699, 1679, 1599, 1499, 1439, 1399, 1299, 1199, 1023, 991, 800, 767, 575, 480, 389, 374;
+
+@mixin mq($max) {
+  @if not list.index($breakpoints, $max) {
+    @error "Unknown breakpoint #{$max}. Use one of: #{$breakpoints}";
+  }
+  @media (max-width: #{$max}px) {
+    @content;
+  }
+}

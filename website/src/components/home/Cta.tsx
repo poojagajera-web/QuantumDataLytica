@@ -1,0 +1,190 @@
+"use client";
+
+import { useRef } from "react";
+import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { Button } from "@/components/ui/Button";
+import { home } from "@/content/home";
+import s from "./Cta.module.scss";
+
+// The data's voice: a waveform of fine bars on each side of the actions, on a 720 × 260
+// band centred on them. Loudest beside the actions, falling to silence at the edges,
+// with a slow swell (smoothed noise every few bars) and a little grain bar to bar.
+// Built from a fixed seed with plain arithmetic and sqrt only (both exact in IEEE), so
+// server and browser agree to the pixel.
+const PITCH = 8;
+const BARS = 90;
+const SPAN = 6; // bars between the swell's control points
+
+function wave(seed: number) {
+  let n = seed;
+  const rand = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  const swell = Array.from({ length: Math.ceil(BARS / SPAN) + 1 }, rand);
+  return Array.from({ length: BARS }, (_, i) => {
+    const k = Math.floor(i / SPAN);
+    const f = (i % SPAN) / SPAN;
+    const ease = f * f * (3 - 2 * f);
+    const smooth = swell[k] + (swell[k + 1] - swell[k]) * ease;
+    const near = 1 - i / (BARS - 1); // 1 beside the actions, 0 at the far edge
+    const loud = near * Math.sqrt(near);
+    return Math.round(2 + loud * (14 + smooth * 54 + rand() * 12));
+  });
+}
+
+const LEFT = wave(97);
+const RIGHT = wave(4801);
+
+/** One side of the waveform; bar 0 sits beside the actions. */
+function Wave({ side, heights }: { side: "left" | "right"; heights: number[] }) {
+  const id = `cta-wave-${side}`;
+  const near = side === "left" ? 720 : 0;
+  return (
+    <svg viewBox="0 0 720 260" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id={id} x1={720 - near} y1="0" x2={near} y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" style={{ stopColor: "#ffffff" }} stopOpacity="0.07" />
+          <stop offset="0.55" style={{ stopColor: "#dfe3ea" }} stopOpacity="0.3" />
+          <stop offset="1" style={{ stopColor: "#ffffff" }} stopOpacity="0.78" />
+        </linearGradient>
+      </defs>
+      <g fill={`url(#${id})`}>
+        {heights.map((h, i) => (
+          <rect
+            key={i}
+            x={side === "left" ? 720 - 6 - i * PITCH : 4.4 + i * PITCH}
+            y={130 - h}
+            width="1.6"
+            height={h * 2}
+            rx="0.8"
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Closing call to action. Monumental type on deep black. Beside the actions runs the
+ * data's voice: a full-width waveform, loudest beside them and fading to silence at the
+ * edges ("what yours is saying"). It sweeps outward from the actions as they arrive,
+ * then a pulse of light travels out along it every few seconds. A slow band of light
+ * crosses the headline now and then, and a light travels round the rim of the actions.
+ */
+export function Cta({ className }: { className?: string } = {}) {
+  const root = useRef<HTMLElement>(null);
+  const { cta } = home;
+
+  useGSAP(
+    () => {
+      const el = root.current;
+      const row = el?.querySelector<HTMLElement>("[data-row]");
+      if (!el || !row) return;
+      const q = (sel: string) => el.querySelector<HTMLElement>(sel);
+
+      const mm = gsap.matchMedia();
+      mm.add(MQ.motion, () => {
+        el.setAttribute("data-live", "");
+
+        // 1. The words arrive: kicker, the two lines out of their masks, then the rest.
+        // The band of light may only cross the headline once it is fully in place.
+        gsap
+          .timeline({
+            defaults: { ease: "expo.out" },
+            scrollTrigger: { trigger: el, start: "top 72%", once: true },
+            onComplete: () => el.setAttribute("data-lit", ""),
+          })
+          .fromTo(q("[data-kicker]"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1 }, 0)
+          .fromTo(
+            gsap.utils.toArray("[data-line]", el),
+            { yPercent: 108, autoAlpha: 1 },
+            { yPercent: 0, duration: 1.5, stagger: 0.12 },
+            0.08,
+          )
+          .fromTo(q("[data-body]"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.2 }, 0.5)
+          .fromTo(q("[data-panel]"), { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1.2 }, 0.62);
+
+        // 2. The voice sweeps outward from the actions to both edges, swelling as it goes.
+        // Once it is in, the clip is dropped: a clip would isolate the pulses' blend.
+        const sides = gsap.utils.toArray<HTMLElement>("[data-wave]", el);
+        gsap
+          .timeline({
+            defaults: { duration: 1.9, ease: "power3.out" },
+            scrollTrigger: { trigger: row, start: "top 88%", once: true },
+            onComplete: () => {
+              el.setAttribute("data-done", "");
+              gsap.set(sides, { clearProps: "clipPath" });
+            },
+          })
+          .fromTo(q("[data-wave='left']"), { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0.2)
+          .fromTo(q("[data-wave='right']"), { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0.2)
+          .fromTo(gsap.utils.toArray("[data-wave] svg", el), { scaleY: 0.15 }, { scaleY: 1, duration: 2.2 }, 0.2);
+
+        return () => {
+          el.removeAttribute("data-live");
+          el.removeAttribute("data-lit");
+          el.removeAttribute("data-done");
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} id="contact" className={["section", s.cta, className].filter(Boolean).join(" ")} data-header="dark" aria-labelledby="cta-title">
+      <span className={s.glow} aria-hidden="true" />
+
+      <div className={`container ${s.head}`}>
+        <p className="kicker" data-kicker>
+          {cta.eyebrow}
+        </p>
+        <div className={s.titleWrap}>
+          <h2 id="cta-title" className={s.title}>
+            <span className={s.line}>
+              <span className={`${s.lineIn} ${s.silver}`} data-line>
+                Your data already
+              </span>
+            </span>{" "}
+            <span className={s.line}>
+              <em className={s.lineIn} data-line>
+                tells a story.
+              </em>
+            </span>
+          </h2>
+          {/* A soft band of light that crosses the letters now and then. */}
+          <span className={s.sheen} aria-hidden="true">
+            <span className={s.beam} />
+          </span>
+        </div>
+        <p className={s.body} data-body>
+          {cta.body}
+        </p>
+      </div>
+
+      <div className={s.row} data-row>
+        <div className={`${s.side} ${s.left}`} data-wave="left" aria-hidden="true">
+          <Wave side="left" heights={LEFT} />
+          <span className={s.pulse} />
+        </div>
+
+        <div className={s.panel} data-panel>
+          <span className={s.rim} aria-hidden="true">
+            <span className={s.orbit} />
+          </span>
+          <span className={s.fill} aria-hidden="true" />
+          <Button href="/request-demo/" cta="Book a demo" ctaLocation="home-final-cta">
+            Book a demo
+          </Button>
+          <Button href="#industries" variant="dark" cta="Explore industries" ctaLocation="home-final-cta">
+            Explore industries
+          </Button>
+        </div>
+
+        <div className={`${s.side} ${s.right}`} data-wave="right" aria-hidden="true">
+          <Wave side="right" heights={RIGHT} />
+          <span className={s.pulse} />
+        </div>
+      </div>
+    </section>
+  );
+}

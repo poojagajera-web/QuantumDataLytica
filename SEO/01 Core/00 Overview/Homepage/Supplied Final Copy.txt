@@ -1,0 +1,218 @@
+QuantumDataLytica — Homepage Copy
+Final trimmed copy · Developer handoff · September 25, 2026
+Reference build: https://quantum-datalytica.vercel.app/
+Prepared by: Vicky Lalwani
+How to use this document
+Keep the current layout and animations. Replace the text only, section by section, using the anchors below.
+Words in teal italic are the accent phrases, styled the same way as the current build.
+No technical words on screen (workflows, pipelines, machines, APIs). Those keywords live only in the FAQ, meta tags and schema.
+All text must be real HTML text, not part of images or animation canvas, so Google can read it.
+S00 · Loader  (page load)
+Text
+Information, made useful.
+Dev note: no change. Cap loader at 1.5 seconds.
+S01 · Hero  (#top)
+Eyebrow
+ONE BUSINESS. ONE CLEAR VIEW.
+Headline (H1)
+Your business creates data every second.
+Turn it into clear decisions.
+Body
+Bring every report, branch and team into one place, and get answers you can act on.
+Buttons
+See how it works (→ #transformation) · Book a demo (→ /request-demo/)
+Ring labels
+Sales · Customers · Branches · Revenue · Operations · Inventory · Bookings · Feedback · Reports
+Marquee
+From scattered information to meaningful action.
+Dev note: this is the only H1 on the page.
+S02 · The Reality  (#problem)
+Eyebrow
+01 / THE REALITY
+Headline
+Your business isn’t short on data. It’s short on clarity.
+Body
+Reports from every branch. Files in every team. Answers nowhere.
+Cards + tags
+Branch reports — DELAYED · Spreadsheets — DUPLICATE · Documents — SCATTERED · Handover notes — LOST · Customer records — DISCONNECTED · Finance — DELAYED · Feedback — UNREAD · Inventory — OUT OF DATE
+Stress chips
+Too many branches · Too many reports · Slow decisions · Constant pressure
+Closing
+More information doesn’t always mean better decisions.
+S03 · Bring It Together  (#connection)
+Eyebrow
+02 / BRING IT TOGETHER
+Headline
+Bring every piece together.
+Body
+Upload reports, documents and notes. Connect the tools you already use.
+Nodes (6)
+Branch reports · Documents · Spreadsheets · Handover notes · Customers · Finance
+Center label
+YOUR BUSINESS
+Closing
+One source of truth for every branch.
+S04 · How It Works  (#transformation)
+Eyebrow
+03 / HOW IT WORKS
+Headline
+Information is only useful when it helps you act.
+Step 01
+DATA — What happened?
+Step 02
+UNDERSTANDING — What matters?
+Step 03
+DECISION — What should we do next?
+Closing
+From a hundred reports to one clear answer.
+Dev note: rename step 3 label from ACTION to DECISION.
+S05 · What Changes  (#action)
+Eyebrow
+04 / WHAT CHANGES
+Headline
+So what changes for your business?
+01 SEE CLEARLY
+Every branch, every team, one view.
+02 DECIDE FASTER
+Answers without waiting on reports.
+03 AUTOPILOT
+Routine reports run on their own.
+04 SPOT OPPORTUNITIES
+Catch changes before they’re missed.
+05 ACT WITH CONFIDENCE
+Decisions backed by the full picture.
+S06 · Routine, Rethought  (#routine)
+Eyebrow
+ROUTINE, RETHOUGHT
+Headline
+What if routine work simply happened?
+Loop labels
+Check information → Update spreadsheet → Build report → Share it → Check again → Repeat
+After the loop
+COLLECTED → PREPARED → DELIVERED
+Closing
+Your people should run the business, not chase information.
+Dev note: replaces INFORMATION → PROCESS → RESULT.
+S07 · Follow the Signal  (#signal)
+Eyebrow
+FOLLOW THE SIGNAL
+Headline (rotates)
+“Why did revenue change this month?” · “Which branch needs attention today?” · “Where are we losing time?” · “What should I look at first?”
+Chain
+Revenue ↓ Branches ↓ Customers ↓ Products ↓ Timing ↓ Patterns → The answer
+Closing
+Find the story behind the number.
+Dev note: rotate every 4 seconds, pause on hover. With reduced motion, show the first question only.
+S08 · Industries  (#industries)
+Eyebrow
+05 / INDUSTRIES
+Headline
+Different businesses. Different challenges. The same need for clarity.
+Hospitality (opens first)
+Nodes: Bookings · Demand · Rooms · Pricing · Guest reviews · Revenue
+Line: See what’s driving every property’s revenue.
+Healthcare
+Nodes: Appointments · Patients · Staff · Services · Feedback · Operations
+Line: Every location’s operations, one clear view.
+Retail
+Nodes: Customers · Products · Inventory · Stores · Promotions · Sales
+Line: Connect what customers buy with every store.
+Financial Services
+Nodes: Clients · Accounts · Branches · Services · Risk · Performance
+Line: Clear understanding across every branch.
+Manufacturing
+Nodes: Demand · Production · Inventory · Suppliers · Quality · Delivery
+Line: See how each part shapes the whole.
+S09 · Before & After  (#difference)
+Headline
+From moving information to using it.
+BEFORE
+Scattered information · Hours building reports · Manual work every week · Slow decisions
+AFTER
+One source of truth · Reports ready on time · Routine work handled · Confident decisions
+S10 · Impact  (#impact)
+Eyebrow
+06 / IMPACT
+Headline
+Less time moving information. More time using it.
+Words
+Less manual work. · More visibility. · Faster response. · Smarter processes. · Better decisions.
+Dev note: no change.
+S11 · Everyday Uses  (#uses)
+Headline
+Built around the way business moves.
+Sub-line
+Not more information. More usefulness.
+Cards (6)
+Understand customers · Watch every branch · Reports that build themselves · Bring information together · Find what slows you down · Keep teams aligned
+S12 · One Connected Story  (#one-view)
+Eyebrow
+07 / ONE VIEW
+Headline
+One business. One connected story.
+Body
+Every branch connected. Every team aligned.
+Nodes
+Keep as built (Customers · Operations · Revenue · Marketing · Finance · Inventory · People · Performance)
+Outcome chips
+Business improves · Less stress · Clearer decisions
+S13 · Call to Action  (#contact)
+Eyebrow
+08 / LET’S TALK
+Headline
+Your data already tells a story.
+Body
+Let’s find out what yours is saying.
+Buttons
+Book a demo (→ /request-demo/) · Explore industries (→ #industries)
+Dev note: replace the mailto link with the demo page so conversions can be tracked.
+S14 · FAQ — NEW  (#faq)
+Headline: Questions, answered.
+Dev note: accordion, closed by default, answers must be in the page HTML. Use this exact text in the FAQPage schema.
+What does QuantumDataLytica do?
+QuantumDataLytica is a unified data platform for multi-branch businesses. It brings your reports, documents and systems into one place, automates routine reporting, and turns it all into clear decisions.
+Do we need a technical team?
+No. QuantumDataLytica runs no-code data pipeline automation behind the scenes, so information is collected, cleaned and combined automatically. Your team just gets the answers.
+How is it different from a dashboard?
+A dashboard shows what happened. QuantumDataLytica also explains why and points to what needs attention next, making data-driven decision making part of everyday work.
+What information can we bring in?
+Branch and sales reports, spreadsheets, documents, handover notes, and customer, finance and booking data. Together they become a single source of truth for every team.
+Which industries do you serve?
+Hospitality leads, from hotel data analytics to multi-property reporting. We also support healthcare, retail, financial services and manufacturing businesses.
+S15 · Footer
+Brand line
+Turning business information into meaningful action.
+Navigate
+What we solve · How it works · Industries · Business impact · FAQ
+Contact
+Book a demo · info@quantumdatalytica.com · +1 (512) 733-3085 · LinkedIn
+Legal
+Privacy Policy · Terms & Conditions · © 2026 QuantumDataLytica
+SEO Settings
+Title tag
+Unified Data Platform for Clear Decisions | QuantumDataLytica
+Meta description
+Bring every branch, report and system into one place. QuantumDataLytica automates routine work and turns business data into faster, clearer decisions.
+Canonical
+https://www.quantumdatalytica.com/
+OG title
+QuantumDataLytica — From Information to Action
+Headings
+One H1 (S01). Every section headline is an H2. Card titles and FAQ questions are H3.
+Schema — Organization (place in <head>)
+<script type="application/ld+json">{  "@context": "https://schema.org",  "@type": "Organization",  "name": "QuantumDataLytica",  "url": "https://www.quantumdatalytica.com/",  "slogan": "Turning business information into meaningful action.",  "description": "A unified data platform that brings business information from every branch and team into one place, automates routine reporting, and turns data into clear decisions.",  "email": "info@quantumdatalytica.com",  "telephone": "+1-512-733-3085",  "address": {"@type": "PostalAddress", "streetAddress": "2451 W Grapevine Mills Cir #547", "addressLocality": "Grapevine", "addressRegion": "TX", "postalCode": "76051", "addressCountry": "US"}}</script>
+Schema — FAQPage (place in <head>)
+<script type="application/ld+json">{  "@context": "https://schema.org",  "@type": "FAQPage",  "mainEntity": [    {"@type": "Question", "name": "What does QuantumDataLytica do?", "acceptedAnswer": {"@type": "Answer", "text": "QuantumDataLytica is a unified data platform for multi-branch businesses. It brings your reports, documents and systems into one place, automates routine reporting, and turns it all into clear decisions."}},    {"@type": "Question", "name": "Do we need a technical team?", "acceptedAnswer": {"@type": "Answer", "text": "No. QuantumDataLytica runs no-code data pipeline automation behind the scenes, so information is collected, cleaned and combined automatically. Your team just gets the answers."}},    {"@type": "Question", "name": "How is it different from a dashboard?", "acceptedAnswer": {"@type": "Answer", "text": "A dashboard shows what happened. QuantumDataLytica also explains why and points to what needs attention next, making data-driven decision making part of everyday work."}},    {"@type": "Question", "name": "What information can we bring in?", "acceptedAnswer": {"@type": "Answer", "text": "Branch and sales reports, spreadsheets, documents, handover notes, and customer, finance and booking data. Together they become a single source of truth for every team."}},    {"@type": "Question", "name": "Which industries do you serve?", "acceptedAnswer": {"@type": "Answer", "text": "Hospitality leads, from hotel data analytics to multi-property reporting. We also support healthcare, retail, financial services and manufacturing businesses."}}  ]}</script>
+Developer Checklist (must ship with the page)
+Replace text section by section using the anchors above. Layout and animation stay as built.
+Only one H1 (S01 hero).
+All copy, FAQ answers and rotating questions must be real HTML text on page load.
+Add the S14 FAQ accordion plus the FAQPage and Organization schema.
+Set the title tag, meta description, canonical and OG tags.
+Header button: change “Talk to us” to “Book a demo” linking to /request-demo/.
+Support reduced motion: show final animation states with no movement.
+Track clicks on every Book a demo button in GA4.
+To Confirm Before Launch
+Email: the build uses hello@, the live site uses info@. This doc uses info@.
+Hotel Switchboard proof chip (51% lower cloud costs, 500+ properties) can go under the Hospitality tab once the client approves being named.
+Owner visuals: the stressed owner (S02) and calm owner (S12) from the concept images aren’t in the build yet. Design to decide.

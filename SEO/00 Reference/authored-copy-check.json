@@ -1,0 +1,1044 @@
+[
+  {
+    "id": "pricing",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 244,
+      "flesch": 66,
+      "h1": [
+        "Pay-as-you-go data pipeline pricing"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "request-demo",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 266,
+      "flesch": 66,
+      "h1": [
+        "Request a demo of the QDL data platform"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "contact-us",
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "words": 251,
+      "flesch": 72,
+      "h1": [
+        "Contact QuantumDataLytica"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ContactPage",
+        "ListItem"
+      ]
+    }
+  },
+  {
+    "id": "get-started",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "primary keyword 'get started data pipeline free' (or a close variant) missing from H1 and title",
+      "primary keyword 'get started data pipeline free' (or a close variant) not in the first 120 words",
+      "brief link /platform/real-time-monitoring/ not used in the body"
+    ],
+    "stats": {
+      "words": 243,
+      "flesch": 62,
+      "h1": [
+        "Get started with a QDL data pipeline"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "workflow-designer",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 728,
+      "flesch": 59,
+      "h1": [
+        "A visual data pipeline builder for the work you repeat."
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "SoftwareApplication",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "platform-data-integration",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 479,
+      "flesch": 52,
+      "h1": [
+        "A data integration platform for connected reporting"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "platform-quantum-machines",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 486,
+      "flesch": 54,
+      "h1": [
+        "Reusable data microservices called Quantum Machines"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "platform-quantumloop",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 473,
+      "flesch": 53,
+      "h1": [
+        "Repeat workflow steps without code with QuantumLoop"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "platform-monitoring",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 494,
+      "flesch": 53,
+      "h1": [
+        "Real-time data monitoring for your pipelines"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "platform-scheduling",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 47: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 473,
+      "flesch": 47,
+      "h1": [
+        "Data pipeline scheduling around your operating rhythm"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "platform-nested-workflows",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 479,
+      "flesch": 53,
+      "h1": [
+        "Nested data workflows for processes you can reuse"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "platform-security",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 35: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 474,
+      "flesch": 35,
+      "h1": [
+        "Security controls for your data pipelines"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "solutions",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 46: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 482,
+      "flesch": 46,
+      "h1": [
+        "Data pipeline solutions by industry"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "solutions-hospitality",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 44: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 478,
+      "flesch": 44,
+      "h1": [
+        "Hotel data automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "solutions-healthcare",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 37: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 472,
+      "flesch": 37,
+      "h1": [
+        "Healthcare data pipeline"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "solutions-retail",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 42: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 471,
+      "flesch": 42,
+      "h1": [
+        "Retail data automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "solutions-financial-services",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 40: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 475,
+      "flesch": 40,
+      "h1": [
+        "Financial data pipeline automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "solutions-education",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 39: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 473,
+      "flesch": 39,
+      "h1": [
+        "Education data automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "solutions-manufacturing",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 38: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 463,
+      "flesch": 38,
+      "h1": [
+        "Manufacturing data pipeline"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 47: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 507,
+      "flesch": 47,
+      "h1": [
+        "Data pipeline templates"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-hotel-rate-intelligence",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 49: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 436,
+      "flesch": 49,
+      "h1": [
+        "Hotel rate shopping automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-hotel-sentiment-analysis",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 49: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 435,
+      "flesch": 49,
+      "h1": [
+        "Hotel sentiment analysis"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-hotel-cloud-migration",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 42: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 434,
+      "flesch": 42,
+      "h1": [
+        "Hotel cloud cost reduction"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-hotel-occupancy-forecasting",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 41: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 431,
+      "flesch": 41,
+      "h1": [
+        "Hotel occupancy forecasting automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-clinical-data-pipeline",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 40: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 427,
+      "flesch": 40,
+      "h1": [
+        "Clinical trial data automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-hubspot-airtable-sync",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 49: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 433,
+      "flesch": 49,
+      "h1": [
+        "HubSpot Airtable integration"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-retail-inventory-sync",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 45: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 436,
+      "flesch": 45,
+      "h1": [
+        "Retail inventory automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-patient-records-integration",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 41: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 427,
+      "flesch": 41,
+      "h1": [
+        "Patient data integration pipeline"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-marketing-analytics-pipeline",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 41: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 424,
+      "flesch": 41,
+      "h1": [
+        "Marketing data pipeline automation"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "templates-financial-risk-monitoring",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 40: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 433,
+      "flesch": 40,
+      "h1": [
+        "Financial risk data pipeline"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "integrations",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 44: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 477,
+      "flesch": 44,
+      "h1": [
+        "Data pipeline integrations for the systems behind your work"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "integrations-databases",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 40: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 484,
+      "flesch": 40,
+      "h1": [
+        "A database integration pipeline with a clear destination"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "integrations-saas-tools",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 44: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 481,
+      "flesch": 44,
+      "h1": [
+        "SaaS data integration for repeated business handoffs"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "integrations-cloud-storage",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 46: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 479,
+      "flesch": 46,
+      "h1": [
+        "A cloud storage data pipeline for recurring file work"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "integrations-apis-webhooks",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 35: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 489,
+      "flesch": 35,
+      "h1": [
+        "An API webhook data pipeline around a specific event"
+      ],
+      "schema_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Question",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "case-studies",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 239,
+      "flesch": 59,
+      "h1": [
+        "A data automation case study with a measured result"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "CollectionPage",
+        "ListItem"
+      ]
+    }
+  },
+  {
+    "id": "case-studies-hotel-switchboard",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 237,
+      "flesch": 50,
+      "h1": [
+        "Hotel data automation case study: Hotel Switchboard"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "developer",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 230,
+      "flesch": 53,
+      "h1": [
+        "A data pipeline developer platform built around reuse"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "CollectionPage",
+        "ListItem"
+      ]
+    }
+  },
+  {
+    "id": "developer-documentation",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 230,
+      "flesch": 54,
+      "h1": [
+        "QuantumDataLytica documentation for machine builders"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "developer-quantum-cli",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 248,
+      "flesch": 58,
+      "h1": [
+        "Quantum CLI for data pipeline machine development"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "developer-api-reference",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 49: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 234,
+      "flesch": 49,
+      "h1": [
+        "Data pipeline API reference for QDL integrations"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "developer-getting-started",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 254,
+      "flesch": 65,
+      "h1": [
+        "How to build a data pipeline with no code in QDL"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "developer-changelog",
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "words": 240,
+      "flesch": 52,
+      "h1": [
+        "QuantumDataLytica updates"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "community",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 232,
+      "flesch": 60,
+      "h1": [
+        "QuantumDataLytica community"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "CollectionPage",
+        "ListItem"
+      ]
+    }
+  },
+  {
+    "id": "about",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 231,
+      "flesch": 51,
+      "h1": [
+        "About QuantumDataLytica"
+      ],
+      "schema_types": [
+        "AboutPage",
+        "BreadcrumbList",
+        "ListItem"
+      ]
+    }
+  },
+  {
+    "id": "partners",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page"
+    ],
+    "stats": {
+      "words": 237,
+      "flesch": 52,
+      "h1": [
+        "QuantumDataLytica partners and collaboration"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "careers",
+    "errors": [],
+    "warnings": [
+      "business phone not shown on the page",
+      "readability Flesch 46: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 237,
+      "flesch": 46,
+      "h1": [
+        "QuantumDataLytica careers"
+      ],
+      "schema_types": [
+        "BreadcrumbList",
+        "ListItem",
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "blog",
+    "errors": [],
+    "warnings": [
+      "readability Flesch 45: simplify (aim 60+ for consumer pages)"
+    ],
+    "stats": {
+      "words": 108,
+      "flesch": 45,
+      "h1": [
+        "A data pipeline blog for the work behind your decisions."
+      ],
+      "schema_types": [
+        "CollectionPage"
+      ]
+    }
+  },
+  {
+    "id": "404",
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "words": 52,
+      "flesch": 82,
+      "h1": [
+        "We couldn't find that page."
+      ],
+      "schema_types": [
+        "WebPage"
+      ]
+    }
+  },
+  {
+    "id": "thank-you",
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "words": 56,
+      "flesch": 74,
+      "h1": [
+        "Thanks. Your request is with us."
+      ],
+      "schema_types": [
+        "WebPage"
+      ]
+    }
+  }
+]

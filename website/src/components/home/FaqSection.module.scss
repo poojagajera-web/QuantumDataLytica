@@ -1,0 +1,116 @@
+@use "breakpoints" as *;
+@use "glass" as *;
+
+.faq {
+  // Spacing: 180px clear below the last Uses box (which ends 28px above this edge).
+  padding-top: calc(var(--space-section) - 28px);
+}
+
+// Minimal blue: the section edge light in soft neutral silver, not the global cobalt.
+.faq[data-glow] {
+  background:
+    radial-gradient(calc(var(--gw) * 0.4) calc(var(--gh) * 0.42) at var(--gx) var(--gy), rgb(255 255 255 / 0.05), transparent),
+    radial-gradient(var(--gw) var(--gh) at var(--gx) var(--gy), rgb(168 176 192 / 0.07), rgb(120 128 145 / 0.035) 45%, transparent 78%);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 96px;
+  align-items: start;
+
+  @include mq(1199) {
+    gap: 48px;
+  }
+
+  @include mq(991) {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+// The title column stays in view while the questions scroll past.
+.side {
+  position: sticky;
+  top: calc(var(--header-h) + 48px);
+  display: grid;
+  justify-items: start;
+  gap: 28px;
+
+  @include mq(991) {
+    position: static;
+  }
+}
+
+.title {
+  max-width: 9ch;
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--c-text-2);
+}
+
+.contactWrap {
+  width: min(460px, 100%);
+  margin-top: 28px;
+}
+
+// A small glass card: a way to talk to the team when the answer isn't here.
+.contact {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 22px 16px;
+  padding: 26px;
+
+  @include glass(26px, 0.5);
+
+  &::before {
+    @include glass-edge;
+  }
+}
+
+.contactIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #f2f4f7, #a9b0bc);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 12px 24px -12px rgb(0 0 0 / 0.8);
+  color: #0c0d10;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.contactText {
+  display: grid;
+  gap: 2px;
+}
+
+.contactTitle {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.contactLine {
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+
+.contactBtn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+

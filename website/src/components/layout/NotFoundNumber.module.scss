@@ -1,0 +1,36 @@
+@use "breakpoints" as *;
+
+.wrap {
+  perspective: 1400px;
+}
+
+.stack {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transform: rotateX(8deg) rotateY(-14deg);
+}
+
+// Ten copies stepped back in depth read as one extruded number.
+.layer {
+  grid-area: 1 / 1;
+  font-family: var(--font-display);
+  font-size: calc(var(--fs-mega) * 1.9);
+  font-weight: 600;
+  font-stretch: 80%;
+  letter-spacing: -0.07em;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(var(--rgb-rich) / calc(0.9 - var(--i) * 0.08));
+  transform: translateZ(calc(var(--i) * -14px));
+
+  &:first-child {
+    color: var(--c-rich-400);
+    -webkit-text-stroke: 0;
+  }
+
+  @include mq(767) {
+    font-size: calc(var(--fs-mega) * 2.2);
+    transform: translateZ(calc(var(--i) * -8px));
+  }
+}

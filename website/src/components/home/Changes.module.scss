@@ -1,0 +1,1305 @@
+@use "breakpoints" as *;
+
+// "What changes": five graphite cards that rise in as one stacked deck and open, from
+// the centre outward, into a shallow curved display standing on a polished floor.
+// Neutral ink and silver throughout, with one small cobalt accent per card (the point
+// that matters). Hovered (or focused), pearl light floods the card from where the
+// pointer came in (see .card); its words and visual follow, every colour drawn from one
+// animated number, --chg-lt (0 dark, 1 light). JS sets data-live (the 3D deck) and
+// toggles data-play once the display has settled (visual loops run only then). Without
+// JS the cards sit in a plain row with every visual finished.
+//
+// GPU: each card is one flat layer (nothing inside it is 3D), with no outer shadow: big
+// blurred shadows doubled the layers' size. Shadows and reflections live on the flat
+// floor, and the hover bloom is a pre-drawn disc that only fades.
+
+// 0 = graphite, 1 = porcelain. Registered so it can be transitioned.
+@property --chg-lt {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+// A colour between its dark and its light state, by --chg-lt.
+@function lt($dark, $light) {
+  @return color-mix(in oklab, #{$dark}, #{$light} calc(var(--chg-lt) * 100%));
+}
+
+.changes {
+  overflow-x: clip;
+  // Spacing: 180px clear above (How it works ends 32px above its edge) and below (Routine's
+  // kicker sits 108px into it). The floor's reflections fade out inside that gap.
+  padding-block: calc(var(--space-section) - 32px) 83px;
+}
+
+.head {
+  // Heading and display share one screen at 1920 × 945.
+  .changes & {
+    margin-bottom: 56px;
+  }
+}
+
+// Size, face and accent from the shared title style (h2, --fs-title).
+.title {
+  max-width: 15ch;
+}
+
+// ---------- The display ----------
+// Keep in step with Changes.tsx: CARD_W, GAP, PERSPECTIVE.
+.stage {
+  --card-w: 300px;
+  --card-h: 372px;
+  --gap: 24px;
+
+  position: relative;
+  perspective: 2000px;
+  perspective-origin: 50% 40%;
+}
+
+.rig {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.deck {
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+  transform-style: preserve-3d;
+}
+
+.slot {
+  flex: none;
+  width: var(--card-w);
+  transform-style: preserve-3d;
+
+  .changes[data-live] & {
+    will-change: transform;
+  }
+}
+
+// ---------- Floor ----------
+// Starts at the cards' feet. Graphite, not cobalt: a faint pool of white light.
+.floor {
+  position: absolute;
+  left: 50%;
+  top: var(--card-h);
+  width: 1760px;
+  height: 200px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.pool {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1400px;
+  height: 260px;
+  translate: -50% -44%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.018) 46%, transparent 76%);
+}
+
+// The line the cards stand on.
+.horizon {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 4px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12) 28%, rgb(255 255 255 / 0.2) 50%, rgb(255 255 255 / 0.12) 72%, transparent);
+}
+
+// A soft mirror of each card on the polished floor, with a contact shadow at its foot;
+// a pearl one takes over under a card that has turned light.
+.reflect {
+  position: absolute;
+  inset: 0;
+
+  .changes[data-live] & {
+    opacity: 0;
+  }
+
+  i {
+    position: absolute;
+    left: calc(50% + var(--x));
+    top: 8px;
+    width: 268px;
+    height: 120px;
+    translate: -50% 0;
+    border-radius: 22px 22px 0 0;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.016) 36%, transparent 82%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -10px;
+      width: 300px;
+      height: 30px;
+      translate: -50% 0;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgb(244 245 248 / 0.13), rgb(244 245 248 / 0.035) 40%, transparent 86%);
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-out);
+    }
+  }
+}
+
+@for $n from 1 through 5 {
+  .stage:has(.slot:nth-child(#{$n}) .card:is(:hover, :focus-visible)) .reflect i:nth-child(#{$n})::after {
+    opacity: 1;
+  }
+}
+
+// ---------- Card ----------
+// Graphite: a satin top light, a fine silver hairline catching the top-left. No
+// backdrop blur (it would flatten the 3D) and no outer shadow (see top).
+//
+// Hovered (or focused), the light floods in: a huge pearl disc grows from where the
+// pointer entered (--fxp, --fyp, set by JS; the top centre for the keyboard) and, on
+// leaving, shrinks back to where it left. A beat later the words turn to their light
+// colours (--chg-lt) and the index cobalt; the icon tile turns cobalt and tips, a cobalt
+// line draws along the top, a faint cobalt glow follows the pointer, and the card lifts
+// over a soft cobalt bloom. The visual's window stays a dark screen, set into the
+// porcelain.
+.card {
+  --well-h: 200px;
+  // The flood's centre in the card (px; set by JS, the top centre by default).
+  --fxp: 150px;
+  --fyp: 0px;
+
+  // The card's own colours, dark → light (its visual's window keeps its dark palette,
+  // see .well).
+  --ink: #{lt(#f2f3f5, #0c1633)};
+  --ink-2: #{lt(#9ba1ac, #4f596d)};
+  --ink-3: #{lt(#5f656f, #98a0ad)};
+  --num: #{lt(#5f656f, #2f6bff)};
+  --hair: #{lt(rgb(255 255 255 / 0.12), rgb(12 22 51 / 0.12))};
+  --edge-a: #{lt(rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.95))};
+  --edge-b: #{lt(rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.9))};
+  --edge-c: #{lt(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.9))};
+  // The dark window's setting in the porcelain: a crisp rim, a bright catch under it,
+  // a soft shadow below (none on graphite).
+  --rim: #{lt(rgb(255 255 255 / 0), rgb(12 22 51 / 0.2))};
+  --rim-hi: #{lt(rgb(255 255 255 / 0), rgb(255 255 255 / 1))};
+  --rim-drop: #{lt(rgb(12 22 51 / 0), rgb(12 22 51 / 0.3))};
+
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: var(--card-h);
+  padding: 14px;
+  border-radius: 26px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.035) 0%, transparent 42%),
+    linear-gradient(180deg, #202227, #111216);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  color: var(--ink);
+  outline: none;
+  // Leaving: the words go back a beat after the flood starts to withdraw (at once, they
+  // would turn white while still on the pearl).
+  transition:
+    --chg-lt 0.5s var(--ease-in-out) 0.15s,
+    translate 0.7s var(--ease-out);
+
+  // The hairline: brightest at the top-left, a faint catch at the far corner; near
+  // white once lit.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(150deg, var(--edge-a) 0%, var(--edge-b) 34%, var(--edge-b) 68%, var(--edge-c) 100%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    --chg-lt: 1;
+
+    translate: 0 -6px;
+    transition:
+      --chg-lt 0.5s var(--ease-out) 0.12s,
+      translate 0.7s var(--ease-out);
+  }
+
+  // Keyboard: a quiet ring outside the card, as well as the light turn.
+  &:focus-visible {
+    outline: 1.5px solid rgb(255 255 255 / 0.5);
+    outline-offset: 5px;
+  }
+}
+
+// The flood: a pearl disc 3.6 cards wide, centred on the entry point, scaled from 0.
+@mixin flood {
+  position: absolute;
+  z-index: -1;
+  width: 1080px;
+  height: 1080px;
+  margin: -540px 0 0 -540px;
+  border-radius: 50%;
+  transform: scale(0);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+
+  .card:is(:hover, :focus-visible) & {
+    transform: scale(1);
+    will-change: transform;
+  }
+}
+
+.flood {
+  @include flood;
+
+  left: var(--fxp);
+  top: var(--fyp);
+
+  background: radial-gradient(closest-side, #ffffff 0%, #f8fafd 40%, #eaf0f8 100%);
+}
+
+
+// A faint cobalt light under the pointer (moved by JS, by transform).
+.glow {
+  position: absolute;
+  z-index: -1;
+  left: -320px;
+  top: -320px;
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(61 126 255 / 0.16), transparent 70%);
+  transform: translate3d(150px, 0, 0);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+  pointer-events: none;
+
+  .card:hover & {
+    opacity: 1;
+    will-change: transform;
+  }
+}
+
+// A cobalt line drawn along the top edge.
+.edge {
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-rich) 30%, var(--c-rich) 70%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s var(--ease-out);
+  pointer-events: none;
+
+  .card:is(:hover, :focus-visible) & {
+    transform: scaleX(1);
+  }
+}
+
+// A soft cobalt bloom under the lit card: pre-drawn, only its opacity changes.
+.bloom {
+  position: absolute;
+  z-index: 0;
+  left: 28px;
+  right: 28px;
+  top: calc(var(--card-h) - 44px);
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(61 126 255 / 0.3), rgb(61 126 255 / 0.1) 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out);
+  pointer-events: none;
+
+  .card:is(:hover, :focus-visible) ~ & {
+    opacity: 1;
+  }
+}
+
+// ---------- Card text ----------
+// Below the well, which is positioned at the top (see .well).
+.meta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: calc(var(--well-h) + 18px) 10px 0;
+}
+
+// A quiet index: small, spaced, graphite; cobalt once lit.
+.num {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: var(--num);
+}
+
+.rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hair), transparent);
+}
+
+// The icon tile: a hairline square; solid cobalt and tipped once lit.
+.icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--hair);
+  border-radius: 11px;
+  background: rgb(255 255 255 / 0.02);
+  color: var(--ink-2);
+  transition:
+    background-color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    rotate 0.6s var(--ease-out);
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .card:is(:hover, :focus-visible) & {
+    border-color: transparent;
+    background-color: #2f6bff;
+    color: #fff;
+    rotate: -8deg;
+  }
+}
+
+.cardTitle {
+  position: relative;
+  margin: 14px 10px 0;
+  font-size: 25px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.cardLine {
+  position: relative;
+  margin: 8px 10px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+// ---------- The well each visual plays in (272 × 200) ----------
+// Last in the card's markup (so it paints over nothing) but placed at the top. A recessed
+// pane: darker than the card (or white on porcelain), a fine engraved dot grid.
+// The window's setting once the card is lit: a crisp navy rim, a white catch just under
+// its lower edge, a soft shadow below. Behind the window, on the card.
+.wellRim {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 14px;
+  height: var(--well-h);
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px var(--rim),
+    0 1.5px 0 1px var(--rim-hi),
+    0 10px 18px -12px var(--rim-drop);
+  pointer-events: none;
+}
+
+.well {
+  // Always a dark screen, on graphite or on porcelain: its own fixed palette. Everything
+  // it would inherit from the turning card is pinned too, so its styles never change
+  // while the card turns (its whole subtree skips the per-frame style pass).
+  --chg-lt: 0;
+  --num: initial;
+  --hair: initial;
+  --edge-a: initial;
+  --edge-b: initial;
+  --edge-c: initial;
+  --rim: initial;
+  --rim-hi: initial;
+  --rim-drop: initial;
+  --fxp: initial;
+  --fyp: initial;
+  --ink: #f2f3f5;
+
+  color: var(--ink);
+  --ink-2: #9ba1ac;
+  --ink-3: #5f656f;
+  --grid: rgb(255 255 255 / 0.075);
+  --dots: rgb(255 255 255 / 0.05);
+  --faint: rgb(255 255 255 / 0.2);
+  --chip: rgb(255 255 255 / 0.045);
+  --chip-edge: rgb(255 255 255 / 0.09);
+  --chip-drop: rgb(0 0 0 / 0);
+  --accent: #7ea7ff;
+  --accent-ring: rgb(126 167 255 / 0.18);
+  --steel-a: #53585f;
+  --steel-b: #1d1f24;
+  --well-a: #0a0b0d;
+  --well-b: #15171b;
+  --well-edge: rgb(255 255 255 / 0.07);
+  --well-in: rgb(0 0 0 / 0.55);
+  --bar-a: rgb(255 255 255 / 0.17);
+  --bar-b: rgb(255 255 255 / 0.05);
+  --bar-hi: rgb(255 255 255 / 0.14);
+  --hot-b: #aeb4be;
+  --sweep: rgb(255 255 255 / 0.07);
+  --sweep-edge: rgb(255 255 255 / 0.3);
+
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 14px;
+  height: var(--well-h);
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--well-a), var(--well-b));
+
+  // Its inner rim and shadow, over everything in it.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px var(--well-edge),
+      inset 0 2px 6px var(--well-in);
+    pointer-events: none;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, var(--dots) 0.9px, transparent 1.3px) 7px 7px / 14px 14px;
+    -webkit-mask: radial-gradient(120% 100% at 50% 50%, #000 40%, transparent 85%);
+    mask: radial-gradient(120% 100% at 50% 50%, #000 40%, transparent 85%);
+  }
+}
+
+// Loops run only while the display is on screen; before that each visual shows its
+// finished picture (also the no-JS view).
+.changes:not([data-play]) .well *,
+.changes:not([data-play]) .well *::before,
+.changes:not([data-play]) .well *::after {
+  animation-name: none !important;
+}
+
+// Shared by the visuals.
+.vis {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--chip);
+  box-shadow:
+    inset 0 0 0 1px var(--chip-edge),
+    0 6px 12px -6px var(--chip-drop);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ink-2);
+
+  b {
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  em {
+    font-style: normal;
+  }
+}
+
+// Something that appears as the visual draws in (after --d).
+@mixin arrives($d: 1s) {
+  transition:
+    opacity 0.6s var(--ease-out) $d,
+    scale 0.6s var(--ease-out) $d;
+
+  .changes[data-live]:not([data-play]) & {
+    opacity: 0;
+    scale: 0.85;
+    transition-delay: 0s;
+  }
+}
+
+@keyframes ping {
+  from {
+    scale: 1;
+    opacity: 0.9;
+  }
+
+  to {
+    scale: 3.2;
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+// The cobalt point that matters (cards 1 and 4), breathing a slow ring.
+@mixin point($size) {
+  position: absolute;
+  width: $size;
+  height: $size;
+  margin: calc($size / -2);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--accent);
+    opacity: 0;
+    animation: ping 3s var(--ease-out) infinite;
+  }
+}
+
+// ---------- 1. See clearly: every branch braided into one clear line ----------
+.grid {
+  stroke: var(--grid);
+  stroke-dasharray: 2 5;
+}
+
+@mixin draws($dur, $delay) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset $dur var(--ease-out) $delay;
+
+  .changes[data-live]:not([data-play]) & {
+    stroke-dashoffset: 1;
+    transition-delay: 0s;
+  }
+}
+
+.branch {
+  stroke: var(--faint);
+  stroke-width: 1.3;
+
+  @include draws(1.2s, calc(0.1s + var(--i) * 0.12s));
+}
+
+.start {
+  fill: var(--ink-3);
+}
+
+.oneArea {
+  fill: url(#chg-one);
+  transition: opacity 1s var(--ease-out) 1.4s;
+
+  .changes[data-live]:not([data-play]) & {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+}
+
+.one {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+
+  @include draws(1.3s, 0.75s);
+}
+
+.knot {
+  fill: var(--well-a);
+  stroke: var(--ink-2);
+  stroke-width: 1.4;
+}
+
+.guide {
+  stroke: var(--accent);
+  stroke-opacity: 0.45;
+  stroke-dasharray: 2 4;
+}
+
+.point {
+  @include point(10px);
+  @include arrives(1.9s);
+}
+
+.readout {
+  right: 16px;
+  top: 14px;
+
+  @include arrives(2s);
+}
+
+// ---------- 2. Decide faster: asked, and answered before the report gets anywhere ----------
+.query {
+  left: 16px;
+  right: 16px;
+  top: 18px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  gap: 9px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--ink);
+
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  kbd {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-left: auto;
+    border-radius: 7px;
+    box-shadow: inset 0 0 0 1px var(--chip-edge), inset 0 -1.5px 0 var(--chip-edge);
+    font-family: inherit;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+}
+
+.race {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 90px;
+  display: grid;
+  gap: 22px;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 9px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.laneLabel {
+  color: var(--ink-2);
+}
+
+.laneTime {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.laneQdl {
+  .laneLabel {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .laneTime {
+    font-weight: 600;
+    color: var(--accent);
+  }
+}
+
+.track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--grid);
+  overflow: hidden;
+}
+
+// Finished state (also no-JS): the report a third of the way, the answer all the way.
+// The loop races them again: the answer lands at once, the report creeps.
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.slow {
+  background: repeating-linear-gradient(-45deg, var(--faint) 0 3px, transparent 3px 7px);
+  translate: -64% 0;
+  animation: creep 5.5s linear infinite;
+}
+
+.fast {
+  background: var(--accent);
+  animation: dash 5.5s var(--ease-out) infinite;
+}
+
+@keyframes creep {
+  0% {
+    translate: -100% 0;
+    opacity: 1;
+  }
+
+  88% {
+    translate: -64% 0;
+    opacity: 1;
+  }
+
+  100% {
+    translate: -64% 0;
+    opacity: 0;
+  }
+}
+
+@keyframes dash {
+  0% {
+    translate: -100% 0;
+    opacity: 1;
+  }
+
+  12%,
+  88% {
+    translate: 0 0;
+    opacity: 1;
+  }
+
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+
+// ---------- 3. Autopilot: the routine goes round on its own ----------
+.ticks {
+  stroke: var(--ink-3);
+  stroke-opacity: 0.6;
+  stroke-width: 1;
+}
+
+.loop {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+
+// The run: a cobalt head with a fading tail, round the loop (centre 136, 102; r 58).
+.comet {
+  position: absolute;
+  left: 78px;
+  top: 44px;
+  width: 116px;
+  height: 116px;
+  animation: spin 6s linear infinite;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 64%, var(--accent) 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  }
+
+  i {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    margin: -4px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+  }
+}
+
+// A stop on the loop, lit as the run passes (every 2s, in turn). Finished: all lit.
+// The lit dot and name sit over the quiet ones and only fade (compositor work, no
+// repaint of the card).
+.station {
+  position: absolute;
+
+  i {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px;
+    border-radius: 50%;
+    background: var(--well-a);
+    box-shadow:
+      inset 0 0 0 1.5px var(--ink-3),
+      0 0 0 4px var(--well-a);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 0 0 4px var(--accent-ring);
+      animation: station-lit 6s linear calc(var(--k) * 2s) infinite;
+    }
+  }
+
+  em {
+    position: absolute;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-3);
+
+    &::after {
+      content: attr(data-name);
+      position: absolute;
+      inset: 0;
+      color: var(--ink);
+      animation: station-lit 6s linear calc(var(--k) * 2s) infinite;
+    }
+  }
+
+  &[data-k="0"] em {
+    left: 0;
+    bottom: 13px;
+    translate: -50% 0;
+  }
+
+  &[data-k="1"] em {
+    left: 12px;
+    top: 12px;
+  }
+
+  &[data-k="2"] em {
+    right: 12px;
+    top: 12px;
+  }
+}
+
+@keyframes station-lit {
+  0%,
+  5% {
+    opacity: 1;
+  }
+
+  30%,
+  100% {
+    opacity: 0;
+  }
+}
+
+// The hub: a small steel-rimmed medallion.
+.medal {
+  position: absolute;
+  left: 110px;
+  top: 76px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 30%, var(--well-b), var(--well-a)) padding-box,
+    conic-gradient(from 210deg, var(--steel-a), var(--steel-b), var(--steel-a), var(--steel-b), var(--steel-a)) border-box;
+  box-shadow: 0 6px 14px -6px var(--chip-drop);
+  color: var(--ink);
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+// ---------- 4. Spot opportunities: a slow sweep finds the one that matters ----------
+.arcs {
+  stroke: var(--faint);
+  stroke-opacity: 0.75;
+  stroke-width: 1;
+}
+
+.spokes {
+  stroke: var(--grid);
+  stroke-dasharray: 2 4;
+}
+
+.horizon {
+  stroke: var(--faint);
+}
+
+// The beam (centre 136, 184; reach 118). Finished: resting on the find.
+.sweep {
+  position: absolute;
+  left: 136px;
+  top: 184px;
+  width: 300px;
+  height: 300px;
+  margin: -150px;
+  border-radius: 50%;
+  background: conic-gradient(from -26deg, transparent 0deg, var(--sweep) 24deg, var(--sweep-edge) 25.5deg, transparent 26deg);
+  -webkit-mask: radial-gradient(closest-side, #000 0 78%, transparent 79%);
+  mask: radial-gradient(closest-side, #000 0 78%, transparent 79%);
+  rotate: 24deg;
+  animation: sweep 4.6s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes sweep {
+  from {
+    rotate: -64deg;
+  }
+
+  to {
+    rotate: 64deg;
+  }
+}
+
+.blip {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--ink-3);
+
+  &[data-hot] {
+    @include point(10px);
+  }
+}
+
+.leader {
+  position: absolute;
+  width: 1px;
+  margin-left: -0.5px;
+  background: repeating-linear-gradient(180deg, var(--accent) 0 2px, transparent 2px 5px);
+  opacity: 0.55;
+
+  @include arrives(1.2s);
+}
+
+.tag {
+  top: 34px;
+  translate: -50% 0;
+  gap: 7px;
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  b {
+    margin-left: 1px;
+  }
+
+  @include arrives(1.3s);
+}
+
+// ---------- 5. Act with confidence: the full picture in, one clear call ----------
+.confidence {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  display: grid;
+  gap: 5px;
+
+  em {
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  b {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+
+    small {
+      margin-left: 1px;
+      font-size: 15px;
+      color: var(--ink-2);
+    }
+  }
+}
+
+.sources {
+  position: absolute;
+  right: 16px;
+  top: 19px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.sourceDots {
+  display: flex;
+  gap: 4px;
+  transition: opacity 0.6s var(--ease-out) 0.3s;
+
+  .changes[data-live]:not([data-play]) & {
+    opacity: 0.25;
+    transition-delay: 0s;
+  }
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-2);
+  }
+}
+
+.bars {
+  position: absolute;
+  left: 29px;
+  bottom: 22px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 96px;
+
+  // Baseline.
+  &::after {
+    content: "";
+    position: absolute;
+    left: -14px;
+    right: -14px;
+    bottom: -1px;
+    height: 1px;
+    background: var(--faint);
+  }
+}
+
+.target {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: 70%;
+  border-top: 1px dashed var(--faint);
+
+  em {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    font-size: 9.5px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+}
+
+.bar {
+  position: relative;
+  width: 24px;
+  height: calc(var(--h) * 96px);
+  border-radius: 7px 7px 2px 2px;
+  background: linear-gradient(180deg, var(--bar-a), var(--bar-b));
+  box-shadow: inset 0 1px 0 var(--bar-hi);
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  transition: scale 1s var(--ease-out);
+  transition-delay: calc(0.15s + var(--i) * 0.08s);
+
+  .changes[data-live]:not([data-play]) & {
+    scale: 1 0;
+    transition-delay: 0s;
+  }
+
+  // The call: solid ink, a slow light rising through it.
+  &[data-hot] {
+    background: linear-gradient(180deg, var(--ink), var(--hot-b));
+    box-shadow: none;
+
+    i {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.4), transparent);
+      translate: 0 100%;
+      animation: shimmer 3s var(--ease-in-out) infinite;
+    }
+  }
+}
+
+@keyframes shimmer {
+  from {
+    translate: 0 100%;
+  }
+
+  to {
+    translate: 0 -100%;
+  }
+}
+
+.badge {
+  position: absolute;
+  left: calc(var(--i) * 38px + 12px - 13px);
+  bottom: calc(96px + 10px);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+  color: #fff;
+  transition: scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.95s;
+
+  .changes[data-live]:not([data-play]) & {
+    scale: 0;
+    transition-delay: 0s;
+  }
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+// ---------- Smaller screens ----------
+// Laptops: the whole curved display, scaled to fit the screen (zoom keeps it in the
+// layout; the 3D and its moves scale with it). Below 1200px: the cards stand flat in one
+// row to swipe through, the floor dropped, and each card's visual plays while in view.
+@include mq(1699) {
+  .stage {
+    zoom: 0.94;
+  }
+}
+
+@include mq(1599) {
+  .stage {
+    zoom: 0.86;
+  }
+}
+
+@include mq(1499) {
+  .stage {
+    zoom: 0.8;
+  }
+}
+
+@include mq(1439) {
+  .stage {
+    zoom: 0.76;
+  }
+}
+
+@include mq(1299) {
+  .stage {
+    zoom: 0.7;
+  }
+}
+
+@include mq(1199) {
+  .changes {
+    padding-bottom: var(--space-section);
+  }
+
+  .head {
+    .changes & {
+      margin-bottom: 40px;
+    }
+  }
+
+  .stage {
+    zoom: 1;
+    perspective: none;
+  }
+
+  .floor {
+    display: none;
+  }
+
+  .rig,
+  .deck,
+  .slot {
+    transform-style: flat;
+  }
+
+  // The row runs edge to edge of the screen (the container is 90% wide, centred).
+  .deck {
+    justify-content: flex-start;
+    margin-inline: -5.5vw;
+    padding: 10px 5.5vw 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 5.5vw;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .slot {
+    scroll-snap-align: start;
+
+    .changes[data-live] & {
+      will-change: auto;
+    }
+  }
+}
+
+@include mq(575) {
+  .stage {
+    --card-w: min(300px, 80vw);
+    --gap: 14px;
+  }
+}

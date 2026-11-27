@@ -1,0 +1,37 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.quantumdatalytica.com/developer/#webpage",
+      "url": "https://www.quantumdatalytica.com/developer/",
+      "name": "Data Pipeline Developer Platform | QuantumDataLytica",
+      "description": "Build reusable Python Quantum Machines and connect them to visual workflows. Explore the developer path and plan the inputs, outputs and tests your.",
+      "inLanguage": "en-US",
+      "about": {
+        "@id": "https://www.quantumdatalytica.com/#organization"
+      },
+      "breadcrumb": {
+        "@id": "https://www.quantumdatalytica.com/developer/#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.quantumdatalytica.com/developer/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.quantumdatalytica.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Developer Hub",
+          "item": "https://www.quantumdatalytica.com/developer/"
+        }
+      ]
+    }
+  ]
+}
