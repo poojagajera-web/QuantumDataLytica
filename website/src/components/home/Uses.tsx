@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, keepCssTransforms, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -205,6 +205,7 @@ export function Uses() {
       mm.add(`${PIN} and ${MQ.motion}`, () => {
         el.setAttribute("data-live", "");
         el.setAttribute("data-pin", "");
+        keepCssTransforms(boxes); // CSS lifts them on hover.
         gsap.set(boxes, { force3D: true });
         const set = boxes.map((b) => ({
           y: gsap.quickSetter(b, "y", "px"),
@@ -266,6 +267,7 @@ export function Uses() {
       mm.add(FLOW, () => {
         el.setAttribute("data-live", "");
         marks.forEach((m) => m.setAttribute("data-on", ""));
+        keepCssTransforms(boxes); // CSS lifts them on hover.
         gsap.set(boxes, { opacity: 0.004, y: 60 });
         const triggers = boxes.map((b) =>
           ScrollTrigger.create({

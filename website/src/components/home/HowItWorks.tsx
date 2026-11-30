@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { gsap, keepCssTransforms, MQ, useGSAP } from "@/lib/gsap";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { home } from "@/content/home";
 import {
@@ -73,6 +73,7 @@ export function HowItWorks() {
 
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
+        keepCssTransforms([closing]); // Centred by CSS translate.
         // The field first: if it can't start, the section keeps its finished picture
         // (never a live stage with nothing drawing in it).
         let field: DistillField;

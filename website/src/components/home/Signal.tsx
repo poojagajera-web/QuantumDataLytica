@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useRef, type CSSProperties } from "react";
-import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, keepCssTransforms, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { home } from "@/content/home";
 import s from "./Signal.module.scss";
 
@@ -233,6 +233,7 @@ export function Signal() {
         const chars = all("[data-ch]");
         const counts = cards.map((c) => Array.from(c.querySelectorAll<HTMLElement>("[data-n]")));
 
+        keepCssTransforms([frame]); // CSS scales it to the screen.
         el.setAttribute("data-live", "");
 
         const setDrift = gsap.quickSetter(frame, "y", "px");

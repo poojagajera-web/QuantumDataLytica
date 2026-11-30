@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useId, useRef, type CSSProperties } from "react";
-import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, keepCssTransforms, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { home } from "@/content/home";
@@ -812,6 +812,8 @@ export function Hero() {
         const bzSrcs = biz ? Array.from(biz.querySelectorAll<HTMLElement>("[data-bzs]")) : [];
         const bzThreads = biz ? Array.from(biz.querySelectorAll<SVGGElement>("[data-bzt]")) : [];
         if (!hub || !par || !morph || !items.length || !sol || !core || !panel || !wave || !litEl || cells.length < items.length) return;
+        // Placed by CSS translate (centred, or pinned by an edge) and moved by GSAP as well.
+        keepCssTransforms([...bzSrcs, bzPart("dec"), wave, litEl, ...glows]);
         sol.setAttribute("data-live", "");
 
         // ---- The cards' own geometry ----
