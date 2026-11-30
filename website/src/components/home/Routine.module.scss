@@ -502,7 +502,7 @@ $qdl: map.get($tones, qdl);
   height: 30px;
   padding: 0 14px 0 10px;
   border-radius: 999px;
-  background: rgb(12 15 24 / 0.92);
+  background: #000000; // solid, so the line of light doesn't tint it
   box-shadow:
     inset 0 0 0 1px rgba($qdl, 0.45),
     0 0 22px rgba($qdl, 0.28),

@@ -19,7 +19,7 @@ export const SITE = {
 
 // Routes that exist in this build. Add each page here as it is built so links
 // to it start prefetching (see components/ui/SiteLink.tsx).
-const BUILT_ROUTES = new Set(["/"]);
+const BUILT_ROUTES = new Set(["/", "/platform/"]);
 
 export const isBuilt = (path: string) => BUILT_ROUTES.has(path.split(/[?#]/)[0] || "/");
 

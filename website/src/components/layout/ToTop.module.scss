@@ -96,7 +96,7 @@
   stroke: rgb(255 255 255 / 0.85);
   stroke-linecap: round;
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--p, 0));
+  stroke-dashoffset: calc((1 - var(--p, 0)) * 1px); // px: Firefox takes no bare number from calc()
 }
 
 .icon {

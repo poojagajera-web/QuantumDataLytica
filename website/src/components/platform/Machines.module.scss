@@ -1,0 +1,426 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+.section {
+  padding-top: var(--space-section);
+  overflow-x: clip;
+}
+
+.head {
+  margin-bottom: 64px;
+  @include centred-head(22px);
+
+  @include mq(767) {
+    margin-bottom: 40px;
+  }
+}
+
+.lead {
+  max-width: 66ch;
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.55;
+  color: var(--c-text-2);
+  text-wrap: balance;
+}
+
+// ---------- The grid: six blocks, joined ----------
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mq(991) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq(575) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.item {
+  position: relative;
+  display: grid;
+
+  // The joints: to the block on the right, and to the one below.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    border-radius: 999px;
+    background: var(--c-rich-400);
+    box-shadow: 0 0 18px rgb(var(--rgb-rich) / 0.9);
+    transition:
+      opacity 0.5s $ease,
+      scale 0.6s $ease;
+  }
+
+  &::before {
+    right: -15px;
+    top: 50%;
+    width: 16px;
+    height: 8px;
+    margin-top: -4px;
+  }
+
+  &::after {
+    left: 50%;
+    bottom: -15px;
+    width: 8px;
+    height: 16px;
+    margin-left: -4px;
+  }
+
+  &:nth-child(3n)::before,
+  &:nth-child(n + 4)::after {
+    display: none;
+  }
+
+  .section[data-live] .grid:not([data-snapped]) > &::before,
+  .section[data-live] .grid:not([data-snapped]) > &::after {
+    opacity: 0;
+    scale: 0.3;
+  }
+
+  @include mq(991) {
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 34px 36px 36px;
+  overflow: hidden;
+  @include graphite(30px);
+
+  // A soft light behind the drawing, brighter on hover.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(70% 60% at 70% 12%, rgb(var(--rgb-rich) / 0.22), transparent 70%);
+    opacity: 0.35;
+    transition: opacity 0.6s $ease;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
+  [data-key="hub"] > & {
+    background: linear-gradient(155deg, var(--c-rich) 0%, var(--c-rich-700) 70%, rgb(var(--rgb-rich-900)) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 50px 80px -40px rgb(var(--rgb-rich) / 0.7);
+  }
+
+  &:focus-visible {
+    border-radius: 30px;
+  }
+
+  @include mq(1399) {
+    padding: 26px 26px 28px;
+  }
+
+  @include mq(767) {
+    padding: 20px 22px 24px;
+    border-radius: 24px;
+  }
+}
+
+.vis {
+  width: 100%;
+  margin-bottom: 30px;
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    margin-left: auto;
+    overflow: visible;
+  }
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-rich-400);
+  font-variant-numeric: tabular-nums;
+
+  i {
+    width: 18px;
+    height: 1px;
+    background: currentcolor;
+    opacity: 0.6;
+  }
+
+  [data-key="hub"] & {
+    color: rgb(255 255 255 / 0.85);
+  }
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 32px;
+  letter-spacing: -0.03em;
+
+  @include mq(1399) {
+    font-size: 27px;
+  }
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--c-rich-700);
+  background: #ffffff;
+  transition: translate 0.5s $ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .tile:hover & {
+    translate: 4px -2px;
+  }
+}
+
+.line {
+  max-width: 40ch;
+  margin-top: 12px;
+  font-size: 16.5px;
+  line-height: 1.52;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+
+  [data-key="hub"] & {
+    color: rgb(255 255 255 / 0.86);
+  }
+
+  @include mq(1399) {
+    font-size: 15px;
+  }
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: 48px;
+}
+
+// ---------- The drawings ----------
+.faint {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.17);
+  stroke-width: 2;
+}
+
+.run {
+  fill: none;
+  stroke: #a9c6ff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 12 88;
+  stroke-dashoffset: 12;
+  animation: m-run 3.2s linear infinite;
+  animation-delay: calc(var(--i) * -0.8s);
+}
+
+@keyframes m-run {
+  to {
+    stroke-dashoffset: -88;
+  }
+}
+
+.chip {
+  fill: #23262e;
+  stroke: rgb(255 255 255 / 0.24);
+  stroke-width: 1.4;
+}
+
+.coreBox {
+  fill: #f2f5fa;
+}
+
+.ink {
+  fill: none;
+  stroke: #0d0f13;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cell {
+  fill: rgb(255 255 255 / 0.2);
+}
+
+.bad {
+  fill: #ff7a66;
+}
+
+// Out of line, then fixed; hovering plays it again.
+.fix {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: fix 5.2s $ease infinite;
+  animation-delay: calc(var(--i) * 0.09s);
+}
+
+.bad {
+  animation: bad 5.2s linear infinite;
+}
+
+@keyframes fix {
+  0%,
+  10%,
+  100% {
+    transform: translateX(calc(var(--x) * 1px)) rotate(calc(var(--r) * 1deg));
+  }
+
+  34%,
+  88% {
+    transform: none;
+  }
+}
+
+@keyframes bad {
+  0%,
+  22%,
+  98%,
+  100% {
+    fill: #ff7a66;
+  }
+
+  36%,
+  88% {
+    fill: #2fd27a;
+  }
+}
+
+.halo {
+  fill: rgb(var(--rgb-rich) / 0.28);
+}
+
+.coreDot {
+  fill: #ffffff;
+}
+
+.bar {
+  fill: rgb(255 255 255 / 0.22);
+}
+
+.barHot {
+  fill: var(--c-rich-400);
+}
+
+.bar,
+.barHot {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.7s $ease calc(var(--i) * 40ms);
+
+  .tile:hover & {
+    transform: scaleY(1.1);
+  }
+}
+
+.cone {
+  fill: rgb(var(--rgb-rich) / 0.2);
+}
+
+.trend {
+  fill: none;
+  stroke: #e6ebf5;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ahead {
+  fill: none;
+  stroke: var(--c-rich-300);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+  animation: ahead 1.6s linear infinite;
+}
+
+@keyframes ahead {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+.now {
+  stroke: rgb(255 255 255 / 0.2);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 5;
+}
+
+.term {
+  fill: rgb(4 8 30 / 0.55);
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1.4;
+}
+
+.termDot {
+  fill: rgb(255 255 255 / 0.4);
+}
+
+.code {
+  fill: rgb(255 255 255 / 0.34);
+}
+
+.codeHot {
+  fill: #ffffff;
+}
+
+.code,
+.codeHot {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: type 5s $ease infinite;
+  animation-delay: calc(var(--i) * 0.22s);
+}
+
+@keyframes type {
+  0% {
+    transform: scaleX(0);
+  }
+
+  16%,
+  92% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}

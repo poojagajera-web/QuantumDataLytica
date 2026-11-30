@@ -1,0 +1,195 @@
+"use client";
+
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import Link from "@/components/ui/SiteLink";
+import { ArrowIcon } from "@/components/ui/Button";
+import { SplitHeading } from "@/components/ui/SplitHeading";
+import { Reveal } from "@/components/ui/Reveal";
+import { More } from "@/components/ui/More";
+import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { platform } from "@/content/platform";
+import s from "./Machines.module.scss";
+
+const vars = (v: Record<string, string | number>) => v as CSSProperties;
+type Key = (typeof platform.machines.tiles)[number]["key"];
+
+// ---------- What each machine does, drawn 260 × 150 ----------
+const VIS: Record<Key, ReactNode> = {
+  extract: (
+    <svg viewBox="0 0 260 150" aria-hidden="true">
+      {[40, 100, 160, 220].map((x, i) => (
+        <g key={x}>
+          <path className={s.faint} d={`M${x} 12V44C${x} 70 130 60 130 92`} />
+          <path className={s.run} d={`M${x} 12V44C${x} 70 130 60 130 92`} pathLength={100} style={vars({ "--i": i })} />
+          <rect className={s.chip} x={x - 14} y="2" width="28" height="20" rx="6" />
+        </g>
+      ))}
+      <rect className={s.coreBox} x="98" y="92" width="64" height="48" rx="14" />
+      <path className={s.ink} d="M130 104v20m-9-9 9 9 9-9" />
+    </svg>
+  ),
+  transform: (
+    <svg viewBox="0 0 260 150" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i} className={s.fix} style={vars({ "--i": i, "--x": [10, -14, 18, -8, 12][i], "--r": [4, -5, 6, -4, 3][i] })}>
+          <rect className={i === 2 ? s.bad : s.cell} x="30" y={6 + i * 28} width="54" height="18" rx="7" />
+          <rect className={s.cell} x="94" y={6 + i * 28} width="72" height="18" rx="7" />
+          <rect className={s.cell} x="176" y={6 + i * 28} width="54" height="18" rx="7" />
+        </g>
+      ))}
+    </svg>
+  ),
+  integrate: (
+    <svg viewBox="0 0 260 150" aria-hidden="true">
+      {["M10 30C90 30 90 75 150 75H250", "M10 75H250", "M10 120C90 120 90 75 150 75H250"].map((d, i) => (
+        <g key={d}>
+          <path className={s.faint} d={d} />
+          <path className={s.run} d={d} pathLength={100} style={vars({ "--i": i * 1.4 })} />
+        </g>
+      ))}
+      <circle className={s.halo} cx="150" cy="75" r="26" />
+      <circle className={s.coreDot} cx="150" cy="75" r="12" />
+    </svg>
+  ),
+  analyse: (
+    <svg viewBox="0 0 260 150" aria-hidden="true">
+      <path className={s.faint} d="M16 138H244" />
+      {[44, 62, 54, 84, 72, 104, 122].map((h, i) => (
+        <rect key={i} className={i === 6 ? s.barHot : s.bar} x={24 + i * 31} y={138 - h} width="18" height={h} rx="6" style={vars({ "--i": i })} />
+      ))}
+    </svg>
+  ),
+  predict: (
+    <svg viewBox="0 0 260 150" aria-hidden="true">
+      <path className={s.cone} d="M150 70 250 14V106z" />
+      <path className={s.trend} d="M14 120 44 100 74 110 104 82 130 88 150 70" pathLength={1} />
+      <path className={s.ahead} d="M150 70C186 56 214 52 248 48" />
+      <circle className={s.coreDot} cx="150" cy="70" r="6" />
+      <path className={s.now} d="M150 14V138" />
+    </svg>
+  ),
+  hub: (
+    <svg viewBox="0 0 260 150" aria-hidden="true">
+      <rect className={s.term} x="14" y="6" width="232" height="138" rx="16" />
+      <circle className={s.termDot} cx="32" cy="23" r="3.500" />
+      <circle className={s.termDot} cx="44" cy="23" r="3.500" />
+      <circle className={s.termDot} cx="56" cy="23" r="3.500" />
+      {[
+        [32, 46, 60, 1],
+        [98, 46, 84, 0],
+        [48, 66, 96, 0],
+        [48, 86, 44, 1],
+        [98, 86, 62, 0],
+        [32, 106, 78, 0],
+        [32, 126, 40, 1],
+      ].map(([x, y, w, hot], i) => (
+        <rect key={i} className={hot ? s.codeHot : s.code} x={x} y={y} width={w} height="8" rx="4" style={vars({ "--i": i })} />
+      ))}
+    </svg>
+  ),
+};
+
+// Where each tile starts before it snaps into the grid.
+const FROM = [
+  [-120, -60, -5],
+  [0, -110, 3],
+  [120, -60, 5],
+  [-120, 70, 4],
+  [0, 120, -3],
+  [120, 70, -5],
+];
+
+/**
+ * 04 / Quantum Machines: six blocks that snap together into one, as the section scrolls in;
+ * the joints between them light as they touch. The sixth, in cobalt, is the Developer Hub.
+ */
+export function Machines() {
+  const root = useRef<HTMLElement>(null);
+  const { machines: c } = platform;
+
+  useGSAP(
+    () => {
+      const el = root.current;
+      const grid = el?.querySelector<HTMLElement>("[data-grid]");
+      if (!el || !grid) return;
+      const tiles = gsap.utils.toArray<HTMLElement>("[data-tile]", el);
+      const mm = gsap.matchMedia();
+      mm.add(`(min-width: 992px) and ${MQ.motion}`, () => {
+        el.setAttribute("data-live", "");
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: grid, start: "top 92%", end: "top 24%", scrub: 0.8 },
+          onUpdate: () => grid.toggleAttribute("data-snapped", tl.progress() > 0.94),
+        });
+        tiles.forEach((t, i) => {
+          const [x, y, r] = FROM[i];
+          tl.fromTo(t, { x, y, rotation: r, opacity: 0.25 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1, ease: "power2.out" }, i * 0.07);
+        });
+        return () => {
+          el.removeAttribute("data-live");
+          grid.removeAttribute("data-snapped");
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} id="machines" className={s.section} data-header="dark">
+      <div className="container">
+        <div className={s.head}>
+          <Reveal>
+            <p className="kicker">{c.eyebrow}</p>
+          </Reveal>
+          <SplitHeading>
+            {c.title[0]} <em>{c.title[1]}</em>
+          </SplitHeading>
+          <Reveal delay={0.1}>
+            <p className={s.lead}>{c.lead}</p>
+          </Reveal>
+        </div>
+
+        <ul className={s.grid} data-grid>
+          {c.tiles.map((tile, i) => {
+            const inner = (
+              <>
+                <span className={s.vis}>{VIS[tile.key]}</span>
+                <span className={s.kind}>
+                  0{i + 1}
+                  <i aria-hidden="true" />
+                  {tile.kind}
+                </span>
+                <h3 className={s.title}>
+                  {tile.title}
+                  {"href" in tile && (
+                    <span className={s.arrow} aria-hidden="true">
+                      <ArrowIcon />
+                    </span>
+                  )}
+                </h3>
+                <p className={s.line}>{tile.line}</p>
+              </>
+            );
+            return (
+              <li key={tile.key} className={s.item} data-tile data-key={tile.key}>
+                {"href" in tile ? (
+                  <Link href={tile.href} className={s.tile} data-cta="Build your own" data-cta-location="platform-machines">
+                    {inner}
+                  </Link>
+                ) : (
+                  <div className={s.tile}>{inner}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        <Reveal className={s.more} y={30} rotateX={0}>
+          <More href={c.href} location="platform-machines">
+            {c.link}
+          </More>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

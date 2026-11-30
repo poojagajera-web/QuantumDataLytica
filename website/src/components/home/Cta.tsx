@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef } from "react";
+import { usePathname } from "next/navigation";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
 import { home } from "@/content/home";
+import { platform } from "@/content/platform";
 import s from "./Cta.module.scss";
 
 // The data's voice: a waveform of fine bars on each side of the actions, on a 720 × 260
@@ -29,6 +31,23 @@ function wave(seed: number) {
     return Math.round(2 + loud * (14 + smooth * 54 + rand() * 12));
   });
 }
+
+// The words, by page: the platform pages have their own close.
+const HOME = {
+  eyebrow: home.cta.eyebrow,
+  line1: "Your data already",
+  line2: "tells a story.",
+  body: home.cta.body,
+  location: "home-final-cta",
+  primary: "Book a demo",
+  second: { label: "Explore industries", href: "#industries" },
+};
+const PLATFORM = {
+  ...platform.cta,
+  location: "platform-final-cta",
+  primary: "Request a demo",
+  second: { label: "Browse templates", href: "/templates/" },
+};
 
 const LEFT = wave(97);
 const RIGHT = wave(4801);
@@ -71,7 +90,7 @@ function Wave({ side, heights }: { side: "left" | "right"; heights: number[] }) 
  */
 export function Cta({ className }: { className?: string } = {}) {
   const root = useRef<HTMLElement>(null);
-  const { cta } = home;
+  const cta = usePathname().startsWith("/platform") ? PLATFORM : HOME;
 
   useGSAP(
     () => {
@@ -142,12 +161,12 @@ export function Cta({ className }: { className?: string } = {}) {
           <h2 id="cta-title" className={s.title}>
             <span className={s.line}>
               <span className={`${s.lineIn} ${s.silver}`} data-line>
-                Your data already
+                {cta.line1}
               </span>
             </span>{" "}
             <span className={s.line}>
               <em className={s.lineIn} data-line>
-                tells a story.
+                {cta.line2}
               </em>
             </span>
           </h2>
@@ -172,11 +191,11 @@ export function Cta({ className }: { className?: string } = {}) {
             <span className={s.orbit} />
           </span>
           <span className={s.fill} aria-hidden="true" />
-          <Button href="/request-demo/" cta="Book a demo" ctaLocation="home-final-cta">
-            Book a demo
+          <Button href="/request-demo/" cta={cta.primary} ctaLocation={cta.location}>
+            {cta.primary}
           </Button>
-          <Button href="#industries" variant="dark" cta="Explore industries" ctaLocation="home-final-cta">
-            Explore industries
+          <Button href={cta.second.href} variant="dark" cta={cta.second.label} ctaLocation={cta.location}>
+            {cta.second.label}
           </Button>
         </div>
 

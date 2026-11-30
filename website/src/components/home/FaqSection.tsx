@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
-import { Faq } from "@/components/ui/Faq";
+import { Faq, type FaqItem } from "@/components/ui/Faq";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { home } from "@/content/home";
@@ -13,9 +13,20 @@ import s from "./FaqSection.module.scss";
  * Questions, answered: a sticky column with the title and a way to talk to the team,
  * beside the questions as numbered glass rows that rise into place one after another.
  */
-export function FaqSection() {
+export function FaqSection({
+  items = home.faq.items,
+  eyebrow = "FAQ",
+  title = ["Questions,", "answered."],
+  button = "Book a demo",
+  location = "home-faq",
+}: {
+  items?: readonly FaqItem[];
+  eyebrow?: string;
+  title?: readonly string[];
+  button?: string;
+  location?: string;
+} = {}) {
   const root = useRef<HTMLElement>(null);
-  const { faq } = home;
 
   useGSAP(
     () => {
@@ -52,10 +63,10 @@ export function FaqSection() {
       <div className={`container ${s.grid}`}>
         <div className={s.side}>
           <Reveal>
-            <p className="kicker">FAQ</p>
+            <p className="kicker">{eyebrow}</p>
           </Reveal>
           <SplitHeading className={s.title}>
-            Questions, <em>answered.</em>
+            {title[0]} <em>{title[1]}</em>
           </SplitHeading>
           <Reveal delay={0.1}>
             <p className={s.lead}>The essentials, in plain words.</p>
@@ -77,15 +88,15 @@ export function FaqSection() {
                 <p className={s.contactTitle}>Still have questions?</p>
                 <p className={s.contactLine}>Talk to our team.</p>
               </div>
-              <Button href="/request-demo/" size="sm" cta="Book a demo" ctaLocation="home-faq" className={s.contactBtn}>
-                Book a demo
+              <Button href="/request-demo/" size="sm" cta={button} ctaLocation={location} className={s.contactBtn}>
+                {button}
               </Button>
             </div>
           </Reveal>
         </div>
 
         <div className={s.list} data-faq-list>
-          <Faq items={[...faq.items]} defaultOpen={0} />
+          <Faq items={[...items]} defaultOpen={0} />
         </div>
       </div>
     </section>

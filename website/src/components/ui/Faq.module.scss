@@ -256,3 +256,30 @@
     font-size: 15px;
   }
 }
+
+// A link under an answer.
+.answerLink {
+  display: inline-block;
+  // Lined up with the answer.
+  margin: -14px 24px 32px 122px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--c-rich-300);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--rgb-rich-400) / 0.45);
+  text-underline-offset: 5px;
+  transition: color 0.3s;
+
+  &:hover {
+    color: #ffffff;
+  }
+
+  @include mq(991) {
+    margin: -10px 24px 28px 76px;
+  }
+
+  @include mq(575) {
+    margin: -6px 18px 22px 54px;
+    font-size: 15px;
+  }
+}

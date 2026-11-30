@@ -1,0 +1,102 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+.section {
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--space-section);
+  padding-block: 20px 0;
+
+  @include mq(767) {
+    padding-block: 80px 72px;
+  }
+}
+
+// A soft light behind the number.
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(44% 46% at 50% 38%, rgb(var(--rgb-rich) / 0.2), transparent 72%);
+  pointer-events: none;
+}
+
+// The properties, one small square each.
+.field {
+  position: relative;
+  width: 100%;
+  margin: 0 0 32px;
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  svg + svg {
+    position: absolute;
+    inset: 0;
+  }
+
+  @include mq(767) {
+    width: calc(100% + 40px);
+    margin-inline: -20px;
+  }
+}
+
+.base {
+  fill: rgb(255 255 255 / 0.09);
+}
+
+.inner {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: clamp(150px, 19.5vw, 430px);
+  font-weight: 500;
+  letter-spacing: -0.07em;
+  line-height: 0.94;
+}
+
+.value {
+  display: inline-flex;
+  align-items: baseline;
+  // Room for the paint past the last letter, which tight tracking trims.
+  padding: 0 0.08em 0.06em 0.04em;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 12%, #c9d6f2 58%, #7fa4f5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  i {
+    font-style: normal;
+    margin-left: 0.07em;
+    font-size: 0.56em;
+    letter-spacing: -0.04em;
+  }
+}
+
+.foot {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+.label {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--c-rich-300);
+}
+
+.line {
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 1.9vw, 38px);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  text-wrap: balance;
+}

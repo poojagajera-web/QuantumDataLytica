@@ -1200,7 +1200,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--p));
+  stroke-dashoffset: calc((1 - var(--p)) * 1px); // px: Firefox takes no bare number from calc()
 }
 
 .zStroke {
@@ -1958,13 +1958,13 @@
 .zFill {
   stroke: color-mix(in srgb, #f2555a calc(clamp(0, var(--e), 1) * 75%), rgb(223 230 247 / 0.85));
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--p) * (0.42 + 0.58 * clamp(0, calc(1 - var(--e)), 1.1)));
+  stroke-dashoffset: calc((1 - var(--p) * (0.42 + 0.58 * clamp(0, 1 - var(--e), 1.1))) * 1px);
 }
 
 .zLow {
   stroke: var(--hero-st);
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--p));
+  stroke-dashoffset: calc((1 - var(--p)) * 1px); // px: Firefox takes no bare number from calc()
 }
 
 // The needles, drawn pointing straight up (half way) and turned to their readings: the

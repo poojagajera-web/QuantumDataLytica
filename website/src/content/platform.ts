@@ -1,0 +1,296 @@
+// Platform Overview copy: "QuantumDataLytica — Platform Overview Page (Copy + Developer
+// Handoff).docx", sections 2, 5 and 7 (final). Words in `em` are the accent words.
+// Illustrative figures inside the drawings (41s, 84 / 120, 02:00…) are the document's own.
+
+import { SITE } from "@/lib/site";
+
+export const platform = {
+  meta: {
+    title: "No-Code Data Pipeline Platform | QuantumDataLytica",
+    description:
+      "Build no-code data pipelines on one platform. Connect your systems, automate routine data work, schedule and monitor every run — pay only for what you use.",
+    ogTitle: "No-Code Data Pipeline Platform | QuantumDataLytica",
+    ogDescription: "Connect every system, build pipelines visually and let routine data work run on its own.",
+  },
+  hero: {
+    crumb: "Platform",
+    title: "The no-code data pipeline platform that",
+    em: "keeps your business moving.",
+    intro:
+      "Connect every system you use, shape the data visually, and let routine data work run on schedule. No code, no long IT project, and nothing to install.",
+    highlights: ["Visual builder", "Reusable machines", "Scheduling", "Live monitoring", "Pay as you go"],
+    diagram: {
+      label: "Example pipeline: sources flow through Quantum Machines into reports, dashboards and alerts",
+      kind: "Pipeline",
+      name: "Nightly revenue view",
+      status: "Running",
+      sourcesTitle: "Sources",
+      sources: ["CRM", "Bookings", "Spreadsheets", "Database"],
+      machinesTitle: "Machines",
+      machines: ["Extract", "Clean", "Merge", "Analyse"],
+      deliveredTitle: "Delivered",
+      delivered: ["Dashboard", "Daily report", "Team alert"],
+      schedule: ["Schedule", "02:00 daily"],
+      last: ["Last run", "41s", "no errors"],
+    },
+  },
+  marquee: ["Connect", "Transform", "Automate", "Schedule", "Monitor", "Scale"],
+  pillars: {
+    eyebrow: "01 / The platform",
+    title: ["One platform.", "Every step", "from raw data to action."],
+    lead: "Most businesses hold their data together with scripts, spreadsheets and separate tools. QuantumDataLytica replaces all of that with one data automation platform, where every pipeline is built, run and watched in the same place.",
+    cards: [
+      { key: "designer", kind: "Build", title: "Workflow Designer", line: "A drag-and-drop canvas for building data pipelines. Anyone on the team can see how the data moves.", link: "Explore the designer", href: "/platform/workflow-designer/" },
+      { key: "machines", kind: "Assemble", title: "Quantum Machines", line: "Ready-made, reusable steps that extract, clean, merge and analyse data. Snap them together; no code needed.", link: "Meet the machines", href: "/platform/quantum-machines/" },
+      { key: "schedule", kind: "Automate", title: "Scheduling & Automation", line: "Run pipelines on a timetable, on an event, or right after another workflow finishes.", link: "See scheduling", href: "/platform/scheduling/" },
+      { key: "monitor", kind: "Watch", title: "Real-Time Monitoring", line: "See every run as it happens, and get alerted the moment something needs attention.", link: "View monitoring", href: "/platform/monitoring/" },
+    ],
+    alsoTitle: "Also inside",
+    also: [
+      { label: "Data Integration", href: "/platform/data-integration/" },
+      { label: "QuantumLoop", href: "/platform/quantumloop/" },
+      { label: "Nested Workflows", href: "/platform/nested-workflows/" },
+      { label: "Security & Compliance", href: "/platform/security/" },
+      { label: "Templates Hub", href: "/templates/" },
+    ],
+  },
+  how: {
+    eyebrow: "02 / How it works",
+    title: ["From scattered sources to an", "automated data pipeline", "in four steps."],
+    lead: "No tickets to engineering and no months-long implementation. Here is how a pipeline gets from idea to running.",
+    steps: [
+      { title: "Connect", line: "Link the systems you already use: databases, SaaS tools, cloud storage, files and APIs." },
+      { title: "Build", line: "Drag Quantum Machines onto the canvas and join them into a flow. Filter, clean, merge and enrich your data visually." },
+      { title: "Automate", line: "Run it on a schedule, on an event, or after another workflow. Loop through large batches without extra work." },
+      { title: "Monitor", line: "Watch every run live. If something fails, you’re alerted right away and can see exactly which step failed." },
+    ],
+    sources: ["Databases", "SaaS tools", "Cloud storage", "Files", "APIs"],
+    blocks: ["Filter", "Clean", "Merge", "Enrich"],
+    triggers: ["On a schedule", "On an event", "After another workflow"],
+    statement: ["Clean data, on time,", "where decisions get made."],
+  },
+  designer: {
+    eyebrow: "03 / Workflow Designer",
+    kicker: "Build visually",
+    title: ["A visual data pipeline builder", "your whole team can read."],
+    body: "The Workflow Designer is a drag-and-drop canvas. Each block is a step and each line is data moving between steps. Operations leads can follow the logic, and data teams can go further with conditions, loops and reusable sub-workflows.",
+    bullets: [
+      "Drag-and-drop canvas, no code to write",
+      "Conditional branches for “if this, then that” logic",
+      "Loops over large batches with QuantumLoop",
+      "Workflows inside workflows for complex jobs",
+    ],
+    link: "Explore the Workflow Designer",
+    href: "/platform/workflow-designer/",
+    mock: {
+      label: "Illustration of the Workflow Designer canvas: two sources feed a sentiment score, which alerts the GM or goes into the weekly report",
+      name: "Guest review insights",
+      paletteTitle: "Machines",
+      palette: ["Extract", "Scrape", "Transform", "Merge", "Analyse", "Predict", "Notify"],
+      nodes: [
+        { kind: "Extract", name: "Review sites" },
+        { kind: "Extract", name: "Booking system" },
+        { kind: "Analyse", name: "Sentiment score" },
+        { kind: "If score < 3", name: "Alert GM" },
+        { kind: "Deliver", name: "Weekly report" },
+      ],
+      foot: ["5 steps", "2 sources", "1 branch", "Runs daily 06:00"],
+      hint: "Drag a block",
+    },
+  },
+  machines: {
+    eyebrow: "04 / Quantum Machines",
+    title: ["Building blocks,", "not code."],
+    lead: "Quantum Machines are ready-made, reusable data services. Each one does a single job well. Snap them together and your pipeline is built. Use the same machine in many workflows, and swap one out without rebuilding the rest.",
+    tiles: [
+      { key: "extract", kind: "Extract", title: "Pull data in", line: "Collect records from databases, apps, files and websites on a schedule." },
+      { key: "transform", kind: "Transform", title: "Clean & shape", line: "Fix formats, remove duplicates and standardise fields so every number matches." },
+      { key: "integrate", kind: "Integrate", title: "Join the pieces", line: "Merge data from different systems into one consistent view of the business." },
+      { key: "analyse", kind: "Analyse", title: "Find what matters", line: "Calculate trends, scores and summaries that are ready for a report or dashboard." },
+      { key: "predict", kind: "Predict", title: "Look ahead", line: "Run machine-learning models inside the pipeline to forecast demand and flag what’s unusual." },
+      { key: "hub", kind: "Developer Hub", title: "Build your own", line: "Developers can build custom machines in Python with the Quantum CLI and publish them for any team to use.", href: "/developer/" },
+    ],
+    link: "How Quantum Machines work",
+    href: "/platform/quantum-machines/",
+  },
+  automation: {
+    eyebrow: "05 / Automation",
+    title: ["Set it once.", "It keeps running."],
+    lead: "Data workflow automation built into the platform, not bolted on. Three ways to take routine data work off your team’s plate.",
+    cards: [
+      { key: "schedule", kind: "Scheduling", title: "Runs by the clock or by the event", line: "Trigger pipelines on a timetable, when new data arrives, or when another job completes. Your reports are ready before the morning meeting.", href: "/platform/scheduling/" },
+      { key: "loop", kind: "QuantumLoop", title: "Repeat at scale, build once", line: "Apply the same steps to thousands of records, files or locations without copying a single block.", href: "/platform/quantumloop/" },
+      { key: "nested", kind: "Nested Workflows", title: "Reuse what already works", line: "Package a proven workflow and drop it inside others. Complex pipelines stay modular and easy to maintain.", href: "/platform/nested-workflows/" },
+    ],
+    statement: ["ETL automation,", "without the ETL project."],
+  },
+  monitoring: {
+    eyebrow: "06 / Monitoring",
+    kicker: "Real-time monitoring",
+    title: ["See every run.", "Catch every failure."],
+    body: "One screen shows what has run, what is running and what needs attention. Alerts reach the right person before a wrong number reaches a report.",
+    bullets: ["Live status for every pipeline and step", "Instant alerts when a run fails or slows down", "Run history to see what changed and when"],
+    link: "Explore real-time monitoring",
+    href: "/platform/monitoring/",
+    log: {
+      label: "Illustration of the pipeline monitoring view",
+      head: ["Today", "6 pipelines", "Live"],
+      rows: [
+        { name: "Nightly revenue view", sub: "Scheduled · 02:00", time: "41s", status: "OK", tone: "ok" },
+        { name: "Guest review sentiment", sub: "Scheduled · 06:00", time: "2m 10s", status: "OK", tone: "ok" },
+        { name: "Rate shopping · 120 properties", sub: "QuantumLoop · 84 / 120", time: "", status: "Running", tone: "run", share: 0.7 },
+        { name: "Inventory sync", sub: "Event trigger", time: "", status: "Retrying", tone: "warn" },
+        { name: "Weekly branch report", sub: "After: revenue view", time: "", status: "Queued", tone: "idle" },
+      ],
+      alertTitle: "Alert sent",
+      alert: "Inventory sync: the source didn’t respond on step 2. Retrying automatically, and the ops lead has been notified.",
+    },
+  },
+  integrations: {
+    eyebrow: "07 / Integrations",
+    title: ["Connect the tools", "you already run on."],
+    lead: "Keep the systems your teams rely on. QuantumDataLytica connects to them and moves the data where it’s needed.",
+    items: [
+      { key: "db", title: "Databases", line: "Read from and write to the databases behind your operations.", href: "/integrations/databases/" },
+      { key: "saas", title: "SaaS tools", line: "CRM, marketing, finance and booking platforms your teams use every day.", href: "/integrations/saas-tools/" },
+      { key: "cloud", title: "Cloud storage", line: "Pick up and drop off files in the cloud automatically.", href: "/integrations/cloud-storage/" },
+      { key: "api", title: "APIs & webhooks", line: "Connect any system with an API, and trigger pipelines from events.", href: "/integrations/apis-webhooks/" },
+      { key: "files", title: "Files & sheets", line: "Spreadsheets and exports come in and are cleaned automatically.", href: "/platform/data-integration/" },
+    ],
+    link: "See all integrations",
+    href: "/integrations/",
+  },
+  templates: {
+    eyebrow: "08 / Templates",
+    title: ["Don’t start from a", "blank canvas."],
+    lead: "The Templates Hub has ready-to-run pipelines for common jobs. Pick one, connect your systems and change whatever you need.",
+    rows: [
+      { title: "Hotel Rate Intelligence", line: "Track competitor rates automatically, every day.", tag: "Hospitality", href: "/templates/hotel-rate-intelligence/" },
+      { title: "Hotel Sentiment Analysis", line: "Score guest reviews across sites and spot trends.", tag: "Hospitality", href: "/templates/hotel-sentiment-analysis/" },
+      { title: "Clinical Data Pipeline", line: "Bring trial data together, clean and ready to review.", tag: "Healthcare", href: "/templates/clinical-data-pipeline/" },
+      { title: "HubSpot → Airtable → Gmail Sync", line: "Keep CRM, tracker and inbox in step without copy-paste.", tag: "Sales & Ops", href: "/templates/hubspot-airtable-sync/" },
+    ],
+    button: "Browse all templates",
+    href: "/templates/",
+  },
+  proof: {
+    eyebrow: "09 / Proof",
+    value: 51,
+    unit: "%",
+    label: "Hotel Switchboard · Hospitality",
+    line: "Lower cloud costs across more than 500 properties, after moving their data pipelines onto QuantumDataLytica.",
+    link: "Read the case study",
+    href: "/case-studies/hotel-switchboard/",
+  },
+  teams: {
+    eyebrow: "10 / Built for",
+    title: ["One platform.", "Three ways to use it."],
+    cards: [
+      { key: "leaders", kind: "Leaders", title: "See the business clearly", line: "Get reports and alerts that build themselves, from every branch and system, without asking IT for another export.", link: "Solutions by industry", href: "/solutions/" },
+      { key: "ops", kind: "Data & ops teams", title: "Ship pipelines in days", line: "Build, schedule and monitor data pipelines visually, and spend your time on analysis instead of fixing broken scripts.", link: "Start from a template", href: "/templates/" },
+      { key: "devs", kind: "Developers", title: "Extend it in Python", line: "Build custom Quantum Machines with the CLI, Docker and Git, then publish them for your team or the community.", link: "Visit the Developer Hub", href: "/developer/" },
+    ],
+  },
+  trust: {
+    eyebrow: "11 / Security & pricing",
+    title: ["Built for data", "that matters."],
+    rows: [
+      { key: "lock", title: "Encryption", line: "In transit and at rest" },
+      { key: "key", title: "Access control", line: "Role-based permissions per team" },
+      { key: "trail", title: "Audit trail", line: "Every run and change is logged" },
+      { key: "shield", title: "Compliance", line: "Built to support regulated industries" },
+    ],
+    link: "Security & compliance",
+    href: "/platform/security/",
+    pricing: {
+      kicker: "Pricing",
+      title: ["Pay as you go.", "Only for what runs."],
+      body: "No upfront licence and no minimum seat count. You pay for the compute your pipelines use, so cost grows only as your usage grows.",
+      button: "See pricing",
+      href: "/pricing/",
+    },
+  },
+  faq: {
+    eyebrow: "12 / FAQ",
+    title: ["Questions,", "answered."],
+    // The answers match the FAQPage schema word for word; a link, where there is one, is a
+    // separate line under its answer.
+    items: [
+      { question: "What is a no-code data pipeline?", answer: "A no-code data pipeline moves data from where it is created to where it is used, cleaning and combining it along the way, without anyone writing code. In QuantumDataLytica you build it by dragging ready-made steps, called Quantum Machines, onto a visual canvas and connecting them." },
+      { question: "Do I need engineers to use QuantumDataLytica?", answer: "No. Operations and business teams can build and run pipelines in the visual Workflow Designer. Data teams can add conditions, loops and nested workflows, and developers can build custom Quantum Machines in Python when a job needs something specific." },
+      {
+        question: "How is QuantumDataLytica different from traditional ETL tools?",
+        answer: "Traditional ETL tools usually need specialist engineers, long set-up projects and fixed licences. QuantumDataLytica gives you ETL automation through a visual builder and reusable building blocks, with pay-as-you-go pricing, so teams can launch and change pipelines in days instead of months.",
+        link: { label: "Read the full comparison", href: `${SITE.url}/blog/quantumdatalytica-vs-traditional-etl-tools/` },
+      },
+      { question: "Is QuantumDataLytica a data orchestration platform?", answer: "Yes. Beyond moving data, QuantumDataLytica orchestrates the order and timing of every step: pipelines can run on a schedule, on an event, or after another workflow finishes, and the platform monitors each run and alerts you if something fails." },
+      {
+        question: "What can QuantumDataLytica connect to?",
+        answer: "QuantumDataLytica connects to databases, SaaS tools, cloud storage, files, and any system with an API or webhook. See the Integrations directory for the full list of supported connections.",
+        link: { label: "See the Integrations directory", href: "/integrations/" },
+      },
+      { question: "What are Quantum Machines?", answer: "Quantum Machines are reusable, self-contained data services. Each one does a single job, such as extracting, transforming, integrating, analysing or scoring data, and they snap together to form a pipeline. Developers can also build and publish their own." },
+      {
+        question: "How does QuantumDataLytica pricing work?",
+        answer: "QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use, so it scales from a single workflow to thousands of runs without an upfront licence.",
+        link: { label: "See pricing", href: "/pricing/" },
+      },
+      {
+        question: "Can data pipelines run automatically?",
+        answer: "Yes. Data pipeline automation is built in. Schedule pipelines by time, trigger them from events, chain them after other workflows, and use QuantumLoop to repeat steps across large batches of records or files.",
+        link: { label: "Learn more in our data pipeline automation guide", href: "/blog/data-pipeline-automation-guide/" },
+      },
+    ],
+  },
+  cta: {
+    eyebrow: "13 / Get started",
+    line1: "Your data is ready to work.",
+    line2: "Let’s build your first pipeline.",
+    body: "In a 30-minute demo, we’ll map one routine data job in your business and show you what it looks like running on its own.",
+  },
+} as const;
+
+// JSON-LD: section 7 of the document. The FAQ text comes from the same source as the page.
+export const platformSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE.url}/platform/#software`,
+      name: "QuantumDataLytica",
+      applicationCategory: "BusinessApplication",
+      applicationSubCategory: "No-code data pipeline platform",
+      operatingSystem: "Web",
+      url: `${SITE.url}/platform/`,
+      description:
+        "A no-code data pipeline and data automation platform. Connect business systems, build pipelines visually with reusable Quantum Machines, and schedule and monitor every run.",
+      offers: { "@type": "Offer", description: "Pay-as-you-go pricing based on compute used", url: `${SITE.url}/pricing/` },
+      featureList: [
+        "Visual Workflow Designer",
+        "Reusable Quantum Machines",
+        "Scheduling and event triggers",
+        "QuantumLoop batch processing",
+        "Nested workflows",
+        "Real-time monitoring and alerts",
+        "Integrations with databases, SaaS tools, cloud storage and APIs",
+        "Templates Hub",
+      ],
+      publisher: { "@id": `${SITE.url}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE.url}/` },
+        { "@type": "ListItem", position: 2, name: "Platform", item: `${SITE.url}/platform/` },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: platform.faq.items.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ],
+};

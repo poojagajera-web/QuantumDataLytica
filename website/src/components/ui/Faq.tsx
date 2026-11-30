@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import Link from "@/components/ui/SiteLink";
 import s from "./Faq.module.scss";
 
-export type FaqItem = { question: string; answer: string };
+/** `link` is a line of its own under the answer, so the answer matches the FAQPage schema. */
+export type FaqItem = { question: string; answer: string; link?: { label: string; href: string } };
 
 /**
  * Accordion of numbered glass rows. Every answer is in the initial HTML so it matches
@@ -71,6 +73,11 @@ export function Faq({ items, defaultOpen = -1 }: { items: FaqItem[]; defaultOpen
             <div id={panelId} role="region" aria-labelledby={buttonId} className={s.panel}>
               <div className={s.panelInner}>
                 <p className={s.answer}>{item.answer}</p>
+                {item.link && (
+                  <Link href={item.link.href} className={s.answerLink} tabIndex={isOpen ? 0 : -1}>
+                    {item.link.label}
+                  </Link>
+                )}
               </div>
             </div>
           </div>

@@ -1,0 +1,496 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+.designer {
+  padding-top: var(--space-section);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: 64px;
+  padding: 84px 56px 84px 84px;
+  @include porcelain(44px);
+
+  @include mq(1499) {
+    gap: 44px;
+    padding: 64px 40px 64px 56px;
+  }
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 64px 48px 48px;
+  }
+
+  @include mq(767) {
+    gap: 34px;
+    padding: 40px 20px 20px;
+    border-radius: 30px;
+  }
+}
+
+.wrap {
+  @include mq(767) {
+    width: calc(100% - 24px);
+    max-width: none;
+  }
+}
+
+.copy {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.kicker {
+  background: #ffffff;
+  color: var(--mute);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px rgb(13 15 19 / 0.05);
+
+  &::before {
+    background-image: url("/brand/chart-mark-on-light.svg");
+  }
+}
+
+.small {
+  margin-bottom: -12px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--c-rich-600);
+}
+
+// The accent on white: cobalt, deep enough to read.
+.title em {
+  background-image: linear-gradient(100deg, var(--c-rich-700), var(--c-rich) 90%);
+}
+
+.body {
+  max-width: 56ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.bullets {
+  display: grid;
+  gap: 13px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-left: 38px;
+    font-size: 17px;
+    line-height: 1.45;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: rgb(var(--rgb-rich) / 0.12);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 6px;
+      width: 6px;
+      height: 10px;
+      border: solid var(--c-rich-600);
+      border-width: 0 2px 2px 0;
+      rotate: 42deg;
+    }
+  }
+}
+
+// ---------- The app ----------
+.app {
+  margin: 0;
+  overflow: hidden;
+  @include porcelain-tile(28px);
+
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.08),
+    0 60px 90px -56px rgb(13 25 60 / 0.5),
+    0 20px 40px -30px rgb(13 25 60 / 0.3);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 62px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--mute);
+
+  span {
+    margin: 0 6px;
+    opacity: 0.5;
+  }
+
+  b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+}
+
+.logo {
+  flex: none;
+  width: 30px;
+  height: 18px;
+  margin: 0 !important;
+  opacity: 1 !important;
+  background: url("/brand/chart-mark-on-light.svg") center / contain no-repeat;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+
+  @include mq(767) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.palette {
+  padding: 20px 14px;
+  border-right: 1px solid var(--line);
+
+  p {
+    margin: 0 0 12px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a909c;
+  }
+
+  ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 500;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.07);
+
+    i {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: linear-gradient(150deg, var(--c-rich-400), var(--c-rich-700));
+    }
+  }
+
+  @include mq(767) {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 14px;
+
+    p {
+      display: none;
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    li {
+      height: 34px;
+      font-size: 13px;
+    }
+  }
+}
+
+.board {
+  position: relative;
+  aspect-ratio: 700 / 430;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, rgb(13 15 19 / 0.13) 1px, transparent 1.5px) 0 0 / 24px 24px,
+    #fbfcfe;
+
+  @include mq(767) {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wire {
+  fill: none;
+  stroke: #b9c4d8;
+  stroke-width: 2;
+}
+
+.run {
+  fill: none;
+  stroke: var(--c-rich);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 9 91;
+  stroke-dashoffset: 9;
+  opacity: 0;
+
+  [data-live] [data-in] & {
+    opacity: 1;
+    animation: run 2.8s linear infinite;
+    animation-delay: calc(var(--i) * 1.4s);
+  }
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -91;
+  }
+}
+
+.node {
+  position: absolute;
+  width: 156px;
+  height: 72px;
+  margin: -36px 0 0 -78px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+
+  &[data-held] {
+    z-index: 3;
+    cursor: grabbing;
+  }
+
+  @include mq(1699) {
+    width: 138px;
+    height: 66px;
+    margin: -33px 0 0 -69px;
+  }
+
+  @include mq(575) {
+    width: 100px;
+    height: 56px;
+    margin: -28px 0 0 -50px;
+  }
+}
+
+.nodeIn {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  height: 100%;
+  padding: 0 18px;
+  border-radius: 18px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.1),
+    0 16px 26px -18px rgb(13 25 60 / 0.55);
+  transition:
+    box-shadow 0.35s $ease,
+    scale 0.35s $ease;
+
+  small {
+    font-size: 12px;
+    font-weight: 500;
+    color: #7a818d;
+  }
+
+  // Ports.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    margin-top: -5.5px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2.5px #9fb0cc;
+  }
+
+  &::before {
+    left: -5.5px;
+  }
+
+  &::after {
+    right: -5.5px;
+  }
+
+  [data-kind="in"] > &::before,
+  [data-kind="if"] > &::after,
+  [data-kind="out"] > &::after {
+    display: none;
+  }
+
+  [data-kind="core"] > & {
+    color: #ffffff;
+    background: linear-gradient(155deg, var(--c-rich), var(--c-rich-700));
+    box-shadow: 0 22px 34px -16px rgb(var(--rgb-rich) / 0.85);
+
+    small {
+      color: rgb(255 255 255 / 0.75);
+    }
+  }
+
+  [data-kind="if"] > & small {
+    color: #c9502f;
+  }
+
+  .node:hover > & {
+    box-shadow:
+      inset 0 0 0 1.5px var(--c-rich),
+      0 20px 30px -18px rgb(13 25 60 / 0.6);
+  }
+
+  [data-held] > & {
+    scale: 1.05;
+    box-shadow:
+      inset 0 0 0 2px var(--c-rich),
+      0 30px 44px -18px rgb(13 25 60 / 0.6);
+  }
+
+  @include mq(1699) {
+    padding: 0 14px;
+    font-size: 14.5px;
+  }
+
+  @include mq(575) {
+    padding: 0 9px;
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+    border-radius: 14px;
+
+    small {
+      font-size: 10.5px;
+    }
+  }
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 16px 0 13px;
+  margin-left: -70px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #0d0f13;
+  box-shadow: 0 16px 26px -14px rgb(13 25 60 / 0.6);
+  transition: opacity 0.4s;
+  pointer-events: none;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: #ffffff;
+  }
+
+  [data-used] > & {
+    opacity: 0;
+  }
+
+  [data-live] [data-in] & {
+    animation: nudge 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes nudge {
+  50% {
+    transform: translate(10px, -5px);
+  }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--mute);
+
+  span:last-child {
+    margin-left: auto;
+    color: var(--ink);
+  }
+
+  @include mq(767) {
+    span:last-child {
+      margin-left: 0;
+    }
+  }
+}
+
+// Live: the blocks pop onto the canvas, then the lines join them.
+.designer[data-live] .app {
+  .nodeIn {
+    opacity: 0;
+    transform: translateY(26px) scale(0.9);
+    transition:
+      opacity 0.6s $ease calc(var(--i) * 0.11s + 0.15s),
+      transform 0.9s $ease calc(var(--i) * 0.11s + 0.15s),
+      box-shadow 0.35s $ease,
+      scale 0.35s $ease;
+  }
+
+  .wire {
+    opacity: 0;
+    transition: opacity 0.8s $ease 0.75s;
+  }
+
+  .palette li {
+    opacity: 0;
+    transform: translateX(-16px);
+    transition:
+      opacity 0.6s $ease calc(var(--i) * 0.05s),
+      transform 0.7s $ease calc(var(--i) * 0.05s);
+  }
+
+  &[data-in] {
+    .nodeIn,
+    .wire,
+    .palette li {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

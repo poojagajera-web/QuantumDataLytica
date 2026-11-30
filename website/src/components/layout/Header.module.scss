@@ -1047,6 +1047,13 @@
     opacity 0.5s var(--ease-out),
     visibility 0s linear 0.5s;
 
+  // Firefox redraws a full-screen blur every frame over a moving page (the menu ran at half
+  // its frame rate), so there the page is only dimmed, a little more.
+  @supports (-moz-appearance: none) {
+    background: rgb(4 6 10 / 0.66);
+    backdrop-filter: none;
+  }
+
   &[data-visible] {
     opacity: 1;
     visibility: visible;

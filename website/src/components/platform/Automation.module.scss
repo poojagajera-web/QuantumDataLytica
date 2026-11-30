@@ -1,0 +1,470 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+.section {
+  padding-top: var(--space-section);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 64px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 44px;
+  }
+}
+
+.headText {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.lead {
+  max-width: 48ch;
+  justify-self: end;
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.55;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+
+  @include mq(991) {
+    justify-self: start;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.item {
+  display: grid;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 680px;
+  padding: 40px 40px 38px;
+  overflow: hidden;
+  transition:
+    translate 0.7s $ease,
+    box-shadow 0.7s $ease;
+  @include graphite(36px);
+
+  // The light the drawing stands in.
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -90px;
+    z-index: -1;
+    width: 130%;
+    aspect-ratio: 1;
+    margin-left: -65%;
+    background: radial-gradient(closest-side, rgb(var(--rgb-rich) / 0.24), transparent 74%);
+    opacity: 0.55;
+    transition: opacity 0.7s $ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    translate: 0 -8px;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 50px 80px -44px rgb(0 0 0 / 0.95);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    border-radius: 36px;
+  }
+
+  @include mq(1399) {
+    min-height: 600px;
+    padding: 30px;
+  }
+
+  @include mq(991) {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: center;
+    column-gap: 34px;
+    min-height: 0;
+  }
+
+  @include mq(575) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 22px 26px;
+    border-radius: 28px;
+  }
+}
+
+.vis {
+  align-self: center;
+  width: min(300px, 78%);
+  margin: 8px auto 40px;
+
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  @include mq(991) {
+    grid-row: 1 / span 4;
+    width: 220px;
+    margin: 0;
+  }
+
+  @include mq(575) {
+    grid-row: auto;
+    justify-self: center;
+    margin-bottom: 24px;
+  }
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-rich-400);
+  font-variant-numeric: tabular-nums;
+
+  i {
+    width: 18px;
+    height: 1px;
+    background: currentcolor;
+    opacity: 0.6;
+  }
+}
+
+.title {
+  max-width: 16ch;
+  margin-top: 16px;
+  font-size: 34px;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
+
+  @include mq(1399) {
+    font-size: 28px;
+  }
+}
+
+.line {
+  max-width: 42ch;
+  margin-top: 14px;
+  padding-right: 34px;
+  min-height: 6.2em;
+  font-size: 16.5px;
+  line-height: 1.54;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+
+  @include mq(1399) {
+    min-height: 7.6em;
+    padding-right: 62px;
+    font-size: 15px;
+  }
+
+  @include mq(1199) {
+    min-height: 9.4em;
+  }
+
+  @include mq(991) {
+    min-height: 0;
+  }
+}
+
+.arrow {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+  transition:
+    background 0.5s $ease,
+    box-shadow 0.5s $ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .card:hover &,
+  .card:focus-visible & {
+    background: var(--c-rich-600);
+    box-shadow: none;
+  }
+}
+
+// ---------- The drawings ----------
+.face {
+  fill: rgb(255 255 255 / 0.025);
+  stroke: rgb(255 255 255 / 0.12);
+  stroke-width: 1.4;
+}
+
+.ticks {
+  stroke: rgb(255 255 255 / 0.32);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.runDot {
+  fill: #2fd27a;
+}
+
+.hand {
+  transform-origin: 150px 150px;
+}
+
+.sweep {
+  fill: rgb(var(--rgb-rich) / 0.3);
+}
+
+.handLine {
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.hub {
+  fill: #ffffff;
+}
+
+.track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.12);
+  stroke-width: 30;
+}
+
+.records {
+  transform-origin: 150px 150px;
+}
+
+.record {
+  fill: rgb(255 255 255 / 0.42);
+}
+
+.done {
+  fill: none;
+  stroke: rgb(var(--rgb-rich) / 0.55);
+  stroke-width: 30;
+  stroke-linecap: round;
+  stroke-dasharray: 0.7 1;
+  mix-blend-mode: screen;
+}
+
+.gate {
+  fill: #f4f6fa;
+}
+
+.gateInk {
+  fill: none;
+  stroke: #0d0f13;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nest {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: scale(calc(1 - var(--i) * 0.23));
+
+  rect {
+    fill: rgb(var(--rgb-rich) / calc(0.05 + var(--i) * 0.07));
+    stroke: rgb(255 255 255 / calc(0.16 + var(--i) * 0.16));
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  circle {
+    fill: rgb(255 255 255 / 0.55);
+  }
+
+  path {
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+
+  &:last-child {
+    rect {
+      fill: var(--c-rich-600);
+      stroke: var(--c-rich-300);
+    }
+
+    circle,
+    path {
+      display: none;
+    }
+  }
+}
+
+// Live: the cards rise; their drawings run.
+.section[data-live] {
+  .item {
+    opacity: 0;
+    transform: translateY(80px);
+    transition:
+      opacity 1s $ease calc(var(--i) * 0.1s),
+      transform 1.3s $ease calc(var(--i) * 0.1s);
+
+    &[data-in] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  [data-in] {
+    .hand {
+      animation: turn 14s linear infinite;
+    }
+
+    .runDot {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: ran 14s linear infinite;
+    }
+
+    .runDot:nth-of-type(2) {
+      animation-delay: -12.83s;
+    }
+
+    .runDot:nth-of-type(3) {
+      animation-delay: -10.5s;
+    }
+
+    .runDot:nth-of-type(4) {
+      animation-delay: -4.08s;
+    }
+
+    .records {
+      animation: turn 22s linear infinite;
+    }
+
+    .done {
+      animation: done 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    .nest {
+      animation: nest 7s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+      animation-delay: calc(var(--i) * -0.18s);
+    }
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// A run lights as the hand passes it, and settles.
+@keyframes ran {
+  0% {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+
+  12%,
+  96% {
+    transform: none;
+    opacity: 0.45;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+}
+
+@keyframes done {
+  0% {
+    stroke-dasharray: 0 1;
+    opacity: 1;
+  }
+
+  78%,
+  90% {
+    stroke-dasharray: 1 1;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dasharray: 1 1;
+    opacity: 0;
+  }
+}
+
+@keyframes nest {
+  from {
+    transform: scale(calc(1 - var(--i) * 0.16)) rotate(calc(var(--i) * -3deg));
+  }
+
+  to {
+    transform: scale(calc(1 - var(--i) * 0.25)) rotate(calc(var(--i) * 4deg));
+  }
+}
+
+.statement {
+  max-width: 20ch;
+  margin: 150px auto 0;
+  text-align: center;
+  font-size: clamp(38px, 5vw, 96px);
+
+  // The gradient sits on each word (the words are split out), so each can dim on its own.
+  em {
+    background: none;
+    -webkit-text-fill-color: currentcolor;
+    padding: 0;
+    margin: 0;
+
+    > * {
+      padding: 0 0.07em 0.14em 0;
+      margin: 0 -0.07em -0.14em 0;
+      background: linear-gradient(100deg, rgb(var(--rgb-rich-100)) 0%, var(--c-rich-300) 35%, var(--c-rich-400) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  @include mq(767) {
+    margin-top: 84px;
+  }
+}

@@ -183,6 +183,15 @@ h3 em,
   // line (g, y, p); the margin gives the space back, so nothing moves.
   padding: 0 0.08em 0.12em 0;
   margin-right: -0.08em;
+
+  // Firefox leaves room for the padding but not for the margin that returns it, so in a
+  // title as wide as its words the last word dropped to a line of its own. There the box
+  // keeps the 0.08em. (data-mid: accent words with more title after them.)
+  @supports (-moz-appearance: none) {
+    &:not([data-mid]) {
+      margin-right: 0;
+    }
+  }
 }
 
 .lead {
@@ -284,6 +293,26 @@ html.js [data-split] {
 @keyframes split-fallback {
   to {
     visibility: visible;
+  }
+}
+
+// Safari does not balance a title whose accent words ask for "clone". They stand one to a
+// line once split, so there they ask only where nothing is split (reduced motion).
+@supports (hanging-punctuation: first) and (-webkit-hyphens: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.js [data-split] em,
+    html.js .statement em,
+    html.js h3 em {
+      -webkit-box-decoration-break: slice;
+      box-decoration-break: slice;
+    }
+
+    html.js h1 em {
+      @include mq(767) {
+        -webkit-box-decoration-break: slice;
+        box-decoration-break: slice;
+      }
+    }
   }
 }
 

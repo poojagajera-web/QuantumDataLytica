@@ -209,7 +209,7 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-dasharray: 1 2;
-  stroke-dashoffset: calc(1 - var(--t));
+  stroke-dashoffset: calc((1 - var(--t)) * 1px); // px: Firefox takes no bare number from calc()
 }
 
 .foot {
