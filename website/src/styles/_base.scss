@@ -193,7 +193,7 @@ h3 em,
   text-wrap: pretty;
 }
 
-// Small charcoal pill label above headings.
+// Small charcoal pill label above headings, opened by the cloud from the logo.
 .kicker {
   display: inline-flex;
   align-items: center;
@@ -212,11 +212,9 @@ h3 em,
 
   &::before {
     content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--c-rich-400);
-    box-shadow: 0 0 10px var(--c-rich-400);
+    width: 26px;
+    aspect-ratio: 5 / 3;
+    background: url("/brand/chart-mark.svg") center / contain no-repeat;
     flex: none;
   }
 }

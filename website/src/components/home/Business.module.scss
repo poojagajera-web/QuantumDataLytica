@@ -78,12 +78,13 @@
   text-transform: uppercase;
   color: var(--ink-2);
 
+  // The cloud from the logo, dark on this light scene (no taller than the words).
   i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 0 3px rgb(23 168 101 / 0.16);
+    flex: none;
+    width: 24px;
+    height: 14px;
+    margin-block: -2px;
+    background: url("/brand/chart-mark-on-light.svg") center / contain no-repeat;
   }
 
   span {

@@ -1,3 +1,5 @@
+import { SITE } from "@/lib/site";
+
 // Homepage copy: SEO/01 Core/00 Overview/Homepage/Supplied Final Copy.txt (final).
 // Rule from the brief: no technical words on screen; keywords live in FAQ, meta and schema.
 
@@ -276,6 +278,48 @@ export const home = {
     eyebrow: "07 / Let’s talk",
     title: "Your data already tells a story.",
     body: "Let’s find out what yours is saying.",
+  },
+  // The three posts featured on the current site's homepage, taken as they are there (user,
+  // 2026-11-30): image, date, author, title, words and category, cut-off dots included. The
+  // images have the white strips around them trimmed off, and the last one has its empty
+  // background made a little taller, so all three have one shape and fill their boxes. The
+  // section title and intro are draft copy, awaiting sign-off. These addresses must be kept,
+  // or redirected, when the new site takes over the domain.
+  blog: {
+    title: "For the work behind your decisions.",
+    sub: "Practical guides to bringing information together and keeping routine reporting running.",
+    posts: [
+      {
+        image: "/images/blog/build-once-run-everywhere.jpg",
+        date: "2026-09-29",
+        dateLabel: "29 Sep, 2026",
+        author: "Nitin Suvagiya",
+        title: "Build Once, Run Everywhere: Reusable Data Pipelines with QuantumDataLytica",
+        line: "Reusable data pipelines let you build a data process once and run it across many customers, properties, or business units...",
+        category: "Workflow Automation",
+        href: `${SITE.url}/blog/reusable-data-pipelines/`,
+      },
+      {
+        image: "/images/blog/no-code-vs-traditional-half.jpg",
+        date: "2026-09-22",
+        dateLabel: "22 Sep, 2026",
+        author: "Nitin Suvagiya",
+        title: "No-Code ETL vs Traditional ETL: The Definitive 2026 Comparison",
+        line: "No-code ETL and traditional ETL move the same data – the difference is who builds the pipeline and how much...",
+        category: "Data Management Innovations",
+        href: `${SITE.url}/blog/no-code-etl-vs-traditional-etl/`,
+      },
+      {
+        image: "/images/blog/clinical-trial-ivd-half.jpg",
+        date: "2026-09-09",
+        dateLabel: "09 Sep, 2026",
+        author: "Nitin Suvagiya",
+        title: "Clinical Trial & IVD Data Automation: Automating Compliant Pipelines End-to-End",
+        line: "Clinical trial data automation moves study data – from EDC systems, LIMS platforms, instrument feeds, and site uploads – through...",
+        category: "Workflow Automation",
+        href: `${SITE.url}/blog/clinical-trial-data-automation/`,
+      },
+    ],
   },
   faq: {
     title: "Questions, answered.",

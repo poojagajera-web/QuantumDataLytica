@@ -3,10 +3,11 @@
 import Link from "@/components/ui/SiteLink";
 import { usePathname } from "next/navigation";
 import { useLenis } from "lenis/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { isGroup, MAIN_NAV, SITE, type NavGroup } from "@/lib/site";
 import { ArrowIcon, Button } from "@/components/ui/Button";
+import { MegaIcon } from "./MegaIcon";
 import s from "./Header.module.scss";
 
 type Theme = "dark" | "light";
@@ -94,8 +95,8 @@ export function Header() {
     closeTimer.current = window.setTimeout(() => setOpenMenu(null), 160);
   };
 
-  // An open menu no longer flips the header to the light theme: the panels are dark, so
-  // the logo keeps its white-and-blue lockup and only the nav pill turns white.
+  // An open menu doesn't flip the header to the light theme: its card floats below the bar,
+  // over a dark scrim, so the logo keeps its lockup and only the nav pill turns white.
   const effectiveTheme: Theme = mobileOpen ? "dark" : theme;
 
   return (
@@ -188,6 +189,133 @@ export function Header() {
   );
 }
 
+// The left card's little window: a rising line (more pages) or bars (fewer), one point per
+// page, in a 248 by 150 drawing.
+const BASE = 134;
+const LINE_Y = [116, 104, 109, 92, 98, 80, 85, 70, 60];
+const BAR_H = [38, 54, 44, 64, 52, 74];
+
+// A smooth curve through the points.
+const curve = (pts: [number, number][]) =>
+  pts.reduce((d, [x, y], i) => {
+    if (i === 0) return `M${x} ${y}`;
+    const [ax, ay] = pts[Math.max(0, i - 2)];
+    const [bx, by] = pts[i - 1];
+    const [cx, cy] = pts[Math.min(pts.length - 1, i + 1)];
+    const r = (v: number) => Math.round(v * 10) / 10;
+    return `${d} C${r(bx + (x - ax) / 6)} ${r(by + (y - ay) / 6)} ${r(x - (cx - bx) / 6)} ${r(y - (cy - by) / 6)} ${x} ${y}`;
+  }, "");
+
+/**
+ * A small product window. A blue tile with a page's icon stands at that page's point: the
+ * hovered one's, or, left alone, each in turn.
+ */
+function Peek({ hrefs, hot, open }: { hrefs: string[]; hot: number | null; open: boolean }) {
+  const id = useId();
+  const [turn, setTurn] = useState(0);
+  const n = hrefs.length;
+  const bars = n <= BAR_H.length;
+
+  useEffect(() => {
+    if (!open || hot !== null || window.matchMedia(MQ.reduce).matches) return;
+    const t = window.setInterval(() => setTurn((v) => (v + 1) % n), 1800);
+    return () => window.clearInterval(t);
+  }, [open, hot, n]);
+
+  const pts: [number, number][] = hrefs.map((_, i) => [28 + (192 / (n - 1)) * i, bars ? BASE - BAR_H[i] : LINE_Y[i % LINE_Y.length]]);
+  const at = hot ?? turn;
+  const [x, y] = pts[at];
+  const line = curve(pts);
+  // The tile stays inside the window at both ends.
+  const tileX = Math.min(222, Math.max(26, x));
+
+  return (
+    <span className={s.peek} aria-hidden="true">
+      <svg viewBox="0 0 248 150">
+        <defs>
+          <linearGradient id={`${id}a`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" className={s.stopA} />
+            <stop offset="1" className={s.stopB} />
+          </linearGradient>
+          <linearGradient id={`${id}b`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" className={s.stopC} />
+            <stop offset="1" className={s.stopD} />
+          </linearGradient>
+        </defs>
+        <g className={s.peekDots}>
+          <circle cx="18" cy="17" r="3" />
+          <circle cx="28" cy="17" r="3" />
+          <circle cx="38" cy="17" r="3" />
+        </g>
+        <path className={s.peekGrid} d={`M14 62H234M14 98H234M14 ${BASE}H234`} />
+        {bars ? (
+          pts.map(([bx, by], i) => (
+            <g key={i} className={s.peekBar} data-hot={i === at || undefined} style={{ "--i": i } as CSSProperties}>
+              <rect x={bx - 12} y={by} width="24" height={BASE - by} rx="6" />
+              <rect x={bx - 12} y={by} width="24" height={BASE - by} rx="6" fill={`url(#${id}b)`} />
+            </g>
+          ))
+        ) : (
+          <>
+            <path className={s.peekArea} d={`${line} L${pts[n - 1][0]} ${BASE} L${pts[0][0]} ${BASE}Z`} fill={`url(#${id}a)`} />
+            <path className={s.peekLine} d={line} pathLength={1} />
+            {pts.map(([px, py], i) => (
+              <circle key={i} className={s.peekPt} cx={px} cy={py} r="2.2" />
+            ))}
+            <g className={s.peekMove} style={{ transform: `translate(${x}px, ${y}px)` }}>
+              <circle className={s.peekHalo} r="9" />
+              <circle className={s.peekDot} r="5" />
+            </g>
+          </>
+        )}
+        <g className={s.peekTile} style={{ transform: `translate(${tileX}px, ${y - (bars ? 24 : 31)}px)` }}>
+          <rect x="-17" y="-17" width="34" height="34" rx="11" fill={`url(#${id}b)`} />
+          <MegaIcon key={hrefs[at]} href={hrefs[at]} x={-9} y={-9} size={18} />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
+/** The feature card's drawing: the saving as two bars, or ready-made templates fanned out. */
+function FeatureArt({ stat }: { stat?: string }) {
+  if (!stat) {
+    return (
+      <span className={s.cards} aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={s.tpl}>
+            <svg viewBox="0 0 96 112">
+              <path className={s.tplLine} d="M24 34v18a10 10 0 0 0 10 10h18M72 78V72" />
+              <rect className={s.tplNode} x="12" y="16" width="24" height="18" rx="6" />
+              <rect className={s.tplNode} x="52" y="53" width="32" height="18" rx="6" />
+              <rect className={s.tplHot} x="56" y="80" width="30" height="18" rx="6" />
+              <path className={s.tplTick} d="m65 89 3.5 3.5 6.5-7" />
+              <path className={s.tplText} d="M46 20h32M46 28h20M12 89h30M12 97h18" />
+            </svg>
+          </span>
+        ))}
+      </span>
+    );
+  }
+  return (
+    <span className={s.bars} aria-hidden="true">
+      <span className={s.barBefore}>
+        <i />
+        Before
+      </span>
+      <span className={s.barAfter} style={{ "--v": 1 - parseInt(stat, 10) / 100 } as CSSProperties}>
+        <i />
+        After
+      </span>
+    </span>
+  );
+}
+
+/**
+ * One group's panel: a floating white card. Left, the group itself and a small window that
+ * points at the hovered page; middle, the pages, with one soft highlight that glides between them;
+ * right, the feature.
+ */
 function MegaPanel({
   group,
   open,
@@ -201,26 +329,43 @@ function MegaPanel({
   onLeave: () => void;
   onNavigate: () => void;
 }) {
+  const pathname = usePathname();
   const panel = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const [hot, setHot] = useState<number | null>(null);
 
   useGSAP(
     () => {
       const el = panel.current;
-      if (!el) return;
-      const items = el.querySelectorAll("[data-mega-item]");
+      const card = el?.querySelector<HTMLElement>("[data-mega-card]");
+      if (!el || !card) return;
+      const still = window.matchMedia(MQ.reduce).matches;
       if (open) {
         gsap.set(el, { visibility: "visible" });
-        gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.7, ease: "expo.out" });
         gsap.fromTo(
-          items,
-          { autoAlpha: 0, y: 30, rotationX: -50, transformPerspective: 800, transformOrigin: "50% 0%" },
-          { autoAlpha: 1, y: 0, rotationX: 0, duration: 0.8, stagger: 0.035, ease: "expo.out", delay: 0.05 },
+          card,
+          { opacity: 0, y: -16, scale: 0.985 },
+          { opacity: 1, y: 0, scale: 1, duration: still ? 0 : 0.6, ease: "expo.out", overwrite: true },
         );
+        gsap.fromTo(
+          el.querySelectorAll("[data-mega-item]"),
+          { opacity: 0, y: still ? 0 : 18 },
+          { opacity: 1, y: 0, duration: still ? 0 : 0.7, stagger: still ? 0 : 0.025, ease: "expo.out", delay: still ? 0 : 0.06, overwrite: true },
+        );
+        // The figure counts up to its value.
+        const num = el.querySelector<HTMLElement>("[data-mega-num]");
+        const value = num ? parseInt(num.dataset.megaNum ?? "", 10) : NaN;
+        if (num && !still && value) {
+          const n = { v: 0 };
+          gsap.to(n, { v: value, duration: 1.2, delay: 0.15, ease: "expo.out", onUpdate: () => (num.textContent = `${Math.round(n.v)}%`) });
+        }
       } else {
-        gsap.to(el, {
-          clipPath: "inset(0 0 100% 0)",
-          duration: 0.45,
-          ease: "expo.inOut",
+        gsap.to(card, {
+          opacity: 0,
+          y: -10,
+          duration: still ? 0 : 0.24,
+          ease: "power2.in",
+          overwrite: true,
           onComplete: () => gsap.set(el, { visibility: "hidden" }),
         });
       }
@@ -228,49 +373,90 @@ function MegaPanel({
     { dependencies: [open], scope: panel },
   );
 
+  // One highlight for all the links: it appears under the first, then glides.
+  const point = (li: HTMLElement, i: number) => {
+    const ul = list.current;
+    if (!ul) return;
+    ul.style.setProperty("--x", `${li.offsetLeft}px`);
+    ul.style.setProperty("--y", `${li.offsetTop}px`);
+    ul.style.setProperty("--w", `${li.offsetWidth}px`);
+    ul.style.setProperty("--h", `${li.offsetHeight}px`);
+    if (!ul.hasAttribute("data-on")) {
+      void ul.offsetWidth; // Placed before it is shown, so it does not fly in.
+      ul.setAttribute("data-on", "");
+    }
+    setHot(i);
+  };
+  const unpoint = () => {
+    list.current?.removeAttribute("data-on");
+    setHot(null);
+  };
+
   const feature = group.feature;
+  const tab = open ? 0 : -1;
 
   return (
-    <div
-      ref={panel}
-      id={`mega-${group.label}`}
-      className={s.mega}
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
-      aria-hidden={!open}
-    >
-      <div className={`container ${s.megaInner}`}>
-        <div className={s.megaIntro} data-mega-item>
-          <p className="kicker">{group.label}</p>
-          <Link href={group.href} className={s.megaAll} onClick={onNavigate} tabIndex={open ? 0 : -1}>
-            {group.label === "Platform" ? "Explore the platform" : "All industries"}
-            <ArrowIcon />
-          </Link>
-        </div>
-        <ul className={s.megaLinks} data-count={group.links.length}>
-          {group.links.map((link, i) => (
-            <li key={link.href} data-mega-item>
-              <Link href={link.href} className={s.megaLink} onClick={onNavigate} tabIndex={open ? 0 : -1}>
-                <span className={s.megaIndex}>{String(i + 1).padStart(2, "0")}</span>
-                <span className={s.megaText}>
-                  <span className={s.megaLabel}>{link.label}</span>
-                  {link.description && <span className={s.megaDesc}>{link.description}</span>}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {feature && (
-          <Link href={feature.href} className={s.feature} onClick={onNavigate} tabIndex={open ? 0 : -1} data-mega-item>
-            <span className={s.featureGrid} aria-hidden="true" />
-            <span className="kicker">{feature.eyebrow}</span>
-            {feature.stat && <span className={s.featureStat}>{feature.stat}</span>}
-            <span className={s.featureText}>{feature.label}</span>
-            <span className={s.featureGo} aria-hidden="true">
+    <div ref={panel} id={`mega-${group.label}`} className={s.mega} data-open={open || undefined} aria-hidden={!open}>
+      <div className="container">
+        <div className={s.megaCard} data-mega-card onMouseEnter={onEnter} onMouseLeave={onLeave}>
+          <Link href={group.href} className={s.rail} onClick={onNavigate} tabIndex={tab} data-mega-item>
+            <span className="kicker">{group.label}</span>
+            <span className={s.railTitle}>{group.label === "Platform" ? "Explore the platform" : "All industries"}</span>
+            <span className={s.round} aria-hidden="true">
               <ArrowIcon />
             </span>
+            <Peek hrefs={group.links.map((link) => link.href)} hot={hot} open={open} />
           </Link>
-        )}
+
+          <ul ref={list} className={s.megaLinks} data-count={group.links.length} onMouseLeave={unpoint}>
+            {group.links.map((link, i) => (
+              <li
+                key={link.href}
+                data-mega-item
+                onMouseEnter={(e) => point(e.currentTarget, i)}
+                onFocus={(e) => point(e.currentTarget, i)}
+                onBlur={unpoint}
+              >
+                <Link
+                  href={link.href}
+                  className={s.megaLink}
+                  onClick={onNavigate}
+                  tabIndex={tab}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                >
+                  <span className={s.megaIcon}>
+                    <MegaIcon href={link.href} />
+                  </span>
+                  <span className={s.megaText}>
+                    <span className={s.megaLabel}>{link.label}</span>
+                    {link.description && <span className={s.megaDesc}>{link.description}</span>}
+                  </span>
+                  <span className={s.megaGo} aria-hidden="true">
+                    <ArrowIcon />
+                  </span>
+                </Link>
+              </li>
+            ))}
+            <li className={s.glide} role="presentation" aria-hidden="true" />
+          </ul>
+
+          {feature && (
+            <Link href={feature.href} className={s.feature} onClick={onNavigate} tabIndex={tab} data-mega-item>
+              <span className={s.featureGrid} aria-hidden="true" />
+              <span className="kicker">{feature.eyebrow}</span>
+              <span className={s.round} aria-hidden="true">
+                <ArrowIcon />
+              </span>
+              <FeatureArt stat={feature.stat} />
+              {feature.stat && (
+                <span className={s.featureStat} data-mega-num={feature.stat}>
+                  {feature.stat}
+                </span>
+              )}
+              <span className={s.featureText}>{feature.label}</span>
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

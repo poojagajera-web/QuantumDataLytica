@@ -234,190 +234,801 @@
   }
 }
 
-// ---------- Mega menu ----------
+// ---------- Mega menu: a floating white card ----------
 .mega {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
-  background: rgb(8 8 8 / 0.94);
-  -webkit-backdrop-filter: blur(20px) saturate(1.3);
-  backdrop-filter: blur(20px) saturate(1.3);
-  color: var(--c-white);
-  border-top: 1px solid var(--line-night);
-  border-bottom: 1px solid var(--line-night);
-  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.7);
-  clip-path: inset(0 0 100% 0);
+  padding-top: 10px;
   visibility: hidden;
+  // Only the card itself takes the pointer; the page shows through beside it.
+  pointer-events: none;
 
   @include mq(1199) {
     display: none;
   }
 }
 
-.megaInner {
+.megaCard {
+  --ink: #0d0f13;
+  --mute: #585e69;
+  --line: rgb(13 15 19 / 0.08);
+  --tint: #f3f6fb;
+
+  position: relative;
   display: grid;
-  grid-template-columns: 0.8fr 3fr 1.25fr;
-  gap: 48px;
-  padding-block: 48px 56px;
+  grid-template-columns: clamp(256px, 15.42vw, 296px) minmax(0, 1fr) clamp(324px, 19.38vw, 372px);
+  gap: 14px;
+  padding: 14px;
+  border-radius: 36px;
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(13 15 19 / 0.06),
+    0 18px 40px -24px rgb(0 0 0 / 0.5),
+    0 60px 110px -40px rgb(0 0 0 / 0.75);
+  transform-origin: 50% 0;
 
-  @include mq(1439) {
-    grid-template-columns: 2.6fr 1.2fr;
+  .mega[data-open] & {
+    pointer-events: auto;
+  }
 
-    .megaIntro {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+  // Carries the pointer over the gap between the nav and the card.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -14px 0 auto;
+    height: 14px;
+  }
+
+  // The eyebrow, on white.
+  :global(.kicker) {
+    background: #ffffff;
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 1px 2px rgb(13 15 19 / 0.05);
+    color: var(--mute);
+
+    &::before {
+      background-image: url("/brand/chart-mark-on-light.svg");
     }
+
+    // Smaller beside the round arrow on the narrower cards, so the two never meet.
+    @include mq(1699) {
+      gap: 7px;
+      padding: 7px 12px 7px 9px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+
+      &::before {
+        width: 23px;
+      }
+    }
+  }
+
+  @include mq(1699) {
+    grid-template-columns: 238px minmax(0, 1fr) 306px;
+  }
+
+  @include mq(1599) {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  @include mq(1299) {
+    grid-template-columns: minmax(0, 1fr) 280px;
   }
 }
 
-.megaIntro {
+// A round arrow: white on the cards, cobalt on hover.
+.round {
+  position: absolute;
+  top: 22px;
+  right: 22px;
   display: grid;
-  align-content: start;
-  gap: 24px;
-}
-
-.megaAll {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 22px -14px rgb(13 15 19 / 0.5);
+  transition:
+    background 0.45s var(--ease-out),
+    color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
 
   svg {
     width: 14px;
     height: 14px;
-    color: rgb(255 255 255 / 0.55);
-    transition: transform 0.4s var(--ease-out);
+    transition: translate 0.45s var(--ease-out);
   }
 
-  &:hover svg {
-    transform: translate(3px, -3px);
+  a:hover > &,
+  a:focus-visible > & {
+    color: #ffffff;
+    background: var(--c-rich-600);
+    box-shadow: 0 14px 26px -12px rgb(var(--rgb-rich) / 0.9);
+
+    svg {
+      translate: 1px -1px;
+    }
+  }
+
+  @include mq(1699) {
+    top: 18px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
   }
 }
 
-.megaLinks {
+// ---------- Left: the group, and a small window ----------
+.rail {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px 24px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  justify-items: start;
+  gap: 18px;
+  padding: 24px 24px 20px;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 100% 100%, rgb(var(--rgb-rich) / 0.1), transparent 70%),
+    linear-gradient(165deg, #f6f8fc 0%, #ebf0f9 100%);
+  box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.05);
+
+  // A slim row across the top where three columns would be tight.
+  @include mq(1599) {
+    grid-column: 1 / -1;
+    grid-template: auto / auto minmax(0, 1fr);
+    align-items: center;
+    padding: 14px 72px 14px 16px;
+  }
+}
+
+.railTitle {
+  max-width: 9ch;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+
+  @include mq(1699) {
+    font-size: 27px;
+  }
+
+  @include mq(1599) {
+    max-width: none;
+    font-size: 21px;
+  }
+}
+
+.rail .round {
+  @include mq(1599) {
+    top: 50%;
+    right: 14px;
+    translate: 0 -50%;
+  }
+}
+
+// A small product window.
+.peek {
+  align-self: end;
+  width: 100%;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(13 15 19 / 0.05),
+    0 24px 40px -26px rgb(13 25 60 / 0.5);
+
+  > svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  @include mq(1599) {
+    display: none;
+  }
+}
+
+.stopA {
+  stop-color: rgb(var(--rgb-rich) / 0.26);
+}
+
+.stopB {
+  stop-color: rgb(var(--rgb-rich) / 0);
+}
+
+.stopC {
+  stop-color: var(--c-rich-400);
+}
+
+.stopD {
+  stop-color: var(--c-rich-700);
+}
+
+.peekDots {
+  fill: rgb(13 15 19 / 0.12);
+}
+
+.peekGrid {
+  fill: none;
+  stroke: rgb(13 15 19 / 0.08);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+// The line draws itself as the panel opens, then its shade fades in under it.
+.peekLine {
+  fill: none;
+  stroke: var(--c-rich-600);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s 0.3s;
+
+  .mega[data-open] & {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.3s var(--ease-out) 0.15s;
+  }
+}
+
+.peekArea {
+  opacity: 0;
+  transition: opacity 0s 0.3s;
+
+  .mega[data-open] & {
+    opacity: 1;
+    transition: opacity 0.9s var(--ease-out) 0.6s;
+  }
+}
+
+.peekPt {
+  fill: #ffffff;
+  stroke: rgb(var(--rgb-rich) / 0.55);
+  stroke-width: 1.2;
+}
+
+.peekMove,
+.peekTile {
+  transition: transform 0.6s var(--ease-out);
+}
+
+// The tile follows its point a breath later.
+.peekTile {
+  transition-delay: 0.04s;
+  color: #ffffff;
+
+  path {
+    animation: icon-draw 0.8s var(--ease-out) both;
+  }
+}
+
+.peekHalo {
+  fill: rgb(var(--rgb-rich) / 0.18);
+}
+
+.peekDot {
+  fill: #ffffff;
+  stroke: var(--c-rich-600);
+  stroke-width: 3;
+}
+
+.peekBar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  transition: transform 0s 0.3s;
+
+  .mega[data-open] & {
+    transform: none;
+    transition: transform 0.9s var(--ease-out) calc(var(--i) * 0.06s + 0.1s);
+  }
+
+  rect:first-child {
+    fill: #dbe4f4;
+  }
+
+  rect:last-child {
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+
+  &[data-hot] rect:last-child {
+    opacity: 1;
+  }
+}
+
+// ---------- Middle: the pages ----------
+.megaLinks {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 4px;
+  align-content: stretch;
 
   &[data-count="6"] {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  > li:not(.glide) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.glide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w, 0);
+  height: var(--h, 0);
+  border-radius: 22px;
+  translate: var(--x, 0) var(--y, 0);
+  background: linear-gradient(160deg, #f7f9fd, #eff3fa);
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.05),
+    0 18px 34px -26px rgb(13 15 19 / 0.45);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+  pointer-events: none;
+
+  [data-on] > & {
+    opacity: 1;
+    transition:
+      translate 0.5s var(--ease-out),
+      opacity 0.3s var(--ease-out);
   }
 }
 
 .megaLink {
+  position: relative;
   display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 8px;
-  padding: 18px 18px 18px 14px;
-  border-radius: var(--radius);
-  transition: background 0.35s var(--ease-out);
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: 16px;
+  height: 100%;
+  min-height: 112px;
+  padding: 20px 18px 18px;
+  border-radius: 22px;
 
-  &:hover {
-    background: var(--surface-hover);
+  // Fewer pages, larger links: the icon and the words share one centre line.
+  [data-count="6"] & {
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 20px;
+  }
+
+  &:focus-visible {
+    border-radius: 22px;
+    outline-offset: -2px;
+  }
+
+  @include mq(1699) {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 13px;
+    min-height: 106px;
+    padding: 16px 22px 16px 14px;
+
+    [data-count="6"] & {
+      grid-template-columns: 50px minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  @include mq(1299) {
+    gap: 11px;
+    padding: 14px 16px 14px 10px;
   }
 }
 
-.megaIndex {
-  padding-top: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: rgb(255 255 255 / 0.45);
+.megaIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  color: #1c2027;
+  background: linear-gradient(160deg, #ffffff, #eef2f8);
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.07),
+    0 8px 16px -12px rgb(13 15 19 / 0.45);
+  transition:
+    color 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+  // The cobalt lies under the white until the link is hovered.
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(155deg, var(--c-rich-400), var(--c-rich-700));
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 0.35s var(--ease-out),
+      scale 0.5s var(--ease-out);
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  [data-count="6"] & {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+
+    svg {
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  .megaLink:hover &,
+  .megaLink:focus-visible &,
+  .megaLink[aria-current] & {
+    color: #ffffff;
+    box-shadow: 0 16px 26px -12px rgb(var(--rgb-rich) / 0.75);
+
+    &::before {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  .megaLink:hover & path {
+    animation: icon-draw 0.75s var(--ease-out) both;
+  }
+
+  @include mq(1699) {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+
+    [data-count="6"] & {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+    }
+  }
+}
+
+@keyframes icon-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
 }
 
 .megaText {
   display: grid;
   gap: 4px;
+  padding-top: 2px;
 }
 
 .megaLabel {
   font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-size: clamp(16.5px, 0.964vw, 18.5px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+
+  [data-count="6"] & {
+    font-size: 21px;
+  }
+
+  @include mq(1699) {
+    font-size: 17px;
+
+    [data-count="6"] & {
+      font-size: 19px;
+    }
+  }
+
+  @include mq(1299) {
+    font-size: 16px;
+  }
 }
 
 .megaDesc {
-  font-size: 14px;
+  font-size: clamp(13px, 0.73vw, 14px);
   line-height: 1.45;
-  color: var(--c-gray-400);
+  color: var(--mute);
+  text-wrap: pretty;
+
+  [data-count="6"] & {
+    font-size: 15px;
+  }
+
+  @include mq(1699) {
+    font-size: 13px;
+
+    [data-count="6"] & {
+      font-size: 14px;
+    }
+  }
 }
 
+// (In the corner, above the label's line, so the two never meet.)
+.megaGo {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  color: var(--c-rich-600);
+  opacity: 0;
+  translate: -5px 5px;
+  transition:
+    opacity 0.35s var(--ease-out),
+    translate 0.45s var(--ease-out);
+
+  svg {
+    display: block;
+    width: 11px;
+    height: 11px;
+  }
+
+  .megaLink:hover &,
+  .megaLink:focus-visible & {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+// ---------- Right: the feature ----------
 .feature {
   position: relative;
-  display: grid;
-  align-content: end;
-  gap: 14px;
-  min-height: 280px;
-  padding: 30px;
-  border-radius: var(--radius-lg);
-  background: radial-gradient(90% 80% at 100% 0%, rgb(255 255 255 / 0.08), transparent 60%), #111;
-  box-shadow: inset 0 0 0 1px var(--line-night-strong);
-  color: var(--c-white);
-  overflow: hidden;
   isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: start;
+  gap: 12px;
+  min-height: 300px;
+  padding: 24px;
+  border-radius: 24px;
 
-  :global(.kicker) {
-    color: var(--c-gray-400);
+  @include mq(1699) {
+    padding: 20px;
   }
+
+  overflow: hidden;
+  background:
+    radial-gradient(80% 70% at 100% 0%, #ffffff, rgb(255 255 255 / 0) 70%),
+    linear-gradient(165deg, #eaf1ff 0%, #cfdfff 100%);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich) / 0.14);
 }
 
 .featureGrid {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(rgb(255 255 255 / 0.22) 1.2px, transparent 1.6px);
+  background-image: radial-gradient(rgb(var(--rgb-rich) / 0.34) 1.1px, transparent 1.5px);
   background-size: 16px 16px;
-  mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 65%);
-  transition: transform 1.2s var(--ease-out);
+  mask-image: radial-gradient(110% 90% at 100% 0%, #000 0%, transparent 62%);
+  transition: scale 1.2s var(--ease-out);
 
   .feature:hover & {
-    transform: scale(1.08);
+    scale: 1.08;
   }
 }
 
 .featureStat {
+  align-self: end;
   font-family: var(--font-display);
-  font-size: 88px;
-  font-weight: 400;
+  font-size: 96px;
+  font-weight: 500;
   letter-spacing: -0.06em;
-  line-height: 0.9;
-  color: var(--c-white);
+  line-height: 0.95;
+  // (Room for the paint past the last letter, which tight tracking trims.)
+  padding-right: 0.08em;
+  color: transparent;
+  background: linear-gradient(120deg, #0d0f13 10%, var(--c-rich-700) 70%, var(--c-rich) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  @include mq(1699) {
+    font-size: 80px;
+  }
+
+  @include mq(1299) {
+    font-size: 70px;
+  }
 }
 
 .featureText {
-  max-width: 24ch;
+  max-width: 26ch;
   font-size: 17px;
+  font-weight: 500;
   line-height: 1.4;
+  color: #1b2230;
+
+  @include mq(1699) {
+    font-size: 15.5px;
+  }
 }
 
-.featureGo {
+// The saving, as two bars on the right: after stands at what is left of before.
+.bars {
   position: absolute;
-  top: 26px;
   right: 26px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--c-rich-400);
-  color: var(--c-black);
-  transition: transform 0.5s var(--ease-out);
+  bottom: 92px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 132px;
 
-  svg {
-    width: 14px;
-    height: 14px;
+  @include mq(1699) {
+    right: 20px;
+    gap: 9px;
+    height: 112px;
   }
 
-  .feature:hover & {
-    transform: rotate(45deg) scale(1.08);
+  @include mq(1299) {
+    display: none;
+  }
+}
+
+.barBefore,
+.barAfter {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: end;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #4a5568;
+
+  i {
+    width: 34px;
+    height: calc(100% * var(--v, 1));
+    border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(180deg, #a9b8d6, #c8d4ea);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+    transform-origin: 50% 100%;
+    scale: 1 0;
+    transition: scale 0s 0.3s;
+  }
+
+  .mega[data-open] & i {
+    scale: 1 1;
+    transition: scale 1.1s var(--ease-out) 0.2s;
+  }
+
+  @include mq(1699) {
+    i {
+      width: 28px;
+    }
+  }
+}
+
+.barAfter i {
+  background: linear-gradient(180deg, var(--c-rich-400), var(--c-rich-700));
+  box-shadow: 0 14px 22px -12px rgb(var(--rgb-rich) / 0.8);
+
+  .mega[data-open] & {
+    transition-delay: 0.36s;
+  }
+}
+
+// Ready-made templates, fanned out; the fan opens wider on hover.
+.cards {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: 110px;
+  height: 128px;
+}
+
+.tpl {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #ffffff, #f4f7fd);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich) / 0.12),
+    0 22px 36px -20px rgb(13 25 60 / 0.45);
+  transform-origin: 50% 120%;
+  transition: rotate 0.7s var(--ease-out), translate 0.7s var(--ease-out);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+  }
+
+  &:nth-child(1) {
+    rotate: -15deg;
+    translate: -26px 5px;
+  }
+
+  &:nth-child(2) {
+    rotate: 15deg;
+    translate: 26px 5px;
+  }
+
+  .feature:hover &:nth-child(1) {
+    rotate: -22deg;
+    translate: -42px 8px;
+  }
+
+  .feature:hover &:nth-child(2) {
+    rotate: 22deg;
+    translate: 42px 8px;
+  }
+
+  .feature:hover &:nth-child(3) {
+    translate: 0 -6px;
+  }
+}
+
+.tplLine {
+  fill: none;
+  stroke: rgb(13 15 19 / 0.22);
+  stroke-width: 1.6;
+}
+
+.tplNode {
+  fill: #ffffff;
+  stroke: rgb(13 15 19 / 0.24);
+  stroke-width: 1.4;
+}
+
+.tplHot {
+  fill: var(--c-rich-600);
+}
+
+.tplTick {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tplText {
+  fill: none;
+  stroke: rgb(13 15 19 / 0.14);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peekTile path {
+    animation: none;
+  }
+
+  .megaLink:hover .megaIcon path {
+    animation: none;
+  }
+
+  .glide,
+  [data-on] > .glide,
+  .peekMove,
+  .peekTile {
+    transition: none;
   }
 }
 
@@ -425,9 +1036,9 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgb(17 17 17 / 0.35);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgb(4 6 10 / 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   opacity: 0;
   // Hidden once faded out, so the full-screen blur doesn't hold a GPU layer while closed.
   visibility: hidden;

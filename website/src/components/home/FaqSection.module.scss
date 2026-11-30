@@ -1,10 +1,7 @@
 @use "breakpoints" as *;
 @use "glass" as *;
 
-.faq {
-  // Spacing: 180px clear below the last Uses box (which ends 28px above this edge).
-  padding-top: calc(var(--space-section) - 28px);
-}
+// Spacing: the standard section space above; the Blog section above ends at its cards.
 
 // Minimal blue: the section edge light in soft neutral silver, not the global cobalt.
 .faq[data-glow] {

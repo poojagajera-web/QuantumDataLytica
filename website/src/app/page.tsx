@@ -12,6 +12,7 @@ import { Industries } from "@/components/home/Industries";
 import { Difference } from "@/components/home/Difference";
 import { Impact } from "@/components/home/Impact";
 import { Uses } from "@/components/home/Uses";
+import { Blog } from "@/components/home/Blog";
 import { FaqSection } from "@/components/home/FaqSection";
 
 export const metadata: Metadata = {
@@ -48,6 +49,7 @@ export default function HomePage() {
       <Difference />
       <Impact />
       <Uses />
+      <Blog />
       <FaqSection />
     </>
   );
