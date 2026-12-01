@@ -1,0 +1,1062 @@
+@use "breakpoints" as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ink: #0d0f13;
+$ink-2: #5a5f69;
+$line: rgb(13 15 19 / 0.08);
+
+// ---------- 05 / Industries: on one screen; dark, with the stage alone in white ----------
+.industries {
+  height: 100vh;
+  min-height: 860px;
+  padding-block: 108px 34px;
+  // A soft neutral light behind the white stage, so it glows a little off the black.
+  background: radial-gradient(56% 46% at 50% 64%, rgb(235 238 244 / 0.07), transparent 76%);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin-bottom: 26px;
+  text-align: center;
+
+  :global(.kicker) {
+    justify-self: center;
+  }
+}
+
+.title {
+  max-width: none;
+}
+
+// ---------- The stage ----------
+.stage {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  border-radius: 36px;
+  overflow: hidden;
+  color: $ink;
+  background:
+    radial-gradient(50% 60% at 50% 0%, #ffffff, rgb(255 255 255 / 0) 75%),
+    linear-gradient(180deg, #fbfbfc, #f4f5f7);
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.06),
+    inset 0 1px 0 #ffffff,
+    0 50px 110px -40px rgb(0 0 0 / 0.9),
+    0 2px 6px rgb(20 24 32 / 0.04);
+}
+
+// The industry's name, engraved huge and faint behind its scene; it rises in on change.
+.word {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  z-index: 0;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: min(230px, calc(1640px / (var(--len) * 0.56)));
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+  white-space: nowrap;
+  // Room for the paint past the last letter and below the line (g, y).
+  padding: 0 0.1em 0.26em 0;
+  background: linear-gradient(180deg, rgb(13 15 19 / 0.075) 0%, rgb(13 15 19 / 0.025) 60%, rgb(13 15 19 / 0) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  pointer-events: none;
+  user-select: none;
+  animation: word-in 1.2s $ease backwards;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    translate: -50% 30px;
+  }
+}
+
+// ---------- The industries (left) ----------
+.side {
+  position: absolute;
+  left: 52px;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 290px;
+}
+
+.sideLabel {
+  padding: 0 0 14px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(13 15 19 / 0.55);
+}
+
+// The choices sit in a soft well, so they read as a control: each one a row you can
+// press, the chosen one a raised white card.
+.tabs {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 20px;
+  background: rgb(13 15 19 / 0.035);
+  box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.055);
+}
+
+.tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  align-items: center;
+  column-gap: 4px;
+  width: 100%;
+  padding: 13px 12px 13px 18px;
+  border-radius: 14px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.35s $ease,
+    box-shadow 0.35s $ease;
+
+  &:hover {
+    background-color: rgb(255 255 255 / 0.65);
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.05);
+  }
+
+  &[aria-selected="true"] {
+    background-color: #ffffff;
+    box-shadow:
+      inset 0 0 0 1px rgb(13 15 19 / 0.06),
+      0 1px 2px rgb(13 15 19 / 0.06),
+      0 10px 26px -12px rgb(13 15 19 / 0.22);
+  }
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+// The chosen card's left edge: its progress while the industries advance on their own.
+.rail {
+  position: absolute;
+  left: 8px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgb(13 15 19 / 0.08);
+  opacity: 0;
+  transition: opacity 0.35s $ease;
+
+  .tab[aria-selected="true"] & {
+    opacity: 1;
+  }
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: $ink;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.7s $ease;
+
+  .tab[aria-selected="true"] & {
+    transform: scaleY(1);
+  }
+
+  // Longhands only, so the pause rules below win whatever their specificity.
+  .industries[data-motion][data-auto] .tab[aria-selected="true"] & {
+    transform: scaleY(0);
+    animation-name: rail-fill;
+    animation-duration: 6.5s;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  .industries:not([data-run]) &,
+  .stage:hover &,
+  .stage:focus-within & {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes rail-fill {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.idx {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(13 15 19 / 0.4);
+  transition: color 0.5s $ease;
+
+  .tab[aria-selected="true"] & {
+    color: rgb(var(--rgb-rich-600));
+  }
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: rgb(13 15 19 / 0.58);
+  transition: color 0.5s $ease;
+
+  .tab:hover & {
+    color: rgb(13 15 19 / 0.88);
+  }
+
+  .tab[aria-selected="true"] & {
+    color: $ink;
+  }
+}
+
+// A chevron on every row says "open this"; it leans toward the scene on hover, and the
+// chosen one points at what it is showing.
+.go {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: rgb(13 15 19 / 0.28);
+  transition:
+    color 0.4s $ease,
+    translate 0.4s $ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tab:hover & {
+    color: rgb(13 15 19 / 0.7);
+    translate: 3px 0;
+  }
+
+  .tab[aria-selected="true"] & {
+    color: $ink;
+    translate: 0 0;
+  }
+
+  // As the section first comes in, the chevrons nudge once, top to bottom: a hint that
+  // the list can be pressed.
+  .industries[data-in] .tab:not([aria-selected="true"]) & {
+    animation: go-nudge 0.9s $ease calc(0.9s + var(--i) * 0.12s) 2;
+  }
+}
+
+@keyframes go-nudge {
+  50% {
+    translate: 5px 0;
+    color: rgb(13 15 19 / 0.75);
+  }
+}
+
+// ---------- The scene (centre) ----------
+.panel {
+  position: absolute;
+  left: 340px;
+  right: 410px;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+
+  &:focus-visible {
+    outline-offset: -10px;
+  }
+}
+
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 960px;
+  height: 560px;
+  translate: -50% -48%;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wire {
+  fill: none;
+  stroke: rgb(13 15 19 / 0.22);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: wire-in 0.9s $ease calc(0.25s + var(--i) * 70ms) backwards;
+}
+
+@keyframes wire-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.port {
+  fill: #ffffff;
+  stroke: rgb(13 15 19 / 0.35);
+  stroke-width: 1.2;
+  animation: fade-in 0.5s $ease calc(0.8s + var(--i) * 70ms) backwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// A drop of data running in along each wire, on a loop.
+.flow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: $ink;
+  offset-rotate: 0deg;
+  animation: flow 2.8s cubic-bezier(0.45, 0, 0.55, 1) calc(1.2s + var(--i) * 0.45s) infinite;
+  opacity: 0;
+}
+
+@keyframes flow {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.85;
+  }
+
+  88% {
+    opacity: 0.85;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+.chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 160px;
+  height: 46px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.08),
+    0 10px 24px -14px rgb(20 24 32 / 0.35),
+    0 1px 2px rgb(20 24 32 / 0.06);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: $ink;
+  animation: chip-in 0.8s $ease calc(0.1s + var(--i) * 70ms) backwards;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgb(13 15 19 / 0.55);
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    translate: -50% -30%;
+  }
+}
+
+// ---------- The "one clear view" card ----------
+.card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px 20px;
+  border-radius: 26px;
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgb(255 255 255 / 0.08), transparent 70%),
+    linear-gradient(180deg, #17181c, #0e0f12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 40px 70px -30px rgb(13 15 19 / 0.55),
+    0 10px 20px -10px rgb(13 15 19 / 0.3);
+  color: #ffffff;
+  animation: card-in 0.9s $ease backwards;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+    scale: 0.97;
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(255 255 255 / 0.85);
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2fd27a;
+  }
+}
+
+.cardName {
+  color: rgb(255 255 255 / 0.45);
+}
+
+.outcome {
+  margin-top: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.5);
+}
+
+.metric {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: rgb(47 210 122 / 0.12);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #4be08f;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+  overflow: visible;
+}
+
+.caption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.5);
+}
+
+// Chart marks (shared by the five charts).
+.cOn,
+.cFree,
+.cAccent {
+  animation: mark-in 0.6s $ease calc(0.35s + var(--d, 0ms)) backwards;
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.cOn {
+  fill: rgb(255 255 255 / 0.78);
+}
+
+.cFree {
+  fill: rgb(255 255 255 / 0.1);
+}
+
+.cAccent {
+  fill: var(--c-rich-400);
+}
+
+.cBar {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation-name: bar-in;
+  animation-duration: 0.9s;
+}
+
+@keyframes bar-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.cTrack {
+  fill: rgb(255 255 255 / 0.06);
+}
+
+.cTag {
+  font-size: 10px;
+  fill: rgb(255 255 255 / 0.45);
+  letter-spacing: 0.02em;
+}
+
+.cVal {
+  font-size: 13px;
+  font-weight: 600;
+  fill: #ffffff;
+}
+
+.cRule {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.1);
+  stroke-width: 1;
+}
+
+.cNow {
+  stroke: var(--c-rich-400);
+  stroke-width: 1.4;
+}
+
+.cNowDot {
+  fill: var(--c-rich-400);
+}
+
+.cPlan {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 5;
+}
+
+.cArea {
+  fill: rgb(255 255 255 / 0.07);
+  animation: fade-in 0.8s $ease 0.6s backwards;
+}
+
+.cLine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: wire-in 1.2s $ease 0.35s backwards;
+}
+
+.cEnd {
+  fill: var(--c-rich-400);
+  stroke: #0e0f12;
+  stroke-width: 2;
+  animation: fade-in 0.4s $ease 1.3s backwards;
+}
+
+.cFlow {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: wire-in 1.3s $ease 0.35s backwards;
+}
+
+.cStop {
+  fill: #17181c;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.cStopAccent {
+  fill: var(--c-rich-400);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+// ---------- The promise and the proof (right) ----------
+.story {
+  position: absolute;
+  right: 52px;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  width: 340px;
+}
+
+.count {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  color: $ink;
+
+  i {
+    margin-inline: 0.3em;
+    font-style: normal;
+    color: rgb(13 15 19 / 0.3);
+  }
+}
+
+.promise {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+  color: $ink;
+  animation: rise-in 0.9s $ease backwards;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid $line;
+  font-size: 14px;
+  color: $ink-2;
+  animation: rise-in 0.9s $ease 0.12s backwards;
+
+  b {
+    margin-right: 4px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    color: $ink;
+  }
+
+  i {
+    width: 34px;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(13 15 19 / 0.12), rgb(13 15 19 / 0.5));
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+.proof {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px 16px 18px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px $line,
+    0 14px 30px -20px rgb(20 24 32 / 0.35);
+  animation: rise-in 1s $ease 0.24s backwards;
+}
+
+.proofStat {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  color: $ink;
+}
+
+.proofText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: $ink-2;
+}
+
+// ---------- Motion: the stage waits until the section comes into view ----------
+.industries[data-motion]:not([data-in]) .stage {
+  opacity: 0;
+  translate: 0 30px;
+}
+
+.industries[data-motion] .stage {
+  transition:
+    opacity 1s $ease,
+    translate 1.2s $ease;
+}
+
+// Without motion, nothing animates in and the data stays still.
+@media (prefers-reduced-motion: reduce) {
+  .name,
+  .fill {
+    transition: none;
+  }
+
+  .word,
+  .wire,
+  .port,
+  .chip,
+  .card,
+  .cOn,
+  .cFree,
+  .cAccent,
+  .cArea,
+  .cLine,
+  .cEnd,
+  .cFlow,
+  .promise,
+  .meta,
+  .proof {
+    animation: none;
+  }
+
+  .flow {
+    display: none;
+  }
+}
+
+// ---------- Smaller screens ----------
+// The scene scales to the panel (--fit, set by Industries.tsx). Laptops: the list and the
+// story narrow a little. Up to 1439px: one column — the industries as a row of tabs, the scene,
+// then the story. Phones: the scene becomes its sources as a wrap of chips over the card.
+.scene {
+  scale: var(--fit, 1);
+}
+
+@include mq(1699) {
+  .side {
+    left: 36px;
+    width: 250px;
+  }
+
+  .story {
+    right: 36px;
+    width: 290px;
+  }
+
+  .panel {
+    left: 296px;
+    right: 336px;
+  }
+
+  .name {
+    font-size: 21px;
+  }
+
+  .promise {
+    font-size: 32px;
+  }
+
+  .proofStat {
+    font-size: 44px;
+  }
+}
+
+@include mq(1439) {
+  .industries {
+    height: auto;
+    min-height: 0;
+    padding-block: var(--space-section);
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 36px 32px 40px;
+    border-radius: 30px;
+  }
+
+  .word {
+    font-size: min(150px, calc(86vw / (var(--len) * 0.56)));
+  }
+
+  .side,
+  .panel,
+  .story {
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+
+  .sideLabel {
+    padding: 0 0 12px 4px;
+  }
+
+  // The industries in one row (it scrolls sideways if it must).
+  .tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .tab {
+    flex: 1 0 auto;
+    grid-template-columns: auto auto;
+    column-gap: 8px;
+    justify-content: center;
+    width: auto;
+    padding: 12px 16px 14px;
+  }
+
+  .go {
+    display: none;
+  }
+
+  // The chosen tab's progress runs along its foot.
+  .rail {
+    left: 14px;
+    right: 14px;
+    top: auto;
+    bottom: 5px;
+    width: auto;
+    height: 2px;
+  }
+
+  .fill {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+
+    .tab[aria-selected="true"] & {
+      transform: scaleX(1);
+    }
+
+    .industries[data-motion][data-auto] .tab[aria-selected="true"] & {
+      transform: scaleX(0);
+      animation-name: rail-fill-x;
+    }
+  }
+
+  .name {
+    font-size: 19px;
+  }
+
+  .panel {
+    height: calc(370px * var(--fit, 1));
+  }
+
+  .story {
+    gap: 18px;
+  }
+
+  .promise {
+    max-width: 24ch;
+    font-size: 30px;
+  }
+
+  // Wide enough: the promise and its numbers on the left, the proof on the right.
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: center;
+    column-gap: 48px;
+    row-gap: 14px;
+
+    > :not(.proof) {
+      grid-column: 1;
+    }
+  }
+
+  .proof {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+@include mq(991) {
+  .story {
+    display: flex;
+  }
+}
+
+@keyframes rail-fill-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@include mq(767) {
+  .stage {
+    gap: 24px;
+    padding: 22px 16px 26px;
+    border-radius: 24px;
+  }
+
+  .sideLabel {
+    font-size: 11px;
+  }
+
+  .tab {
+    flex: none;
+    padding: 10px 14px 13px;
+  }
+
+  .name {
+    font-size: 17px;
+  }
+
+  .idx {
+    font-size: 11px;
+  }
+
+  // The scene as a column: the sources, then the one clear view.
+  .panel {
+    height: auto;
+  }
+
+  .scene {
+    position: relative;
+    left: auto;
+    top: auto;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    width: auto;
+    height: auto;
+    translate: none;
+    scale: none;
+  }
+
+  .wires,
+  .flow {
+    display: none;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .chip {
+    position: static;
+    width: auto;
+    height: 34px;
+    padding: 0 14px 0 12px;
+    gap: 7px;
+    translate: none;
+    font-size: 13px;
+    animation-name: fade-in;
+  }
+
+  .card {
+    position: relative;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 440px;
+    height: auto !important;
+    padding: 20px 20px 16px;
+    border-radius: 22px;
+  }
+
+  .metric {
+    font-size: 42px;
+  }
+
+  .chart {
+    margin-top: 16px;
+  }
+
+  .promise {
+    font-size: 24px;
+  }
+
+  .proof {
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .proofStat {
+    font-size: 38px;
+  }
+
+  .proofText {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,51 @@
+// The mark builds in from --b (0 → 1): the cloud settles in, the bars rise in turn (each
+// from its own foot), the line is revealed from left to right with its rings (--r), and
+// each column of dots fills in once the line has passed it. At 1 (the default) it is
+// simply the mark. No glow on it: the logo as it is.
+.mark {
+  --b: 1;
+  --r: clamp(0, calc((var(--b) - 0.4) * 2.4), 1);
+
+  display: block;
+  overflow: visible;
+}
+
+// The colour of its cloud and dots: white on dark, near black on light (as the brand's
+// two logos).
+.dark {
+  --ink: #fff;
+}
+
+.light {
+  --ink: #111;
+}
+
+.cloud {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  opacity: clamp(0, calc(var(--b) * 3.5), 1);
+  scale: calc(0.94 + 0.06 * clamp(0, calc(var(--b) * 3), 1));
+}
+
+.bar {
+  fill: #2b8dc8;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  scale: 1 clamp(0, calc((var(--b) - 0.12 - var(--i) * 0.08) * 3.4), 1);
+}
+
+.line {
+  fill: #2b8dc8;
+}
+
+// The line's clip, as wide as the line has drawn.
+.reveal {
+  width: calc(var(--r) * 62.6px);
+}
+
+.dots {
+  fill: var(--ink);
+  // (Each column fills once the line has passed it; all of them by the end.)
+  opacity: clamp(0, calc((var(--r) * 1.25 - var(--fx)) * 6), 1);
+}

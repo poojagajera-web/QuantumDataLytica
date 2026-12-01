@@ -1,0 +1,868 @@
+@use "breakpoints" as *;
+@use "glass" as *;
+
+// "Distillation" on one wide stage: the title and a tally above, the field across the
+// whole width (no box: an open instrument with corner marks and an engraved baseline),
+// and a rail of the three steps under it. Static by default (no JS, reduced motion):
+// every step is shown finished and the stage shows the answer. JS adds data-live, which
+// pins the stage for a scrubbed walk-through and hides the start states.
+.how {
+  // Graphite, silver and white; blue only as a few small accents (the answer's check,
+  // the active step, the point the answer stands on) and the restrained glow behind.
+  --silver: 214 221 232;
+
+  position: relative;
+
+  &[data-live] {
+    height: 280vh;
+  }
+}
+
+.sticky {
+  position: relative;
+  padding-block: var(--space-section);
+  overflow: hidden;
+
+  [data-live] > & {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-block: calc(var(--header-h) + 22px) 34px;
+  }
+}
+
+// ---------- Light ----------
+// Soft colour light, restrained: cobalt low on the left, a deeper blue high on the
+// right. Each haze ends inside the box, so the pin never shows a hard edge.
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 36% at 12% 70%, rgb(var(--rgb-rich) / 0.16), transparent 72%),
+    radial-gradient(36% 40% at 88% 28%, rgb(var(--rgb-rich-700) / 0.12), transparent 72%);
+}
+
+// Where the answer forms: a faint lift of neutral light, shown as it lands.
+.aura {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 1240px;
+  height: 740px;
+  margin: -370px 0 0 -620px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015) 58%, transparent);
+
+  .how[data-live] & {
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity;
+  }
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 450px auto;
+  row-gap: 22px;
+
+  [data-live] & {
+    grid-template-rows: auto minmax(380px, 1fr) auto;
+    height: 100%;
+  }
+}
+
+// ---------- Head: the title, and the tally ----------
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 60px;
+}
+
+.headCopy {
+  display: grid;
+  justify-items: start;
+}
+
+.title {
+  margin-top: 22px;
+  font-size: var(--fs-title);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+// From a hundred reports to one clear answer: a big, light numeral counting down.
+.tally {
+  display: grid;
+  justify-items: end;
+  padding-bottom: 4px;
+  text-align: right;
+}
+
+.tallyNum {
+  font-family: var(--font-display);
+  font-size: 112px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+  line-height: 0.82;
+  padding-right: 0.1em;
+  margin-right: -0.1em;
+  color: var(--c-white);
+  background: linear-gradient(180deg, #fff 30%, rgb(var(--silver) / 0.7));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tallyLabels {
+  position: relative;
+  width: 260px;
+  height: 18px;
+  margin-top: 14px;
+
+  i {
+    position: absolute;
+    right: 0;
+    top: 0;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    line-height: 18px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--c-text-2);
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity 0.45s var(--ease-out),
+      translate 0.45s var(--ease-out);
+
+    &[data-on] {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    // Finished (no JS): one clear answer.
+    .how:not([data-live]) &[data-tl="3"] {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
+// ---------- The stage ----------
+.stage {
+  position: relative;
+  min-height: 0;
+  margin: 0;
+}
+
+.corners i {
+  position: absolute;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  border: 0 solid rgb(255 255 255 / 0.24);
+
+  &:nth-child(1) {
+    left: 0;
+    top: 0;
+    border-width: 1px 0 0 1px;
+  }
+
+  &:nth-child(2) {
+    right: 0;
+    top: 0;
+    border-width: 1px 1px 0 0;
+  }
+
+  &:nth-child(3) {
+    left: 0;
+    bottom: 0;
+    border-width: 0 0 1px 1px;
+  }
+
+  &:nth-child(4) {
+    right: 0;
+    bottom: 0;
+    border-width: 0 1px 1px 0;
+  }
+}
+
+.canvas,
+.static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas {
+  display: none;
+
+  .how[data-live] & {
+    display: block;
+  }
+}
+
+.static {
+  .how[data-live] & {
+    display: none;
+  }
+}
+
+.sGuides .sBase {
+  stroke: rgb(255 255 255 / 0.12);
+}
+
+.sTrend {
+  fill: none;
+  stroke: rgb(var(--silver) / 0.3);
+  stroke-width: 1;
+}
+
+.sCore {
+  fill: var(--c-rich-400);
+}
+
+// ---------- What matters: three signals, called out on the trend ----------
+.call {
+  position: absolute;
+  left: var(--ax);
+  top: var(--ay);
+  z-index: 2;
+  width: 0;
+  height: 0;
+
+  // Pinned to the top edge of its report: a short leader up to its tag.
+  &::after {
+    content: "";
+    position: absolute;
+    left: -0.5px;
+    bottom: 1px;
+    width: 1px;
+    height: 16px;
+    background: linear-gradient(0deg, rgb(var(--silver) / 0.8), rgb(var(--silver) / 0.12));
+  }
+
+  .how:not([data-live]) & {
+    display: none;
+  }
+
+  // (Its own small layer: it fades by scroll without repainting the stage.)
+  .how[data-live] & {
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+}
+
+.callTag {
+  position: absolute;
+  left: 0;
+  bottom: 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 11px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02) 50%),
+    rgb(14 17 26 / 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 14px 30px -16px rgb(0 0 0 / 0.9);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.88);
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(var(--silver));
+    box-shadow: 0 0 0 3px rgb(255 255 255 / 0.08);
+  }
+}
+
+// ---------- The answer ----------
+// Anchored at the point the trend condensed into: it grows from there and stands on
+// it, on a short stem.
+.answer {
+  position: absolute;
+  left: var(--ax);
+  top: var(--ay);
+  z-index: 3;
+  width: 0;
+  height: 0;
+
+  .how[data-live] & {
+    opacity: 0;
+    visibility: hidden;
+    will-change: transform, opacity;
+  }
+}
+
+.stem {
+  position: absolute;
+  left: -0.5px;
+  bottom: 9px;
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(0deg, rgb(var(--silver) / 0.8), rgb(var(--silver) / 0.15));
+}
+
+.aCard {
+  position: absolute;
+  left: 0;
+  bottom: 31px;
+  width: 660px;
+  padding: 22px 26px 18px;
+  translate: -50% 0;
+  border-radius: 24px;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.015) 42%),
+    rgb(15 18 27 / 0.95);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 0 0 1px rgb(255 255 255 / 0.07),
+    0 44px 80px -40px rgb(0 0 0 / 0.95);
+
+  // A silver hairline edge, brightest at the top-left.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.06) 34%, rgb(255 255 255 / 0.04) 66%, rgb(255 255 255 / 0.16));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  // A fine line of light along the top edge.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55) 50%, transparent);
+  }
+}
+
+.aTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--c-rich-400), var(--c-rich-600));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 4px rgb(var(--rgb-rich) / 0.14);
+
+  svg {
+    width: 17px;
+    height: 17px;
+    stroke: var(--c-white);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.aLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(var(--silver));
+}
+
+.aConf {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 5px 11px 5px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgb(var(--silver));
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(var(--silver));
+  }
+}
+
+.aText {
+  margin-top: 16px;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+  color: var(--c-white);
+}
+
+.aWhy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px 7px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.8);
+
+    @include glass-inset;
+
+    &::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 0.5);
+    }
+  }
+}
+
+.aFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 13px;
+  color: var(--c-text-2);
+
+  i {
+    margin-inline: 6px;
+    font-style: normal;
+    opacity: 0.6;
+  }
+}
+
+.aGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 16px;
+  border-radius: 999px;
+  background: var(--c-white);
+  font-weight: 600;
+  color: #0a0f1c;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// ---------- Caption ----------
+.closing {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--ay) + 34px);
+  z-index: 2;
+  width: max-content;
+  max-width: none;
+  translate: -50% 0;
+  font-size: 30px;
+  text-align: center;
+
+  .how[data-live] & {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+// ---------- The rail ----------
+// One hairline across the width, filling silver as the walk-through goes;
+// a node starts each step.
+.rail {
+  position: relative;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.progress {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.3), rgb(var(--silver) / 0.9));
+  transform-origin: 0 50%;
+
+  .how[data-live] & {
+    transform: scaleX(0);
+    will-change: transform;
+  }
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  padding: 28px 40px 0 0;
+}
+
+.node {
+  position: absolute;
+  left: 0;
+  top: -9px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #05070c;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26);
+  transition:
+    background-color 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out);
+
+  svg {
+    width: 12px;
+    height: 12px;
+    stroke: #06112b;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+
+  // Finished (no JS) and done: filled, with a check.
+  .how:not([data-live]) &,
+  [data-done] > & {
+    background: rgb(var(--silver));
+    box-shadow: none;
+
+    svg {
+      opacity: 1;
+    }
+  }
+
+  [data-active] > & {
+    background: var(--c-rich);
+    box-shadow:
+      0 0 0 5px rgb(var(--rgb-rich) / 0.14),
+      0 0 12px rgb(var(--rgb-rich) / 0.3);
+  }
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+
+  span {
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--silver));
+  }
+}
+
+.q {
+  margin-top: 10px;
+  font-size: 32px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--c-white);
+  transition: color 0.6s var(--ease-out);
+
+  .how[data-live] & {
+    color: rgb(255 255 255 / 0.3);
+  }
+
+  .how[data-live] [data-done] & {
+    color: rgb(255 255 255 / 0.55);
+  }
+
+  .how[data-live] [data-active] & {
+    color: var(--c-white);
+  }
+}
+
+// ---------- Smaller screens ----------
+// Phones: the title above the tally, a smaller numeral beside its label, a shorter
+// field, the answer centred in the stage over its caption, and a compact rail. The
+// tags at the sides lean inward so they stay on screen.
+@include mq(767) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .title {
+    margin-top: 16px;
+  }
+
+  .tally {
+    grid-template-columns: auto auto;
+    align-items: end;
+    justify-items: start;
+    column-gap: 14px;
+    padding-bottom: 0;
+    text-align: left;
+  }
+
+  .tallyNum {
+    font-size: 64px;
+  }
+
+  .tallyLabels {
+    width: 210px;
+    height: 16px;
+    margin: 0 0 2px;
+
+    i {
+      left: 0;
+      right: auto;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      line-height: 16px;
+    }
+  }
+
+  .inner {
+    grid-template-rows: auto 340px auto;
+    row-gap: 18px;
+
+    [data-live] & {
+      grid-template-rows: auto minmax(250px, 1fr) auto;
+    }
+  }
+
+  .callTag {
+    gap: 7px;
+    padding: 6px 11px 6px 9px;
+    font-size: 11.5px;
+  }
+
+  [data-call="0"] .callTag {
+    translate: -22% 0;
+  }
+
+  [data-call="2"] .callTag {
+    translate: -82% 0;
+  }
+
+  .answer {
+    left: 50%;
+    top: 44%;
+  }
+
+  .stem {
+    display: none;
+  }
+
+  .aCard {
+    top: 0;
+    bottom: auto;
+    width: min(560px, calc(100vw - 32px));
+    padding: 18px 18px 16px;
+    translate: -50% -50%;
+    border-radius: 20px;
+  }
+
+  .aConf {
+    font-size: 11px;
+  }
+
+  .aLabel {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  .aText {
+    margin-top: 12px;
+    font-size: 21px;
+  }
+
+  .aWhy {
+    gap: 6px;
+    margin-top: 12px;
+
+    li {
+      padding: 6px 10px 6px 8px;
+      font-size: 12px;
+    }
+  }
+
+  .aFoot {
+    margin-top: 14px;
+    padding-top: 12px;
+    font-size: 12px;
+  }
+
+  .closing {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    font-size: 21px;
+    text-wrap: balance;
+  }
+
+  .step {
+    padding: 22px 10px 0 0;
+  }
+
+  .label {
+    gap: 7px;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .q {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.15;
+  }
+}
+
+@include mq(991) {
+  // Mobile browsers: the visible screen (toolbars shown), so the rail never hides under them.
+  [data-live] > .sticky {
+    height: 100svh;
+  }
+}
+
+@include mq(575) {
+  [data-live] > .sticky {
+    padding-bottom: 22px;
+  }
+
+  // Only the step's number above its question.
+  .label {
+    font-size: 0;
+
+    span {
+      font-size: 10.5px;
+    }
+  }
+}
+
+// Short screens (laptops): a shorter field, the answer centred in it over its caption,
+// a smaller tally and rail.
+@media (max-height: 860px) and (min-width: 768px) {
+  .inner {
+    [data-live] & {
+      grid-template-rows: auto minmax(240px, 1fr) auto;
+      row-gap: 16px;
+    }
+  }
+
+  .title {
+    margin-top: 16px;
+  }
+
+  .tallyNum {
+    font-size: 84px;
+  }
+
+  .tallyLabels {
+    margin-top: 10px;
+  }
+
+  .answer {
+    left: 50%;
+    top: 44%;
+  }
+
+  .stem {
+    display: none;
+  }
+
+  .aCard {
+    top: 0;
+    bottom: auto;
+    padding: 18px 22px 16px;
+    translate: -50% -50%;
+  }
+
+  .aText {
+    margin-top: 12px;
+    font-size: 23px;
+  }
+
+  .aWhy {
+    margin-top: 12px;
+  }
+
+  .aFoot {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .closing {
+    top: auto;
+    bottom: 0;
+    font-size: 24px;
+  }
+
+  .step {
+    padding-top: 22px;
+  }
+
+  .q {
+    font-size: 24px;
+  }
+}

@@ -1,10 +1,10 @@
 @use "breakpoints" as *;
 
-// "Your business", full screen: the dark story turns into light. Cool porcelain paper with
+// The bill, full screen: the dark story turns into light. Cool porcelain paper with
 // a faint white light from above and a faint green bloom behind the instrument (minimal blue);
 // graphite type; Instrument Sans for display, Geist for numerals and small-caps labels; hairlines;
 // cobalt and green used sparingly. Everything sits on one axis: the title above, the dial
-// in the middle with four sources a side, one clear decision below. Its light and shadows
+// in the middle with two benefits a side, the result in words below. Its light and shadows
 // are drawn once (gradients), never big blurred shadows.
 .biz {
   --ink: #121418;
@@ -110,50 +110,7 @@
   }
 }
 
-// The business in numbers, quiet, under the decision.
-.meta {
-  position: absolute;
-  left: 50%;
-  bottom: 30px;
-  display: flex;
-  align-items: center;
-  translate: -50% 0;
-  font-size: 14px;
-  color: var(--ink-2);
-  white-space: nowrap;
-
-  > span {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 0 18px;
-
-    & + span {
-      border-left: 1px solid var(--rule);
-    }
-  }
-
-  b {
-    font-family: var(--font-body);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-}
-
-.updated {
-  align-items: center !important;
-
-  i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 0 3px rgb(23 168 101 / 0.15);
-  }
-}
-
-// ---------- The dial and its sources ----------
+// ---------- The dial and its benefits ----------
 // Zero-size at the dial's centre: everything round it is placed from here.
 .orbit {
   position: absolute;
@@ -191,8 +148,8 @@
 }
 
 // A thread: a faint engraved guide from the first moment, then the silk itself, drawn
-// from the plaque into the dial (cobalt to green), a dot at its foot, and a node at the
-// bezel that turns green as it arrives.
+// from the dial out to the plaque (green to silver), a dot at its foot, and a node at the
+// bezel that is green from the moment it sets out.
 .thread {
   --t: 1;
 }
@@ -209,12 +166,12 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-dasharray: 1 2;
-  stroke-dashoffset: calc((1 - var(--t)) * 1px); // px: Firefox takes no bare number from calc()
+  stroke-dashoffset: calc((var(--t) - 1) * 1px); // from the dial out (px: Firefox takes no bare number from calc())
 }
 
 .foot {
   fill: var(--ink);
-  opacity: clamp(0, calc(var(--t) * 20), 1);
+  opacity: clamp(0, calc(var(--t) * 20 - 18), 1);
 }
 
 .node {
@@ -235,8 +192,9 @@
   }
 }
 
-// A source: a porcelain plaque, its icon in a steel-rimmed medallion, its name, and a
-// green check (once connected) on the side its thread leaves from. Mirrored on the left.
+// A point: a porcelain plaque, its icon in a steel-rimmed medallion, its name, and a mark on
+// the side its thread meets: a red cross while it is a limit, a green check once solved (its
+// words cross over with it). Mirrored on the right.
 .plaques {
   margin: 0;
   padding: 0;
@@ -247,14 +205,12 @@
   position: absolute;
   display: flex;
   align-items: center;
-  gap: 14px;
-  // As wide as its words (no hollow beside the check), pinned at the edge its thread
-  // leaves from: on the left of the dial, its right edge.
-  width: max-content;
-  height: 66px;
-  padding: 0 16px 0 12px;
+  gap: 16px;
+  width: 352px;
+  height: 112px;
+  padding: 0 20px 0 18px;
   translate: -100% -50%;
-  border-radius: 18px;
+  border-radius: 24px;
   background: linear-gradient(170deg, #ffffff 0%, #fbfcfd 55%, #f3f5f8 100%);
   box-shadow:
     inset 0 0 0 1px rgb(18 20 24 / 0.08),
@@ -265,7 +221,7 @@
   // (Left of the dial: the check on the right, the side its thread leaves from.)
   &[data-side="r"] {
     flex-direction: row-reverse;
-    padding: 0 12px 0 16px;
+    padding: 0 18px 0 20px;
     translate: 0 -50%;
     text-align: right;
   }
@@ -275,8 +231,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   background:
     radial-gradient(circle at 50% 35%, #ffffff, #f1f3f7 80%) padding-box,
@@ -286,32 +242,59 @@
   color: #1d2026;
 
   > svg {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
   }
 }
 
 .pText {
   display: grid;
   flex: 1;
-  gap: 3px;
+  align-items: center;
   min-width: 0;
-  line-height: 1.15;
+  line-height: 1.2;
+
+  > span {
+    display: grid;
+    grid-area: 1 / 1;
+    gap: 5px;
+    transition:
+      opacity 0.4s var(--ease-out),
+      translate 0.5s var(--ease-out);
+  }
+
+  > [data-was] {
+    opacity: 0;
+
+    em {
+      color: #b3282f;
+    }
+  }
+
+  .biz[data-live] .plaque:not([data-on]) & {
+    > [data-was] {
+      opacity: 1;
+    }
+
+    > [data-now] {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
 
   b {
     font-family: var(--font-display);
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     color: var(--ink);
-    white-space: nowrap;
+    text-wrap: balance;
   }
 
   em {
-    font-size: 12.5px;
+    font-size: 14px;
     font-style: normal;
-    color: var(--ink-2);
-    white-space: nowrap;
+    color: #0f7a4a;
   }
 }
 
@@ -319,39 +302,61 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: inset 0 0 0 1.5px rgb(18 20 24 / 0.16);
-  color: transparent;
+  background: var(--green);
+  box-shadow:
+    0 0 0 3px rgb(23 168 101 / 0.14),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12);
+  color: #fff;
+  transition:
+    background-color 0.4s,
+    box-shadow 0.4s;
 
   svg {
-    width: 12px;
-    height: 12px;
+    grid-area: 1 / 1;
+    width: 13px;
+    height: 13px;
+    transition:
+      opacity 0.3s,
+      scale 0.4s var(--ease-out);
   }
 
-  .biz:not([data-live]) &,
-  [data-on] > & {
-    background: var(--green);
+  svg:first-child {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  .biz[data-live] .plaque:not([data-on]) & {
+    background: #d9363e;
     box-shadow:
-      0 0 0 3px rgb(23 168 101 / 0.14),
+      0 0 0 3px rgb(217 54 62 / 0.13),
       inset 0 -1px 0 rgb(0 0 0 / 0.12);
-    color: #fff;
+
+    svg:first-child {
+      opacity: 1;
+      scale: 1;
+    }
+
+    svg:last-child {
+      opacity: 0;
+      scale: 0.4;
+    }
   }
 }
 
-// ---------- One clear decision ----------
-// A deep navy pill, the strongest contrast on the page, on the axis below the dial.
+// ---------- The result ----------
+// A deep graphite pill, the strongest contrast on the page, on the axis below the dial.
 .decision {
   position: absolute;
   left: 50%;
-  bottom: 74px;
+  bottom: 52px;
   display: flex;
   align-items: center;
   gap: 22px;
   height: 66px;
-  padding: 0 11px 0 26px;
+  padding: 0 30px 0 26px;
   translate: -50% 0;
   border-radius: 999px;
   background:
@@ -406,27 +411,6 @@
   letter-spacing: -0.01em;
 }
 
-.review {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  margin-left: 6px;
-  padding: 0 16px 0 20px;
-  border-radius: 999px;
-  background: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-
-  svg {
-    width: 15px;
-    height: 15px;
-    rotate: -90deg;
-  }
-}
-
 // ---------- Live: a layer of the hero's sticky stage ----------
 // Above everything in the stage. The scene opens from the central tile's rect to the
 // whole screen (JS sets the clip on .clip, eased, its corners straightening; .scene is
@@ -471,7 +455,6 @@
   }
 
   .top,
-  .meta,
   .decision,
   .plaque,
   .threads,
@@ -488,7 +471,6 @@
 
   // Hidden starting states (JS takes over at once; this only guards a first frame).
   .top,
-  .meta,
   .decision,
   .plaque,
   [data-bz="halo"] {
@@ -497,8 +479,8 @@
 }
 
 // ---------- Smaller screens (static only: the story runs from 992px up) ----------
-// One column on one axis: the title, the dial, the eight sources as a grid of plaques
-// (no threads), the decision, then the numbers.
+// One column on one axis: the title, the dial, the four benefits as a grid of plaques (no
+// threads), then the result.
 @include mq(991) {
   .scene {
     display: flex;
@@ -511,7 +493,6 @@
 
   .top,
   .orbit,
-  .meta,
   .decision {
     position: relative;
     inset: auto;
@@ -559,8 +540,8 @@
     position: static;
     flex-direction: row;
     width: auto;
-    height: 62px;
-    padding: 0 14px 0 10px;
+    height: auto;
+    padding: 14px 14px 14px 12px;
     translate: none;
     text-align: left;
   }
@@ -572,16 +553,8 @@
     gap: 12px 18px;
     max-width: 100%;
     height: auto;
-    padding: 16px 12px 16px 24px;
+    padding: 16px 24px;
     border-radius: 28px;
-    white-space: normal;
-  }
-
-  .meta {
-    order: 3;
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 10px;
     white-space: normal;
   }
 }
@@ -616,21 +589,9 @@
   .decText {
     font-size: 18px;
   }
-
-  .review {
-    margin-left: 0;
-  }
-
-  .meta {
-    font-size: 13px;
-
-    > span {
-      padding: 0 12px;
-    }
-  }
 }
 
-// ---------- Live on smaller screens: the dial and its sources fit the screen ----------
+// ---------- Live on smaller screens: the dial and its benefits fit the screen ----------
 // The composition round the dial is about 1480px wide, and the dial needs about 524px of
 // height between the title and the decision; the orbit (zero-size, at the dial's centre)
 // scales to whichever is shorter. (Hero.tsx reads this scale for the dial's flight.)
@@ -638,8 +599,8 @@
   scale: min(1, tan(atan2(100vw - 64px, 1480px)), tan(atan2(100vh - 416px, 524px)));
 }
 
-// Short screens: the title closer to the header, the decision and numbers lower, and the
-// dial centred between them.
+// Short screens: the title closer to the header, the result lower, and the dial centred
+// between them.
 @media (max-height: 860px) {
   .biz[data-live] {
     .scene {
@@ -651,11 +612,8 @@
     }
 
     .decision {
-      bottom: 54px;
-    }
-
-    .meta {
-      bottom: 16px;
+      bottom: 30px;
+      height: 58px;
     }
 
     .orbit {

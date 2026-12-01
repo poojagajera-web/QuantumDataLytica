@@ -4,14 +4,11 @@
 // 02 / Bring it together: every piece, solved, in one QuantumDataLytica dashboard.
 //
 // Static (no JS, reduced motion): a section with the copy above one app window, the
-// "Your business" panel in its centre and the eight solved cards round it. Live
-// (`data-live`, set by Hero.tsx) it is a layer of the hero's sticky stage: the core and
-// its connectors come in over the ring of cards, then the hero's own cards fly into the
-// empty cells (the static ones are hidden) and the window forms round them.
+// "Your business" panel in its centre and the four benefits round it. Live
+// (`data-live`, set by Hero.tsx) it is a layer of the hero's sticky stage: the window forms,
+// the panel rises in it, and the cards settle into their cells.
 //
-// The bento is five columns by two rows: two cards a side, a taller panel in the middle.
-// It mirrors the ring of cards (left-hand cards land on the left, right-hand on the
-// right) and lets each card stand large, about three quarters of its full-screen size.
+// The bento is three columns by two rows: two wide cards a side, a taller panel in the middle.
 
 .solution {
   position: relative;
@@ -24,7 +21,30 @@
   gap: 40px;
 }
 
+// What it was and what it is, one on the other.
+.swap {
+  display: grid;
+
+  > [data-was],
+  > [data-now] {
+    grid-area: 1 / 1;
+  }
+
+  > [data-was] {
+    opacity: calc(1 - var(--fix, 1));
+  }
+
+  > [data-now] {
+    opacity: var(--fix, 1);
+  }
+}
+
 // ---------- Copy: a band above the window ----------
+// Two of them in one place: without QuantumDataLytica (live only), then with it.
+.copies {
+  position: relative;
+}
+
 .copy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -63,6 +83,19 @@
   color: var(--c-text-2);
 }
 
+// Without: red.
+.copyWas {
+  display: none;
+
+  .title em {
+    background-image: linear-gradient(100deg, #ffd3d1 0%, #ff9d9a 40%, #f2555a 100%);
+  }
+
+  .closingMark {
+    background: linear-gradient(180deg, #f2757a, #d23c42);
+  }
+}
+
 // The answer: a green check (solved) and the line itself.
 .closing {
   display: flex;
@@ -94,6 +127,9 @@
 
 // ---------- The window ----------
 .window {
+  // 0, without QuantumDataLytica; 1, with it (the story sets it, out of sight).
+  --fix: 1;
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -141,6 +177,7 @@
 }
 
 .barLogo {
+  align-self: center;
   width: auto;
   height: 19px;
   max-width: none;
@@ -149,6 +186,7 @@
 .tabs {
   display: flex;
   gap: 4px;
+  opacity: var(--fix, 1);
 
   i {
     padding: 7px 13px;
@@ -167,11 +205,46 @@
   }
 }
 
+// Before QuantumDataLytica: no logo, no tabs, a red tag.
+.barName {
+  justify-self: start;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.82);
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: #ff9d9a;
+  }
+}
+
+.barTag {
+  margin-left: auto;
+  justify-items: end;
+}
+
+.liveTag[data-was] {
+  color: #ff9d9a;
+  background: rgb(242 85 90 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(242 85 90 / 0.36);
+
+  .liveDot {
+    background: #f2555a;
+  }
+}
+
 .liveTag {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
   padding: 7px 12px;
   border-radius: 999px;
   background: rgb(61 214 140 / 0.1);
@@ -201,23 +274,18 @@
   position: relative;
   display: grid;
   flex: 1;
-  grid-template-columns: 1fr 1fr 1.36fr 1fr 1fr;
+  grid-template-columns: 1fr minmax(0, 0.68fr) 1fr;
   grid-template-rows: 1fr 1fr;
-  gap: 14px;
+  gap: 22px 24px;
   min-height: 0;
 }
 
-// A cell holds one solved card, scaled to fit (live, the card flies in instead).
+// A cell holds one benefit, which fills it (it is drawn in shares of its cell).
 .cell {
   position: relative;
   min-width: 0;
   min-height: 0;
-}
-
-.bento .cell > * {
-  left: 50%;
-  top: 50%;
-  scale: var(--fit, 0.72);
+  container-type: size;
 }
 
 // ---------- The central panel: the whole business at a glance ----------
@@ -226,7 +294,7 @@
 // faint green from the bottom right, deep navy type in a calm editorial order, a fine
 // silver hairline, cobalt and green used sparingly. It tells the story in one look: every
 // piece (a thread from each source) braids into one line, and it ends on a clear
-// decision. Its emblem is the mark (live, the core's own mark flies in and lands there).
+// decision. Its emblem is the mark.
 // Its light is drawn once (gradients), never big shadows.
 .panel {
   --in: 1;
@@ -240,7 +308,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 1 / span 2;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   gap: 16px;
@@ -314,7 +382,6 @@
 }
 
 .pSub {
-  display: block;
   margin-top: 5px;
   font-size: 13px;
   color: var(--ink-2);
@@ -333,6 +400,7 @@
   letter-spacing: 0.01em;
   color: #0f7a4a;
   white-space: nowrap;
+  justify-self: end;
 
   i {
     width: 6px;
@@ -340,6 +408,17 @@
     border-radius: 50%;
     background: var(--green);
     box-shadow: 0 0 0 3px rgb(23 168 101 / 0.15);
+  }
+
+  &[data-was] {
+    color: #a3262d;
+    background: rgb(217 54 62 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(217 54 62 / 0.24);
+
+    i {
+      background: #d9363e;
+      box-shadow: 0 0 0 3px rgb(217 54 62 / 0.14);
+    }
   }
 }
 
@@ -370,6 +449,7 @@
 
   > span {
     display: grid;
+    flex: 1;
     gap: 3px;
   }
 
@@ -396,13 +476,17 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: var(--ink);
+    background: color-mix(in srgb, var(--ink) calc(var(--fix) * 100%), #d9363e);
     color: #fff;
+
+    span {
+      display: grid;
+      place-items: center;
+    }
 
     svg {
       width: 14px;
       height: 14px;
-      rotate: -90deg;
     }
   }
 }
@@ -410,20 +494,20 @@
 // The business in three numbers, a strip with hairline dividers.
 .pStats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   padding-top: 12px;
   border-top: 1px solid var(--rule);
+  opacity: clamp(0, calc(var(--in) * 2 - 1), 1);
 
-  span {
+  > span + span {
+    border-left: 1px solid var(--rule);
+  }
+
+  > span > span {
     display: flex;
     align-items: baseline;
     justify-content: center;
     gap: 7px;
-    opacity: clamp(0, calc(var(--in) * 2 - 1), 1);
-
-    & + span {
-      border-left: 1px solid var(--rule);
-    }
   }
 
   b {
@@ -441,241 +525,6 @@
   }
 }
 
-// ---------- The core (live only) ----------
-// Zero-size, at the stage's top left: JS places it (centre) with transforms. The
-// QuantumDataLytica cloud, large, the focal point of the stage: a calm glow behind it
-// (pre-drawn, only faded), a soft light round its own lines, and now and then a fine sheen
-// across it. When the last piece is solved, one sweep of light crosses the cloud (masked
-// to it), the green halo behind it blooms and settles (.lit), and one wave goes out
-// (.wave): all set by the scroll, by transform and opacity.
-.core {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.glow,
-.lit,
-.wave,
-.mark {
-  position: absolute;
-  left: 0;
-  top: 0;
-  translate: -50% -50%;
-}
-
-.glow,
-.lit,
-.wave {
-  border-radius: 50%;
-}
-
-.glow {
-  width: 440px;
-  height: 440px;
-  // (A faint neutral pool, well behind the mark.)
-  background: radial-gradient(
-    closest-side,
-    rgb(220 224 232 / 0.06),
-    rgb(180 186 198 / 0.025) 52%,
-    transparent
-  );
-}
-
-.lit {
-  width: 480px;
-  height: 480px;
-  background: radial-gradient(closest-side, rgb(61 214 140 / 0.2), rgb(61 214 140 / 0.07) 50%, transparent);
-  opacity: 0;
-}
-
-.wave {
-  width: 250px;
-  height: 250px;
-  box-shadow:
-    inset 0 0 0 1.5px rgb(61 214 140 / 0.7),
-    0 0 24px rgb(61 214 140 / 0.25);
-  opacity: 0;
-}
-
-// The mark, exactly as the logo: 320px wide (it is 127.8 × 76.7). On a layer of its own,
-// so its build-in redraws it alone, not the light behind it. Nothing glows on it.
-.mark {
-  width: 320px;
-  height: 192px;
-  will-change: transform;
-
-  > svg {
-    width: 100%;
-    height: 100%;
-  }
-}
-
-// Both lights are masked to the mark's own shape (its cloud, bars, line and dots).
-.sheen,
-.shine {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  mask: url("/brand/chart-mark.svg") center / 100% 100% no-repeat;
-
-  i {
-    position: absolute;
-    left: 0;
-    top: -10%;
-    height: 120%;
-  }
-}
-
-// A fine sheen that crosses the cloud now and then while the core is on the stage.
-.sheen i {
-  width: 36%;
-  translate: -120% 0;
-  background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.4) 50%, transparent 85%);
-
-  .core[data-run] & {
-    animation: core-sheen 7s var(--ease-in-out) 1.2s infinite;
-  }
-}
-
-@keyframes core-sheen {
-  0% {
-    translate: -120% 0;
-  }
-
-  38%,
-  100% {
-    translate: 300% 0;
-  }
-}
-
-// The sweep at 8 of 8: a broad band of mint-white light (white alone would not show on
-// the white outline). Shown only while it runs (data-shine); moved by the scroll.
-.shine {
-  display: none;
-
-  .core[data-shine] & {
-    display: block;
-  }
-
-  i {
-    width: 62%;
-    background: linear-gradient(
-      100deg,
-      transparent 8%,
-      rgb(120 240 180 / 0.55) 32%,
-      rgb(228 255 240 / 1) 50%,
-      rgb(120 240 180 / 0.55) 68%,
-      transparent 92%
-    );
-  }
-}
-
-.count {
-  position: absolute;
-  left: 0;
-  top: 112px;
-  translate: -50% 0;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: rgb(255 255 255 / 0.55);
-
-  b {
-    font-weight: 600;
-    color: #72e8b0;
-  }
-}
-
-// ---------- The connectors (live only) ----------
-.links {
-  position: absolute;
-  inset: 0;
-  display: none;
-}
-
-// Each connector: zero-size at the card end, turned toward the core (JS). The line is
-// 1000px long and scaled to the gap; the pulses run along it. All transforms.
-// Each line takes its card's state colour (--hero-st, registered in Hero.module.scss):
-// red while the problem stands, green once the piece is connected, with a soft glow and a
-// node at each end.
-.link {
-  --hero-st: #f2555a;
-
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-
-  // (Switched, not transitioned: easing the colour would repaint every long line. The
-  // stage sets every connector "ok": each is the solution reaching out, green.)
-  &[data-state="ok"] {
-    --hero-st: #3dd68c;
-  }
-}
-
-.linkLine {
-  position: absolute;
-  left: 0;
-  top: -0.5px;
-  width: 1000px;
-  height: 1px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--hero-st) 85%, transparent), color-mix(in srgb, var(--hero-st) 35%, transparent));
-  box-shadow: 0 0 5px color-mix(in srgb, var(--hero-st) 55%, transparent);
-  transform-origin: 0 50%;
-}
-
-// The node at the line's tip: it runs out from the core as the line draws, and rests
-// where the line meets the card.
-.node {
-  position: absolute;
-  left: -3px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--hero-st);
-  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--hero-st) 70%, transparent);
-}
-
-// The node where the connector meets the cloud.
-.end {
-  position: absolute;
-  top: -3.5px;
-  left: -3.5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #0b0c10;
-  box-shadow:
-    inset 0 0 0 1.5px var(--hero-st),
-    0 0 8px color-mix(in srgb, var(--hero-st) 70%, transparent);
-}
-
-.pulse {
-  position: absolute;
-  left: -2.5px;
-  top: -2.5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--hero-st) 40%, white);
-  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--hero-st) 60%, transparent);
-  opacity: 0;
-}
-
-
 // ---------- Live: a layer of the hero's sticky stage ----------
 .solution[data-live] {
   position: absolute;
@@ -684,27 +533,14 @@
   padding: 0;
   pointer-events: none;
 
-  // Out of the way (not painted or composited) until the story reaches it; the
-  // timeline shows it as the core appears.
+  // Out of the way (not painted or composited) until the story reaches it.
   visibility: hidden;
 
-  // The core and its connectors are there only from the moment the core appears until
-  // the dashboard has formed (the stage sets data-core): no layers before or after.
-  &[data-core] .links,
-  &[data-core] .core {
-    display: block;
-  }
-
-  // Above the dashboard's window, so its mark can be seen landing in the central panel.
-  .core {
-    z-index: 2;
-  }
-
-  // The central panel on a layer of its own: it fades and rises in (compositor), and
-  // its draw-in redraws it alone. (The mark on its dial too: the core's mark lands there
-  // and replays its build, and only it redraws.)
+  // The central panel on a layer of its own: it fades and rises in (compositor), and its
+  // draw-in redraws it alone. Each card too, as it settles into its cell.
   .panel,
-  .panel [data-pmark] {
+  .panel [data-pmark],
+  .cell {
     will-change: opacity, transform;
   }
 
@@ -723,17 +559,28 @@
     min-height: 0;
   }
 
-  // The hero's own cards fly into the cells.
-  .bento .cell > * {
-    display: none;
+  .copyWas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+  }
+
+  // Without QuantumDataLytica, until the story solves it.
+  .window,
+  [data-benefit] {
+    --fix: 0;
   }
 
   // Hidden starting states live in CSS too, so a refresh that reverts the scroll
   // timeline can never flash them.
-  .core,
+  [data-wkicker],
+  [data-wtitle],
+  [data-wbody],
+  [data-wclosing],
   .frame,
   .bar,
   .panel,
+  .cell,
   [data-skicker],
   [data-stitle],
   [data-sbody],
@@ -751,9 +598,61 @@
   animation: sol-live 2.6s ease-in-out infinite;
 }
 
+// Short laptop screens: the window takes more of the height, and the panel keeps its dial
+// large: its title, the dial and the decision.
+@media (min-width: 992px) and (max-height: 820px) {
+  .solution[data-live] {
+    .wrap {
+      gap: 14px;
+      padding: 90px 0 16px;
+    }
+
+    .window {
+      gap: 10px;
+      padding: 12px 14px 14px;
+    }
+
+    .bento {
+      gap: 16px 18px;
+    }
+
+    .panel {
+      gap: 12px;
+      padding: 16px 18px 14px;
+    }
+
+    .pHead {
+      padding-bottom: 11px;
+    }
+
+    .pTitle {
+      font-size: 20px;
+    }
+
+    .pSub,
+    .pStats,
+    .pInsight em {
+      display: none;
+    }
+
+    .pInsight {
+      padding: 9px 10px 9px 14px;
+    }
+
+    .pInsight b {
+      font-size: 13px;
+      line-height: 1.3;
+    }
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1439px) and (max-height: 820px) {
+  .solution[data-live] .pPill {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .glow,
-  .sheen i,
   .liveDot {
     animation: none !important;
   }
@@ -795,25 +694,8 @@
     height: 600px;
   }
 
-  // Each card at its own size in its cell (zoom keeps it in the layout).
   .cell {
-    display: grid;
-    place-items: center;
-  }
-
-  .bento .cell > * {
-    position: relative;
-    left: auto;
-    top: auto;
-    translate: none;
-    scale: none;
-    zoom: 1.9;
-  }
-}
-
-@include mq(800) {
-  .bento .cell > * {
-    zoom: 1.82;
+    height: 260px;
   }
 }
 
@@ -889,18 +771,15 @@
   }
 
   .cell {
-    flex: none;
+    flex: 0 0 min(330px, 86%);
+    height: 560px;
     scroll-snap-align: start;
-  }
-
-  .bento .cell > * {
-    zoom: 1.72;
   }
 }
 
 @include mq(389) {
-  .bento .cell > * {
-    zoom: 1.6;
+  .cell {
+    height: 520px;
   }
 
   .panel {

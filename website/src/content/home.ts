@@ -17,6 +17,48 @@ export const home = {
     titleLine2: "Turn it into clear decisions.",
     body: "Bring every report, branch and team into one place, and get answers you can act on.",
     ring: ["Sales", "Customers", "Branches", "Revenue", "Operations", "Inventory", "Bookings", "Feedback", "Reports"],
+    // The user's own workflows (2026-12-01 and 02), one at a time in the hero; their steps named as
+    // in the product, without the "-1" it adds to a second step of the same kind (user).
+    flowsLabel: "QuantumDataLytica workflows",
+    flows: [
+      {
+        tab: "Hospitality",
+        label:
+          "A QuantumDataLytica workflow running: hotel reviews are collected from Google Hotels and Booking.com, turned into data, read by OpenAI, and emailed with Gmail.",
+        nodes: {
+          starter: "Starter",
+          source: "Data Source",
+          google: "GoogleHotels Review Scraper",
+          booking: "OTA BookingCom Review Scraper",
+          file1: "File To Data",
+          file2: "File To Data",
+          ai1: "OpenAI",
+          ai2: "OpenAI",
+          vault: "Password Vault",
+          mail1: "Gmail",
+          mail2: "Gmail",
+          output: "Output",
+        },
+        pill: "Email sent",
+      },
+      {
+        tab: "Healthcare",
+        label:
+          "A QuantumDataLytica workflow running: sign-ins come from the password vault, dental records are collected from Delta Dental, written to a PDF, and saved to Google Drive.",
+        nodes: {
+          starter: "Starter",
+          source: "Data Source",
+          vault1: "Password Vault",
+          vault2: "Password Vault",
+          drive1: "Google Drive",
+          scraper: "Delta Dental AR Scraper",
+          pdf: "Write PDF",
+          drive2: "Google Drive",
+          output: "Output",
+        },
+        pill: "PDF saved",
+      },
+    ],
     marquee: { lead: "From scattered information", link: "to", payoff: "meaningful action." },
   },
   problem: {
@@ -36,16 +78,74 @@ export const home = {
     closing: "More information doesn’t always mean better decisions.",
   },
   connection: {
-    eyebrow: "02 / Bring it together",
-    title: "Bring every piece together.",
-    body: "Upload reports, documents and notes. Connect the tools you already use.",
-    // The dashboard the eight pieces of "The reality" (problem.cards) become: its central
-    // panel, the status a solved card reads, and the label of the panel's line.
-    center: "Your business",
-    centerSub: "One source of truth",
-    connected: "Connected",
-    foot: "The whole business, as one line",
-    closing: "One source of truth for every branch.",
+    // (Changed at the user's request, 2026-12-02: first the four points and the bill without
+    // QuantumDataLytica, then with it. The headings are draft, not in the supplied copy.)
+    before: {
+      eyebrow: "02 / Without QuantumDataLytica",
+      title: ["Four limits.", "One big bill."],
+      body: "What it looks like on your own servers.",
+      closing: "Always on. Always paying.",
+    },
+    eyebrow: "02 / With QuantumDataLytica",
+    title: ["Built to run", "at any scale."],
+    body: "Four ways QuantumDataLytica changes the work.",
+    closing: "More properties. Less infrastructure.",
+    // The bill, without and with: the user's figures (2026-12-02). Not attributed to a customer:
+    // the approved Hotel Switchboard figure is 51%, and $3,500 to $850 is a 76% drop.
+    bill: {
+      title: ["The difference,", "finally clear."],
+      name: "Infrastructure bill",
+      before: 3500,
+      after: 850,
+      without: "Without QuantumDataLytica",
+      with: "With QuantumDataLytica",
+      chip: ["Running 24×7", "$2,650 less"],
+      tag: ["Always on", "On demand"],
+      line: ["The server runs 24×7, even with no work.", "Resources run only when there is work."],
+      // The window's own name, before QuantumDataLytica.
+      window: "Your own servers",
+      counts: [
+        ["4", "Limits"],
+        ["4", "Key benefits"],
+      ],
+      result: "From $3,500 to $850 with QuantumDataLytica.",
+    },
+    // The four key benefits (from the user's "Key Benefits of Using QDA for Hotel
+    // Switchboard", 2026-12-01), shortened from that text: each limit, and what changes.
+    benefits: [
+      {
+        kind: "parallel",
+        title: "Parallel property processing",
+        line: "Run many properties at the same time.",
+        before: "Limited by local servers",
+        after: "Many at once",
+        limit: { title: "Limited parallel processing", line: "Local servers limit how many properties run at once." },
+      },
+      {
+        kind: "demand",
+        title: "Pay as you go",
+        line: "Resources run only when there is work, then are released.",
+        before: "Server on 24×7",
+        after: "On only when needed",
+        limit: { title: "A server that never stops", line: "On 24×7, even when there is no work to do." },
+      },
+      {
+        kind: "flex",
+        title: "On-demand infrastructure and cost optimization",
+        line: "Set for each machine or process, so work runs faster.",
+        before: "Fixed by the server",
+        after: "Set per machine",
+        limit: { title: "Fixed CPU and memory", line: "Limited by the server’s configuration." },
+      },
+      {
+        kind: "trigger",
+        title: "External workflow triggering",
+        line: "Other systems start your workflows directly.",
+        before: "Extra applications needed",
+        after: "Triggered directly",
+        limit: { title: "No direct external triggering", line: "Extra applications are needed to start a workflow." },
+      },
+    ],
   },
   how: {
     eyebrow: "03 / How it works",

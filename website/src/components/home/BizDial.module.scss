@@ -10,7 +10,11 @@
   --d: 500px;
   --u: calc(var(--d) / 500);
   --a: 1;
-  --lumes: 8;
+  --lumes: 4;
+  --red: #d9363e;
+  // The bill on the dial: a full turn at $3,500, its share of that (850 / 3,500) with
+  // QuantumDataLytica.
+  --v: calc(1 - var(--fix, 1) * 0.757143);
   --ink: #121418;
   --ink-2: #5e636d;
   --ink-3: rgb(18 20 24 / 0.46);
@@ -172,7 +176,16 @@
   stroke-width: 0.9;
 }
 
-// Lit: green, with a fine soft rim.
+// Still a limit: red.
+.lumeWas {
+  fill: var(--red);
+  stroke: rgb(217 54 62 / 0.22);
+  stroke-width: 4;
+  paint-order: stroke;
+  opacity: clamp(0, calc(1 - (var(--lumes) - var(--k)) * 2), 1);
+}
+
+// Solved: green, with a fine soft rim.
 .lume {
   fill: var(--green);
   stroke: rgb(23 168 101 / 0.28);
@@ -181,7 +194,7 @@
   opacity: clamp(0, calc(var(--lumes) - var(--k)), 1);
 }
 
-// The health arc: its track, and the arc itself (silver to green, round from twelve),
+// The arc: its track, and the arc itself (silver to red, or to green, round from twelve),
 // a round cap where it starts and a bead where it ends.
 .track,
 .arc {
@@ -194,11 +207,17 @@
 }
 
 .arc {
-  background: conic-gradient(from 0deg, #a9aeb7 0deg, #86a399 130deg, #3bb07b 230deg, #17a865 300deg, #17a865 360deg);
+  background: conic-gradient(from 0deg, #a9aeb7 0deg, #86a399 30deg, #3bb07b 60deg, #17a865 85deg, #17a865 360deg);
   mask:
     radial-gradient(closest-side, transparent calc(100% - #{u(5)} - 0.6px), #000 calc(100% - #{u(5)}), #000 calc(100% - 0.6px), transparent 100%),
-    conic-gradient(#000 calc(var(--a) * 338.4deg), transparent 0);
+    conic-gradient(#000 calc(var(--a) * var(--v) * 352deg), transparent 0);
   mask-composite: intersect;
+  opacity: var(--fix, 1);
+
+  &[data-was] {
+    background: conic-gradient(from 0deg, #b9aeb0 0deg, #c98a8d 70deg, #dc5a60 190deg, #d9363e 290deg, #d9363e 360deg);
+    opacity: calc(1 - var(--fix, 1));
+  }
 }
 
 .cap {
@@ -217,7 +236,7 @@
   top: 50%;
   width: 0;
   height: 0;
-  rotate: calc(var(--a) * 338.4deg);
+  rotate: calc(var(--a) * var(--v) * 352deg);
   opacity: clamp(0, calc(var(--a) * 200), 1);
 
   i {
@@ -227,7 +246,7 @@
     width: u(15);
     height: u(15);
     border-radius: 50%;
-    background: radial-gradient(circle, var(--green) 0 34%, #fff 40%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--green) calc(var(--fix, 1) * 100%), var(--red)) 0 34%, #fff 40%);
     box-shadow:
       0 0 0 1px rgb(18 20 24 / 0.12),
       0 u(1) u(3) rgb(18 20 24 / 0.24);
@@ -290,15 +309,46 @@
   font-family: var(--font-body);
   font-size: u(12);
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.15em;
   line-height: 1;
   text-transform: uppercase;
   color: var(--ink-3);
+}
 
-  i {
-    margin: 0 0.35em;
-    font-style: normal;
+// What it was and what it is, one on the other.
+.label,
+.chips {
+  display: grid;
+  justify-items: center;
+
+  > [data-was],
+  > [data-now] {
+    grid-area: 1 / 1;
   }
+
+  > [data-was] {
+    opacity: clamp(0, calc(1 - var(--fix, 1) * 3), 1);
+  }
+
+  // (What is saved is named as the figure comes to rest.)
+  > [data-now] {
+    opacity: clamp(0, calc(var(--fix, 1) * 8 - 7), 1);
+  }
+}
+
+// (The label turns as the mark has come: before the figure has run down.)
+.label {
+  > [data-was] {
+    opacity: clamp(0, calc(1 - var(--fix, 1) * 12), 1);
+  }
+
+  > [data-now] {
+    opacity: clamp(0, calc(var(--fix, 1) * 12 - 1), 1);
+  }
+}
+
+.chips {
+  margin-top: u(16);
 }
 
 .big {
@@ -311,7 +361,7 @@
   color: var(--ink);
 
   b {
-    font-size: u(108);
+    font-size: u(100);
     font-weight: 200;
     letter-spacing: -0.055em;
   }
@@ -322,15 +372,9 @@
     line-height: 1;
   }
 
-  small:first-child {
-    margin: u(8) u(5) 0 0;
-    color: var(--cobalt);
-  }
-
-  small:last-child {
-    align-self: flex-end;
-    margin: 0 0 u(4) u(4);
-    color: var(--ink-2);
+  small {
+    margin: u(7) u(5) 0 0;
+    color: color-mix(in srgb, var(--green) calc(var(--fix, 1) * 100%), var(--red));
   }
 }
 
@@ -338,7 +382,6 @@
   display: inline-flex;
   align-items: center;
   gap: u(6);
-  margin-top: u(16);
   padding: u(6) u(12) u(6) u(9);
   border-radius: 999px;
   background: rgb(23 168 101 / 0.1);
@@ -351,13 +394,12 @@
   svg {
     width: u(13);
     height: u(13);
-    rotate: 180deg;
   }
 
-  em {
-    font-style: normal;
-    font-weight: 500;
-    color: var(--ink-2);
+  &[data-was] {
+    background: rgb(217 54 62 / 0.09);
+    box-shadow: inset 0 0 0 1px rgb(217 54 62 / 0.28);
+    color: #a3262d;
   }
 }
 
@@ -369,33 +411,9 @@
 }
 
 .health {
-  display: flex;
-  align-items: baseline;
-  gap: u(6);
+  font-size: u(15);
   line-height: 1;
-
-  b {
-    font-family: var(--font-body);
-    font-size: u(24);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-
-  span {
-    font-size: u(14);
-    color: var(--ink-3);
-  }
-
-  em {
-    margin-left: u(6);
-    font-size: u(11.5);
-    font-style: normal;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--green);
-  }
+  color: var(--ink-2);
 }
 
 // ---------- In the tile of 02's dashboard ----------
@@ -403,7 +421,7 @@
 // without JS). Its fine label and the scene's lights are left out at this size.
 .dial[data-tile] {
   --a: clamp(0, calc(var(--in, 1) * 1.6 - 0.45), 1);
-  --lumes: calc(var(--in, 1) * 11 - 2.6);
+  --lumes: calc(var(--fix, 1) * 4);
 
   .label {
     visibility: hidden;
@@ -414,8 +432,12 @@
     display: none;
   }
 
-  .chip,
-  .health em {
+  .chips {
     opacity: clamp(0, calc(var(--in, 1) * 2.4 - 1.4), 1);
+  }
+
+  // (Not there without QuantumDataLytica.)
+  .logo {
+    opacity: var(--fix, 1);
   }
 }

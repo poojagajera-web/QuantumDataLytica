@@ -10,7 +10,8 @@ const ARROW = "M8 13V3M3.5 7.5 8 3l4.5 4.5";
 /**
  * Floating back-to-top button, bottom right. It appears once the reader is past the
  * first screen, and its ring fills with how far down the page they are. Both are
- * written straight to the DOM on scroll, so scrolling never re-renders React.
+ * written straight to the DOM on scroll, so scrolling never re-renders React. It steps
+ * aside while the footer's own "Back to top" is on screen: one arrow at a time.
  */
 export function ToTop() {
   const ref = useRef<HTMLButtonElement>(null);
@@ -28,6 +29,15 @@ export function ToTop() {
   useEffect(() => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     update(window.scrollY, max > 0 ? window.scrollY / max : 0);
+
+    const link = document.querySelector("[data-back-to-top]");
+    if (!link) return;
+    // A little early, so the button has gone by the time the link is there.
+    const seen = new IntersectionObserver((news) => ref.current?.toggleAttribute("data-rest", news.at(-1)!.isIntersecting), {
+      rootMargin: "0px 0px 96px 0px",
+    });
+    seen.observe(link);
+    return () => seen.disconnect();
   }, []);
 
   return (

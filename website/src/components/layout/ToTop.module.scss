@@ -33,7 +33,7 @@
     box-shadow 0.5s var(--ease-out),
     visibility 0s linear 0.7s;
 
-  &[data-show] {
+  &[data-show]:where(:not([data-rest])) {
     opacity: 1;
     visibility: visible;
     translate: 0 0;

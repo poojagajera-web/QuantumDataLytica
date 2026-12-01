@@ -1,41 +1,38 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { home } from "@/content/home";
 import { BizDial, SRC_DEG } from "./BizDial";
 import s from "./Business.module.scss";
 
 /**
- * "Your business", full screen: the end of the hero's story, where the dark story turns
- * into light. One instrument in the middle, a watch-grade dial for the whole business;
- * round it, calm now, the same eight sources the hero ringed in an oval, each joined to
- * its own lume plot on the dial by a fine thread. Above, the title; below, one clear
- * decision.
+ * The bill, full screen: the end of the hero's story, where the dark story turns into light.
+ * One instrument in the middle, a watch-grade dial; round it the four points, two a side, each
+ * joined to its own lume plot on the dial by a fine thread. Above, the title; below, the result
+ * in words.
  *
- * Live (Hero.tsx sets data-live on the story), the central tile of 02's dashboard opens to
- * fill the screen, its dial growing into this one, and the scene builds by scroll: the mark
- * builds in at twelve, light crosses the steel, then the sources connect one by one (each
- * thread drawn, its plot lit, the health arc and the figure rising with every piece), and
- * at eight of eight the dial lights up and it ends on one clear decision. Scrolling on, it
- * all gathers and closes back into the tile. Without JS (or with reduced motion) it simply
- * follows 02, complete. All figures are mock figures in a UI.
+ * Live (Hero.tsx sets data-live on the story), the central tile of 02's dashboard opens to fill
+ * the screen, its dial growing into this one with the bill on it as it is, and the scene builds
+ * by scroll: the four limits come in, in red; the figure gives way to the mark, which builds in
+ * the middle of the dial and rises to twelve as the bill runs down; then a thread runs out to
+ * each point and solves it, and it ends on the result. Scrolling on, it all gathers and closes
+ * back into the tile. Without JS (or with reduced motion) it simply follows 02, solved.
  */
 
-type Source = { icon: ReactNode; name: string; sub: string };
+type Point = { icon: ReactNode; was: string[]; now: string[] };
+
+const { bill } = home.connection;
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-// Each source's plaque (its centre, from the dial's centre, px), by source: four a side,
-// in a pair of parentheses round the dial, as in the hero's oval.
+// Each benefit's plaque (its centre, from the dial's centre, px): two a side, as in the
+// dashboard (first and third on the left).
 export const BIZ_SLOTS: [number, number][] = [
-  [-598, -70],
-  [-478, -204],
-  [478, -204],
-  [598, -70],
-  [-598, 70],
-  [-478, 204],
-  [478, 204],
-  [598, 70],
+  [-552, -152],
+  [552, -152],
+  [-552, 152],
+  [552, 152],
 ];
-const PLAQUE_W = 256;
+const PLAQUE_W = 352;
 // Where each thread meets the dial: just outside the bezel, at its lume plot.
 const NODE_R = 262;
 const THREADS = BIZ_SLOTS.map(([x, y], i) => {
@@ -45,7 +42,7 @@ const THREADS = BIZ_SLOTS.map(([x, y], i) => {
   const nx = Math.cos(a) * NODE_R;
   const ny = Math.sin(a) * NODE_R;
   const len = Math.hypot(x0 - nx, y - ny);
-  const d = `M${r2(x0)} ${y} C${r2(x0 - side * len * 0.45)} ${y} ${r2(nx + Math.cos(a) * len * 0.4)} ${r2(ny + Math.sin(a) * len * 0.4)} ${r2(nx)} ${r2(ny)}`;
+  const d = `M${r2(x0)} ${y} C${r2(x0 - side * len * 0.45)} ${y} ${r2(nx + Math.cos(a) * len * 0.26)} ${r2(ny + Math.sin(a) * len * 0.26)} ${r2(nx)} ${r2(ny)}`;
   return { d, x0, y, nx: r2(nx), ny: r2(ny) };
 });
 // A fine scale engraved in the paper round the dial, like the outer ring of a watch.
@@ -58,13 +55,7 @@ const SCALE = Array.from({ length: 120 }, (_, i) => {
 const TW = 1440;
 const TH = 620;
 
-const STATS: [string, string][] = [
-  ["7", "branches"],
-  ["8", "sources"],
-  ["0", "open issues"],
-];
-
-export function Business({ sources }: { sources: Source[] }) {
+export function Business({ points }: { points: Point[] }) {
   return (
     <section className={s.biz} data-biz data-header="light" aria-labelledby="biz-title">
       {/* Live: the dark story dims behind the scene as it opens. */}
@@ -78,10 +69,10 @@ export function Business({ sources }: { sources: Source[] }) {
           <header className={s.top} data-bz="title">
             <p className={s.eyebrow}>
               <i aria-hidden="true" />
-              Live <span aria-hidden="true">·</span> All branches
+              {bill.name}
             </p>
             <h2 id="biz-title" className={s.title}>
-              Your business, <em>finally clear.</em>
+              {bill.title[0]} <em>{bill.title[1]}</em>
             </h2>
           </header>
 
@@ -116,26 +107,33 @@ export function Business({ sources }: { sources: Source[] }) {
               ))}
             </svg>
 
-            <ul className={s.plaques} aria-label="Sources, all connected">
-              {sources.map(({ icon, name, sub }, i) => {
+            <ul className={s.plaques} aria-label="Key benefits">
+              {points.map(({ icon, was, now }, i) => {
                 const [x, y] = BIZ_SLOTS[i];
                 return (
                   <li
-                    key={name}
+                    key={now[0]}
                     className={s.plaque}
                     data-bzs
                     data-side={x < 0 ? "l" : "r"}
-                    // Pinned at the edge its thread leaves from; it hugs its words.
+                    // Pinned at the edge its thread leaves from.
                     style={{ left: x - (Math.sign(x) * PLAQUE_W) / 2, top: y } as CSSProperties}
                   >
                     <i className={s.pIcon} aria-hidden="true">
                       {icon}
                     </i>
                     <span className={s.pText}>
-                      <b>{name}</b>
-                      <em>{sub}</em>
+                      <span data-was="" aria-hidden="true">
+                        <b>{was[0]}</b>
+                        <em>{was[1]}</em>
+                      </span>
+                      <span data-now="">
+                        <b>{now[0]}</b>
+                        <em>{now[1]}</em>
+                      </span>
                     </span>
                     <span className={s.pCheck} aria-hidden="true">
+                      <Icon name="x" strokeWidth={3} />
                       <Icon name="check" strokeWidth={3} />
                     </span>
                   </li>
@@ -148,29 +146,13 @@ export function Business({ sources }: { sources: Source[] }) {
             </div>
           </div>
 
-          <p className={s.meta} data-bz="meta">
-            {STATS.map(([n, label]) => (
-              <span key={label}>
-                <b>{n}</b> {label}
-              </span>
-            ))}
-            <span className={s.updated}>
-              <i aria-hidden="true" />
-              Updated just now
-            </span>
-          </p>
-
           <div className={s.decision} data-bz="dec">
             <span className={s.decShadow} aria-hidden="true" />
             <span className={s.decLabel}>
               <i aria-hidden="true" />
-              Clear decision
+              The result
             </span>
-            <p className={s.decText}>Restock 3 low items at Branch 2 before Friday.</p>
-            <span className={s.review}>
-              Review
-              <Icon name="arrowDown" strokeWidth={2.2} />
-            </span>
+            <p className={s.decText}>{bill.result}</p>
           </div>
         </div>
       </div>
