@@ -535,8 +535,9 @@
 // ---------- Live: the sticky stage ----------
 .story[data-live] {
   // Long enough that the headline reads, the dashboard forms, the bill opens full screen and
-  // comes down, and back on the dashboard the four points are solved.
-  height: 990vh;
+  // comes down, and back on the dashboard the four points are solved, one at a time. (Longer
+  // than the 990vh it was: only the solving got more room, 2026-12-02.)
+  height: 1125vh;
 
   .stage {
     position: sticky;

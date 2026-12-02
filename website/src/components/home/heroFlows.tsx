@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Icon } from "@/components/ui/Icon";
 import { home } from "@/content/home";
 
 // The workflows of the hero's slider: the user's own, sent 2026-12-01 and 2026-12-02, their
@@ -20,6 +19,8 @@ export type Step = {
   art: ReactNode;
   /** What pops up by it once it has run. */
   pill?: string;
+  /** What it sends on, by the line leaving it, once it has run: an alert, or everything. */
+  note?: { title: string; line: string; tone: "alert" | "all"; side: "above" | "below" };
 };
 export type Link = {
   from: string;
@@ -52,15 +53,14 @@ const glyph = (d: string) => (
   </svg>
 );
 const PLAY = glyph("M8.5 5.5v13l10.500-6.500z");
-const BED = glyph("M3 6v12.500M3 15.500h18M21 18.500v-4a3.500 3.500 0 0 0-3.500-3.500H11.500v4.500M7.200 12.800a1.900 1.900 0 1 0 0-3.800 1.900 1.900 0 0 0 0 3.800Z");
 const LOCK = glyph("M5.500 10.500h13v9.500h-13zM8.300 10.500V8a3.700 3.700 0 0 1 7.400 0v2.500M12 14v2.500");
 const TRAY = glyph("M4 14.500V19.500h16v-5M12 4v10.500M7.800 10.500 12 14.700l4.200-4.200");
 const DATA = glyph(
   "M12 9.500c4.100 0 7.500-1.300 7.500-3s-3.400-3-7.500-3-7.500 1.300-7.500 3 3.400 3 7.500 3ZM4.500 6.500v11c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3v-11M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3",
 );
-const LAYERS = glyph("M12 4 3.500 8.500 12 13l8.500-4.500zM3.500 12.500 12 17l8.500-4.500M3.500 16.500 12 21l8.500-4.500");
-// On the white cards: a page becoming rows, a page being written (72 × 48). OpenAI, Gmail and
-// Google Drive wear their own logos, unmodified (user, 2026-12-01).
+// On the white cards: a page becoming rows, a page being written (72 × 48). OpenAI, Gmail,
+// Google Drive (user, 2026-12-01), Google, Booking.com and Delta Dental (2026-12-02) wear their
+// own logos, unmodified; Delta Dental's is framed to its symbol.
 const FILE = (
   <svg viewBox="0 0 72 48">
     <path d="M4 4h14l8 8v32H4zM18 4v8h8M9.500 21h11M9.500 28h11M9.500 35h7M33 24h7.500M37 20l4 4-4 4M47 9h21v30H47zM47 19h21M47 29h21M57 9v30" />
@@ -74,6 +74,9 @@ const PDF = (
 const OPENAI = <img src="/brand/apps/openai.svg" width={46} height={46} alt="" />;
 const GMAIL = <img src="/brand/apps/gmail.svg" width={25} height={19} alt="" />;
 const DRIVE = <img src="/brand/apps/google-drive.svg" width={46} height={46} alt="" />;
+const GOOGLE = <img src="/brand/apps/google.svg" width={24} height={24} alt="" />;
+const BOOKING = <img src="/brand/apps/booking-com.svg" width={24} height={24} alt="" />;
+const DELTA = <img src="/brand/apps/delta-dental-mark.svg" width={24} height={24} alt="" style={{ borderRadius: 5 }} />;
 
 const [hotel, dental] = home.hero.flows;
 
@@ -87,12 +90,12 @@ const HOTEL: Flow = {
   steps: [
     { id: "starter", name: hotel.nodes.starter, kind: "dark", col: 0, run: [0, 0.7], art: PLAY },
     { id: "source", name: hotel.nodes.source, kind: "dark", col: 1, run: [1.35, 2.1], art: DATA },
-    { id: "google", name: hotel.nodes.google, kind: "dark", col: 2, run: [3.1, 4.15], art: BED },
-    { id: "booking", name: hotel.nodes.booking, kind: "dark", col: 2, run: [3.1, 4.45], art: <Icon name="building" /> },
+    { id: "google", name: hotel.nodes.google, kind: "dark", col: 2, run: [3.1, 4.15], art: GOOGLE },
+    { id: "booking", name: hotel.nodes.booking, kind: "dark", col: 2, run: [3.1, 4.45], art: BOOKING },
     { id: "file1", name: hotel.nodes.file1, kind: "white", col: 3, run: [4.85, 5.55], art: FILE },
     { id: "file2", name: hotel.nodes.file2, kind: "white", col: 3, run: [5.15, 5.85], art: FILE },
-    { id: "ai1", name: hotel.nodes.ai1, kind: "white", col: 4, run: [7.15, 8.25], art: OPENAI },
-    { id: "ai2", name: hotel.nodes.ai2, kind: "white", col: 4, run: [7.15, 8.45], art: OPENAI },
+    { id: "ai1", name: hotel.nodes.ai1, kind: "white", col: 4, run: [7.15, 8.25], art: OPENAI, note: { ...hotel.notes!.ai1, tone: "alert", side: "above" } },
+    { id: "ai2", name: hotel.nodes.ai2, kind: "white", col: 4, run: [7.15, 8.45], art: OPENAI, note: { ...hotel.notes!.ai2, tone: "all", side: "below" } },
     { id: "vault", name: hotel.nodes.vault, kind: "dark", col: 5, run: [9.45, 10.15], art: LOCK },
     { id: "mail1", name: hotel.nodes.mail1, kind: "dark", col: 6, run: [11.15, 11.85], art: GMAIL },
     { id: "mail2", name: hotel.nodes.mail2, kind: "dark", col: 6, run: [11.15, 11.95], art: GMAIL, pill: hotel.pill },
@@ -200,7 +203,7 @@ const DENTAL: Flow = {
     { id: "vault1", name: dental.nodes.vault1, kind: "dark", col: 2, run: [3.1, 3.8], art: LOCK },
     { id: "vault2", name: dental.nodes.vault2, kind: "dark", col: 2, run: [3.1, 3.9], art: LOCK },
     { id: "drive1", name: dental.nodes.drive1, kind: "white", col: 3, run: [4.9, 5.8], art: DRIVE },
-    { id: "scraper", name: dental.nodes.scraper, kind: "dark", col: 3, run: [5, 6.3], art: LAYERS },
+    { id: "scraper", name: dental.nodes.scraper, kind: "dark", col: 3, run: [5, 6.3], art: DELTA },
     { id: "pdf", name: dental.nodes.pdf, kind: "white", col: 4, run: [7.5, 8.6], art: PDF },
     { id: "drive2", name: dental.nodes.drive2, kind: "white", col: 5, run: [9.9, 10.9], art: DRIVE, pill: dental.pill },
     { id: "output", name: dental.nodes.output, kind: "dark", col: 6, run: [11.85, 12.6], art: TRAY },

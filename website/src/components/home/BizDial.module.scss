@@ -12,9 +12,9 @@
   --a: 1;
   --lumes: 4;
   --red: #d9363e;
-  // The bill on the dial: a full turn at $3,500, its share of that (850 / 3,500) with
-  // QuantumDataLytica.
-  --v: calc(1 - var(--fix, 1) * 0.757143);
+  // The bill on the dial: a full turn at $3,000, its share of that (850 / 3,000) with
+  // QuantumDataLytica. (If the figures in content/home.ts change, change this: 1 - after / before.)
+  --v: calc(1 - var(--fix, 1) * 0.716667);
   --ink: #121418;
   --ink-2: #5e636d;
   --ink-3: rgb(18 20 24 / 0.46);

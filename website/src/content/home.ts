@@ -24,12 +24,13 @@ export const home = {
       {
         tab: "Hospitality",
         label:
-          "A QuantumDataLytica workflow running: hotel reviews are collected from Google Hotels and Booking.com, turned into data, read by OpenAI, and emailed with Gmail.",
+          "A QuantumDataLytica workflow running: hotel reviews are collected from Google and Booking.com and turned into data. One OpenAI step reads every review and emails an alert with Gmail when bad reviews pile up; the other emails every review, good and bad.",
         nodes: {
           starter: "Starter",
           source: "Data Source",
-          google: "GoogleHotels Review Scraper",
-          booking: "OTA BookingCom Review Scraper",
+          // (Renamed from the product's "GoogleHotels" and "OTA BookingCom": user, 2026-12-02.)
+          google: "Google Review Scraper",
+          booking: "Booking.com Review Scraper",
           file1: "File To Data",
           file2: "File To Data",
           ai1: "OpenAI",
@@ -38,6 +39,12 @@ export const home = {
           mail1: "Gmail",
           mail2: "Gmail",
           output: "Output",
+        },
+        // What each OpenAI step does (user, 2026-12-02): the top one reads every review and emails
+        // when several bad ones come in; the bottom one emails all of them, good and bad.
+        notes: {
+          ai1: { title: "Bad review alert", line: "Emails you when bad reviews pile up" },
+          ai2: { title: "Full review report", line: "Emails every review, good and bad" },
         },
         pill: "Email sent",
       },
@@ -90,16 +97,17 @@ export const home = {
     title: ["Built to run", "at any scale."],
     body: "Four ways QuantumDataLytica changes the work.",
     closing: "More properties. Less infrastructure.",
-    // The bill, without and with: the user's figures (2026-12-02). Not attributed to a customer:
-    // the approved Hotel Switchboard figure is 51%, and $3,500 to $850 is a 76% drop.
+    // The bill, without and with: the user's figures (2026-12-02; $3,500 at first, then $3,000).
+    // Not attributed to a customer: the approved Hotel Switchboard figure is 51%, and $3,000 to
+    // $850 is a 72% drop.
     bill: {
       title: ["The difference,", "finally clear."],
       name: "Infrastructure bill",
-      before: 3500,
+      before: 3000,
       after: 850,
       without: "Without QuantumDataLytica",
       with: "With QuantumDataLytica",
-      chip: ["Running 24×7", "$2,650 less"],
+      chip: ["Running 24×7", "$2,150 less"],
       tag: ["Always on", "On demand"],
       line: ["The server runs 24×7, even with no work.", "Resources run only when there is work."],
       // The window's own name, before QuantumDataLytica.
@@ -108,7 +116,7 @@ export const home = {
         ["4", "Limits"],
         ["4", "Key benefits"],
       ],
-      result: "From $3,500 to $850 with QuantumDataLytica.",
+      result: "From $3,000 to $850 with QuantumDataLytica.",
     },
     // The four key benefits (from the user's "Key Benefits of Using QDA for Hotel
     // Switchboard", 2026-12-01), shortened from that text: each limit, and what changes.

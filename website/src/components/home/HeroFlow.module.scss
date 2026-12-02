@@ -602,6 +602,83 @@
   }
 }
 
+// ---------- What a step sends on: by the line leaving it, once it has run ----------
+.note {
+  position: absolute;
+  left: calc(100% + 22px);
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: max-content;
+  // The room before the next step.
+  max-width: 290px;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  text-wrap: balance;
+  color: rgb(255 255 255 / 0.66);
+  transition:
+    opacity 0.5s $ease,
+    translate 0.6s $ease;
+
+  &[data-side="above"] {
+    bottom: calc(50% + 14px);
+  }
+
+  &[data-side="below"] {
+    top: calc(50% + 14px);
+  }
+
+  @include mq(1439) {
+    left: calc(100% + 16px);
+    max-width: 200px;
+    font-size: 16px;
+  }
+
+  b {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 16.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #f3f5fa;
+
+    @include mq(1439) {
+      font-size: 17.5px;
+    }
+
+    // A bad review alert: amber; everything: blue.
+    &::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tone);
+      box-shadow: 0 0 10px var(--tone);
+    }
+  }
+
+  &[data-tone="alert"] {
+    --tone: #ffb547;
+  }
+
+  &[data-tone="all"] {
+    --tone: var(--c-rich-400);
+  }
+
+  .card:not([data-s="ok"]) & {
+    opacity: 0;
+    translate: -8px 0;
+  }
+
+  // Phones: no room for it.
+  @include mq(767) {
+    display: none;
+  }
+}
+
 // ---------- Upright cards: smaller laptops and tablets ----------
 @include mq(1439) {
   .card[data-kind="dark"] .face {
@@ -789,7 +866,8 @@
   // Until the run takes over, nothing reads as done (with JS; without it, it stands finished).
   :global(html.js) .flow:not([data-on]) {
     .lit,
-    .sent {
+    .sent,
+    .note {
       opacity: 0;
     }
 

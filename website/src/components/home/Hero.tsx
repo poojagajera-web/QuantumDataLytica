@@ -137,6 +137,11 @@ export function Hero() {
         const measure = () => {
           W = stage.clientWidth;
           H = stage.clientHeight;
+          // Each card's width, for its scanner; and the dust's canvases.
+          wipes.forEach((wp, i) => {
+            wp.w = cards[i].offsetWidth;
+          });
+          sizeDust();
           const [pcx, pcy] = centreIn(panel);
           panelBox = [pcx - panel.offsetWidth / 2, pcy - panel.offsetHeight / 2, panel.offsetWidth, panel.offsetHeight];
           if (bzDial && tDial) {
@@ -175,8 +180,70 @@ export function Hero() {
         // panel drawing in (its figure, meter, line, emblem), and the result opening,
         // building and closing.
         const drawP = cells.map(() => ({ v: 0 }));
-        // Each card being solved (0 → 1).
+        // Each card being solved (0 → 1); while the cards wait their turn they stand back
+        // (dimP), and each comes forward as its turn comes (litP).
         const fixP = cells.map(() => ({ v: 0 }));
+        const litP = cells.map(() => ({ v: 0 }));
+        const dimP = { v: 0 };
+        const dimmed = cells.map(() => -1);
+        // Each card's scanner (user, 2026-12-02: the "Using it" card's): the benefit's window
+        // over the limit and its inside, the line and its dust, and which way it crosses (from
+        // the side next to the dial). Moved on the compositor; the dust is drawn only while a
+        // card is being crossed.
+        const wipes = cards.map((c) => ({
+          cut: c.querySelector<HTMLElement>("[data-cut]"),
+          cutIn: c.querySelector<HTMLElement>("[data-cutin]"),
+          line: c.querySelector<HTMLElement>("[data-scanner]"),
+          dust: c.querySelector<HTMLCanvasElement>("[data-dust]"),
+          left: c.dataset.side === "l",
+          w: 0,
+        }));
+        const wipeEls = wipes.flatMap((w) => [w.cut, w.cutIn, w.line]).filter((e): e is HTMLElement => !!e);
+        gsap.set(wipeEls, { force3D: true });
+        const dustCtx = wipes.map((w) => w.dust?.getContext("2d") ?? null);
+        const motes = Array.from({ length: 220 }, () => {
+          const g = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+          return { dx: g * 56, y: Math.random(), vy: (Math.random() - 0.5) * 0.0018, r: 0.6 + Math.random() * 1.3, ph: Math.random() * 6.28, fq: 1.5 + Math.random() * 4 };
+        });
+        const sizeDust = () =>
+          wipes.forEach(({ dust }) => {
+            if (!dust) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            dust.width = Math.round(dust.clientWidth * dpr);
+            dust.height = Math.round(dust.clientHeight * dpr);
+          });
+        let dustOn = -1;
+        let dustRaf = 0;
+        const drawDust = (now: number) => {
+          dustRaf = requestAnimationFrame(drawDust);
+          const c = wipes[dustOn]?.dust;
+          const ctx = dustCtx[dustOn];
+          if (!c || !ctx) return;
+          const cw = c.clientWidth;
+          const ch = c.clientHeight;
+          ctx.setTransform(c.width / (cw || 1), 0, 0, c.height / (ch || 1), 0, 0);
+          ctx.clearRect(0, 0, cw, ch);
+          const tt = now / 1000;
+          for (const m of motes) {
+            m.y = (m.y + m.vy + 1) % 1;
+            const fall = Math.max(0, 1 - Math.abs(m.dx) / 90);
+            const a = fall * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tt * m.fq + m.ph)));
+            ctx.fillStyle = `rgba(178, 250, 176, ${a.toFixed(3)})`;
+            ctx.fillRect(cw / 2 + m.dx, m.y * ch, m.r, m.r);
+          }
+        };
+        const setDust = (i: number) => {
+          if (i === dustOn) return;
+          const was = wipes[dustOn]?.dust;
+          const wctx = dustCtx[dustOn];
+          if (was && wctx) {
+            wctx.setTransform(1, 0, 0, 1, 0, 0);
+            wctx.clearRect(0, 0, was.width, was.height);
+          }
+          dustOn = i;
+          cancelAnimationFrame(dustRaf);
+          if (i >= 0) dustRaf = requestAnimationFrame(drawDust);
+        };
         const panelP = { in: 0 };
         const openP = { v: 0 };
         const sceneP = { v: 0 };
@@ -203,6 +270,10 @@ export function Hero() {
         const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
         const noop = () => {};
         const bzSet = (el: HTMLElement | null, prop: string, unit?: string) => (el ? setter(el, prop, unit) : noop);
+        const cutX = wipes.map((w) => bzSet(w.cut, "x", "px"));
+        const cutInX = wipes.map((w) => bzSet(w.cutIn, "x", "px"));
+        const lineX = wipes.map((w) => bzSet(w.line, "x", "px"));
+        const lineA = wipes.map((w) => bzSet(w.line, "opacity"));
         // (An opacity never quite 0: each part is painted once, barely there, before the
         // scene opens, so its first real appearance doesn't stall.)
         const bzFade = (el: HTMLElement | null) => {
@@ -269,15 +340,30 @@ export function Hero() {
             drawn[i] = v;
             cards[i].style.setProperty("--in", String(v));
           });
-          // Each card being solved, in 40 steps: its red turns green, its picture follows, and
-          // at the end a scan of light passes.
+          // Each card being solved: the scanner crosses it, the benefit behind the line and the
+          // limit ahead of it (smoothly: on the compositor); its halo and border light turn
+          // green with it (in 40 steps). Those still waiting stand back.
+          let scanning = -1;
           fixP.forEach((p, i) => {
+            const wp = wipes[i];
+            const at = wp.left ? wp.w * (1 - p.v) : wp.w * p.v;
+            cutX[i](r1(wp.left ? at : at - wp.w));
+            cutInX[i](r1(wp.left ? -at : wp.w - at));
+            lineX[i](r1(at));
+            lineA[i](r3(clamp01(Math.min(p.v, 1 - p.v) * 14)));
+            if (p.v > 0.001 && p.v < 0.999) scanning = i;
+            const d = Math.round(dimP.v * (1 - litP[i].v) * 30) / 30;
+            if (dimmed[i] !== d) {
+              dimmed[i] = d;
+              cards[i].style.setProperty("--dim", String(d));
+            }
             const v = Math.round(p.v * 40) / 40;
             if (fixed[i] === v) return;
             fixed[i] = v;
             cards[i].style.setProperty("--fix", String(v));
             cards[i].toggleAttribute("data-done", v >= 1);
           });
+          setDust(scanning);
           // The central panel draws in, with the bill as it is; behind the full-screen scene,
           // out of sight, it (and the window round it) changes to QuantumDataLytica's.
           const pv = Math.round(panelP.in * 80) / 80;
@@ -503,22 +589,27 @@ export function Hero() {
           .fromTo(closeP, { v: 0 }, { v: 1, duration: 0.9 }, CLOSE);
 
         // 7. With QuantumDataLytica. Back on the dashboard, the new bill in the middle: the copy
-        // changes over, and the scroll solves the four points one after another (each comes
-        // forward a little as it is solved). A hold, and the stage lets go.
+        // changes over and the four points stand back; then the scroll solves them one at a
+        // time, each with room of its own (user, 2026-12-02): it comes forward, a band of light
+        // crosses it from the dial's side as it turns green, and it settles before the next.
+        // A hold, and the stage lets go.
         const SOLVE = CLOSE + 0.95;
         tl.fromTo(sq("[data-copywas]"), { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: 0.28, ease: "power1.in" }, SOLVE)
           .fromTo(sq("[data-skicker]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25 }, SOLVE + 0.28)
           .fromTo(sq("[data-stitle]"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, SOLVE + 0.32)
           .fromTo(sq("[data-sbody]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 }, SOLVE + 0.46)
           .fromTo(sq("[data-sclosing]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, SOLVE + 0.58);
-        const EACH = 0.44;
+        const EACH = 0.85;
+        const FIRST = SOLVE + 0.55;
+        tl.fromTo(dimP, { v: 0 }, { v: 1, duration: 0.35, ease: "sine.inOut" }, SOLVE + 0.2);
         fixP.forEach((p, i) => {
-          const t = SOLVE + 0.12 + i * EACH;
-          tl.fromTo(p, { v: 0 }, { v: 1, duration: EACH * 0.95, ease: "sine.inOut" }, t)
-            .fromTo(cells[i], { scale: 1 }, { scale: 1.022, duration: EACH * 0.4, ease: "sine.inOut", immediateRender: false }, t)
-            .to(cells[i], { scale: 1, duration: EACH * 0.5, ease: "sine.inOut" }, t + EACH * 0.6);
+          const t = FIRST + i * EACH;
+          tl.fromTo(litP[i], { v: 0 }, { v: 1, duration: 0.3, ease: "sine.inOut" }, t - 0.15)
+            .fromTo(p, { v: 0 }, { v: 1, duration: 0.62, ease: "sine.inOut" }, t)
+            .fromTo(cells[i], { scale: 1 }, { scale: 1.025, duration: 0.3, ease: "sine.inOut", immediateRender: false }, t)
+            .to(cells[i], { scale: 1, duration: 0.35, ease: "sine.inOut" }, t + 0.4);
         });
-        const DONE = SOLVE + 0.12 + fixP.length * EACH;
+        const DONE = FIRST + (fixP.length - 1) * EACH + 0.72;
         tl.addLabel("done", DONE).to({}, { duration: 0.7 }, DONE);
 
         // Pointer depth: the workflow drifts a little against the cursor; a soft spotlight
@@ -549,7 +640,10 @@ export function Hero() {
             c.removeAttribute("data-done");
             c.style.removeProperty("--in");
             c.style.removeProperty("--fix");
+            c.style.removeProperty("--dim");
           });
+          setDust(-1);
+          gsap.set(wipeEls, { clearProps: "transform,opacity" });
           panel.style.removeProperty("--in");
           win?.style.removeProperty("--fix");
           if (pnum) pnum.textContent = fmt(bill.after);

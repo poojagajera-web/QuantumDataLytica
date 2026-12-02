@@ -48,10 +48,33 @@ type State = "show" | "leave" | "idle";
  * next slide. It stands finished without JS or with reduced motion, and rests when it is off
  * screen or the scroll story has begun.
  */
-function Workflow({ flow, state, moved, onDone, onProgress, onLeft }: { flow: Flow; state: State; moved: boolean; onDone: () => void; onProgress: (p: number) => void; onLeft: () => void }) {
+function Workflow({
+  flow,
+  state,
+  moved,
+  held,
+  onDone,
+  onProgress,
+  onLeft,
+}: {
+  flow: Flow;
+  state: State;
+  moved: boolean;
+  held: boolean;
+  onDone: () => void;
+  onProgress: (p: number) => void;
+  onLeft: () => void;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const active = state === "show";
   const last = flow.steps.at(-1)!;
+  // Its tab clicked while it is on, its line stops where it is (the workflow runs on, again
+  // and again, and does not move on); clicked again, the line goes on from there, and at its end
+  // the next comes (user, 2026-12-02).
+  const holdFn = useRef<((on: boolean) => void) | null>(null);
+  useEffect(() => {
+    holdFn.current?.(held);
+  }, [held]);
 
   useGSAP(
     () => {
@@ -74,12 +97,35 @@ function Workflow({ flow, state, moved, onDone, onProgress, onLeft }: { flow: Fl
         // Until it runs, nothing reads as done (CSS).
         el.removeAttribute("data-on");
         let waiting: gsap.core.Tween | null = null;
-        // (It moves on only once no step is being pointed at.)
-        const done = () => {
-          if (el.hasAttribute("data-point")) waiting = gsap.delayedCall(0.4, done);
-          else onDone();
+        let finished = false;
+        // The tab's line. "run": it is the run's progress, and at the run's end the next comes.
+        // "held": it stands where it was stopped, and the run goes round again. "after": it goes
+        // on from there on its own while the run goes round, and at its end the next comes.
+        let mode: "run" | "held" | "after" = "run";
+        const line = { p: 0 };
+        let rest: gsap.core.Tween | null = null;
+        // Moving on waits while a step is being pointed at.
+        const next = () => {
+          if (finished) return;
+          if (el.hasAttribute("data-point")) waiting = gsap.delayedCall(0.4, next);
+          else {
+            finished = true;
+            onDone();
+          }
         };
-        const tl = gsap.timeline({ paused: true, defaults: { ease: "none" }, onUpdate: () => onProgress(tl.progress()), onComplete: done });
+        const done = () => {
+          if (mode === "run") next();
+          else if (el.hasAttribute("data-point")) waiting = gsap.delayedCall(0.4, done);
+          else tl.play(LEAD);
+        };
+        const tl = gsap.timeline({
+          paused: true,
+          defaults: { ease: "none" },
+          onUpdate: () => {
+            if (mode === "run") onProgress((line.p = tl.progress()));
+          },
+          onComplete: done,
+        });
         // It runs: every step waiting, every link quiet.
         tl.call(() => el.setAttribute("data-on", ""), undefined, LEAD)
           .set(every, { attr: { "data-s": "wait" } }, LEAD)
@@ -105,7 +151,33 @@ function Workflow({ flow, state, moved, onDone, onProgress, onLeft }: { flow: Fl
         tl.to({}, { duration: 0.01 }, LEAD + flow.hold);
 
         let near = true;
-        const go = () => (near ? tl.play() : tl.pause());
+        const run = () => {
+          if (near) {
+            tl.play();
+            rest?.play();
+          } else {
+            tl.pause();
+            rest?.pause();
+          }
+        };
+        holdFn.current = (on) => {
+          if (on && mode !== "held") {
+            rest?.kill();
+            rest = null;
+            mode = "held";
+            onProgress(line.p);
+          } else if (!on && mode === "held") {
+            mode = "after";
+            rest = gsap.to(line, {
+              p: 1,
+              duration: (1 - line.p) * tl.duration(),
+              ease: "none",
+              paused: !near,
+              onUpdate: () => onProgress(line.p),
+              onComplete: next,
+            });
+          }
+        };
         // Live, the hero shares one sticky stage with the story: it rests once that has begun.
         const seen = ScrollTrigger.create({
           ...(live ? { start: 0, end: 120 } : { trigger: el, start: "top bottom", end: "bottom top" }),
@@ -113,18 +185,20 @@ function Workflow({ flow, state, moved, onDone, onProgress, onLeft }: { flow: Fl
             const now = self.progress < 1 && (live || self.progress > 0);
             if (now !== near) {
               near = now;
-              go();
+              run();
             }
           },
           onRefresh: (self) => {
             near = self.progress < 1 && (live || self.progress > 0);
-            go();
+            run();
           },
         });
-        go();
+        run();
 
         // Left as it stands, finished (it is on its way out).
         return () => {
+          holdFn.current = null;
+          rest?.kill();
           waiting?.kill();
           seen.kill();
           tl.kill();
@@ -188,7 +262,7 @@ function Workflow({ flow, state, moved, onDone, onProgress, onLeft }: { flow: Fl
           </svg>
         ))}
 
-        {flow.steps.map(({ id, kind, name, art, pill }) => {
+        {flow.steps.map(({ id, kind, name, art, pill, note }) => {
           const box: Record<string, string | number> = { "--c": col[id] };
           for (const k of KEYS) {
             const b = flow.layouts[k].box[id];
@@ -232,6 +306,12 @@ function Workflow({ flow, state, moved, onDone, onProgress, onLeft }: { flow: Fl
                     {pill}
                   </span>
                 )}
+                {note && (
+                  <span className={s.note} data-tone={note.tone} data-side={note.side}>
+                    <b>{note.title}</b>
+                    {note.line}
+                  </span>
+                )}
               </span>
             </span>
           );
@@ -243,11 +323,13 @@ function Workflow({ flow, state, moved, onDone, onProgress, onLeft }: { flow: Fl
 
 /**
  * The hero's workflows, one at a time: each builds itself, runs, and hands over to the next; the
- * tabs under them say which is on and how far it has got, and choose one.
+ * tabs under them say which is on and how far it has got, and choose one. The tab of the one on
+ * stops its line, and starts it again (user, 2026-12-02).
  */
 export function HeroFlow() {
   const [{ on, off }, setAt] = useState<{ on: number; off: number | null }>({ on: 0, off: null });
   const [moved, setMoved] = useState(false);
+  const [held, setHeld] = useState(false);
   const fills = useRef<(HTMLElement | null)[]>([]);
 
   const show = useCallback((to: number) => {
@@ -271,6 +353,7 @@ export function HeroFlow() {
             flow={flow}
             state={i === on ? "show" : i === off ? "leave" : "idle"}
             moved={moved}
+            held={held && i === on}
             onDone={() => show((i + 1) % FLOWS.length)}
             onLeft={() => setAt((now) => ({ ...now, off: null }))}
             onProgress={(p) => {
@@ -282,7 +365,20 @@ export function HeroFlow() {
       </div>
       <div className={s.nav}>
         {FLOWS.map((flow, i) => (
-          <button key={flow.key} type="button" className={s.tab} aria-pressed={i === on} onClick={() => show(i)}>
+          <button
+            key={flow.key}
+            type="button"
+            className={s.tab}
+            aria-pressed={i === on}
+            onClick={() => {
+              // The one on: its line stops, or goes on again. Another: it comes, its line running.
+              if (i === on) setHeld((h) => !h);
+              else {
+                setHeld(false);
+                show(i);
+              }
+            }}
+          >
             <span>
               <em>0{i + 1}</em>
               {flow.tab}

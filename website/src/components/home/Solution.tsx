@@ -167,7 +167,7 @@ export function Solution({ cards }: { cards: ReactNode[] }) {
                     <em>Running</em>
                   </span>
                   <span data-now="">
-                    <b>$2,650</b>
+                    <b>${(bill.before - bill.after).toLocaleString("en-US")}</b>
                     <em>Less</em>
                   </span>
                 </span>

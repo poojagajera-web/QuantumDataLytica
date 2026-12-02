@@ -38,6 +38,11 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={faqSchema} />
+      {/* A refresh opens on the hero, whole (user, 2026-12-02). The browser would put the
+          page back where it was, but it does so before the scroll story is set up, against a
+          page half as long, and lands off (163px down from the top). A link to a section
+          (#problem) still goes there. Runs as the page is read, before the browser restores. */}
+      <script dangerouslySetInnerHTML={{ __html: `try{history.scrollRestoration="manual"}catch(e){}` }} />
       {/* One scroll stage: the hero, "The reality" (01), and "Bring it together" (02). */}
       <Hero />
       <Marquee items={[<MarqueePhrase key="phrase" {...home.hero.marquee} />]} tone="dim" />

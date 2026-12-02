@@ -146,22 +146,12 @@ const PICTURE: Record<Benefit["kind"], ReactNode> = {
 };
 
 /**
- * A point: first the limit without QuantumDataLytica, in red, then the benefit, in green. How
- * solved it is, is its --fix (0 → 1, set by the scroll; 1, solved, without it). Its name, a
- * small picture of it, and what changes.
+ * A point, as one face: the limit without QuantumDataLytica (its --fix 0, red) or the benefit
+ * (1, green). Its name, a small picture of it, and what changes.
  */
-function Card({ benefit, order }: { benefit: Benefit; order: number }) {
+function Face({ benefit, now }: { benefit: Benefit; now: boolean }) {
   return (
-    <div className={s.card} data-benefit style={vars({ "--d": `${order * -1.9}s` })}>
-      <span className={s.halo} aria-hidden="true" />
-      {/* The beam: a turning light seen only through a hairline ring at the edge. */}
-      <span className={s.beam} aria-hidden="true">
-        <i />
-      </span>
-      {/* One soft green scan over the card as it is solved (live only). */}
-      <span className={s.scan} aria-hidden="true">
-        <i />
-      </span>
+    <div className={s.face} data-face={now ? "now" : "was"} style={vars({ "--fix": now ? 1 : 0 })} aria-hidden={now ? undefined : true}>
       <div className={s.head}>
         <span className={s.icon} aria-hidden="true">
           {ICON[benefit.kind]}
@@ -206,6 +196,37 @@ function Card({ benefit, order }: { benefit: Benefit; order: number }) {
           </span>
         </span>
       </p>
+    </div>
+  );
+}
+
+/**
+ * A point under a scanner (after the "Using it" card, user 2026-12-02): the limit's face, and
+ * over it the benefit's in a window. As it is solved, a line of green light with a dust of
+ * motes crosses it from the side next to the bill; behind the line it is already the benefit,
+ * ahead of it still the limit. The story moves the window and the line (live only); without
+ * it the window stands open: solved. --fix (0 → 1) is how solved it is (its halo and border
+ * light follow).
+ */
+function Card({ benefit, order }: { benefit: Benefit; order: number }) {
+  return (
+    // (Its side of the dial: the cells run left, right, left, right.)
+    <div className={s.card} data-benefit data-side={order % 2 ? "r" : "l"} style={vars({ "--d": `${order * -1.9}s` })}>
+      <span className={s.halo} aria-hidden="true" />
+      {/* The beam: a turning light seen only through a hairline ring at the edge. */}
+      <span className={s.beam} aria-hidden="true">
+        <i />
+      </span>
+      <Face benefit={benefit} now={false} />
+      <div className={s.window} data-cut>
+        <div className={s.windowIn} data-cutin>
+          <Face benefit={benefit} now />
+        </div>
+      </div>
+      <span className={s.scanner} data-scanner aria-hidden="true">
+        <b />
+        <canvas data-dust />
+      </span>
     </div>
   );
 }
