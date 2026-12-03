@@ -40,6 +40,9 @@ export type Flow = {
   links: Link[];
   /** The finished run stands until here (s), its lines still flowing; then the next slide. */
   hold: number;
+  /** Upright cards (picture over name) at every size, not only on smaller screens: for a long
+   * single chain whose names would not fit side by side. */
+  upright?: boolean;
   layouts: Record<LayoutKey, Layout>;
 };
 
@@ -58,6 +61,15 @@ const TRAY = glyph("M4 14.500V19.500h16v-5M12 4v10.500M7.800 10.500 12 14.700l4.
 const DATA = glyph(
   "M12 9.500c4.100 0 7.500-1.300 7.500-3s-3.400-3-7.500-3-7.500 1.300-7.500 3 3.400 3 7.500 3ZM4.500 6.500v11c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3v-11M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3",
 );
+// The third workflow's steps, after their icons in the product: a cloud of figures (choice
+// standardization), a list (summary), a light (insights), a rising line (forecast), a calendar,
+// a price tag (pricing).
+const CLOUD = glyph("M7.200 18.500h10a4 4 0 0 0 .700-7.940 6 6 0 0 0-11.500-1.200A4.600 4.600 0 0 0 7.200 18.500ZM10 15.500v-2.300M12.500 15.500v-4.300M15 15.500v-1.600");
+const LIST = glyph("M4.500 5h15v14h-15zM8 9h8M8 12h8M8 15h5");
+const LIGHT = glyph("M9.500 18h5M10.300 21h3.400M12 3a6 6 0 0 0-3.600 10.800c.700.500 1.100 1.300 1.100 2.200h5c0-.900.400-1.700 1.100-2.200A6 6 0 0 0 12 3Z");
+const RISE = glyph("M4 17.500 9 12.500l3.500 3.500L20 8.500M15 8.500h5v5");
+const CALENDAR = glyph("M5 6h14v13.500H5zM5 10h14M9 4v4M15 4v4M8.500 13.500h2M13.500 13.500h2M8.500 16.500h2");
+const TAG = glyph("M4 13 11.500 5.500H19V13l-7.500 7.500zM15.200 9.300a.600.600 0 1 0 0-1.200.600.600 0 0 0 0 1.200Z");
 // On the white cards: a page becoming rows, a page being written (72 × 48). OpenAI, Gmail,
 // Google Drive (user, 2026-12-01), Google, Booking.com and Delta Dental (2026-12-02) wear their
 // own logos, unmodified; Delta Dental's is framed to its symbol.
@@ -78,7 +90,7 @@ const GOOGLE = <img src="/brand/apps/google.svg" width={24} height={24} alt="" /
 const BOOKING = <img src="/brand/apps/booking-com.svg" width={24} height={24} alt="" />;
 const DELTA = <img src="/brand/apps/delta-dental-mark.svg" width={24} height={24} alt="" style={{ borderRadius: 5 }} />;
 
-const [hotel, dental] = home.hero.flows;
+const [hotel, dental, revenue] = home.hero.flows;
 
 /** 1. Hotel reviews, read by OpenAI and emailed. (The data source and the output: user, for the
  * product's two circles.) */
@@ -291,4 +303,51 @@ const DENTAL: Flow = {
   },
 };
 
-export const FLOWS: Flow[] = [HOTEL, DENTAL];
+/**
+ * 3. Hotel data to a pricing engine (user, 2026-12-03): one chain of the product's own steps,
+ * with the data source and the output added as in the others. Nine in a row: upright cards in
+ * a gentle zig-zag, so their long names fit.
+ */
+const REVENUE_IDS = ["starter", "source", "choice", "summary", "insights", "forecast", "calendar", "pricing", "output"] as const;
+const REVENUE_ART = [PLAY, DATA, CLOUD, LIST, LIGHT, RISE, CALENDAR, TAG, TRAY];
+// When each runs (start, finish): one after another, each link 0.8s (the first 0.7s).
+const REVENUE_RUN: [number, number][] = [
+  [0, 0.7],
+  [1.35, 2.1],
+  [2.85, 3.85],
+  [4.6, 5.5],
+  [6.25, 7.15],
+  [7.9, 8.9],
+  [9.65, 10.45],
+  [11.2, 12.2],
+  [12.95, 13.75],
+];
+// Placed along a row, every other one a little lower: the card's size, the step between them,
+// and the two heights of their centres.
+const chain = (w: number, h: number, step: number, hi: number, lo: number) =>
+  Object.fromEntries(REVENUE_IDS.map((id, i) => [id, mid(2 + i * step, i % 2 ? lo : hi, w, h)]));
+const REVENUE: Flow = {
+  key: "revenue",
+  tab: revenue.tab,
+  label: revenue.label,
+  hold: 16.9,
+  upright: true,
+  steps: REVENUE_IDS.map((id, i) => ({
+    id,
+    name: revenue.nodes[id],
+    kind: "dark",
+    col: i,
+    run: REVENUE_RUN[i],
+    art: REVENUE_ART[i],
+    ...(id === "pricing" ? { pill: revenue.pill } : {}),
+  })),
+  links: REVENUE_IDS.slice(1).map((to, i) => ({ from: REVENUE_IDS[i], to, at: REVENUE_RUN[i][1], d: i === 0 ? 0.7 : 0.8 })),
+  layouts: {
+    w: { W: 1942, H: 320, box: chain(172, 132, 221, 138, 182) },
+    c: { W: 1560, H: 340, box: chain(140, 140, 177, 148, 192) },
+    // (Phones: one under another, with room under the pricing engine for what it says.)
+    v: { W: 342, H: 852, box: Object.fromEntries(REVENUE_IDS.map((id, i) => [id, at(21, 4 + i * 92 + (id === "output" ? 44 : 0), 300, 60)])) },
+  },
+};
+
+export const FLOWS: Flow[] = [HOTEL, DENTAL, REVENUE];

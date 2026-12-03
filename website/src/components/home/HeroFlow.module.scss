@@ -99,6 +99,11 @@
   background: rgb(9 10 12 / 0.86);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
   animation: nav-in 1s $ease 1.2s backwards;
+
+  @include mq(767) {
+    gap: 12px;
+    padding-inline: 14px;
+  }
 }
 
 @keyframes nav-in {
@@ -167,8 +172,14 @@
     border-radius: 6px;
   }
 
+  // (Three side by side on a phone.)
   @include mq(767) {
-    width: min(140px, 36vw);
+    width: min(140px, 26vw);
+    font-size: 12.5px;
+
+    > span {
+      gap: 5px;
+    }
   }
 }
 
@@ -676,6 +687,35 @@
   // Phones: no room for it.
   @include mq(767) {
     display: none;
+  }
+}
+
+// ---------- Upright cards on wide screens too: a long single chain (the third workflow) ----------
+@media (min-width: 1440px) {
+  .flow[data-upright] {
+    .card[data-kind="dark"] .face {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      justify-items: center;
+      row-gap: 7px;
+      padding: 15px 10px 26px;
+      text-align: center;
+    }
+
+    .card[data-kind="dark"] .art {
+      align-self: center;
+    }
+
+    // (The bar says it.)
+    .card[data-kind="dark"] .ok {
+      display: none;
+    }
+
+    .bar {
+      left: 14px;
+      right: 14px;
+      gap: 4px;
+    }
   }
 }
 

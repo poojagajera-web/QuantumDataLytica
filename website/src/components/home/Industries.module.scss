@@ -10,6 +10,9 @@ $line: rgb(13 15 19 / 0.08);
   height: 100vh;
   min-height: 860px;
   padding-block: 108px 34px;
+  // Spacing: it follows Routine (whose board ends 50px above this edge) since "Follow the signal"
+  // was removed (2026-12-03): 22 + 108 + 50 = 180px clear, outside the one-screen box.
+  margin-top: 22px;
   // A soft neutral light behind the white stage, so it glows a little off the black.
   background: radial-gradient(56% 46% at 50% 64%, rgb(235 238 244 / 0.07), transparent 76%);
 }

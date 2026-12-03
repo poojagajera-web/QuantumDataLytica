@@ -7,11 +7,11 @@ import { Hero } from "@/components/home/Hero";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { Changes } from "@/components/home/Changes";
 import { Routine } from "@/components/home/Routine";
-import { Signal } from "@/components/home/Signal";
 import { Industries } from "@/components/home/Industries";
 import { Difference } from "@/components/home/Difference";
 import { Impact } from "@/components/home/Impact";
 import { Uses } from "@/components/home/Uses";
+import { Feedback } from "@/components/home/Feedback";
 import { Blog } from "@/components/home/Blog";
 import { FaqSection } from "@/components/home/FaqSection";
 
@@ -49,11 +49,11 @@ export default function HomePage() {
       <HowItWorks />
       <Changes />
       <Routine />
-      <Signal />
       <Industries />
       <Difference />
       <Impact />
       <Uses />
+      <Feedback />
       <Blog />
       <FaqSection />
     </>

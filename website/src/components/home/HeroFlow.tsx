@@ -236,6 +236,7 @@ function Workflow({
       className={s.flow}
       data-state={state}
       data-moved={moved || undefined}
+      data-upright={flow.upright || undefined}
       data-sent="1"
       role="img"
       aria-label={flow.label}

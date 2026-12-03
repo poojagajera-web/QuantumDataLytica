@@ -7,9 +7,10 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 // data-live on the section and data-in on each card as it lands: its picture uncovers.
 
 .blog {
-  // Spacing: 180px clear below the last Uses box (which ends 28px above this edge). The
-  // questions below keep their own top space, so this section has none at the bottom.
-  padding-top: calc(var(--space-section) - 28px);
+  // Spacing: a full section's space below the feedback cards (it follows them since
+  // 2026-12-03; before, it followed the Uses boxes, 28px less). The questions below keep their
+  // own top space, so this section has none at the bottom.
+  padding-top: var(--space-section);
   padding-bottom: 0;
 }
 

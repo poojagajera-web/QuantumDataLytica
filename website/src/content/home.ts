@@ -65,6 +65,27 @@ export const home = {
         },
         pill: "PDF saved",
       },
+      // The third (user, 2026-12-03): one chain, from two screenshots that meet at RevEVOLVE
+      // Insights; "Standardizati..." was cut off in the product, read as "Standardization".
+      {
+        tab: "Revenue",
+        label:
+          "A QuantumDataLytica workflow running: hotel data is standardised and summarised into insights, turned into a 365-day forecast and a demand calendar, and passed to a dynamic pricing engine.",
+        nodes: {
+          starter: "Starter",
+          source: "Data Source",
+          // (Renamed from the product's RevEVOLVE Choice Standardization, Summary Data, Insights
+          // and Forecast Data 365: user, 2026-12-03.)
+          choice: "Normalize",
+          summary: "Summarize",
+          insights: "Discover",
+          forecast: "Predict",
+          calendar: "Demand Calendar",
+          pricing: "Dynamic Pricing Engine",
+          output: "Output",
+        },
+        pill: "Pricing ready",
+      },
     ],
     marquee: { lead: "From scattered information", link: "to", payoff: "meaningful action." },
   },
@@ -204,74 +225,6 @@ export const home = {
     },
     closing: "Your people should run the business, not chase information.",
   },
-  signal: {
-    eyebrow: "Follow the signal",
-    placeholder: "Ask anything about your business…",
-    question: "Why did revenue drop this month?",
-    // One finding per step. The mock figures agree with each other and with the decision
-    // shown elsewhere on the site ("Restock 3 low items at Branch 2 before Friday").
-    steps: [
-      {
-        name: "Revenue",
-        chip: "Down 6% on last month",
-        stat: { pre: "−", n: 6, suf: "%" },
-        label: "vs last month",
-        line: "$640K this month, against $681K last month.",
-      },
-      {
-        name: "Branches",
-        chip: "Branch 2 −18%",
-        stat: { pre: "−", n: 18, suf: "%" },
-        label: "at Branch 2",
-        line: "One branch carries the drop. The other four held steady.",
-      },
-      {
-        name: "Customers",
-        chip: "Weekend visits −22%",
-        stat: { pre: "−", n: 22, suf: "%" },
-        label: "weekend visits at Branch 2",
-        line: "Fewer people came in on Saturdays and Sundays. Weekdays were unchanged.",
-      },
-      {
-        name: "Products",
-        chip: "Top 3 sellers out of stock",
-        stat: { pre: "", n: 3, suf: "" },
-        label: "top sellers out of stock",
-        line: "The three best sellers were missing from Branch 2’s shelves.",
-      },
-      {
-        name: "Timing",
-        chip: "Sat–Sun, 10:00–14:00",
-        stat: { text: "Sat–Sun" },
-        label: "10:00 – 14:00",
-        line: "The gap sits inside one four-hour window, on both weekend days.",
-      },
-      {
-        name: "Patterns",
-        chip: "3 weekends in a row",
-        stat: { pre: "", n: 3, suf: "×" },
-        label: "weekends in a row",
-        line: "Not a one-off: the same dip has repeated every weekend this month.",
-      },
-    ],
-    answer: {
-      name: "Answer",
-      chip: "Restock before Saturday",
-      tag: "Root cause found",
-      title: "Weekend stock-outs at Branch 2 cost $41K.",
-      cause: "Branch 2 ran out of its top 3 sellers every weekend, so weekend visits fell 22% and took revenue down 6%.",
-      trail: ["Revenue −6%", "Branch 2", "Weekend visits −22%", "Top 3 out of stock"],
-      stats: [
-        { pre: "$", n: 41, suf: "K", label: "revenue lost" },
-        { pre: "", n: 3, suf: "", label: "items out of stock" },
-        { pre: "", n: 3, suf: "", label: "weekends in a row" },
-      ],
-      nextLabel: "Next action",
-      next: "Restock the top 3 items before Saturday.",
-      cta: "Review",
-    },
-    closing: "Find the story behind the number.",
-  },
   industries: {
     eyebrow: "05 / Industries",
     title: "Different businesses. Different challenges. The same need for clarity.",
@@ -350,6 +303,71 @@ export const home = {
       { title: "Bring information together", icon: "merge", line: "Reports, spreadsheets, documents and notes become one source of truth.", value: "12→1", unit: "sources, one truth" },
       { title: "Find what slows you down", icon: "speed", line: "Spot the step that runs long and holds up everything after it.", value: "+2d", unit: "found in step 3" },
       { title: "Keep teams aligned", icon: "align", line: "Every team works from the same numbers, toward the same goal.", value: "1", unit: "goal, every team" },
+    ],
+  },
+  // What customers say (user, 2026-12-03). The names, companies and what each uses it for are
+  // the user's (spelling tidied: Teematrics, Hotel Switchboard as elsewhere on the site, SuperMIA
+  // as the brand writes it). THE QUOTES ARE DRAFTS written for the user: each person must approve
+  // theirs, or give their own words, before the site launches.
+  feedback: {
+    kicker: "Client feedback",
+    // (Not "teams": they are client businesses. User, 2026-12-03.)
+    title: ["Trusted by businesses", "that run on data."],
+    lead: "From data gathering to database backups: what changed for the businesses running QuantumDataLytica.",
+    // Beside the faces of the six: how many, and what they run on it (the five uses below).
+    count: "6 businesses",
+    countNote: "Five kinds of work, one platform.",
+    usesLabel: "What they run on QuantumDataLytica",
+    // Each card sets its `mark` (a phrase from the quote, word for word) in an italic serif.
+    items: [
+      {
+        name: "Adam Dick",
+        company: "Teematrics",
+        use: "Data gathering",
+        kind: "gather",
+        quote: "We used to start every week collecting data from different places. Now QuantumDataLytica gathers it for us on schedule, and it’s ready before we sit down to work.",
+        mark: "it’s ready before we sit down to work",
+      },
+      {
+        name: "Jigar Patel",
+        company: "Hotel Switchboard",
+        use: "Extract, transform and load",
+        kind: "etl",
+        quote: "Our data is extracted, transformed and loaded across all our properties without anyone touching it. The team works with clean data now, instead of fixing it.",
+        mark: "The team works with clean data now",
+      },
+      {
+        name: "Urvil Patel",
+        company: "SuperMIA",
+        use: "Insurance verification",
+        kind: "verify",
+        quote: "Insurance verification used to mean checking one patient at a time. Now it runs as a workflow, and our team only steps in when something really needs a person.",
+        mark: "our team only steps in when something really needs a person",
+      },
+      {
+        name: "Neeraj Chadha",
+        company: "APTLI",
+        use: "Extract, transform and load",
+        kind: "etl",
+        quote: "QuantumDataLytica extracts, transforms and loads our data on its own. Our reports start from numbers we trust, and nobody rebuilds them by hand anymore.",
+        mark: "Our reports start from numbers we trust",
+      },
+      {
+        name: "Parita Pandya",
+        company: "C2C",
+        use: "Social media posting",
+        kind: "social",
+        quote: "Our social posts go out on time without anyone remembering to publish them. We plan the content once, and the workflow takes care of the rest.",
+        mark: "the workflow takes care of the rest",
+      },
+      {
+        name: "Tejas G",
+        company: "Curated Living Solution",
+        use: "Database backups",
+        kind: "backup",
+        quote: "Backups were the job nobody wanted and everyone worried about. Now they run automatically, on schedule, and nobody has to remember them.",
+        mark: "Now they run automatically, on schedule",
+      },
     ],
   },
   oneView: {
