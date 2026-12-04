@@ -1,5 +1,6 @@
-// The mega menu's line icons (24 by 24), one per page, found by the page's address. Every
-// path has a length of 1, so hovering a link can draw its icon again.
+// The mega menu's line icons (24 by 24), one per page, found by the page's address (the
+// Portal menu's by "portal:" and its name). Every path has a length of 1, so hovering a link
+// can draw its icon again.
 const ICONS: Record<string, string[]> = {
   // Platform
   "/platform/": ["M12 3.5 3.5 8l8.5 4.5L20.5 8z", "M3.5 12l8.5 4.5 8.5-4.5", "M3.5 16l8.5 4.5 8.5-4.5"],
@@ -18,6 +19,22 @@ const ICONS: Record<string, string[]> = {
   "/solutions/financial-services/": ["M4 20.5h16", "M12 3.8 4.5 9.5h15z", "M7 12.5v5", "M12 12.5v5", "M17 12.5v5"],
   "/solutions/manufacturing/": ["M3.5 20.5v-11l5.6 4v-4l5.6 4v-4l5.8 4.2v6.8z", "M8 17h1.4", "M13.4 17h1.4"],
   "/solutions/education/": ["M12 5 2.5 9.5 12 14l9.5-4.5z", "M6.5 11.8V16c1.6 1.6 3.4 2.3 5.5 2.3s3.9-.7 5.5-2.3v-4.2", "M21.5 9.5V15"],
+  // Resources
+  "/about-us/": ["M9 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z", "M3 19.5c.5-3.4 3-5.6 6-5.6s5.5 2.2 6 5.6", "M15.5 5.1a3.2 3.2 0 0 1 0 5.8", "M17.6 14.3c1.8.7 3 2.6 3.4 5.2"],
+  "/services/": ["M4 4.5h16v6H4z", "M4 13.5h16v6H4z", "M7.5 7.5h.01", "M7.5 16.5h.01", "M11.5 7.5h5", "M11.5 16.5h5"],
+  "/workflows/": ["M7.5 4h9", "M5.5 7h13", "M3.5 10h17v10h-17z", "M10.5 12.8l3.6 2.2-3.6 2.2z"],
+  "/use-cases/": ["M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z", "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z", "M12 12h.01"],
+  "/developer/documentation/": ["M6 3.5h8l4 4v13H6z", "M14 3.5v4h4", "M10 11.5 8 13.75 10 16", "M14 11.5l2 2.25-2 2.25"],
+  "/blog/": ["M4 20h7", "M15.2 4.6a2.1 2.1 0 0 1 3 3L9.4 16.4l-4 1.1 1.1-4z", "M13.5 6.3l3 3"],
+  // Portal
+  "portal:data-factory": ["M5 6.5c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3z", "M5 6.5v11c0 1.7 3.1 3 7 3s7-1.3 7-3v-11", "M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"],
+  "portal:developer": ["M8.5 7.5 4 12l4.5 4.5", "M15.5 7.5 20 12l-4.5 4.5", "M13.5 5l-3 14"],
+  "portal:community": [
+    "M20.5 11.5c0 3.87-3.8 7-8.5 7-1.15 0-2.25-.19-3.25-.53L4 19.5l1.25-3.5C4.15 14.75 3.5 13.2 3.5 11.5c0-3.87 3.8-7 8.5-7s8.5 3.13 8.5 7z",
+    "M8.5 11.5h.01",
+    "M12 11.5h.01",
+    "M15.5 11.5h.01",
+  ],
 };
 
 // (`x`, `y` and `size` place it inside another drawing.)

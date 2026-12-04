@@ -53,14 +53,17 @@
   display: flex;
   flex-direction: column;
   height: calc(100vh - 24px);
-  min-height: 600px;
+  // (540: on a 1280 × 593 window the frame, and the tabs at its foot, stay on the screen; the
+  // workflow fits itself to what is left.)
+  min-height: 540px;
   border-radius: 36px;
   overflow: hidden;
   isolation: isolate;
-  // Near-black graphite (minimal blue): a faint neutral light lifts toward the top.
+  // Near black (user, 2026-12-04: "a little grey… move it toward black"): a very faint neutral
+  // light toward the top.
   background:
-    radial-gradient(90% 70% at 50% -8%, rgb(255 255 255 / 0.03), transparent 72%),
-    linear-gradient(180deg, #09090b 0%, #060607 50%, #040405 100%);
+    radial-gradient(90% 70% at 50% -8%, rgb(255 255 255 / 0.016), transparent 72%),
+    linear-gradient(180deg, #050506 0%, #030304 50%, #020203 100%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
   will-change: opacity;
 }
@@ -89,9 +92,9 @@
   height: 120%;
   background: radial-gradient(
     closest-side,
-    rgb(226 230 238 / 0.06),
-    rgb(190 196 208 / 0.04) 38%,
-    rgb(150 156 168 / 0.02) 64%,
+    rgb(226 230 238 / 0.03),
+    rgb(190 196 208 / 0.02) 38%,
+    rgb(150 156 168 / 0.01) 64%,
     transparent
   );
   animation: drift-a 26s ease-in-out infinite alternate;
@@ -103,7 +106,7 @@
   top: 30%;
   width: 62%;
   height: 92%;
-  background: radial-gradient(closest-side, rgb(200 205 216 / 0.04), rgb(140 146 158 / 0.025) 52%, transparent);
+  background: radial-gradient(closest-side, rgb(200 205 216 / 0.02), rgb(140 146 158 / 0.012) 52%, transparent);
   animation: drift-b 30s ease-in-out infinite alternate;
 }
 
@@ -113,7 +116,7 @@
   right: 18%;
   bottom: -52%;
   height: 78%;
-  background: radial-gradient(closest-side, rgb(210 214 224 / 0.04), rgb(140 146 158 / 0.02) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(210 214 224 / 0.02), rgb(140 146 158 / 0.01) 55%, transparent);
   animation: drift-c 22s ease-in-out infinite alternate;
 }
 
@@ -123,7 +126,7 @@
   top: 46%;
   width: 22%;
   height: 40%;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.035), rgb(200 205 214 / 0.015) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.018), rgb(200 205 214 / 0.008) 55%, transparent);
   animation: drift-b 18s ease-in-out infinite alternate-reverse;
 }
 
@@ -153,8 +156,8 @@
   z-index: 1;
   background-image:
     radial-gradient(58% 46% at 50% 76%, rgb(var(--rgb-rich) / 0.1), transparent 72%),
-    linear-gradient(180deg, #080809 40%, transparent 60%),
-    radial-gradient(84% 66% at 50% 78%, transparent 42%, rgb(6 6 8 / 0.72) 78%, #070709 100%),
+    linear-gradient(180deg, #040405 40%, transparent 60%),
+    radial-gradient(84% 66% at 50% 78%, transparent 42%, rgb(3 3 4 / 0.72) 78%, #030304 100%),
     radial-gradient(circle, rgb(255 255 255 / 0.34) 1px, transparent 1.6px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
   background-position: 50% 50%;
@@ -170,8 +173,8 @@
   inset: 0;
   z-index: 2;
   background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.24 0 0 0 -0.085'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.0045' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.82 0 0 0 0 0.86 0.05 0 0 0 -0.02'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.13 0 0 0 -0.055'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.0045' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.82 0 0 0 0 0.86 0.025 0 0 0 -0.012'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>"),
     radial-gradient(80% 78% at 50% 42%, transparent 52%, rgb(0 0 0 / 0.5) 100%);
   background-size: 240px 240px, 900px 900px, 100% 100%;
   pointer-events: none;
@@ -181,7 +184,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: radial-gradient(640px circle at var(--sx, 50%) var(--sy, 40%), rgb(255 255 255 / 0.035), transparent 60%);
+  background: radial-gradient(640px circle at var(--sx, 50%) var(--sy, 40%), rgb(255 255 255 / 0.022), transparent 60%);
   pointer-events: none;
 }
 
@@ -192,19 +195,12 @@
   flex: none;
   display: grid;
   justify-items: center;
-  gap: 18px;
-  padding-top: calc(var(--header-h) + clamp(14px, 5vh - 12px, 84px));
+  gap: 16px;
+  // A clear gap under the header (user, 2026-12-04: "looks merged"): about 100px from the menu's
+  // capsule to the title's capitals at 1920 × 945.
+  padding-top: calc(var(--header-h) + clamp(28px, 10vh - 20px, 120px));
   text-align: center;
   will-change: transform, opacity;
-}
-
-// (No pill round it here: the fewer shapes above the workflow, the calmer.)
-.kicker {
-  justify-self: center;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  animation: fade-up 0.9s var(--ease-out) both;
 }
 
 // A medium headline, above the workflow: each line stays on one line.
@@ -216,8 +212,10 @@
   text-wrap: initial;
 }
 
+// One line where it fits ("Build. Automate. Standardize. Understand.", user 2026-12-04): the two
+// halves sit side by side and only part where the screen is too narrow for both.
 .line {
-  display: block;
+  display: inline-block;
   white-space: nowrap;
 }
 
@@ -291,11 +289,59 @@
 }
 
 .body {
-  max-width: 80ch;
+  // Two balanced lines (the positioning line, 2026-12-04, is twice the old one's length).
+  max-width: 88ch;
   font-size: calc(var(--fs-lead) * 0.86);
   line-height: 1.5;
   color: var(--c-text-2);
+  text-wrap: balance;
   animation: fade-up 1s var(--ease-out) 0.55s both;
+}
+
+// The line and the buttons: one column on desktop (the split head below); elsewhere they sit in
+// the stack as before, line, then tags, then buttons.
+.side {
+  display: contents;
+}
+
+// What it does: the four points in one capsule under the title, at the size of the section
+// eyebrows (the .kicker's 13px type, its dark pill and fine ring), in normal case.
+.tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 9px 18px;
+  list-style: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  box-shadow: inset 0 0 0 1px var(--line-night-strong);
+  animation: fade-up 1s var(--ease-out) 0.45s both;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    // Written as they are, not in capitals (user, 2026-12-04); so no wide tracking either.
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    color: var(--c-text-2);
+    white-space: nowrap;
+
+    &::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--c-rich-400);
+      box-shadow: 0 0 8px rgb(var(--rgb-rich) / 0.9);
+    }
+  }
 }
 
 // One slim blue button, and a quiet link beside it.
@@ -304,8 +350,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  order: 2;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 6px;
   animation: fade-up 1s var(--ease-out) 0.7s both;
 
   .go {
@@ -353,7 +400,7 @@
     color: #ffffff;
 
     svg {
-      translate: 0 4px;
+      translate: 4px 0;
     }
   }
 
@@ -372,11 +419,13 @@
   display: flex;
   flex: 1;
   min-height: 0;
-  margin: 56px 52px 16px;
-
-  @include mq(1439) {
-    margin-inline: 36px;
-  }
+  // Close under the buttons, and as wide as the header's row: from the logo's left edge to the
+  // button's right edge (the header's container is 90% of the page; this frame is the page less
+  // 12px a side). User, 2026-12-04: "workflow in full screen… space left and right as the header".
+  align-self: center;
+  width: calc((100% + 24px) * 0.9);
+  // (74px: the workflow sits a little lower, clear of the copy; user, 2026-12-04.)
+  margin: 74px 0 12px;
 }
 
 .flowPar {
@@ -465,8 +514,14 @@
     -webkit-text-fill-color: currentcolor;
   }
 
+  // One sweep across the whole line, as in the hero's title: each word draws its own stretch of
+  // it (`--g0`/`--g1`; user, 2026-12-04: "dont 3 diff gradient use only one gradient in line").
   em .rword {
-    background: linear-gradient(100deg, rgb(var(--rgb-rich-100)) 0%, var(--c-rich-300) 40%, var(--c-rich-400) 100%);
+    background: linear-gradient(
+      100deg,
+      color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g0, 0%)),
+      color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g1, 100%))
+    );
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -671,7 +726,8 @@
   }
 
   .flow {
-    margin-block: 30px 24px;
+    // (Close enough that the workflow fills the header's width at 1536 × 730, the user's laptop.)
+    margin-block: 10px 8px;
   }
 
   .actions {
@@ -693,11 +749,7 @@
   }
 
   .flow {
-    margin-block: 20px 8px;
-  }
-
-  .kicker {
-    display: none;
+    margin-block: 12px 8px;
   }
 }
 
@@ -764,3 +816,102 @@
     font-size: var(--fs-xl);
   }
 }
+
+// ---------- The split head (user, 2026-12-04: "messy… make it clean and nice") ----------
+// From 1200px wide: on the left the title, large, in two lines, with the four points in an
+// eyebrow-sized capsule under it; on the right the line and the buttons; all between the header's
+// edges (the logo's left, the button's right), like the workflow.
+@media (min-width: 1200px) {
+  .copy {
+    align-self: center;
+    width: calc((100% + 24px) * 0.9);
+    max-width: none;
+    // Two groups (user, 2026-12-04): the title with its four points on the left, the line and the
+    // buttons on the right. (The left column is a little wider: the points stay on one line.)
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.76fr);
+    grid-template-areas:
+      "title side"
+      "tags side";
+    column-gap: clamp(48px, 5vw, 120px);
+    row-gap: 0;
+    justify-items: start;
+    align-items: start;
+    text-align: left;
+  }
+
+  .title {
+    grid-area: title;
+    font-size: min(calc(var(--fs-hero) * 0.8), 3.9vw);
+  }
+
+  .line {
+    display: block;
+  }
+
+  .side {
+    grid-area: side;
+    display: grid;
+    justify-items: start;
+    gap: 24px;
+    // The tops line up with the title's (user, 2026-12-04): the title's capitals sit 5px lower in
+    // their line than the paragraph's, so the column steps down by that much.
+    margin-top: 5px;
+  }
+
+  .body {
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+
+  .actions {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+
+  .tags {
+    grid-area: tags;
+    justify-self: start;
+    margin-top: 28px;
+  }
+}
+
+@media (min-width: 1200px) and (max-height: 820px) {
+  .title {
+    font-size: min(calc(var(--fs-hero) * 0.66), 3.6vw);
+  }
+
+  .side {
+    gap: 18px;
+  }
+
+  .tags {
+    margin-top: 20px;
+  }
+}
+
+// Narrower laptops: the four points keep to one line under the title (they need 648px; the
+// column has 618 at 1280, 580 at 1200), so their spacing tightens, and under 1280 a little more,
+// the letters too (--fs-xs is already 12px there).
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .tags {
+    column-gap: 14px;
+    padding-inline: 14px;
+
+    li {
+      gap: 7px;
+    }
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .tags {
+    column-gap: 10px;
+    padding-inline: 12px;
+
+    li {
+      font-size: 11.5px;
+      letter-spacing: 0;
+    }
+  }
+}
+

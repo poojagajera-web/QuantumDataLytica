@@ -55,7 +55,8 @@
 .fit {
   --w: var(--fit-ww);
   --h: var(--fit-wh);
-  --most: 1.24;
+  // (Up to 1.32× its drawn size: it fills the hero's width on large screens.)
+  --most: 1.32;
   --k: min(var(--most), tan(atan2(100cqw, var(--w))), tan(atan2(100cqh, var(--h))));
 
   position: absolute;
@@ -470,6 +471,12 @@
   .card:not([data-s="wait"]) &[data-in],
   .card[data-s="ok"] &[data-out] {
     background: var(--c-rich-400);
+  }
+
+  // The Starter, the Data Source and the Output: green once they read OK (the Starter's with the
+  // Data Source's), as their OK and run bar (user, 2026-12-04).
+  .card[data-green="1"]:not([data-s="wait"]) & {
+    background: #2fd27a;
   }
 
   @include mq(767) {

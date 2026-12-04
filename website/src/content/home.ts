@@ -12,10 +12,13 @@ export const home = {
   },
   loader: "Information, made useful.",
   hero: {
-    eyebrow: "One business. One clear view.",
-    titleLine1: "Your business creates data every second.",
-    titleLine2: "Turn it into clear decisions.",
-    body: "Bring every report, branch and team into one place, and get answers you can act on.",
+    // The positioning the user gave (2026-12-04): "Build. Automate. Standardize. Understand.", its
+    // line, the four tags and the two buttons.
+    titleLine1: "Build. Automate.",
+    titleLine2: "Standardize. Understand.",
+    body: "Connect your data sources, build no-code pipelines, automate complex workflows, and transform scattered information into actionable business insights — all on one platform.",
+    tags: ["No-Code Data Pipelines", "Workflow Automation", "Data Standardization", "AI-Powered Insights"],
+    explore: { label: "Explore the platform", href: "/platform/" },
     ring: ["Sales", "Customers", "Branches", "Revenue", "Operations", "Inventory", "Bookings", "Feedback", "Reports"],
     // The user's own workflows (2026-12-01 and 02), one at a time in the hero; their steps named as
     // in the product, without the "-1" it adds to a second step of the same kind (user).
@@ -87,47 +90,60 @@ export const home = {
         pill: "Pricing ready",
       },
     ],
-    marquee: { lead: "From scattered information", link: "to", payoff: "meaningful action." },
   },
+  // Reframed (user, 2026-12-04: "take for reference our old website", the hero to the 2nd section):
+  // the gap between the hero's promise (connect, build without code, automate, standardize,
+  // understand) and the work today, in the old home page's words ("transforming raw data into
+  // valuable insights that drive decision-making", "reduce time-to-insight", "without writing a
+  // single line of code", "Automate the Data Standardization"). Before: "Your business isn’t short
+  // on data. / It’s short on clarity."; "Reports from every branch. Files in every team. Answers
+  // nowhere."; the cards Branch reports · Delayed, Spreadsheets · Duplicate, Documents · Scattered,
+  // Handover notes · Lost, Customer records · Disconnected, Finance · Delayed, Feedback · Unread,
+  // Inventory · Out of date; "More information doesn’t always mean / better decisions."
   problem: {
-    eyebrow: "01 / The reality",
-    title: ["Your business isn’t short on data.", "It’s short on clarity."],
-    body: "Reports from every branch. Files in every team. Answers nowhere.",
+    eyebrow: "The reality",
+    title: ["Your data is already there.", "The insight isn’t."],
+    // (No-break spaces keep "Hours of manual work" together, so it breaks after "formats.")
+    body: "Different systems. Different formats. Hours of manual work before every answer.",
+    // Each pain the hero's words answer: connect, build, automate, standardize, understand.
     cards: [
-      { title: "Branch reports", tag: "Delayed", kind: "chart" },
-      { title: "Spreadsheets", tag: "Duplicate", kind: "sheet" },
-      { title: "Documents", tag: "Scattered", kind: "doc" },
-      { title: "Handover notes", tag: "Lost", kind: "note" },
-      { title: "Customer records", tag: "Disconnected", kind: "list" },
-      { title: "Finance", tag: "Delayed", kind: "chart" },
-      { title: "Feedback", tag: "Unread", kind: "note" },
-      { title: "Inventory", tag: "Out of date", kind: "sheet" },
+      { title: "Data sources", tag: "Disconnected" },
+      { title: "Spreadsheets", tag: "Copied by hand" },
+      { title: "File formats", tag: "Inconsistent" },
+      { title: "Pipelines", tag: "Hand-coded" },
+      { title: "Customer records", tag: "Duplicated" },
+      { title: "Reports", tag: "Delayed" },
+      { title: "Workflows", tag: "Manual" },
+      { title: "Insights", tag: "Out of date" },
     ],
-    closing: "More information doesn’t always mean better decisions.",
+    // The takeaway, its second part in blue.
+    closing: ["Raw data doesn’t drive decisions.", "Insight does."],
   },
   connection: {
     // (Changed at the user's request, 2026-12-02: first the four points and the bill without
     // QuantumDataLytica, then with it. The headings are draft, not in the supplied copy.)
     before: {
-      eyebrow: "02 / Without QuantumDataLytica",
+      eyebrow: "Without QuantumDataLytica",
       title: ["Four limits.", "One big bill."],
       body: "What it looks like on your own servers.",
       closing: "Always on. Always paying.",
     },
-    eyebrow: "02 / With QuantumDataLytica",
+    eyebrow: "With QuantumDataLytica",
     title: ["Built to run", "at any scale."],
     body: "Four ways QuantumDataLytica changes the work.",
     closing: "More properties. Less infrastructure.",
-    // The bill, without and with: the user's figures (2026-12-02; $3,500 at first, then $3,000).
-    // Not attributed to a customer: the approved Hotel Switchboard figure is 51%, and $3,000 to
-    // $850 is a 72% drop.
+    // The bill, without and with: Hotel Switchboard's (user, 2026-12-04: "this $3000 is for Hotel
+    // Switchboard… when Switchboard is connected to Quantum this value is down 3000 to 850"; the
+    // figures since 2026-12-02, $3,500 at first). NB: a 72% drop, while the Hotel Switchboard
+    // figure elsewhere on the site is 51% lower cloud costs (the menu's feature card).
     bill: {
+      client: { name: "Hotel Switchboard", logo: "/brand/apps/switchboard.svg" },
       title: ["The difference,", "finally clear."],
       name: "Infrastructure bill",
       before: 3000,
       after: 850,
       without: "Without QuantumDataLytica",
-      with: "With QuantumDataLytica",
+      with: "Connected to QuantumDataLytica",
       chip: ["Running 24×7", "$2,150 less"],
       tag: ["Always on", "On demand"],
       line: ["The server runs 24×7, even with no work.", "Resources run only when there is work."],
@@ -137,7 +153,7 @@ export const home = {
         ["4", "Limits"],
         ["4", "Key benefits"],
       ],
-      result: "From $3,000 to $850 with QuantumDataLytica.",
+      result: "Hotel Switchboard connected to QuantumDataLytica, and its infrastructure bill came down from $3,000 to $850.",
     },
     // The four key benefits (from the user's "Key Benefits of Using QDA for Hotel
     // Switchboard", 2026-12-01), shortened from that text: each limit, and what changes.
@@ -176,27 +192,20 @@ export const home = {
       },
     ],
   },
-  how: {
-    eyebrow: "03 / How it works",
-    title: "Information is only useful when it helps you act.",
-    steps: [
-      { label: "Data", question: "What happened?" },
-      { label: "Understanding", question: "What matters?" },
-      { label: "Decision", question: "What should we do next?" },
-    ],
-    closing: "From a hundred reports to one clear answer.",
+  // 03 / Marketplace (user, 2026-12-04: replaces "How it works"; redesigned twice the same day,
+  // last "with this type" of the marketplace page, as gliding rows of machine cards). The title and
+  // lead are the live marketplace page's own (quantumdatalytica.com/marketplace/, read 2026-12-04);
+  // so are the 219, the categories, their counts and the machines (all in content/marketplace.ts). The SEO plan rebuilds the old marketplace as the Templates Hub
+  // (/templates/), so the button goes there.
+  marketplace: {
+    eyebrow: "Marketplace",
+    title: ["Explore the", "marketplace."],
+    // (Shortened from the marketplace page's own two sentences to two lines: user, 2026-12-04.)
+    lead: "Discover tools and services tailored to your business operations, from property management systems to advanced analytics.",
+    free: "Free",
+    cta: { label: "Browse all machines", href: "/templates/" },
   },
-  changes: {
-    eyebrow: "04 / What changes",
-    title: "So what changes for your business?",
-    items: [
-      { title: "See clearly", line: "Every branch, every team, one view." },
-      { title: "Decide faster", line: "Answers without waiting on reports." },
-      { title: "Autopilot", line: "Routine reports run on their own." },
-      { title: "Spot opportunities", line: "Catch changes before they’re missed." },
-      { title: "Act with confidence", line: "Decisions backed by the full picture." },
-    ],
-  },
+  // (04 / What changes was here: removed at the user's word, 2026-12-04.)
   routine: {
     eyebrow: "Routine, rethought",
     title: "What if routine work simply happened?",
@@ -220,13 +229,16 @@ export const home = {
       ],
       // The running total of the hours the routine takes, row by row.
       totals: ["1h 30m", "3h 30m", "5h 30m", "6h 00m", "7h 00m", "7h 00m"],
-      label: ["Your time every week", "Time back every week"],
+      // Automatic, the total is only what the QDL steps take: 12 + 8 + 5 + 1 + 2 sec (user,
+      // 2026-12-04: "add only task sec counts"; before, the time back, 6h 59m 32s).
+      auto: "28 sec",
+      label: ["Your time every week", "QDL's time every week"],
       note: ["By hand, every Monday morning", "Last run Monday 07:00 · sent to all 7 branches"],
     },
     closing: "Your people should run the business, not chase information.",
   },
   industries: {
-    eyebrow: "05 / Industries",
+    eyebrow: "Industries",
     title: "Different businesses. Different challenges. The same need for clarity.",
     tabs: [
       {
@@ -237,8 +249,10 @@ export const home = {
         proof: { stat: "51%", text: "Hotel Switchboard: lower cloud costs across more than 500 properties." },
       },
       {
-        name: "Healthcare",
-        nodes: ["Appointments", "Patients", "Staff", "Services", "Feedback", "Operations"],
+        // Clinics and pharmacies in one (user, 2026-12-04: "add pharmacy… merge any 2 industry"; the
+        // Solutions menu says the same); Prescriptions in place of Services.
+        name: "Healthcare & Pharmacy",
+        nodes: ["Appointments", "Patients", "Staff", "Prescriptions", "Feedback", "Operations"],
         line: "Every location’s operations, one clear view.",
         view: { metric: "94%", delta: "+3.1%", chart: "Today’s appointments · on time" },
       },
@@ -288,22 +302,9 @@ export const home = {
     caption: "Every week your information moves itself, so your team spends the time using it.",
   },
   impact: {
-    eyebrow: "06 / Impact",
+    eyebrow: "Impact",
     title: ["Less time moving information.", "More time using it."],
     words: ["Less manual work.", "More visibility.", "Faster response.", "Smarter processes.", "Better decisions."],
-  },
-  uses: {
-    title: "Built around the way business moves.",
-    sub: "Not more information. More usefulness.",
-    // One plain line per card (added 2026-11-23 for the horizontal panels; not in the supplied copy).
-    cards: [
-      { title: "Understand customers", icon: "customers", line: "See who your customers are and what each group needs.", value: "4", unit: "customer groups" },
-      { title: "Watch every branch", icon: "branches", line: "Every branch reports in one place, so the one that needs you stands out.", value: "7/7", unit: "branches in view" },
-      { title: "Reports that build themselves", icon: "reports", line: "Routine reports are put together for you, on time, every time.", value: "07:00", unit: "Monday report, ready" },
-      { title: "Bring information together", icon: "merge", line: "Reports, spreadsheets, documents and notes become one source of truth.", value: "12→1", unit: "sources, one truth" },
-      { title: "Find what slows you down", icon: "speed", line: "Spot the step that runs long and holds up everything after it.", value: "+2d", unit: "found in step 3" },
-      { title: "Keep teams aligned", icon: "align", line: "Every team works from the same numbers, toward the same goal.", value: "1", unit: "goal, every team" },
-    ],
   },
   // What customers say (user, 2026-12-03). The names, companies and what each uses it for are
   // the user's (spelling tidied: Teematrics, Hotel Switchboard as elsewhere on the site, SuperMIA
@@ -371,7 +372,7 @@ export const home = {
     ],
   },
   oneView: {
-    eyebrow: "07 / One view",
+    eyebrow: "One view",
     title: "One business. One connected story.",
     body: "Every branch connected. Every team aligned.",
     nodes: ["Customers", "Operations", "Revenue", "Marketing", "Finance", "Inventory", "People", "Performance"],
@@ -401,7 +402,7 @@ export const home = {
     },
   },
   cta: {
-    eyebrow: "07 / Let’s talk",
+    eyebrow: "Let’s talk",
     title: "Your data already tells a story.",
     body: "Let’s find out what yours is saying.",
   },
@@ -473,7 +474,7 @@ export const home = {
       {
         question: "Which industries do you serve?",
         answer:
-          "Hospitality leads, from hotel data analytics to multi-property reporting. We also support healthcare, retail, financial services and manufacturing businesses.",
+          "Hospitality leads, from hotel data analytics to multi-property reporting. We also support healthcare and pharmacy, retail, financial services and manufacturing businesses.",
       },
     ],
   },

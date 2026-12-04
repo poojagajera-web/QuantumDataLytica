@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Instrument_Serif } from "next/font/google";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -68,7 +68,7 @@ function Words({ quote, mark }: { quote: string; mark: string }) {
 
 function Card({ item, lit }: { item: Item; lit: boolean }) {
   return (
-    <figure className={s.card} data-card="" data-lit={lit || undefined}>
+    <figure className={s.card} data-card="" data-kind={item.kind} data-lit={lit || undefined}>
       <div className={s.top}>
         {QUOTE}
         <span className={s.use}>
@@ -101,13 +101,72 @@ function Card({ item, lit }: { item: Item; lit: boolean }) {
  * one down, fading out at the top and bottom edges. Each card: a quote mark, what they use it
  * for, the words with one key phrase in an italic serif, and who said it. Pointing at the wall
  * stops it, and a soft light follows the pointer on the card under it; pointing at one of the five
- * kinds lights the cards that use it and dims the rest. With reduced motion (and on phones) the
- * cards simply stand, each once. Pure CSS motion: without JS it drifts all the same.
+ * kinds lights the cards that use it and dims the rest; clicking one (user, 2026-12-04: "so the
+ * user can read easily") holds the wall and glides its card(s) to the middle, lit, until it is
+ * clicked again; the drift then goes on from there. With reduced motion (and on phones) the cards
+ * simply stand, each once. Pure CSS motion: without JS it drifts all the same.
  */
 export function Feedback() {
   const { feedback } = home;
   const { items } = feedback;
-  const [pick, setPick] = useState<Kind | null>(null);
+  // Pointed at (for a moment) and chosen (clicked: it stays).
+  const [hover, setHover] = useState<Kind | null>(null);
+  const [chosen, setChosen] = useState<Kind | null>(null);
+  const pick = chosen ?? hover;
+  const wall = useRef<HTMLDivElement>(null);
+
+  // Chosen: each column stops where it is and glides its card(s) of that kind to the middle of the
+  // wall. Let go: the drift goes on from where it stands. (The drift is a CSS animation of
+  // translate, 0 to -50%: the column holds its cards twice, so half its height is one loop.)
+  useEffect(() => {
+    const el = wall.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tracks = [...el.querySelectorAll<HTMLElement>("[data-track]")];
+    const now = (t: HTMLElement) => {
+      const v = getComputedStyle(t).translate;
+      if (!v || v === "none") return 0;
+      const y = v.split(" ")[1] ?? "0";
+      return y.endsWith("%") ? (parseFloat(y) / 100) * t.offsetHeight : parseFloat(y);
+    };
+    if (chosen) {
+      const box = el.getBoundingClientRect();
+      const mid = box.top + box.height / 2;
+      for (const t of tracks) {
+        const half = t.offsetHeight / 2;
+        const y0 = now(t);
+        t.style.animation = "none";
+        t.style.transition = "none";
+        t.style.translate = `0 ${y0}px`;
+        t.dataset.held = "";
+        // Its card(s) of that kind in the first set (the second is the same, half a loop on).
+        const mine = [...(t.querySelector("[data-set]")?.querySelectorAll<HTMLElement>(`[data-kind="${chosen}"]`) ?? [])];
+        if (!mine.length) continue;
+        const a = mine[0].getBoundingClientRect();
+        const z = mine[mine.length - 1].getBoundingClientRect();
+        // Two in a row are centred together when they fit; otherwise the first.
+        const centre = z.bottom - a.top <= box.height * 0.92 ? (a.top + z.bottom) / 2 : (a.top + a.bottom) / 2;
+        let y = y0 + (mid - centre);
+        while (y > 0) y -= half;
+        while (y < -half) y += half;
+        void t.offsetHeight;
+        t.style.transition = "translate 0.9s cubic-bezier(0.22, 1, 0.36, 1)";
+        t.style.translate = `0 ${Math.round(y)}px`;
+      }
+      return;
+    }
+    for (const t of tracks) {
+      if (t.dataset.held === undefined) continue;
+      const half = t.offsetHeight / 2;
+      const p = Math.min(1, Math.max(0, -now(t) / half));
+      const dur = Number(t.dataset.dur);
+      const progress = t.dataset.dir === "down" ? 1 - p : p;
+      t.style.transition = "";
+      t.style.translate = "";
+      t.style.animation = "";
+      t.style.animationDelay = `${-progress * dur}s`;
+      delete t.dataset.held;
+    }
+  }, [chosen]);
 
   // The five kinds of work, each once, in the order the clients come.
   const kinds = items.filter((item, i) => items.findIndex((x) => x.kind === item.kind) === i);
@@ -153,19 +212,24 @@ export function Feedback() {
               </p>
             </div>
 
-            {/* What they run on it: pointing at one lights its cards on the wall. */}
+            {/* What they run on it: pointing at one lights its cards on the wall; clicking one
+                brings them to the middle and holds them there. */}
             <div className={s.kinds}>
               <p className={s.label}>{feedback.usesLabel}</p>
               <ul>
                 {kinds.map((item) => (
-                  <li
-                    key={item.kind}
-                    data-on={pick === item.kind || undefined}
-                    onPointerEnter={() => setPick(item.kind)}
-                    onPointerLeave={() => setPick(null)}
-                  >
-                    {USE[item.kind]}
-                    {item.use}
+                  <li key={item.kind}>
+                    <button
+                      type="button"
+                      aria-pressed={chosen === item.kind}
+                      data-on={pick === item.kind || undefined}
+                      onPointerEnter={() => setHover(item.kind)}
+                      onPointerLeave={() => setHover(null)}
+                      onClick={() => setChosen((c) => (c === item.kind ? null : item.kind))}
+                    >
+                      {USE[item.kind]}
+                      {item.use}
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -174,11 +238,12 @@ export function Feedback() {
         </div>
 
         <Reveal className={s.wallWrap} delay={0.2} y={60} rotateX={0}>
-          <div className={s.wall} data-pick={pick || undefined} onPointerMove={follow}>
+          <div ref={wall} className={s.wall} data-pick={pick || undefined} onPointerMove={follow}>
             {cols.map((list, c) => (
               <div key={c} className={s.col} data-col={c ? "down" : "up"}>
-                <div className={s.track}>
-                  <div className={s.set}>
+                {/* (Its drift's length and way, as the CSS has them: read when a hold lets go.) */}
+                <div className={s.track} data-track="" data-dur={c ? 56 : 48} data-dir={c ? "down" : "up"}>
+                  <div className={s.set} data-set="">
                     {list.map((item) => (
                       <Card key={item.name} item={item} lit={pick === item.kind} />
                     ))}

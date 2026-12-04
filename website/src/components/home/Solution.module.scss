@@ -370,6 +370,14 @@
   border-bottom: 1px solid var(--rule);
 }
 
+// Whose bill: the Hotel Switchboard logo, over the bill's name.
+.pClient {
+  display: block;
+  width: auto;
+  height: 17px;
+  margin-bottom: 10px;
+}
+
 .pTitle {
   display: block;
   font-family: var(--font-display);

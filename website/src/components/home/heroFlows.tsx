@@ -38,7 +38,7 @@ export type Flow = {
   label: string;
   steps: Step[];
   links: Link[];
-  /** The finished run stands until here (s), its lines still flowing; then the next slide. */
+  /** The finished run stands until here (s), the lights between its steps going round twice more meanwhile; then the next slide. */
   hold: number;
   /** Upright cards (picture over name) at every size, not only on smaller screens: for a long
    * single chain whose names would not fit side by side. */
@@ -57,7 +57,8 @@ const glyph = (d: string) => (
 );
 const PLAY = glyph("M8.5 5.5v13l10.500-6.500z");
 const LOCK = glyph("M5.500 10.500h13v9.500h-13zM8.300 10.500V8a3.700 3.700 0 0 1 7.400 0v2.500M12 14v2.500");
-const TRAY = glyph("M4 14.500V19.500h16v-5M12 4v10.500M7.800 10.500 12 14.700l4.200-4.200");
+// Output: an arrow leaving a box (the tray before it read as a download: user, 2026-12-04).
+const OUTPUT = glyph("M13 4.500H6.500a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H13M10 12h10M16.500 8.500 20 12l-3.500 3.500");
 const DATA = glyph(
   "M12 9.500c4.100 0 7.500-1.300 7.500-3s-3.400-3-7.500-3-7.500 1.300-7.500 3 3.400 3 7.500 3ZM4.500 6.500v11c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3v-11M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3",
 );
@@ -111,7 +112,7 @@ const HOTEL: Flow = {
     { id: "vault", name: hotel.nodes.vault, kind: "dark", col: 5, run: [9.45, 10.15], art: LOCK },
     { id: "mail1", name: hotel.nodes.mail1, kind: "dark", col: 6, run: [11.15, 11.85], art: GMAIL },
     { id: "mail2", name: hotel.nodes.mail2, kind: "dark", col: 6, run: [11.15, 11.95], art: GMAIL, pill: hotel.pill },
-    { id: "output", name: hotel.nodes.output, kind: "dark", col: 7, run: [12.95, 13.75], art: TRAY },
+    { id: "output", name: hotel.nodes.output, kind: "dark", col: 7, run: [12.95, 13.75], art: OUTPUT },
   ],
   links: [
     { from: "starter", to: "source", at: 0.7, d: 0.7 },
@@ -218,7 +219,7 @@ const DENTAL: Flow = {
     { id: "scraper", name: dental.nodes.scraper, kind: "dark", col: 3, run: [5, 6.3], art: DELTA },
     { id: "pdf", name: dental.nodes.pdf, kind: "white", col: 4, run: [7.5, 8.6], art: PDF },
     { id: "drive2", name: dental.nodes.drive2, kind: "white", col: 5, run: [9.9, 10.9], art: DRIVE, pill: dental.pill },
-    { id: "output", name: dental.nodes.output, kind: "dark", col: 6, run: [11.85, 12.6], art: TRAY },
+    { id: "output", name: dental.nodes.output, kind: "dark", col: 6, run: [11.85, 12.6], art: OUTPUT },
   ],
   links: [
     { from: "starter", to: "source", at: 0.7, d: 0.7 },
@@ -309,7 +310,7 @@ const DENTAL: Flow = {
  * a gentle zig-zag, so their long names fit.
  */
 const REVENUE_IDS = ["starter", "source", "choice", "summary", "insights", "forecast", "calendar", "pricing", "output"] as const;
-const REVENUE_ART = [PLAY, DATA, CLOUD, LIST, LIGHT, RISE, CALENDAR, TAG, TRAY];
+const REVENUE_ART = [PLAY, DATA, CLOUD, LIST, LIGHT, RISE, CALENDAR, TAG, OUTPUT];
 // When each runs (start, finish): one after another, each link 0.8s (the first 0.7s).
 const REVENUE_RUN: [number, number][] = [
   [0, 0.7],

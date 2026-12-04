@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import { home } from "@/content/home";
 import { SITE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { Marquee, MarqueePhrase } from "@/components/ui/Marquee";
 import { Hero } from "@/components/home/Hero";
-import { HowItWorks } from "@/components/home/HowItWorks";
-import { Changes } from "@/components/home/Changes";
+import { Marketplace } from "@/components/home/Marketplace";
 import { Routine } from "@/components/home/Routine";
 import { Industries } from "@/components/home/Industries";
 import { Difference } from "@/components/home/Difference";
 import { Impact } from "@/components/home/Impact";
-import { Uses } from "@/components/home/Uses";
 import { Feedback } from "@/components/home/Feedback";
 import { Blog } from "@/components/home/Blog";
 import { FaqSection } from "@/components/home/FaqSection";
@@ -45,14 +42,11 @@ export default function HomePage() {
       <script dangerouslySetInnerHTML={{ __html: `try{history.scrollRestoration="manual"}catch(e){}` }} />
       {/* One scroll stage: the hero, "The reality" (01), and "Bring it together" (02). */}
       <Hero />
-      <Marquee items={[<MarqueePhrase key="phrase" {...home.hero.marquee} />]} tone="dim" />
-      <HowItWorks />
-      <Changes />
+      <Marketplace />
       <Routine />
       <Industries />
       <Difference />
       <Impact />
-      <Uses />
       <Feedback />
       <Blog />
       <FaqSection />

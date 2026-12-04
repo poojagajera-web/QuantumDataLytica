@@ -9,6 +9,12 @@ import s from "./HeroFlow.module.scss";
 const LEAD = 2; // A workflow builds itself (CSS) for this long before it runs (s).
 const GLIDER = 18; // The length of the light that glides along a link (px).
 const REST = 0.9; // The pause between two passes.
+// On the links between the steps the light goes round this many times more after the run's own
+// pass, then the line stands lit (user, 2026-12-04).
+const AGAIN = 2;
+// The steps whose ports turn green once they read OK (the others' stay blue): the Starter, the
+// Data Source and the Output (user, 2026-12-04).
+const GREEN = new Set(["starter", "source", "output"]);
 const KEYS: LayoutKey[] = ["w", "c", "v"];
 
 const n2 = (n: number) => Math.round(n * 100) / 100;
@@ -68,6 +74,9 @@ function Workflow({
   const root = useRef<HTMLDivElement>(null);
   const active = state === "show";
   const last = flow.steps.at(-1)!;
+  // A link between the steps: not from the first (the Starter), not into the last (the Output).
+  // Only on these does the light go round (user, 2026-12-04).
+  const isMid = (link: Link) => link.from !== flow.steps[0].id && link.to !== last.id;
   // Its tab clicked while it is on, its line stops where it is (the workflow runs on, again
   // and again, and does not move on); clicked again, the line goes on from there, and at its end
   // the next comes (user, 2026-12-02).
@@ -132,14 +141,25 @@ function Workflow({
           .set(lits, { strokeDashoffset: len, autoRound }, LEAD)
           .set(gliders, { strokeDashoffset: GLIDER + 4, autoRound }, LEAD)
           .set(el, { attr: { "data-sent": "0" } }, LEAD);
-        flow.steps.forEach(({ id, run: [a, b], pill }) => {
+        const okAt = Object.fromEntries(flow.steps.map(({ id, run: [, b] }) => [id, b]));
+        flow.steps.forEach(({ id, run: [a, b], pill }, i) => {
           tl.set(cards[id], { attr: { "data-s": "run" } }, LEAD + a + 0.05).set(cards[id], { attr: { "data-s": "ok" } }, LEAD + b);
           if (pill) tl.set(el, { attr: { "data-sent": "1" } }, LEAD + b - 0.1);
+          // Green ports once the step reads OK; the Starter's once the step it feeds does too, so
+          // their link turns green at both ends together.
+          if (GREEN.has(id)) {
+            const at = i === 0 ? Math.max(b, ...flow.links.filter((l) => l.from === id).map((l) => okAt[l.to])) : b;
+            tl.set(cards[id], { attr: { "data-green": "0" } }, LEAD).set(cards[id], { attr: { "data-green": "1" } }, LEAD + at);
+          }
         });
-        flow.links.forEach(({ at: t, d }, i) => {
-          // The light glides in behind the step that has finished, and keeps gliding, pass after
-          // pass, as long as the run stands; the line brightens behind the first pass.
-          const repeat = Math.max(0, Math.floor((flow.hold - t - d) / (d + REST)));
+        flow.links.forEach((link, i) => {
+          const { at: t, d } = link;
+          // The light glides in behind the step that has finished, and the line brightens behind
+          // it. On the links between the steps it goes round AGAIN times more (as far as the run's
+          // stand leaves room); on the two ends' links (from the Starter, into the Output) it
+          // passes once (user, 2026-12-04).
+          const room = Math.floor((flow.hold - t - d) / (d + REST));
+          const repeat = isMid(link) ? Math.max(0, Math.min(AGAIN, room)) : 0;
           tl.fromTo(all(`[data-lit="${i}"]`), { strokeDashoffset: len }, { strokeDashoffset: 0, duration: d, ease: "sine.inOut", immediateRender: false, autoRound }, LEAD + t)
             .fromTo(
               all(`[data-glide="${i}"]`),
@@ -203,7 +223,10 @@ function Workflow({
           seen.kill();
           tl.kill();
           el.setAttribute("data-sent", "1");
-          every.forEach((c) => c.setAttribute("data-s", "ok"));
+          every.forEach((c) => {
+            c.setAttribute("data-s", "ok");
+            if (c.hasAttribute("data-green")) c.setAttribute("data-green", "1");
+          });
           gsap.set([...lits, ...gliders], { clearProps: "strokeDashoffset" });
         };
       });
@@ -276,6 +299,7 @@ function Workflow({
               data-id={id}
               data-kind={kind}
               data-s="ok"
+              data-green={GREEN.has(id) ? "1" : undefined}
               style={box as CSSProperties}
               onPointerEnter={(e) => point(e, id)}
               onPointerLeave={(e) => point(e, null)}

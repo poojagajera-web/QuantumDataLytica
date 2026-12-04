@@ -5,12 +5,15 @@ import { usePathname } from "next/navigation";
 import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
-import { isGroup, MAIN_NAV, SITE, type NavGroup } from "@/lib/site";
+import { isGroup, MAIN_NAV, PORTALS, SITE, type NavGroup, type NavItem, type NavLink } from "@/lib/site";
 import { ArrowIcon, Button } from "@/components/ui/Button";
 import { MegaIcon } from "./MegaIcon";
 import s from "./Header.module.scss";
 
 type Theme = "dark" | "light";
+
+// The Portal menu's name in the open-menu state (the nav's menus go by their labels).
+const PORTAL = "Portal";
 
 export function Header() {
   const pathname = usePathname();
@@ -98,6 +101,15 @@ export function Header() {
   // An open menu doesn't flip the header to the light theme: its card floats below the bar,
   // over a dark scrim, so the logo keeps its lockup and only the nav pill turns white.
   const effectiveTheme: Theme = mobileOpen ? "dark" : theme;
+  // The Portal menu opens from its own button, not from the nav pill.
+  const portalOpen = openMenu === PORTAL;
+  const navMenuOpen = openMenu !== null && !portalOpen;
+
+  // The page a menu item stands for is open (Resources, which has no page: one of its pages).
+  const isActive = (item: NavItem) => {
+    if (!item.href) return isGroup(item) && item.links.some((link) => pathname === link.href);
+    return pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+  };
 
   return (
     <>
@@ -109,7 +121,7 @@ export function Header() {
         className={s.header}
         data-theme={effectiveTheme}
         data-scrolled={scrolled || openMenu ? "" : undefined}
-        data-menu-open={openMenu ? "" : undefined}
+        data-menu-open={navMenuOpen ? "" : undefined}
         data-hidden={hidden && !openMenu && !mobileOpen ? "" : undefined}
         data-mobile-open={mobileOpen ? "" : undefined}
         onMouseLeave={scheduleClose}
@@ -124,7 +136,7 @@ export function Header() {
           <nav className={s.nav} aria-label="Main">
             <ul className={s.navList}>
               {MAIN_NAV.map((item) => {
-                const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+                const active = isActive(item);
                 if (!isGroup(item)) {
                   return (
                     <li key={item.label} onMouseEnter={() => setOpenMenu(null)}>
@@ -155,6 +167,24 @@ export function Header() {
           </nav>
 
           <div className={s.actions}>
+            {/* The old site's Portal: its three sign-ins, in a card under the bar. */}
+            <button
+              type="button"
+              className={s.portalBtn}
+              data-portal-btn
+              aria-expanded={portalOpen}
+              aria-controls="portal-menu"
+              onMouseEnter={() => open(PORTAL)}
+              onClick={() => (portalOpen ? setOpenMenu(null) : open(PORTAL))}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 4.5h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4" />
+                <path d="M10 8l4 4-4 4" />
+                <path d="M14 12H4" />
+              </svg>
+              <span className={s.portalLabel}>Portal</span>
+              <span className={s.caret} aria-hidden="true" />
+            </button>
             <Button href={SITE.demoPath} size="sm" cta="Book a demo" ctaLocation="header" className={s.cta}>
               Book a demo
             </Button>
@@ -182,6 +212,7 @@ export function Header() {
             onNavigate={() => setOpenMenu(null)}
           />
         ))}
+        <PortalPanel open={portalOpen} onEnter={() => open(PORTAL)} onLeave={scheduleClose} />
       </header>
       <div className={s.scrim} data-visible={openMenu ? "" : undefined} aria-hidden="true" onClick={() => setOpenMenu(null)} />
       <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} />
@@ -277,8 +308,111 @@ function Peek({ hrefs, hot, open }: { hrefs: string[]; hot: number | null; open:
   );
 }
 
-/** The feature card's drawing: the saving as two bars, or ready-made templates fanned out. */
-function FeatureArt({ stat }: { stat?: string }) {
+/**
+ * Resources' little window: a browser at a page's address, a loading line running under it,
+ * then the page itself (its blue tile, its name, a picture and its text, sketched): the hovered
+ * page's, or, left alone, each in turn.
+ */
+function Browse({ links, hot, open }: { links: NavLink[]; hot: number | null; open: boolean }) {
+  const id = useId();
+  const [turn, setTurn] = useState(0);
+  const n = links.length;
+
+  useEffect(() => {
+    if (!open || hot !== null || window.matchMedia(MQ.reduce).matches) return;
+    const t = window.setInterval(() => setTurn((v) => (v + 1) % n), 1800);
+    return () => window.clearInterval(t);
+  }, [open, hot, n]);
+
+  const link = links[hot ?? turn];
+
+  return (
+    <span className={`${s.peek} ${s.browse}`} aria-hidden="true">
+      <svg viewBox="0 0 248 150">
+        <defs>
+          <linearGradient id={`${id}b`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" className={s.stopC} />
+            <stop offset="1" className={s.stopD} />
+          </linearGradient>
+          <linearGradient id={`${id}p`} x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" className={s.stopP} />
+            <stop offset="1" className={s.stopQ} />
+          </linearGradient>
+        </defs>
+        <g className={s.peekDots}>
+          <circle cx="18" cy="17" r="3" />
+          <circle cx="28" cy="17" r="3" />
+          <circle cx="38" cy="17" r="3" />
+        </g>
+        {/* The address bar. */}
+        <rect className={s.browseBar} x="50" y="8" width="186" height="18" rx="9" />
+        <path className={s.browseLock} d="M60.5 15.6h5.6v4.6h-5.6zM61.8 15.6v-1.4a1.5 1.5 0 0 1 3 0v1.4" />
+        <text className={s.browseUrl} x="71" y="20.3">
+          {link.href}
+        </text>
+        <path className={s.browseRule} d="M0 34.5H248" />
+        <rect key={`load${link.href}`} className={s.browseLoad} x="0" y="33.5" width="248" height="2" />
+        {/* The page. */}
+        <g key={link.href} className={s.browsePage}>
+          <rect x="16" y="46" width="34" height="34" rx="11" fill={`url(#${id}b)`} />
+          <g className={s.browseIcon}>
+            <MegaIcon href={link.href} x={24} y={54} size={18} />
+          </g>
+          <text className={s.browseTitle} x="60" y="60">
+            {link.label}
+          </text>
+          <rect className={s.browseSkel} x="60" y="68" width="74" height="6" rx="3" />
+          <rect x="180" y="46" width="52" height="34" rx="9" fill={`url(#${id}p)`} />
+          <path className={s.browseHill} d="M184 76l11-11 8 7 6-5 19 9" />
+          <circle className={s.browseSun} cx="220" cy="55" r="3.5" />
+          <rect className={s.browseSkel} x="16" y="94" width="216" height="6" rx="3" />
+          <rect className={s.browseSkel} x="16" y="106" width="196" height="6" rx="3" />
+          <rect className={s.browseSkel} x="16" y="118" width="146" height="6" rx="3" />
+          <rect className={s.browseBtn} x="16" y="130" width="44" height="10" rx="5" />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * The feature card's drawing: the saving as two bars, a terminal (each command types itself in
+ * as the menu opens, then what it printed, then the prompt), or ready-made templates fanned out.
+ */
+function FeatureArt({ stat, code }: { stat?: string; code?: string[] }) {
+  if (code) {
+    // When each line starts: a command takes a beat per letter, what it printed a short pause.
+    const starts: number[] = [];
+    let at = 0.25;
+    for (const line of code) {
+      starts.push(at);
+      at += line.startsWith("$ ") ? (line.length - 2) * 0.022 + 0.2 : 0.2;
+    }
+    return (
+      <span className={s.term} aria-hidden="true">
+        <span className={s.termDots}>
+          <i />
+          <i />
+          <i />
+        </span>
+        {code.map((line, i) => {
+          const command = line.startsWith("$ ");
+          const text = command ? line.slice(2) : line;
+          const style = { "--n": text.length, "--d": `${starts[i].toFixed(2)}s` } as CSSProperties;
+          return (
+            <span key={line} className={s.termLine} data-out={command ? undefined : ""} style={style}>
+              {command && <b>$</b>}
+              <span>{text}</span>
+            </span>
+          );
+        })}
+        <span className={s.termLine} style={{ "--d": `${at.toFixed(2)}s` } as CSSProperties}>
+          <b>$</b>
+          <i className={s.termCaret} />
+        </span>
+      </span>
+    );
+  }
   if (!stat) {
     return (
       <span className={s.cards} aria-hidden="true">
@@ -394,19 +528,34 @@ function MegaPanel({
 
   const feature = group.feature;
   const tab = open ? 0 : -1;
+  const peek =
+    group.peek === "browser" ? (
+      <Browse links={group.links} hot={hot} open={open} />
+    ) : (
+      <Peek hrefs={group.links.map((link) => link.href)} hot={hot} open={open} />
+    );
 
   return (
     <div ref={panel} id={`mega-${group.label}`} className={s.mega} data-open={open || undefined} aria-hidden={!open}>
       <div className="container">
         <div className={s.megaCard} data-mega-card onMouseEnter={onEnter} onMouseLeave={onLeave}>
-          <Link href={group.href} className={s.rail} onClick={onNavigate} tabIndex={tab} data-mega-item>
-            <span className="kicker">{group.label}</span>
-            <span className={s.railTitle}>{group.label === "Platform" ? "Explore the platform" : "All industries"}</span>
-            <span className={s.round} aria-hidden="true">
-              <ArrowIcon />
-            </span>
-            <Peek hrefs={group.links.map((link) => link.href)} hot={hot} open={open} />
-          </Link>
+          {/* The group, and its own page (a group without one has no arrow). */}
+          {group.href ? (
+            <Link href={group.href} className={s.rail} onClick={onNavigate} tabIndex={tab} data-mega-item>
+              <span className="kicker">{group.label}</span>
+              <span className={s.railTitle}>{group.title}</span>
+              <span className={s.round} aria-hidden="true">
+                <ArrowIcon />
+              </span>
+              {peek}
+            </Link>
+          ) : (
+            <div className={s.rail} data-mega-item>
+              <span className="kicker">{group.label}</span>
+              <span className={s.railTitle}>{group.title}</span>
+              {peek}
+            </div>
+          )}
 
           <ul ref={list} className={s.megaLinks} data-count={group.links.length} onMouseLeave={unpoint}>
             {group.links.map((link, i) => (
@@ -431,9 +580,6 @@ function MegaPanel({
                     <span className={s.megaLabel}>{link.label}</span>
                     {link.description && <span className={s.megaDesc}>{link.description}</span>}
                   </span>
-                  <span className={s.megaGo} aria-hidden="true">
-                    <ArrowIcon />
-                  </span>
                 </Link>
               </li>
             ))}
@@ -447,7 +593,7 @@ function MegaPanel({
               <span className={s.round} aria-hidden="true">
                 <ArrowIcon />
               </span>
-              <FeatureArt stat={feature.stat} />
+              <FeatureArt stat={feature.stat} code={feature.code} />
               {feature.stat && (
                 <span className={s.featureStat} data-mega-num={feature.stat}>
                   {feature.stat}
@@ -456,6 +602,216 @@ function MegaPanel({
               <span className={s.featureText}>{feature.label}</span>
             </Link>
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Each portal's picture (user, 2026-12-04: "redesign this mega menu nicely and attractive"): the
+ * Data Factory a small pipeline whose light runs through to an OK, as in the hero; the Developer a
+ * code window whose next line types itself; the Community a conversation, someone typing. They play
+ * as the menu opens, and go on while their card is pointed at.
+ */
+function PortalArt({ kind }: { kind: string }) {
+  if (kind === "data-factory") {
+    const nodes = [
+      [8, 41],
+      [104, 10],
+      [104, 72],
+      [200, 41],
+    ];
+    const links = ["M68 56C86 56 86 25 104 25", "M68 56C86 56 86 87 104 87", "M164 25C182 25 182 56 200 56", "M164 87C182 87 182 56 200 56"];
+    const ports = [
+      [68, 56],
+      [104, 25],
+      [164, 25],
+      [104, 87],
+      [164, 87],
+    ];
+    return (
+      <svg viewBox="0 0 268 112" aria-hidden="true">
+        {links.map((d) => (
+          <path key={d} className={s.dfLink} d={d} />
+        ))}
+        {links.map((d, i) => (
+          <path key={`${d}-g`} className={s.dfGlide} d={d} pathLength={100} style={{ "--d": i < 2 ? "0.3s" : "1s" } as CSSProperties} />
+        ))}
+        {nodes.map(([x, y]) => (
+          <g key={x * 1000 + y} className={s.dfNode} transform={`translate(${x} ${y})`}>
+            <rect width="60" height="30" rx="9" />
+            <rect className={s.dfChip} x="7" y="7" width="16" height="16" rx="5" />
+            <rect className={s.dfBar} x="29" y="10" width="22" height="4" rx="2" />
+            <rect className={s.dfBar} x="29" y="17" width="14" height="3" rx="1.5" data-soft="" />
+          </g>
+        ))}
+        {ports.map(([x, y]) => (
+          <rect key={x * 1000 + y} className={s.dfPort} x={x - 1.5} y={y - 5} width="3" height="10" rx="1.5" />
+        ))}
+        <rect className={`${s.dfPort} ${s.dfEnd}`} x="198.5" y="51" width="3" height="10" rx="1.5" />
+        <g className={s.dfOk} transform="translate(257 42)">
+          <circle r="8.5" />
+          <path d="m-3.4 0.2 2.3 2.3 4.5-4.6" />
+        </g>
+      </svg>
+    );
+  }
+  if (kind === "developer") {
+    // A row of the code: where its pieces start, how wide, and their ink.
+    const rows: [number, number, number, string][][] = [
+      [
+        [28, 37, 20, "key"],
+        [52, 37, 38, "ink"],
+        [94, 37, 24, "soft"],
+      ],
+      [
+        [40, 51, 28, "ink"],
+        [72, 51, 46, "key"],
+      ],
+      [
+        [40, 65, 34, "soft"],
+        [78, 65, 22, "ink"],
+        [104, 65, 18, "key"],
+      ],
+      [[28, 93, 16, "ink"]],
+    ];
+    return (
+      <svg className={s.devArt} viewBox="0 0 216 112" aria-hidden="true">
+        <rect className={s.devWin} x="0.5" y="0.5" width="215" height="111" rx="14" />
+        <path className={s.devRule} d="M1 26h214" />
+        {[16, 27, 38].map((cx) => (
+          <circle key={cx} className={s.devDot} cx={cx} cy="13.5" r="3.5" />
+        ))}
+        {[37, 51, 65, 79, 93].map((y) => (
+          <rect key={y} className={s.devNum} x="12" y={y + 1} width="7" height="4" rx="2" />
+        ))}
+        {rows.flat().map(([x, y, w, ink]) => (
+          <rect key={`${x}-${y}`} className={s.devTok} data-ink={ink} x={x} y={y} width={w} height="6" rx="3" />
+        ))}
+        {/* The line being written, and the caret writing it. */}
+        <g className={s.devType}>
+          <rect className={s.devTok} data-ink="key" x="52" y="79" width="30" height="6" rx="3" />
+          <rect className={s.devTok} data-ink="soft" x="86" y="79" width="40" height="6" rx="3" />
+        </g>
+        <rect className={s.devCaret} x="130" y="76" width="2" height="12" rx="1" />
+        <g className={s.devBadge} transform="translate(170 64)">
+          <rect width="34" height="34" rx="11" />
+          <path d="M14 12.5 9.5 17l4.5 4.5M20 12.5l4.5 4.5-4.5 4.5M18.5 10.5l-3 13" />
+        </g>
+      </svg>
+    );
+  }
+  return (
+    <svg className={s.cmArt} viewBox="0 0 216 112" aria-hidden="true">
+      <g className={s.cmBubble} data-side="left" style={{ "--d": "0.25s" } as CSSProperties}>
+        <circle className={s.cmFace} data-tone="a" cx="13" cy="28" r="11" />
+        <rect className={s.cmSay} x="32" y="6" width="126" height="32" rx="12" />
+        <rect className={s.cmLine} x="44" y="15" width="80" height="5" rx="2.5" />
+        <rect className={s.cmLine} x="44" y="25" width="52" height="5" rx="2.5" data-soft="" />
+      </g>
+      <g className={s.cmBubble} data-side="right" style={{ "--d": "0.55s" } as CSSProperties}>
+        <circle className={s.cmFace} data-tone="b" cx="203" cy="62" r="11" />
+        <rect className={s.cmSay} data-me="" x="62" y="44" width="122" height="32" rx="12" />
+        <rect className={s.cmLine} data-me="" x="74" y="53" width="84" height="5" rx="2.5" />
+        <rect className={s.cmLine} data-me="" x="74" y="63" width="56" height="5" rx="2.5" data-soft="" />
+        <g className={s.cmTick} transform="translate(170 76)">
+          <circle r="7.5" />
+          <path d="m-3 0.2 2 2 4-4.1" />
+        </g>
+      </g>
+      <g className={s.cmBubble} data-side="left" style={{ "--d": "0.85s" } as CSSProperties}>
+        <circle className={s.cmFace} data-tone="c" cx="13" cy="96" r="11" />
+        <rect className={s.cmSay} x="32" y="84" width="52" height="24" rx="12" />
+        {[47, 58, 69].map((cx, i) => (
+          <circle key={cx} className={s.cmDot} cx={cx} cy="96" r="3" style={{ "--d": `${i * 0.15}s` } as CSSProperties} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * The Portal menu: a white card under the bar's right end with the old site's three sign-ins
+ * (Data Factory, Developer, Community), side by side, each with its picture, its line and its
+ * buttons; the Data Factory, the one to sign up for, in the site's blue on black. A whole card
+ * logs in; Sign up is its own button.
+ */
+function PortalPanel({ open, onEnter, onLeave }: { open: boolean; onEnter: () => void; onLeave: () => void }) {
+  const panel = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const el = panel.current;
+      const card = el?.querySelector<HTMLElement>("[data-mega-card]");
+      if (!el || !card) return;
+      const still = window.matchMedia(MQ.reduce).matches;
+      if (open) {
+        gsap.set(el, { visibility: "visible" });
+        gsap.fromTo(
+          card,
+          { opacity: 0, y: -14, scale: 0.985 },
+          { opacity: 1, y: 0, scale: 1, duration: still ? 0 : 0.55, ease: "expo.out", overwrite: true },
+        );
+        gsap.fromTo(
+          el.querySelectorAll("[data-mega-item]"),
+          { opacity: 0, y: still ? 0 : 14 },
+          { opacity: 1, y: 0, duration: still ? 0 : 0.65, stagger: still ? 0 : 0.045, ease: "expo.out", delay: still ? 0 : 0.05, overwrite: true },
+        );
+      } else {
+        gsap.to(card, {
+          opacity: 0,
+          y: -8,
+          duration: still ? 0 : 0.22,
+          ease: "power2.in",
+          overwrite: true,
+          onComplete: () => gsap.set(el, { visibility: "hidden" }),
+        });
+      }
+    },
+    { dependencies: [open], scope: panel },
+  );
+
+  const tab = open ? 0 : -1;
+
+  return (
+    <div ref={panel} id="portal-menu" className={s.portalPanel} data-open={open || undefined} aria-hidden={!open}>
+      <div className={`container ${s.portalWrap}`}>
+        <div className={s.portalCard} data-mega-card onMouseEnter={onEnter} onMouseLeave={onLeave}>
+          <div className={s.portalHead} data-mega-item>
+            <span className="kicker">Portal</span>
+            <span className={s.portalTitle}>Where would you like to sign in?</span>
+          </div>
+          <ul className={s.portalGrid}>
+            {PORTALS.map((portal) => {
+              const kind = portal.icon.replace("portal:", "");
+              return (
+                <li key={portal.label} className={s.portalTile} data-kind={kind} data-mega-item>
+                  <span className={s.portalArt}>
+                    <PortalArt kind={kind} />
+                  </span>
+                  <span className={s.portalName}>
+                    <span className={s.portalIcon}>
+                      <MegaIcon href={portal.icon} />
+                    </span>
+                    {portal.label}
+                  </span>
+                  <span className={s.portalDesc}>{portal.description}</span>
+                  <span className={s.portalActs}>
+                    {portal.signUp && (
+                      <a href={portal.signUp} className={s.portalSign} tabIndex={tab} aria-label={`Sign up for ${portal.label}`}>
+                        Sign up
+                      </a>
+                    )}
+                    <a href={portal.login} className={s.portalLogin} tabIndex={tab} aria-label={`Log in to ${portal.label}`}>
+                      Log in
+                      <ArrowIcon />
+                    </a>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </div>

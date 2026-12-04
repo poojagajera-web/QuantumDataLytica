@@ -22,7 +22,7 @@ const KEYS = ["n", "t", "b", "k", "s"] as const;
 // ---------- The scroll story (progress through the pinned stage, 0–1) ----------
 // Today: the rows come in one by one, the total counting the hours up. Then the board
 // switches itself to automatic, and every row rolls over in a quick cascade. Last, the
-// total's label turns: the same hours, handed back.
+// total turns to what QDL takes: its steps' seconds, added up.
 const ROW_IN = (i: number) => 0.04 + i * 0.062;
 const AUTO_AT = 0.47;
 const ROW_AUTO = (i: number) => 0.52 + i * 0.044;
@@ -67,8 +67,8 @@ function frame(p: number) {
         ? { text: B.takeover, tone: "qdl" }
         : { text: B.status[1], tone: "green" };
   out.label = { text: shown < 0 ? "" : B.label[back ? 1 : 0], tone: "ink" };
-  // The same hours, handed back: a plus rolls in ahead of them, and they turn green.
-  out.total = { text: shown < 0 ? "" : (back ? "+" : "") + B.totals[shown], tone: back ? "green" : "coral" };
+  // Then only what the QDL steps take, their seconds added up, in green.
+  out.total = { text: shown < 0 ? "" : back ? B.auto : B.totals[shown], tone: back ? "green" : "coral" };
   return out;
 }
 
@@ -264,7 +264,7 @@ function Who() {
  * Routine, rethought, as a live run board: "Weekly branch report". Pinned, it fills in
  * with today's routine row by row (every step by hand, the hours adding up), then
  * switches itself to automatic and every row rolls over to done, in seconds, a line of
- * progress running under each; the total's label turns from "your time" to "time back".
+ * progress running under each; the total turns from your hours to QDL's seconds.
  * Without JS or motion the board shows the automatic routine, finished.
  */
 export function Routine() {
@@ -468,7 +468,7 @@ export function Routine() {
               ))}
             </ol>
             <p>
-              With QuantumDataLytica it runs on its own: {B.note[1]}. {B.label[1]}: {B.totals[5]}.
+              With QuantumDataLytica it runs on its own: {B.note[1]}. {B.label[1]}: {B.auto}.
             </p>
           </div>
         </div>

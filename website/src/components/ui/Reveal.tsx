@@ -13,10 +13,16 @@ type RevealProps = {
   rotateX?: number;
   start?: string;
   delay?: number;
+  /**
+   * Whose place on the page starts it: itself (measured as it starts out, lowered and tilted), or
+   * its parent, which does not move. "parent" for one near the foot of the page: there its own
+   * start can fall past the last scroll, and it never shows (footer wordmark at 2560 wide).
+   */
+  trigger?: "self" | "parent";
 };
 
 /** Children rise out of depth (translateY + rotateX) as they enter the viewport. */
-export function Reveal({ as: Tag = "div", children, className, stagger, y = 70, rotateX = -28, start = "top 88%", delay = 0 }: RevealProps) {
+export function Reveal({ as: Tag = "div", children, className, stagger, y = 70, rotateX = -28, start = "top 88%", delay = 0, trigger = "self" }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -40,7 +46,7 @@ export function Reveal({ as: Tag = "div", children, className, stagger, y = 70, 
             delay,
             stagger: stagger ?? 0,
             ease: "expo.out",
-            scrollTrigger: { trigger: el, start, once: true },
+            scrollTrigger: { trigger: (trigger === "parent" && el.parentElement) || el, start, once: true },
           },
         );
       });

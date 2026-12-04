@@ -5,7 +5,7 @@
 // Routine, rethought: a live run board, "Weekly branch report". Pinned (`data-live`), the
 // rows come in with today's routine (every step by hand, the hours adding up), then the
 // board switches itself to automatic (`data-auto`) and every row rolls over to done, a
-// line of progress running under each; at the end the total's label turns to "time back"
+// line of progress running under each; at the end the total turns to QDL's seconds
 // (`data-back`) and the takeaway comes in (`data-close`). Without JS or motion the board
 // simply shows the automatic routine.
 //
@@ -519,7 +519,7 @@ $qdl: map.get($tones, qdl);
   }
 }
 
-// ---------- Foot: the hours, adding up and then handed back ----------
+// ---------- Foot: the hours, adding up, then QDL's seconds ----------
 .bfoot {
   display: flex;
   align-items: flex-end;

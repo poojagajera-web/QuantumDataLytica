@@ -3,7 +3,7 @@
 import { Fragment, useRef, type CSSProperties } from "react";
 import { gsap, keepCssTransforms, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
+import Link from "@/components/ui/SiteLink";
 import { home } from "@/content/home";
 import { HeroFlow } from "./HeroFlow";
 import { BENEFIT_CARDS, BENEFIT_POINTS } from "./Benefits";
@@ -40,14 +40,14 @@ const { hero, problem } = home;
 // How each pill tilts in the plain heap (no JS, or reduced motion). Same order as
 // problem.cards.
 const PILE: [number, number, number][] = [
-  [33, 27, -3], // Branch reports
+  [33, 27, -3], // Data sources
   [44.6, 28.5, 2], // Spreadsheets
-  [44.6, 63.5, -2], // Documents
-  [56.2, 62.5, 3], // Handover notes
+  [44.6, 63.5, -2], // File formats
+  [56.2, 62.5, 3], // Pipelines
   [33, 64, 2], // Customer records
-  [67.8, 27.5, 3], // Finance
-  [56.2, 26.5, -2], // Feedback
-  [67.8, 63.5, -3], // Inventory
+  [67.8, 27.5, 3], // Reports
+  [56.2, 26.5, -2], // Workflows
+  [67.8, 63.5, -3], // Insights
 ];
 
 // Rounded so the server and the browser agree to the last digit (hydration).
@@ -57,8 +57,8 @@ const fmt = (n: number, dec = 0) => n.toLocaleString("en-US", { minimumFractionD
 /**
  * One sticky stage: the hero, "The reality" (01), and 02: four limits and a bill, then solved.
  * The hero is a near-black frame: the promise, centred, over whole workflows running one at a
- * time on a dotted canvas (HeroFlow). Scrolling, it leaves; "Your business isn't short on data.
- * It's short on clarity." lights up word by word, the takeaway replaces it, and 02's dashboard
+ * time on a dotted canvas (HeroFlow). Scrolling, it leaves; "Your data is already there.
+ * The insight isn't." lights up word by word, the takeaway replaces it, and 02's dashboard
  * forms, as it is without QuantumDataLytica; the bill opens full screen and comes down; and back
  * on the dashboard the four points are solved one by one. The hero renders on first paint with
  * pure CSS; GSAP runs the workflows and adds the scroll story.
@@ -703,7 +703,6 @@ export function Hero() {
             <div className={s.spot} data-spot aria-hidden="true" />
 
             <div className={`container ${s.copy}`} data-copy>
-              <p className={`kicker ${s.kicker}`}>{hero.eyebrow}</p>
               <h1 id="hero-title" className={s.title}>
                 <span className={s.line}>{words(hero.titleLine1, 0, s.word)}</span>{" "}
                 {/* Line two, the emphasis: larger, in the cobalt gradient. */}
@@ -711,15 +710,27 @@ export function Hero() {
                   <span className={s.sel}>{words(hero.titleLine2, line1.length, s.word, false, true)}</span>
                 </span>
               </h1>
-              <p className={s.body}>{hero.body}</p>
-              <div className={s.actions}>
-                <Button href="/request-demo/" className={s.go} icon={false} cta="Book a demo" ctaLocation="hero">
-                  Book a demo
-                </Button>
-                <a href="#transformation" className={s.how} data-cta="See how it works" data-cta-location="hero">
-                  See how it works
-                  <Icon name="arrowDown" />
-                </a>
+              {/* What it does, in four points: one capsule under the title, at the size of the
+                  section eyebrows (user, 2026-12-04). */}
+              <ul className={s.tags}>
+                {hero.tags.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
+              {/* The right-hand column on desktop: the line and the buttons. */}
+              <div className={s.side}>
+                <p className={s.body}>{hero.body}</p>
+                <div className={s.actions}>
+                  <Button href="/request-demo/" className={s.go} icon={false} cta="Book a demo" ctaLocation="hero">
+                    Book a demo
+                  </Button>
+                  <Link href={hero.explore.href} className={s.how} data-cta={hero.explore.label} data-cta-location="hero">
+                    {hero.explore.label}
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -740,7 +751,7 @@ export function Hero() {
               </p>
               <h2 id="reality-title" className={s.rtitle}>
                 <span className={s.rline}>{words(problem.title[0], 0, s.rword, true)}</span>{" "}
-                <em className={s.rline}>{words(problem.title[1], 0, s.rword, true)}</em>
+                <em className={s.rline}>{words(problem.title[1], 0, s.rword, true, true)}</em>
               </h2>
               <p className={s.rbody} data-rbody>
                 {problem.body}
@@ -770,7 +781,7 @@ export function Hero() {
 
           <div className={s.closingWrap}>
             <p className={`statement ${s.closing}`} data-closing>
-              More information doesn’t always mean <em>better decisions.</em>
+              {problem.closing[0]} <em>{problem.closing[1]}</em>
             </p>
           </div>
         </section>

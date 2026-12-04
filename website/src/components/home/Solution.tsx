@@ -105,6 +105,8 @@ export function Solution({ cards }: { cards: ReactNode[] }) {
               <span className={s.pHalo} aria-hidden="true" />
               <div className={s.pHead}>
                 <span>
+                  {/* Whose bill it is (user, 2026-12-04). */}
+                  <img className={s.pClient} src={bill.client.logo} alt={bill.client.name} width={352} height={54} />
                   <b className={s.pTitle}>{bill.name}</b>
                   <span className={`${s.pSub} ${s.swap}`}>
                     <span data-was="" aria-hidden="true">

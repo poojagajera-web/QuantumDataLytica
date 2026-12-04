@@ -7,7 +7,7 @@ import { home } from "@/content/home";
 import s from "./Industries.module.scss";
 
 /**
- * 05 / Industries, in a white theme, on one screen. The five industries down the left;
+ * 04 / Industries, in a white theme, on one screen. The five industries down the left;
  * in the middle each industry's own scene: its sources as white chips around a dark
  * "one clear view" card, wired in with data flowing along the wires, the card showing
  * the industry's outcome and a chart of its own (rooms booked, the day's appointments,

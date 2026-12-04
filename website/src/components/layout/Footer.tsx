@@ -66,7 +66,9 @@ export function Footer() {
       </nav>
 
       <div className={`container ${s.wordmarkWrap}`}>
-        <Reveal className={s.wordmark} y={120} rotateX={-75} start="top 98%">
+        {/* (Started by its wrap, which stays put: measured itself, lowered and tilted, its start
+            fell at or past the page's last scroll, and from 2560 wide it never rose.) */}
+        <Reveal className={s.wordmark} y={120} rotateX={-75} trigger="parent" start="top 92%">
           <img src="/brand/logo-on-dark.svg" alt="" width={327} height={35} loading="lazy" />
         </Reveal>
       </div>

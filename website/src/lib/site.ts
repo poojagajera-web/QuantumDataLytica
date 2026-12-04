@@ -27,15 +27,34 @@ export const ORG_ID = `${SITE.url}/#organization`;
 export const WEBSITE_ID = `${SITE.url}/#website`;
 
 export type NavLink = { label: string; href: string; description?: string };
-export type NavGroup = { label: string; href: string; links: NavLink[]; feature?: NavLink & { eyebrow: string; stat?: string } };
+// A menu's feature card: a saving (stat), a terminal (code: "$ " lines are commands, the rest
+// what they print), or, with neither, ready-made templates.
+export type NavFeature = NavLink & { eyebrow: string; stat?: string; code?: string[] };
+export type NavGroup = {
+  label: string;
+  // The group's own page, where its left card goes. Resources has none (as on the old site).
+  href?: string;
+  // The left card's title.
+  title: string;
+  // The left card's little window: a chart of the pages (default), or a browser showing the page
+  // (Resources, so the three menus differ: user, 2026-12-04).
+  peek?: "browser";
+  links: NavLink[];
+  feature?: NavFeature;
+};
 export type NavItem = NavLink | NavGroup;
 
 export const isGroup = (item: NavItem): item is NavGroup => "links" in item;
 
+// The header menu (user, 2026-12-04): the old site's menu (Solution, Developer, Marketplace,
+// Resources, then Request a Demo and Portal), with this site's Platform and Solutions mega menus
+// kept as they were. The old site's addresses are kept. (Its "Home" was left out at the user's
+// word, the same day: the logo goes home.)
 export const MAIN_NAV: NavItem[] = [
   {
     label: "Platform",
     href: "/platform/",
+    title: "Explore the platform",
     links: [
       { label: "Platform overview", href: "/platform/", description: "How the no-code data pipeline platform fits together." },
       { label: "Workflow Designer", href: "/platform/workflow-designer/", description: "Build pipelines visually on a drag-and-drop canvas." },
@@ -57,9 +76,12 @@ export const MAIN_NAV: NavItem[] = [
   {
     label: "Solutions",
     href: "/solutions/",
+    title: "All industries",
     links: [
       { label: "Hospitality", href: "/solutions/hospitality/", description: "See what’s driving every property’s revenue." },
-      { label: "Healthcare", href: "/solutions/healthcare/", description: "Every location’s operations, one clear view." },
+      // Pharmacy added, merged with Healthcare so the menu keeps its six (user, 2026-12-04: "add
+      // pharmacy industry… you can merge any 2 industry if any relatable").
+      { label: "Healthcare & Pharmacy", href: "/solutions/healthcare/", description: "Clinics and pharmacies, one clear view." },
       { label: "Retail & E-commerce", href: "/solutions/retail/", description: "Connect what customers buy with every store." },
       { label: "Financial Services", href: "/solutions/financial-services/", description: "Clear understanding across every branch." },
       { label: "Manufacturing", href: "/solutions/manufacturing/", description: "See how each part shapes the whole." },
@@ -71,9 +93,55 @@ export const MAIN_NAV: NavItem[] = [
       href: "/templates/",
     },
   },
-  { label: "Templates", href: "/templates/" },
-  { label: "Case Studies", href: "/case-studies/" },
-  { label: "Pricing", href: "/pricing/" },
+  { label: "Developer", href: "/developer/" },
+  { label: "Marketplace", href: "/marketplace/" },
+  {
+    // The old site's Resources list, in its order and words; each line is shortened from that
+    // page's own description (read 2026-12-04).
+    label: "Resources",
+    title: "Learn and explore",
+    peek: "browser",
+    links: [
+      { label: "About Us", href: "/about-us/", description: "Our mission to simplify data, without code." },
+      { label: "Services", href: "/services/", description: "Platform services, enabled by configuration." },
+      { label: "Workflows", href: "/workflows/", description: "Ready-made, no-code workflow templates." },
+      { label: "Use Cases", href: "/use-cases/", description: "Real-world data automation success stories." },
+      { label: "Documentation", href: "/developer/documentation/", description: "Build, test and publish Quantum Machines." },
+      { label: "Blogs", href: "/blog/", description: "Articles, industry updates and strategies." },
+    ],
+    // The old site's top bar line, and the CLI's own commands from its documentation.
+    feature: {
+      eyebrow: "Quantum-CLI",
+      label: "A powerful CLI to build, run, and test Quantum Machines.",
+      href: "/developer/documentation/#InstallQuantumMachineCLI",
+      code: ["$ pip install quantum-machine", "$ quantum init machine HelloWorld", "Creates HelloWorld/main.py"],
+    },
+  },
+];
+
+// The header's Portal menu: the old site's three sign-ins, its descriptions shortened.
+export type Portal = { label: string; icon: string; description: string; login: string; signUp?: string };
+
+export const PORTALS: Portal[] = [
+  {
+    label: "Data Factory",
+    icon: "portal:data-factory",
+    description: "Build, schedule and run data pipelines.",
+    signUp: "https://datafactory.quantumdatalytica.com/sign-up",
+    login: "https://datafactory.quantumdatalytica.com/",
+  },
+  {
+    label: "Developer",
+    icon: "portal:developer",
+    description: "Develop and manage Quantum Machines.",
+    login: "https://developer.quantumdatalytica.com/",
+  },
+  {
+    label: "Community",
+    icon: "portal:community",
+    description: "Share ideas, solve problems, report issues.",
+    login: "https://community.quantumdatalytica.com/login",
+  },
 ];
 
 export const FOOTER_NAV: { title: string; links: NavLink[] }[] = [
@@ -92,7 +160,7 @@ export const FOOTER_NAV: { title: string; links: NavLink[] }[] = [
     title: "Solutions",
     links: [
       { label: "Hospitality", href: "/solutions/hospitality/" },
-      { label: "Healthcare", href: "/solutions/healthcare/" },
+      { label: "Healthcare & Pharmacy", href: "/solutions/healthcare/" },
       { label: "Retail", href: "/solutions/retail/" },
       { label: "Financial Services", href: "/solutions/financial-services/" },
       { label: "Manufacturing", href: "/solutions/manufacturing/" },

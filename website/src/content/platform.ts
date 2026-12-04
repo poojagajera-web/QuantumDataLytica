@@ -36,7 +36,7 @@ export const platform = {
   },
   marquee: ["Connect", "Transform", "Automate", "Schedule", "Monitor", "Scale"],
   pillars: {
-    eyebrow: "01 / The platform",
+    eyebrow: "The platform",
     title: ["One platform.", "Every step", "from raw data to action."],
     lead: "Most businesses hold their data together with scripts, spreadsheets and separate tools. QuantumDataLytica replaces all of that with one data automation platform, where every pipeline is built, run and watched in the same place.",
     cards: [
@@ -55,7 +55,7 @@ export const platform = {
     ],
   },
   how: {
-    eyebrow: "02 / How it works",
+    eyebrow: "How it works",
     title: ["From scattered sources to an", "automated data pipeline", "in four steps."],
     lead: "No tickets to engineering and no months-long implementation. Here is how a pipeline gets from idea to running.",
     steps: [
@@ -70,7 +70,7 @@ export const platform = {
     statement: ["Clean data, on time,", "where decisions get made."],
   },
   designer: {
-    eyebrow: "03 / Workflow Designer",
+    eyebrow: "Workflow Designer",
     kicker: "Build visually",
     title: ["A visual data pipeline builder", "your whole team can read."],
     body: "The Workflow Designer is a drag-and-drop canvas. Each block is a step and each line is data moving between steps. Operations leads can follow the logic, and data teams can go further with conditions, loops and reusable sub-workflows.",
@@ -99,7 +99,7 @@ export const platform = {
     },
   },
   machines: {
-    eyebrow: "04 / Quantum Machines",
+    eyebrow: "Quantum Machines",
     title: ["Building blocks,", "not code."],
     lead: "Quantum Machines are ready-made, reusable data services. Each one does a single job well. Snap them together and your pipeline is built. Use the same machine in many workflows, and swap one out without rebuilding the rest.",
     tiles: [
@@ -114,7 +114,7 @@ export const platform = {
     href: "/platform/quantum-machines/",
   },
   automation: {
-    eyebrow: "05 / Automation",
+    eyebrow: "Automation",
     title: ["Set it once.", "It keeps running."],
     lead: "Data workflow automation built into the platform, not bolted on. Three ways to take routine data work off your team’s plate.",
     cards: [
@@ -125,7 +125,7 @@ export const platform = {
     statement: ["ETL automation,", "without the ETL project."],
   },
   monitoring: {
-    eyebrow: "06 / Monitoring",
+    eyebrow: "Monitoring",
     kicker: "Real-time monitoring",
     title: ["See every run.", "Catch every failure."],
     body: "One screen shows what has run, what is running and what needs attention. Alerts reach the right person before a wrong number reaches a report.",
@@ -147,7 +147,7 @@ export const platform = {
     },
   },
   integrations: {
-    eyebrow: "07 / Integrations",
+    eyebrow: "Integrations",
     title: ["Connect the tools", "you already run on."],
     lead: "Keep the systems your teams rely on. QuantumDataLytica connects to them and moves the data where it’s needed.",
     items: [
@@ -161,7 +161,7 @@ export const platform = {
     href: "/integrations/",
   },
   templates: {
-    eyebrow: "08 / Templates",
+    eyebrow: "Templates",
     title: ["Don’t start from a", "blank canvas."],
     lead: "The Templates Hub has ready-to-run pipelines for common jobs. Pick one, connect your systems and change whatever you need.",
     rows: [
@@ -174,7 +174,7 @@ export const platform = {
     href: "/templates/",
   },
   proof: {
-    eyebrow: "09 / Proof",
+    eyebrow: "Proof",
     value: 51,
     unit: "%",
     label: "Hotel Switchboard · Hospitality",
@@ -183,7 +183,7 @@ export const platform = {
     href: "/case-studies/hotel-switchboard/",
   },
   teams: {
-    eyebrow: "10 / Built for",
+    eyebrow: "Built for",
     title: ["One platform.", "Three ways to use it."],
     cards: [
       { key: "leaders", kind: "Leaders", title: "See the business clearly", line: "Get reports and alerts that build themselves, from every branch and system, without asking IT for another export.", link: "Solutions by industry", href: "/solutions/" },
@@ -192,7 +192,7 @@ export const platform = {
     ],
   },
   trust: {
-    eyebrow: "11 / Security & pricing",
+    eyebrow: "Security & pricing",
     title: ["Built for data", "that matters."],
     rows: [
       { key: "lock", title: "Encryption", line: "In transit and at rest" },
@@ -211,7 +211,7 @@ export const platform = {
     },
   },
   faq: {
-    eyebrow: "12 / FAQ",
+    eyebrow: "FAQ",
     title: ["Questions,", "answered."],
     // The answers match the FAQPage schema word for word; a link, where there is one, is a
     // separate line under its answer.
@@ -243,7 +243,7 @@ export const platform = {
     ],
   },
   cta: {
-    eyebrow: "13 / Get started",
+    eyebrow: "Get started",
     line1: "Your data is ready to work.",
     line2: "Let’s build your first pipeline.",
     body: "In a 30-minute demo, we’ll map one routine data job in your business and show you what it looks like running on its own.",

@@ -78,6 +78,18 @@
   text-transform: uppercase;
   color: var(--ink-2);
 
+  // The client's logo (Hotel Switchboard), about as tall as the words.
+  img {
+    flex: none;
+    width: auto;
+    height: 15px;
+    margin-block: -2px;
+  }
+
+  > span {
+    color: rgb(18 20 24 / 0.3);
+  }
+
   // The cloud from the logo, dark on this light scene (no taller than the words).
   i {
     flex: none;

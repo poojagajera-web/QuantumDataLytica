@@ -68,7 +68,9 @@ export function Business({ points }: { points: Point[] }) {
 
           <header className={s.top} data-bz="title">
             <p className={s.eyebrow}>
-              <i aria-hidden="true" />
+              {/* Whose bill it is (user, 2026-12-04). */}
+              <img src={bill.client.logo} alt={bill.client.name} width={352} height={54} />
+              <span aria-hidden="true">·</span>
               {bill.name}
             </p>
             <h2 id="biz-title" className={s.title}>
