@@ -119,8 +119,8 @@ $cycle: 6s;
   animation-delay: calc(80ms + var(--i) * 50ms);
 }
 
-// The accent: one sweep of the periwinkle-to-cobalt gradient per word (a gradient on the
-// whole <em> would not paint through the words' own layers).
+// The accent: the periwinkle-to-cobalt gradient sits on each word (a gradient on the whole <em>
+// would not paint through the words' own layers), as its stretch of one sweep per line.
 .accent {
   background: none !important;
   -webkit-text-fill-color: currentcolor !important;
@@ -131,7 +131,13 @@ $cycle: 6s;
     padding: 0 0.06em 0.12em 0;
     margin: 0 -0.06em -0.12em 0;
     color: transparent;
-    background: linear-gradient(100deg, rgb(var(--rgb-rich-100)) 0%, var(--c-rich-300) 35%, var(--c-rich-400) 100%);
+    // One sweep per line, each word its stretch of it (--g0/--g1 from lib/lineSweep; user,
+    // 2026-12-04: no gradient that starts again at every word).
+    background: linear-gradient(
+      100deg,
+      color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g0, 0%)),
+      color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g1, 100%))
+    );
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;

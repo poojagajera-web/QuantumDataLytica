@@ -195,15 +195,16 @@ export const home = {
   // 03 / Marketplace (user, 2026-12-04: replaces "How it works"; redesigned twice the same day,
   // last "with this type" of the marketplace page, as gliding rows of machine cards). The title and
   // lead are the live marketplace page's own (quantumdatalytica.com/marketplace/, read 2026-12-04);
-  // so are the 219, the categories, their counts and the machines (all in content/marketplace.ts). The SEO plan rebuilds the old marketplace as the Templates Hub
-  // (/templates/), so the button goes there.
+  // so are the 219, the categories, their counts and the machines (all in content/marketplace.ts).
+  // The button goes to the Marketplace page (/marketplace/, built 2026-12-07; it used to point
+  // at the Templates Hub, /templates/, which the SEO plan had in its place).
   marketplace: {
     eyebrow: "Marketplace",
     title: ["Explore the", "marketplace."],
     // (Shortened from the marketplace page's own two sentences to two lines: user, 2026-12-04.)
     lead: "Discover tools and services tailored to your business operations, from property management systems to advanced analytics.",
     free: "Free",
-    cta: { label: "Browse all machines", href: "/templates/" },
+    cta: { label: "Browse all machines", href: "/marketplace/" },
   },
   // (04 / What changes was here: removed at the user's word, 2026-12-04.)
   routine: {

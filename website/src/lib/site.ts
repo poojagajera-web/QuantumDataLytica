@@ -19,7 +19,20 @@ export const SITE = {
 
 // Routes that exist in this build. Add each page here as it is built so links
 // to it start prefetching (see components/ui/SiteLink.tsx).
-const BUILT_ROUTES = new Set(["/", "/platform/"]);
+const BUILT_ROUTES = new Set([
+  "/",
+  "/platform/",
+  "/platform/workflow-designer/",
+  "/platform/data-integration/",
+  "/platform/quantum-machines/",
+  "/platform/quantumloop/",
+  "/platform/monitoring/",
+  "/platform/scheduling/",
+  "/platform/nested-workflows/",
+  "/platform/security/",
+  "/developer/",
+  "/marketplace/",
+]);
 
 export const isBuilt = (path: string) => BUILT_ROUTES.has(path.split(/[?#]/)[0] || "/");
 

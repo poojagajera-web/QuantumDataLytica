@@ -1,0 +1,537 @@
+@use "../fig" as *;
+
+// Real-Time Monitoring's figures (the parts beyond Kit).
+
+%svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+@mixin tone {
+  --c: var(--rgb-rich-400);
+  --t: var(--c-rich-300);
+
+  &[data-tone="ok"] {
+    --c: 95 227 161;
+    --t: #8eedbd;
+  }
+
+  &[data-tone="warn"] {
+    --c: 255 192 102;
+    --t: #ffd08f;
+  }
+
+  &[data-tone="fail"] {
+    --c: 255 125 125;
+    --t: #ffa3a3;
+  }
+
+  &[data-tone="dim"] {
+    --c: 160 168 184;
+    --t: var(--c-text-2);
+  }
+}
+
+.mute {
+  color: var(--c-text-2);
+}
+
+// ---------- The run table ----------
+.table {
+  display: grid;
+  gap: 6px;
+
+  --cols: minmax(0, 1.6fr) minmax(0, 1.35fr) 120px 90px 64px;
+
+  &[data-cols="short"] {
+    --cols: minmax(0, 2fr) 140px 110px 80px;
+  }
+}
+
+.th,
+.tr {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+}
+
+.th {
+  height: 26px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.4);
+}
+
+.tr {
+  @include tone;
+  position: relative;
+  height: 44px;
+  border-radius: 11px;
+  font-size: 14px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+
+  &[data-hl] {
+    background: rgb(var(--c) / 0.08);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--c) / 0.6),
+      0 0 0 4px rgb(var(--c) / 0.1),
+      0 0 30px -8px rgb(var(--c) / 0.6);
+  }
+}
+
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #ffffff;
+}
+
+.running {
+  display: block;
+  width: 60px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(var(--rgb-rich-400) / 0.15);
+
+  &::after {
+    content: "";
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-rich-300);
+  }
+}
+
+@keyframes indeterminate {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 250% 0;
+  }
+}
+
+@include motion {
+  .running::after {
+    animation: indeterminate 1.4s ease-in-out infinite;
+  }
+}
+
+// ---------- Opening: alerts ----------
+.toasts {
+  display: grid;
+  gap: 10px;
+}
+
+.toast {
+  @include tone;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 13px;
+  background: rgb(var(--c) / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--c) / 0.3);
+
+  > svg {
+    @include icon(20px);
+    @extend %svg;
+    color: var(--t);
+  }
+
+  span {
+    display: grid;
+    gap: 2px;
+  }
+
+  b {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  small {
+    font-size: 12.5px;
+    color: var(--c-text-2);
+  }
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    translate: 24px 0;
+  }
+
+  8%,
+  86% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  94%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@include motion {
+  .toast,
+  .alert {
+    animation: toast 9s $ease calc(var(--i) * 0.9s) infinite backwards;
+  }
+}
+
+// ---------- 1: where it stopped ----------
+.trail {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.stop {
+  @include tone;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  > span:nth-child(2) {
+    display: grid;
+    gap: 2px;
+  }
+
+  b {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  small {
+    font-size: 13px;
+    color: var(--t);
+  }
+
+  &[data-tone="dim"] b {
+    color: rgb(255 255 255 / 0.45);
+  }
+}
+
+.stopIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: linear-gradient(160deg, rgb(var(--c) / 0.34), rgb(var(--c) / 0.08));
+  box-shadow: inset 0 0 0 1px rgb(var(--c) / 0.5);
+
+  svg {
+    @include icon(20px);
+    @extend %svg;
+  }
+
+  .stop[data-tone="dim"] & {
+    color: rgb(255 255 255 / 0.4);
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+}
+
+.link {
+  position: absolute;
+  top: 50%;
+  right: -16px;
+  width: 22px;
+  height: 1.5px;
+  background: rgb(255 255 255 / 0.2);
+}
+
+// ---------- 2: the chart and alerts ----------
+.chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.band {
+  fill: rgb(95 227 161 / 0.07);
+  stroke: rgb(95 227 161 / 0.3);
+  stroke-dasharray: 4 5;
+}
+
+.bandText {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: rgb(142 237 189 / 0.8);
+}
+
+.lineFill {
+  fill: rgb(var(--rgb-rich-400) / 0.08);
+}
+
+.lineStroke {
+  fill: none;
+  stroke: var(--c-rich-300);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgb(var(--rgb-rich-400) / 0.8));
+}
+
+.peak {
+  fill: #ffc066;
+  stroke: #1a1206;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 10px rgb(255 192 102 / 0.9));
+}
+
+@keyframes peak {
+  50% {
+    r: 10px;
+  }
+}
+
+@include motion {
+  .peak {
+    animation: peak 1.6s ease-in-out infinite;
+  }
+}
+
+.stack {
+  position: absolute;
+  top: 306px;
+  left: 30px;
+  display: grid;
+  gap: 14px;
+  width: 860px;
+}
+
+.alert {
+  @include tone;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 92px;
+  padding: 0 22px;
+  border-radius: 18px;
+  background: linear-gradient(100deg, rgb(var(--c) / 0.12), rgb(var(--c) / 0.02) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--c) / 0.32),
+    0 30px 50px -30px #000000;
+
+  > span:nth-child(2) {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+  }
+
+  b {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  small {
+    font-size: 14px;
+    color: var(--c-text-2);
+  }
+}
+
+.alertIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: var(--t);
+  background: rgb(var(--c) / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(var(--c) / 0.4);
+
+  svg {
+    @include icon(24px);
+    @extend %svg;
+  }
+}
+
+// ---------- 3: history ----------
+.history {
+  display: grid;
+  gap: 4px;
+}
+
+.hRow {
+  display: grid;
+  grid-template-columns: 110px 14px minmax(0, 1fr) 40px 170px;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #e6e9ef;
+
+  &[data-change] {
+    background: rgb(255 192 102 / 0.06);
+    box-shadow: inset 0 1px 0 rgb(255 192 102 / 0.45);
+  }
+
+  > :last-child {
+    justify-self: end;
+  }
+}
+
+.hTrack {
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.05);
+
+  i {
+    @include tone;
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgb(var(--rgb-rich-400) / 0.4), rgb(var(--rgb-rich-400) / 0.85));
+
+    &[data-tone] {
+      background: linear-gradient(90deg, rgb(var(--c) / 0.4), rgb(var(--c) / 0.9));
+    }
+  }
+}
+
+// ---------- 4: the routine ----------
+.stage {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.stageNote {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  font-size: 13.5px;
+  color: var(--c-text-2);
+}
+
+.owners {
+  display: grid;
+  gap: 12px;
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  span {
+    display: grid;
+    gap: 2px;
+  }
+
+  b {
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+
+  small {
+    font-size: 13px;
+    color: var(--c-text-2);
+  }
+}
+
+.week {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-style: normal;
+    color: var(--c-text-2);
+    background: rgb(255 255 255 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+
+    &[data-on] {
+      color: #ffffff;
+      background: var(--c-rich);
+      box-shadow: 0 0 18px -2px rgb(var(--rgb-rich) / 0.8);
+    }
+  }
+}
+
+.steps {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    left: 20px;
+    height: 1.5px;
+    background: rgb(var(--rgb-rich-400) / 0.4);
+  }
+
+  i {
+    --c: var(--rgb-rich-400);
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    color: #ffffff;
+    background: linear-gradient(160deg, #26304a, #161b2a);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45);
+  }
+
+  svg {
+    @include icon(19px);
+    @extend %svg;
+  }
+}
+
+// ---------- 5: the question ----------
+.qTag {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--c-rich-600);
+  background: #eaf0ff;
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-600) / 0.2);
+}
+
+.question {
+  margin: 22px 0 34px;
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}

@@ -1,0 +1,659 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+@use "glass" as *;
+
+$mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+// One packet's trip along a track.
+$trip: 3.6s;
+
+.hero {
+  position: relative;
+  padding: 12px;
+}
+
+// One big rounded frame, inset from the page edge, as on the other pages.
+.frame {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - 24px);
+  padding-bottom: 40px;
+  border-radius: 36px;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 46% at 50% -4%, rgb(255 255 255 / 0.035), transparent 72%),
+    linear-gradient(180deg, #09090b 0%, #060607 50%, #040405 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+
+  @include mq(767) {
+    border-radius: 28px;
+  }
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(36% 46% at 74% 58%, rgb(var(--rgb-rich) / 0.2), transparent 72%),
+    radial-gradient(40% 40% at 8% 12%, rgb(255 255 255 / 0.03), transparent 70%);
+  pointer-events: none;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  @include grain;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: 32px;
+  padding-top: calc(var(--header-h) + 20px);
+
+  // Narrower desktops: the scene is held by the screen's height here anyway, so the words get
+  // the room for both buttons on one row and the highlights on one line.
+  @include mq(1499) {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 24px;
+  }
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 24px;
+    padding-top: calc(var(--header-h) + 40px);
+  }
+}
+
+// ---------- The words ----------
+.copy {
+  display: grid;
+  justify-items: start;
+  gap: 26px;
+  padding-bottom: 24px;
+
+  @include mq(1199) {
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+.crumbs ol {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--c-text-2);
+  animation: rise 0.9s $ease both;
+
+  li + li {
+    display: flex;
+    gap: 12px;
+    color: #ffffff;
+
+    &::before {
+      content: "/";
+      color: rgb(255 255 255 / 0.3);
+    }
+  }
+
+  a {
+    transition: color 0.3s;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+}
+
+.title {
+  font-size: calc(var(--fs-hero) * 0.86);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+// Two lines, each rising in turn. The accent is one gradient per line (the global em rule,
+// "clone" per line fragment), never per word.
+.l1,
+.l2 {
+  display: block;
+  animation: rise 1.1s $ease both;
+}
+
+.l1 {
+  animation-delay: 0.08s;
+}
+
+.l2 {
+  animation-delay: 0.2s;
+}
+
+.intro {
+  max-width: 50ch;
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.55;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+  animation: rise 1s $ease 0.38s both;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+  animation: rise 1s $ease 0.5s both;
+
+  @include mq(1199) {
+    justify-content: center;
+  }
+}
+
+.highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 8px 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  list-style: none;
+  font-size: 14px;
+  color: var(--c-text-2);
+  animation: rise 1s $ease 0.62s both;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    &::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      rotate: 45deg;
+      background: var(--c-rich-400);
+    }
+  }
+
+  @include mq(1199) {
+    justify-content: center;
+  }
+}
+
+// Short desktop screens: tighter rhythm so the whole opening stays on the first screen.
+@media (min-width: 1200px) and (max-height: 760px) {
+  .frame {
+    padding-bottom: 24px;
+  }
+
+  .layout {
+    padding-top: calc(var(--header-h) + 8px);
+  }
+
+  .copy {
+    gap: 18px;
+    padding-bottom: 8px;
+  }
+
+  .title {
+    font-size: calc(var(--fs-hero) * 0.78);
+  }
+
+  .highlights {
+    margin-top: 2px;
+    padding-top: 16px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+// ---------- The scene ----------
+// Sized to the screen's height as well as the column, so the whole opening fits one screen.
+.scene {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 760px, calc((100svh - var(--header-h) - 110px) * 760 / 620));
+  aspect-ratio: 760 / 620;
+  margin: 0;
+  container-type: inline-size;
+  animation: rise 1.4s $ease 0.3s both;
+
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  @include mq(1199) {
+    justify-self: center;
+    width: min(100%, 760px);
+  }
+}
+
+.grid path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.075);
+  stroke-width: 1;
+}
+
+.track {
+  stroke: rgb(255 255 255 / 0.1);
+  stroke-width: 1;
+}
+
+.flow {
+  fill: none;
+  stroke: rgb(var(--rgb-rich-300) / 0.7);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+}
+
+.flowOut {
+  stroke: rgb(255 255 255 / 0.7);
+}
+
+// Packets: blue going in, white coming out. Without motion they rest along the tracks.
+.packet,
+.packetOut {
+  [data-f="t"] {
+    fill: #dfe9ff;
+  }
+
+  [data-f="l"] {
+    fill: #5c92ff;
+  }
+
+  [data-f="r"] {
+    fill: #2f5fd0;
+  }
+}
+
+.packetOut {
+  [data-f="t"] {
+    fill: #ffffff;
+  }
+
+  [data-f="l"] {
+    fill: #c9d8f5;
+  }
+
+  [data-f="r"] {
+    fill: #93a6c9;
+  }
+}
+
+.pin {
+  transform: translate(calc(var(--k) * 92px), calc(var(--k) * -53px));
+}
+
+.pout {
+  transform: translate(calc(var(--k) * 92px + 46px), calc(var(--k) * 53px + 27px));
+}
+
+.back path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.14);
+  stroke-width: 1;
+}
+
+.heart {
+  opacity: 0.85;
+}
+
+.core {
+  [data-f="t"] {
+    fill: #eef3ff;
+  }
+
+  [data-f="l"] {
+    fill: #6d9dff;
+  }
+
+  [data-f="r"] {
+    fill: #3a6de0;
+  }
+}
+
+.faceL,
+.faceR,
+.faceT {
+  stroke: none;
+}
+
+.bars rect {
+  fill: rgb(var(--rgb-rich-300) / 0.38);
+}
+
+.face text {
+  font-family: $mono;
+  font-size: 13px;
+  fill: rgb(255 255 255 / 0.55);
+}
+
+.led {
+  fill: rgb(255 255 255 / 0.14);
+}
+
+.rings circle {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.3);
+  stroke-width: 1;
+
+  & + circle {
+    stroke: rgb(var(--rgb-rich-300) / 0.45);
+    stroke-dasharray: 2 5;
+  }
+}
+
+.edges {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.front {
+  fill: none;
+  stroke-width: 1.6;
+}
+
+// ---------- The cards over the scene (sized with it: 1cqw = 7.6 drawing units) ----------
+.codeCard,
+.statusCard,
+.tag {
+  position: absolute;
+  margin: 0;
+  @include glass(calc(16cqw / 7.6), 0.62);
+
+  &::after {
+    @include glass-edge(0.9);
+  }
+}
+
+.codeCard {
+  left: 0;
+  top: 3%;
+  width: 41%;
+  padding: 0 0 calc(14cqw / 7.6);
+
+  pre {
+    margin: 0;
+    padding: calc(12cqw / 7.6) calc(16cqw / 7.6) 0;
+    font-family: $mono;
+    font-size: calc(12cqw / 7.6);
+    line-height: 1.7;
+    color: #d9dee8;
+    white-space: pre;
+  }
+
+  code {
+    font: inherit;
+  }
+}
+
+.cardBar {
+  display: flex;
+  align-items: center;
+  gap: calc(6cqw / 7.6);
+  padding: calc(10cqw / 7.6) calc(14cqw / 7.6);
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  font-family: $mono;
+  font-size: calc(11cqw / 7.6);
+  color: rgb(255 255 255 / 0.6);
+
+  i {
+    width: calc(7cqw / 7.6);
+    height: calc(7cqw / 7.6);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  span {
+    margin-left: calc(6cqw / 7.6);
+  }
+}
+
+.kw {
+  color: #c792ea;
+}
+
+.fn {
+  color: #82aaff;
+}
+
+.cm {
+  color: rgb(255 255 255 / 0.35);
+}
+
+.statusCard {
+  right: 0;
+  top: 8%;
+  width: 27%;
+  padding: calc(14cqw / 7.6) calc(16cqw / 7.6) calc(16cqw / 7.6);
+
+  ul {
+    display: grid;
+    gap: calc(8cqw / 7.6);
+    margin: calc(12cqw / 7.6) 0 0;
+    padding: calc(12cqw / 7.6) 0 0;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: calc(8cqw / 7.6);
+    font-size: calc(12.5cqw / 7.6);
+    color: rgb(255 255 255 / 0.78);
+  }
+
+  svg {
+    flex: none;
+    width: calc(15cqw / 7.6);
+    height: calc(15cqw / 7.6);
+    padding: calc(2cqw / 7.6);
+    border-radius: 50%;
+    fill: none;
+    stroke: #5fe3a1;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    background: rgb(47 214 130 / 0.14);
+  }
+}
+
+.statusName {
+  display: flex;
+  align-items: center;
+  gap: calc(8cqw / 7.6);
+  font-family: $mono;
+  font-size: calc(13cqw / 7.6);
+  color: #ffffff;
+
+  i {
+    width: calc(8cqw / 7.6);
+    height: calc(8cqw / 7.6);
+    border-radius: 50%;
+    background: #5fe3a1;
+    box-shadow: 0 0 calc(10cqw / 7.6) 1px rgb(95 227 161 / 0.6);
+  }
+}
+
+.tag {
+  top: 70%;
+  display: flex;
+  align-items: center;
+  gap: calc(8cqw / 7.6);
+  padding: calc(8cqw / 7.6) calc(14cqw / 7.6) calc(8cqw / 7.6) calc(10cqw / 7.6);
+  border-radius: 999px;
+  font-family: $mono;
+  font-size: calc(12.5cqw / 7.6);
+  color: #ffffff;
+
+  span {
+    padding: calc(2cqw / 7.6) calc(6cqw / 7.6);
+    border-radius: 999px;
+    font-size: calc(10.5cqw / 7.6);
+    color: var(--c-rich-300);
+    background: rgb(var(--rgb-rich) / 0.18);
+  }
+}
+
+.tagIn {
+  left: 1%;
+}
+
+.tagOut {
+  right: 1%;
+}
+
+// ---------- Motion: data flows through, the core breathes, the stages light in turn ----------
+@media (prefers-reduced-motion: no-preference) {
+  .pin {
+    animation: pin $trip linear calc(var(--k) * $trip / -3) infinite;
+  }
+
+  .pout {
+    animation: pout $trip linear calc(var(--k) * $trip / -3 - 0.9s) infinite;
+  }
+
+  .flow {
+    animation: flow 1.2s linear infinite;
+  }
+
+  .flowOut {
+    animation-direction: normal;
+  }
+
+  .heart {
+    animation: breathe 3.6s ease-in-out infinite;
+  }
+
+  .rings circle + circle {
+    animation: flow 2.4s linear infinite;
+  }
+
+  .led {
+    animation: led $trip linear calc(var(--i) * $trip / 5) infinite;
+  }
+
+  .bars rect:nth-child(3),
+  .bars rect:nth-child(5) {
+    animation: bar $trip ease-in-out infinite;
+  }
+
+  .bars rect:nth-child(5) {
+    animation-delay: calc($trip / -2);
+  }
+
+  .codeCard {
+    animation:
+      rise 1.4s $ease 0.5s both,
+      bob 7s ease-in-out 2s infinite;
+  }
+
+  .statusCard {
+    animation:
+      rise 1.4s $ease 0.65s both,
+      bob 7s ease-in-out 3.2s infinite reverse;
+  }
+
+  .statusCard li {
+    animation: rise 0.8s $ease calc(1.2s + var(--i) * 0.35s) both;
+  }
+
+  .tag {
+    animation: rise 1.2s $ease 0.8s both;
+  }
+}
+
+@keyframes pin {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+
+  12%,
+  76% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(277.1px, -160px);
+    opacity: 0;
+  }
+}
+
+@keyframes pout {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+
+  16%,
+  84% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(277.1px, 160px);
+    opacity: 0;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes led {
+  0%,
+  18% {
+    fill: #dfe9ff;
+    filter: drop-shadow(0 0 4px rgb(92 146 255 / 0.9));
+  }
+
+  22%,
+  100% {
+    fill: rgb(255 255 255 / 0.14);
+  }
+}
+
+@keyframes bar {
+  50% {
+    fill: #dfe9ff;
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -8px;
+  }
+}

@@ -39,12 +39,17 @@ const path = ([ax, ay]: number[], [bx, by]: number[]) => {
  * blocks can be dragged (pointer or touch; the lines follow). The figure and its wording are
  * illustrative; replace it with a real capture when there is one.
  */
-export function Designer() {
+type DesignerCopy = { eyebrow: string; kicker: string; title: readonly [string, string]; body: readonly string[] };
+
+/** (The Workflow Designer page passes its own words: paragraphs, no bullets or link.) */
+export function Designer({ copy }: { copy?: DesignerCopy } = {}) {
   const root = useRef<HTMLElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const at = useRef<[number, number][]>(PLACE.map((p) => [...p] as [number, number]));
   const drag = useRef<{ i: number; dx: number; dy: number } | null>(null);
-  const { designer: c } = platform;
+  const { designer: base } = platform;
+  const c = { ...base, ...(copy ?? {}) };
+  const body: readonly string[] = copy ? copy.body : [base.body];
   useLive(root);
 
   const draw = () => {
@@ -108,19 +113,25 @@ export function Designer() {
             <SplitHeading className={s.title}>
               {c.title[0]} <em>{c.title[1]}</em>
             </SplitHeading>
-            <Reveal delay={0.1}>
-              <p className={s.body}>{c.body}</p>
-            </Reveal>
-            <Reveal as="ul" className={s.bullets} stagger={0.08} y={30} rotateX={0}>
-              {c.bullets.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </Reveal>
-            <Reveal delay={0.1} y={30} rotateX={0}>
-              <More href={c.href} tone="light" location="platform-designer">
-                {c.link}
-              </More>
-            </Reveal>
+            {body.map((p, i) => (
+              <Reveal key={i} delay={0.1}>
+                <p className={s.body}>{p}</p>
+              </Reveal>
+            ))}
+            {!copy && (
+              <>
+                <Reveal as="ul" className={s.bullets} stagger={0.08} y={30} rotateX={0}>
+                  {base.bullets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </Reveal>
+                <Reveal delay={0.1} y={30} rotateX={0}>
+                  <More href={base.href} tone="light" location="platform-designer">
+                    {base.link}
+                  </More>
+                </Reveal>
+              </>
+            )}
           </div>
 
           <figure className={s.app} aria-label={c.mock.label} data-io="top 78%">

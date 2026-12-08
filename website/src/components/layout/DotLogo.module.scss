@@ -1,0 +1,30 @@
+// The footer's wordmark as dots (DotLogo.tsx). The image keeps the size (and shows without
+// JS); the canvas reaches past it on every side so scattered dots have room to fly.
+// The dots' colour is this one (read by DotLogo.tsx): one gray for the whole logo, the
+// user's #5C5C5C (2026-12-07; before that #808080, and --c-gray-400 at first). The plain
+// logo, before the dots or without JS, is grayed to about the same.
+.logo {
+  position: relative;
+  color: #5c5c5c;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: grayscale(1) brightness(0.36);
+  }
+
+  &[data-dots] img {
+    visibility: hidden;
+  }
+}
+
+// (A canvas does not stretch between left and right, so its size is given outright.)
+.canvas {
+  position: absolute;
+  top: -150px;
+  left: -64px;
+  width: calc(100% + 128px);
+  height: calc(100% + 220px);
+  pointer-events: none;
+}

@@ -201,13 +201,10 @@
   }
 }
 
+// The wordmark (components/layout/DotLogo): above the legal line, so its dots draw over it.
 .wordmarkWrap {
-  perspective: 1200px;
-}
-
-.wordmark img {
-  width: 100%;
-  height: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .bottom {

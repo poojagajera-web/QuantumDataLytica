@@ -1,0 +1,2043 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+$green: #5fe3a1;
+$red: #ff7d7d;
+// The pipeline's beat: the run lights each of the four steps for a quarter of it.
+$beat: 8s;
+
+.section {
+  padding-top: var(--space-section);
+}
+
+.icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// A dark canvas with a dot grid that fades toward its edges.
+@mixin canvas($radius: 36px) {
+  position: relative;
+  isolation: isolate;
+  border-radius: $radius;
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgb(var(--rgb-rich) / 0.09), transparent 72%),
+    #060607;
+  box-shadow:
+    inset 0 0 0 1px var(--line-night),
+    0 40px 80px -50px rgb(0 0 0 / 0.9);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: radial-gradient(rgb(255 255 255 / 0.085) 1px, transparent 1.3px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(85% 90% at 50% 35%, #000 25%, transparent 100%);
+    mask-image: radial-gradient(85% 90% at 50% 35%, #000 25%, transparent 100%);
+    pointer-events: none;
+  }
+}
+
+// The small dark screen that holds a drawing.
+@mixin screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 70% at 50% 40%, rgb(var(--rgb-rich) / 0.08), transparent 75%),
+    rgb(0 0 0 / 0.38);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+
+// A dark machine tile.
+@mixin tile($r: 12px) {
+  display: grid;
+  place-items: center;
+  border-radius: $r;
+  color: #ffffff;
+  background: linear-gradient(160deg, #2a3550, #151b2a);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 10px 20px -10px #000000;
+}
+
+// ---------- Heads: title on the left, the lead on the right ----------
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 56px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+}
+
+.headText {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.lead {
+  max-width: 48ch;
+  justify-self: end;
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.55;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+
+  @include mq(991) {
+    justify-self: start;
+  }
+}
+
+// ---------- How it works: the four steps as one pipeline on a canvas ----------
+.flow {
+  @include canvas;
+  padding: 0 24px 24px;
+
+  @include mq(1439) {
+    padding: 0 18px 18px;
+    border-radius: 30px;
+  }
+}
+
+.flowBar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 64px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+
+.flowDots {
+  display: flex;
+  gap: 6px;
+
+  i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+  }
+}
+
+.flowName {
+  white-space: nowrap;
+
+  i {
+    margin: 0 6px;
+    font-style: normal;
+    color: rgb(255 255 255 / 0.25);
+  }
+
+  b {
+    font-weight: 500;
+    color: #ffffff;
+  }
+}
+
+.flowRun {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 7px 15px 7px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #ffffff;
+  background: var(--c-rich-600);
+  box-shadow:
+    0 8px 22px -8px rgb(var(--rgb-rich) / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+
+  .icon {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+.steps {
+  --gap: 44px;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mq(1439) {
+    --gap: 30px;
+  }
+
+  @include mq(1199) {
+    --gap: 18px;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq(575) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.step {
+  --port-y: 38px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 18px 30px;
+  @include graphite(26px);
+  background:
+    radial-gradient(90% 46% at 18% 0%, rgb(var(--rgb-rich) / 0.12), transparent 72%),
+    linear-gradient(160deg, #15161a 0%, #0c0d0f 100%);
+
+  // Lit as the run reaches this step.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.65),
+      0 0 0 4px rgb(var(--rgb-rich) / 0.08),
+      0 24px 60px -24px rgb(var(--rgb-rich) / 0.6);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @include mq(1439) {
+    --port-y: 34px;
+
+    padding: 14px 14px 24px;
+    border-radius: 22px;
+  }
+}
+
+// The node's head, as on the canvas.
+.node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px 0 6px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.035);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.nodeIco {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--c-rich-300);
+  background: rgb(var(--rgb-rich) / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.25);
+
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.nodeKind {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nodeNum {
+  margin-left: auto;
+  font-family: $mono;
+  font-size: 11.5px;
+  color: rgb(255 255 255 / 0.4);
+}
+
+// Ports on the node's edges, and the wire across to the next step.
+.portIn,
+.portOut {
+  position: absolute;
+  top: calc(var(--port-y) - 6px);
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0c0d0f;
+  box-shadow:
+    inset 0 0 0 2px rgb(var(--rgb-rich-400) / 0.85),
+    0 0 10px rgb(var(--rgb-rich) / 0.6);
+}
+
+.portIn {
+  left: -6px;
+}
+
+.portOut {
+  right: -6px;
+}
+
+.wire {
+  position: absolute;
+  top: calc(var(--port-y) - 1px);
+  left: calc(100% + 6px);
+  width: calc(var(--gap) - 12px);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgb(var(--rgb-rich-300) / 0.75) 0 4px, transparent 4px 8px);
+
+  // The packet that hops to the next step.
+  &::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 10px 2px rgb(var(--rgb-rich-400) / 0.9);
+    opacity: 0;
+  }
+}
+
+@include mq(1199) {
+  .portIn,
+  .portOut,
+  .wire {
+    display: none;
+  }
+}
+
+.art {
+  @include screen;
+  height: 188px;
+  margin-bottom: 14px;
+  padding: 14px;
+
+  @include mq(1439) {
+    height: 172px;
+    padding: 12px;
+  }
+}
+
+.stepTitle {
+  padding: 0 8px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--c-white);
+  text-wrap: balance;
+
+  @include mq(1439) {
+    padding: 0 6px;
+    font-size: 20px;
+  }
+}
+
+.stepLine {
+  padding: 0 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+
+  @include mq(1439) {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+}
+
+// 01: the sources, chosen one by one.
+.pick {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  max-width: 270px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    padding: 0 8px 0 5px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    color: rgb(255 255 255 / 0.84);
+    background: rgb(255 255 255 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: rgb(var(--rgb-rich) / 0.1);
+      box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.7);
+    }
+  }
+
+  @include mq(1439) {
+    gap: 6px;
+
+    li {
+      height: 30px;
+    }
+  }
+}
+
+.pickIco {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: var(--c-rich-300);
+  background: rgb(var(--rgb-rich) / 0.14);
+
+  .icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.pickName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pickTick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: #05230f;
+  background: $green;
+
+  .icon {
+    width: 10px;
+    height: 10px;
+    stroke-width: 3;
+  }
+}
+
+// 02: machines on a small canvas; the last is dragged in and wired up.
+.mini {
+  --t: 44px;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 290px;
+}
+
+.miniNode {
+  position: relative;
+  display: grid;
+  justify-items: center;
+
+  // The wire from the machine before, tile edge to tile edge.
+  & + &::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--t) / 2 - 1px);
+    right: calc(50% + var(--t) / 2);
+    width: calc(100% - var(--t));
+    height: 2px;
+    background: linear-gradient(90deg, rgb(var(--rgb-rich-300) / 0.85), rgb(var(--rgb-rich-400) / 0.85));
+    transform-origin: left;
+  }
+}
+
+.miniSlot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--t);
+  height: var(--t);
+  margin-left: calc(var(--t) / -2);
+  border: 1.5px dashed rgb(255 255 255 / 0.2);
+  border-radius: 12px;
+
+  .miniNode:not([data-drop]) & {
+    display: none;
+  }
+}
+
+.miniBody {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.miniTile {
+  @include tile(12px);
+  width: var(--t);
+  height: var(--t);
+
+  .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.miniLabel {
+  font-size: 11.5px;
+  color: rgb(255 255 255 / 0.72);
+  white-space: nowrap;
+}
+
+.cursor {
+  position: absolute;
+  top: 26px;
+  left: calc(50% + 10px);
+  width: 18px;
+  height: 18px;
+  fill: #ffffff;
+  stroke: #0b0c0e;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6));
+  opacity: 0;
+}
+
+// 03: the same sequence, saved once and run again (a deck that keeps turning).
+.deck {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  height: 100px;
+  margin-top: 22px;
+}
+
+.seq {
+  position: absolute;
+  inset: 0;
+  z-index: calc(3 - var(--k));
+  display: grid;
+  align-content: space-between;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #1e2231, #12141b);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 18px 30px -18px #000000;
+  opacity: calc(1 - var(--k) * 0.3);
+  transform: translateY(calc(var(--k) * -11px)) scale(calc(1 - var(--k) * 0.06));
+  transform-origin: 50% 0;
+}
+
+.seqHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #ffffff;
+
+  .icon {
+    width: 15px;
+    height: 15px;
+    color: var(--c-rich-300);
+  }
+
+  b {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--c-rich-300);
+    background: rgb(var(--rgb-rich) / 0.16);
+  }
+}
+
+.seqChain {
+  display: flex;
+  align-items: center;
+
+  span {
+    flex: none;
+    padding: 4px 7px;
+    border-radius: 7px;
+    font-size: 10.5px;
+    color: rgb(255 255 255 / 0.78);
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  }
+
+  i {
+    flex: 1;
+    min-width: 6px;
+    height: 1.5px;
+    margin: 0 4px;
+    background: rgb(var(--rgb-rich-300) / 0.6);
+  }
+}
+
+// 04: on a timetable, and each run followed.
+.runs {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.when {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 7px;
+  padding: 5px 11px 5px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: #ffffff;
+  background: rgb(var(--rgb-rich) / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35);
+
+  .icon {
+    width: 13px;
+    height: 13px;
+    color: var(--c-rich-300);
+  }
+}
+
+.log {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px;
+    overflow: hidden;
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: rgb(255 255 255 / 0.62);
+    background: rgb(255 255 255 / 0.035);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+
+    > i {
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: $green;
+      box-shadow: 0 0 8px rgb(95 227 161 / 0.55);
+    }
+
+    > i[data-s="run"] {
+      background: var(--c-rich-400);
+      box-shadow: 0 0 8px rgb(var(--rgb-rich-400) / 0.8);
+    }
+
+    b {
+      margin-left: auto;
+      font-weight: 500;
+      color: $green;
+    }
+  }
+}
+
+.swap {
+  display: grid;
+
+  span {
+    grid-area: 1 / 1;
+    text-align: right;
+  }
+
+  span:first-child {
+    color: var(--c-rich-300);
+  }
+
+  span + span {
+    opacity: 0;
+  }
+}
+
+.prog {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--c-rich-600), var(--c-rich-300));
+  transform: scaleX(0.64);
+  transform-origin: left;
+}
+
+// ---------- The three sections ----------
+.blocks {
+  padding-bottom: 0;
+}
+
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(48px, 6vw, 112px);
+  padding-bottom: calc(var(--space-section) * 0.9);
+  scroll-margin-top: 90px;
+
+  &[data-flip] {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+
+    .blockArt {
+      order: -1;
+    }
+  }
+
+  @include mq(1199) {
+    &,
+    &[data-flip] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &[data-flip] .blockArt {
+      order: 0;
+    }
+  }
+}
+
+.blockText {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 20px;
+}
+
+.blockHead {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  margin-bottom: 8px;
+}
+
+.blockTitle {
+  em {
+    display: block;
+  }
+}
+
+.para {
+  max-width: 56ch;
+  font-size: calc(var(--fs-lead) * 0.82);
+  line-height: 1.6;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin-top: 8px;
+}
+
+// Quantum Machines: the chain, top to bottom, with data running down it.
+.chain {
+  @include canvas(32px);
+  margin: 0;
+  padding: 0 28px 30px;
+
+  @include mq(1439) {
+    padding: 0 22px 24px;
+  }
+}
+
+.chainBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.chainCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--c-text-2);
+
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $green;
+    box-shadow: 0 0 8px rgb(95 227 161 / 0.6);
+  }
+}
+
+.chainList {
+  display: grid;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mach {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px 14px 14px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 20px 40px -24px #000000;
+  transition:
+    opacity 0.8s $ease calc(var(--k) * 0.12s),
+    transform 0.8s $ease calc(var(--k) * 0.12s);
+
+  // The wire down from the machine above, and the data on it.
+  & + &::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 41px;
+    width: 2px;
+    height: 30px;
+    background: repeating-linear-gradient(180deg, rgb(var(--rgb-rich-300) / 0.75) 0 4px, transparent 4px 8px);
+  }
+
+  & + &::after {
+    content: "";
+    position: absolute;
+    top: -30px;
+    left: 38px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 10px 2px rgb(var(--rgb-rich-400) / 0.9);
+    opacity: 0;
+  }
+}
+
+.machIco {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(var(--rgb-rich) / 0.38), transparent 70%),
+    rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+
+  .icon {
+    width: 24px;
+    height: 24px;
+    color: var(--c-rich-300);
+  }
+}
+
+.cube {
+  width: 30px;
+  height: 34px;
+  filter: drop-shadow(0 4px 10px rgb(var(--rgb-rich) / 0.55));
+
+  [data-f="t"] {
+    fill: #eef3ff;
+  }
+
+  [data-f="l"] {
+    fill: #6d9dff;
+  }
+
+  [data-f="r"] {
+    fill: #3a6de0;
+  }
+}
+
+.machText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+
+  b {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  span {
+    font-size: 14px;
+    color: var(--c-text-2);
+  }
+}
+
+.machFn {
+  flex: none;
+  margin-left: auto;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: $mono;
+  font-size: 12.5px;
+  color: var(--c-rich-300);
+  white-space: nowrap;
+  background: rgb(var(--rgb-rich) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.2);
+}
+
+// The one developers build: drawn, not yet solid.
+.machCustom {
+  background: rgb(var(--rgb-rich) / 0.05);
+  box-shadow: none;
+  outline: 1.5px dashed rgb(var(--rgb-rich-400) / 0.5);
+  outline-offset: -1.5px;
+
+  .mach + &::before {
+    background: repeating-linear-gradient(180deg, rgb(var(--rgb-rich-400) / 0.5) 0 3px, transparent 3px 7px);
+  }
+
+  .machIco {
+    background: rgb(var(--rgb-rich) / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35);
+  }
+}
+
+// Templates: the Templates Hub on a white stage.
+.hub {
+  @include porcelain(32px);
+  position: relative;
+  margin: 0;
+  padding: 0 26px 26px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 60px 120px -60px rgb(var(--rgb-rich) / 0.5);
+
+  @include mq(1439) {
+    padding: 0 20px 20px;
+  }
+}
+
+.hubBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 70px;
+  font-size: 14px;
+  color: var(--ink);
+
+  b {
+    font-weight: 600;
+  }
+
+  img {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.hubSearch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--mute);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--line);
+
+  .icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.tpls {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  @include porcelain-tile(20px);
+
+  // Chosen.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1.5px var(--c-rich-600),
+      0 0 0 5px rgb(var(--rgb-rich) / 0.12);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s $ease 0.4s;
+  }
+
+  &[data-pick]::after {
+    opacity: 1;
+  }
+}
+
+.tplHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  b {
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+}
+
+.tplTag {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--c-rich-700);
+  background: rgb(var(--rgb-rich) / 0.08);
+}
+
+.tplRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tplChain {
+  display: flex;
+  align-items: center;
+}
+
+.tplStep {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 6px 14px -8px rgb(13 25 60 / 0.3);
+  outline: 2px solid rgb(var(--rgb-rich-600) / 0);
+  outline-offset: 2px;
+
+  .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  img {
+    width: 18px;
+    height: auto;
+  }
+
+  & + & {
+    margin-left: 26px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 100%;
+      width: 26px;
+      height: 1.5px;
+      background: repeating-linear-gradient(90deg, rgb(var(--rgb-rich-600) / 0.55) 0 3px, transparent 3px 6px);
+    }
+  }
+}
+
+.tplUse {
+  margin-left: auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #ffffff;
+  background: var(--c-rich-600);
+  box-shadow: 0 8px 18px -8px rgb(var(--rgb-rich) / 0.8);
+  transition:
+    opacity 0.6s $ease 0.6s,
+    transform 0.6s $ease 0.6s;
+}
+
+.adapt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.adaptLabel {
+  margin-right: auto;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--line);
+
+  i {
+    position: relative;
+    width: 30px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--c-rich-600);
+    transition: background-color 0.4s ease calc(1s + var(--k) * 0.45s);
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+      transform: translateX(12px);
+      transition: transform 0.45s $ease calc(1s + var(--k) * 0.45s);
+    }
+  }
+}
+
+// ---------- The wider platform: four tiles ----------
+.wider {
+  scroll-margin-top: 90px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mq(1439) {
+    gap: 14px;
+  }
+
+  @include mq(1199) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq(575) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 14px 24px;
+  @include graphite(26px);
+
+  @include mq(1439) {
+    padding: 12px 12px 22px;
+    border-radius: 22px;
+  }
+}
+
+.tileArt {
+  @include screen;
+  height: 158px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+}
+
+.tileTitle {
+  padding: 0 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--c-white);
+}
+
+.tileLine {
+  flex: 1;
+  padding: 0 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+
+  @include mq(1439) {
+    font-size: 14px;
+  }
+}
+
+.tile .tileMore {
+  margin: 6px 8px 0;
+  white-space: nowrap;
+
+  // Four across on a narrow desktop: the longest link still on one line.
+  @include mq(1439) {
+    gap: 10px;
+    margin: 6px 4px 0;
+    font-size: 15px;
+  }
+}
+
+.wider .links {
+  margin-top: 36px;
+}
+
+// Scheduling: three ways to start a run, and the day sweeping past them.
+.lanes {
+  --ico: 26px;
+  --g: 12px;
+
+  position: relative;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: var(--ico) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--g);
+}
+
+.laneIco {
+  display: grid;
+  place-items: center;
+  width: var(--ico);
+  height: var(--ico);
+  border-radius: 8px;
+  color: var(--c-rich-300);
+  background: rgb(var(--rgb-rich) / 0.14);
+
+  .icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.laneTrack {
+  position: relative;
+  height: 2px;
+  background: rgb(255 255 255 / 0.1);
+
+  i {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--x) * 1%);
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 3px;
+    background: var(--c-rich-400);
+    box-shadow: 0 0 8px rgb(var(--rgb-rich-400) / 0.7);
+    rotate: 45deg;
+  }
+}
+
+.sweep {
+  position: absolute;
+  inset: -8px 0 -8px calc(var(--ico) + var(--g));
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-right: 1.5px solid rgb(var(--rgb-rich-300) / 0.9);
+    background: linear-gradient(90deg, transparent 55%, rgb(var(--rgb-rich) / 0.16));
+    transform: translateX(-100%);
+  }
+}
+
+// QuantumLoop: records through one step, round and round.
+.qloop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+// The arc's arrowhead, where it comes down again on the way in.
+.qloopHead {
+  position: absolute;
+  top: 26px;
+  left: calc(25% - 4.5px);
+  border-top: 7px solid rgb(var(--rgb-rich-300) / 0.8);
+  border-right: 4.5px solid transparent;
+  border-left: 4.5px solid transparent;
+}
+
+.qloopArc {
+  width: 100%;
+  height: 34px;
+  margin-bottom: -2px;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: rgb(var(--rgb-rich-300) / 0.6);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.belt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.beltIn,
+.beltOut {
+  height: 12px;
+  overflow: hidden;
+
+  > span {
+    display: flex;
+    gap: 6px;
+    width: max-content;
+    margin-left: -16px;
+  }
+
+  i {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-top: 1px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.28);
+  }
+}
+
+.beltIn {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000000 45%);
+}
+
+.beltOut {
+  -webkit-mask-image: linear-gradient(90deg, #000000 55%, transparent);
+  mask-image: linear-gradient(90deg, #000000 55%, transparent);
+
+  i {
+    background: var(--c-rich-400);
+    box-shadow: 0 0 6px rgb(var(--rgb-rich-400) / 0.6);
+  }
+}
+
+.qloopNode {
+  @include tile(14px);
+  width: 48px;
+  height: 48px;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 26px -4px rgb(var(--rgb-rich) / 0.65);
+
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+// Nested workflows: a workflow running as one step of another.
+.nest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.nNode,
+.nSmall {
+  outline: 2px solid rgb(var(--rgb-rich-400) / 0);
+  outline-offset: 2px;
+}
+
+.nNode {
+  @include tile(11px);
+  flex: none;
+  width: 40px;
+  height: 40px;
+
+  .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  @include mq(1439) {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.nWire {
+  flex: 1 1 0;
+  min-width: 10px;
+  max-width: 44px;
+  height: 2px;
+  background: rgb(var(--rgb-rich-300) / 0.6);
+}
+
+.nBox {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 26px 14px 16px;
+  border: 1.5px dashed rgb(var(--rgb-rich-400) / 0.55);
+  border-radius: 14px;
+  background: rgb(var(--rgb-rich) / 0.07);
+
+  .nWire {
+    flex: none;
+    width: 16px;
+    min-width: 0;
+  }
+}
+
+.nTab {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-family: $mono;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--c-rich-300);
+}
+
+.nSmall {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+
+// Monitoring: a fortnight of runs, one failed.
+.mon {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+.monBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 84px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+
+  i {
+    flex: 1;
+    height: calc(var(--h) * 1%);
+    border-radius: 3px 3px 1px 1px;
+    background: linear-gradient(180deg, rgb(var(--rgb-rich-400) / 0.9), rgb(var(--rgb-rich) / 0.3));
+    transform-origin: bottom;
+    transition: transform 0.7s $ease calc(var(--k) * 0.04s);
+  }
+
+  i[data-fail] {
+    background: linear-gradient(180deg, $red, rgb(255 125 125 / 0.25));
+  }
+
+  i[data-last] {
+    background: linear-gradient(180deg, #ffffff, rgb(var(--rgb-rich-300) / 0.45));
+  }
+}
+
+.monKey {
+  display: flex;
+  gap: 16px;
+  font-size: 11.5px;
+  color: var(--c-text-2);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $green;
+  }
+
+  i[data-s="fail"] {
+    background: $red;
+  }
+}
+
+// ---------- Motion ----------
+// Everything above is the finished picture (no JS, reduced motion). With motion, useLive marks
+// the section live and each figure [data-in] once it is in view; the loops are parked off
+// screen by MotionBudget.
+[data-live] {
+  .pick li::before,
+  .pickTick {
+    opacity: 0;
+  }
+
+  .chain:not([data-in]) .mach {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  .hub:not([data-in]) {
+    .tpl[data-pick]::after {
+      opacity: 0;
+    }
+
+    .tplUse {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+
+    .toggle i {
+      background: #d3d8e2;
+
+      &::after {
+        transform: none;
+      }
+    }
+  }
+
+  .tilesWrap:not([data-in]) .monBars i {
+    transform: scaleY(0);
+  }
+}
+
+[data-live] .flow[data-in] {
+  .step::after {
+    animation: lit $beat ease calc(var(--i) * $beat / 4) infinite both;
+  }
+
+  .wire {
+    animation: dashX 0.9s linear infinite;
+  }
+
+  .wire::after {
+    animation: hop $beat $ease calc(var(--i) * $beat / 4) infinite both;
+  }
+
+  .pick li::before {
+    animation: choose 4.8s $ease calc(var(--k) * 0.5s) infinite both;
+  }
+
+  .pickTick {
+    animation: tick 4.8s $ease calc(var(--k) * 0.5s) infinite both;
+  }
+
+  .miniNode[data-drop] {
+    .miniBody {
+      animation: drag 4.4s $ease infinite;
+    }
+
+    .miniTile {
+      animation: snap 4.4s ease infinite;
+    }
+
+    &::before {
+      animation: join 4.4s $ease infinite;
+    }
+  }
+
+  .cursor {
+    animation: cursor 4.4s $ease infinite;
+  }
+
+  .seq {
+    animation: deck 6s $ease calc(var(--k) * 2s - 4s) infinite;
+  }
+
+  .prog {
+    animation: fill 5s ease-in-out infinite;
+  }
+
+  .swap span:first-child {
+    animation: swapA 5s ease infinite;
+  }
+
+  .swap span + span {
+    animation: swapB 5s ease infinite;
+  }
+
+  .live > i {
+    animation: dot 5s ease infinite;
+  }
+}
+
+[data-live] .chain[data-in] .mach + .mach::after {
+  animation: drop 2.4s linear calc(var(--k) * 0.8s) infinite;
+}
+
+[data-live] .hub[data-in] .tpl[data-pick] .tplStep {
+  animation: ring 3s ease calc(2s + var(--j) * 0.5s) infinite;
+}
+
+[data-live] .tilesWrap[data-in] {
+  .sweep::before {
+    animation: sweep 5s linear infinite;
+  }
+
+  .laneTrack i {
+    animation: blip 5s ease calc(var(--x) * 0.05s) infinite;
+  }
+
+  .beltIn > span,
+  .beltOut > span {
+    animation: belt 0.9s linear infinite;
+  }
+
+  .qloopArc path {
+    animation: dashArc 1.2s linear infinite;
+  }
+
+  .qloopNode .icon {
+    animation: spin 8s linear infinite;
+  }
+
+  .nNode,
+  .nSmall {
+    animation: nlit 3s ease calc(var(--k) * 0.45s) infinite;
+  }
+
+  .monBars i[data-last] {
+    animation: pulse 2.4s ease-in-out 1.4s infinite;
+  }
+}
+
+@keyframes lit {
+  0% {
+    opacity: 0;
+  }
+
+  4%,
+  22% {
+    opacity: 1;
+  }
+
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hop {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  21% {
+    opacity: 1;
+  }
+
+  26% {
+    opacity: 1;
+    transform: translateX(calc(var(--gap) - 4px));
+  }
+
+  27%,
+  100% {
+    opacity: 0;
+    transform: translateX(calc(var(--gap) - 4px));
+  }
+}
+
+@keyframes dashX {
+  to {
+    background-position: 8px 0;
+  }
+}
+
+@keyframes choose {
+  0% {
+    opacity: 0;
+  }
+
+  8%,
+  72% {
+    opacity: 1;
+  }
+
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tick {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  8%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes drag {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translate(16px, 46px);
+  }
+
+  14% {
+    opacity: 1;
+    transform: translate(16px, 46px);
+  }
+
+  44%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes snap {
+  0%,
+  44%,
+  76%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35),
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 10px 20px -10px #000000;
+  }
+
+  52% {
+    box-shadow:
+      inset 0 0 0 1.5px rgb(var(--rgb-rich-300)),
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 0 22px rgb(var(--rgb-rich) / 0.9);
+  }
+}
+
+@keyframes join {
+  0%,
+  46% {
+    transform: scaleX(0);
+  }
+
+  58%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cursor {
+  0%,
+  8% {
+    opacity: 0;
+    transform: none;
+  }
+
+  14%,
+  44% {
+    opacity: 1;
+    transform: none;
+  }
+
+  56%,
+  100% {
+    opacity: 0;
+    transform: translate(8px, 8px);
+  }
+}
+
+@keyframes deck {
+  0%,
+  28% {
+    z-index: 1;
+    opacity: 0.4;
+    transform: translateY(-22px) scale(0.88);
+  }
+
+  33.3%,
+  61% {
+    z-index: 2;
+    opacity: 0.7;
+    transform: translateY(-11px) scale(0.94);
+  }
+
+  66.6%,
+  90% {
+    z-index: 3;
+    opacity: 1;
+    transform: none;
+  }
+
+  96% {
+    z-index: 3;
+    opacity: 0;
+    transform: translateX(36px);
+  }
+
+  97% {
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(-22px) scale(0.88);
+  }
+
+  100% {
+    z-index: 1;
+    opacity: 0.4;
+    transform: translateY(-22px) scale(0.88);
+  }
+}
+
+@keyframes fill {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  62%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes swapA {
+  0%,
+  56% {
+    opacity: 1;
+  }
+
+  60%,
+  95% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes swapB {
+  0%,
+  56% {
+    opacity: 0;
+  }
+
+  60%,
+  95% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dot {
+  0%,
+  56%,
+  100% {
+    background: var(--c-rich-400);
+  }
+
+  60%,
+  95% {
+    background: $green;
+  }
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  15%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@keyframes ring {
+  0%,
+  30%,
+  100% {
+    outline-color: rgb(var(--rgb-rich-600) / 0);
+  }
+
+  10% {
+    outline-color: rgb(var(--rgb-rich-600) / 0.7);
+  }
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes blip {
+  0% {
+    background: #ffffff;
+    scale: 1.6;
+  }
+
+  25%,
+  100% {
+    background: var(--c-rich-400);
+    scale: 1;
+  }
+}
+
+@keyframes belt {
+  to {
+    transform: translateX(16px);
+  }
+}
+
+@keyframes dashArc {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes nlit {
+  0%,
+  30%,
+  100% {
+    outline-color: rgb(var(--rgb-rich-400) / 0);
+  }
+
+  12% {
+    outline-color: rgb(var(--rgb-rich-400) / 0.85);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

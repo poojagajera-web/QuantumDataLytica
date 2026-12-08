@@ -6,7 +6,36 @@ import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
 import { home } from "@/content/home";
 import { platform } from "@/content/platform";
+import { wd } from "@/content/workflowDesigner";
+import { developer, COMMUNITY, DOCS } from "@/content/developer";
+import { FEATURE_CTA, FEATURE_PATHS } from "@/content/featureCta";
 import s from "./Cta.module.scss";
+
+// The Developer Hub's close: the community and the docs, not a demo.
+const DEVELOPER = {
+  ...developer.cta,
+  location: "developer-final-cta",
+  primary: "Join the community",
+  primaryHref: COMMUNITY,
+  second: { label: "Read the documentation", href: DOCS },
+};
+
+// The Workflow Designer page's close (its copy, final v1).
+const DESIGNER = {
+  ...wd.cta,
+  location: "workflow-designer-final-cta",
+  primary: "Request a demo",
+  second: { label: "Browse templates", href: "/templates/" },
+};
+
+// The seven platform feature pages share one close (their documents' [FINAL CTA]).
+const FEATURE = {
+  ...FEATURE_CTA,
+  location: "feature-final-cta",
+  primary: "Request a demo",
+  second: { label: "Browse templates", href: "/templates/" },
+};
+const isFeature = (path: string) => FEATURE_PATHS.some((p) => path === p || path === p.slice(0, -1));
 
 // The data's voice: a waveform of fine bars on each side of the actions, on a 720 × 260
 // band centred on them. Loudest beside the actions, falling to silence at the edges,
@@ -47,6 +76,14 @@ const PLATFORM = {
   location: "platform-final-cta",
   primary: "Request a demo",
   second: { label: "Browse templates", href: "/templates/" },
+};
+
+// The Marketplace page: the homepage's words, with the platform (not the homepage's own
+// industries section) as the second way on.
+const MARKETPLACE = {
+  ...HOME,
+  location: "marketplace-final-cta",
+  second: { label: "Explore the platform", href: "/platform/" },
 };
 
 const LEFT = wave(97);
@@ -90,7 +127,18 @@ function Wave({ side, heights }: { side: "left" | "right"; heights: number[] }) 
  */
 export function Cta({ className }: { className?: string } = {}) {
   const root = useRef<HTMLElement>(null);
-  const cta = usePathname().startsWith("/platform") ? PLATFORM : HOME;
+  const path = usePathname();
+  const cta = path.startsWith("/developer")
+    ? DEVELOPER
+    : path.startsWith("/platform/workflow-designer")
+      ? DESIGNER
+      : isFeature(path)
+        ? { ...FEATURE, location: `${path.split("/")[2]}-final-cta` }
+        : path.startsWith("/platform")
+          ? PLATFORM
+          : path.startsWith("/marketplace")
+            ? MARKETPLACE
+            : HOME;
 
   useGSAP(
     () => {
@@ -191,7 +239,7 @@ export function Cta({ className }: { className?: string } = {}) {
             <span className={s.orbit} />
           </span>
           <span className={s.fill} aria-hidden="true" />
-          <Button href="/request-demo/" cta={cta.primary} ctaLocation={cta.location}>
+          <Button href={"primaryHref" in cta ? cta.primaryHref : "/request-demo/"} cta={cta.primary} ctaLocation={cta.location}>
             {cta.primary}
           </Button>
           <Button href={cta.second.href} variant="dark" cta={cta.second.label} ctaLocation={cta.location}>

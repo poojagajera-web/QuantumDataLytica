@@ -2,6 +2,7 @@
 
 import { useRef, type ElementType, type ReactNode } from "react";
 import { gsap, MQ, SplitText, useGSAP } from "@/lib/gsap";
+import { watchLineSweep } from "@/lib/lineSweep";
 
 type ScrubTextProps = {
   as?: ElementType;
@@ -31,7 +32,12 @@ export function ScrubText({ as: Tag = "p", children, className, start = "top 80%
           { opacity: 0.16 },
           { opacity: 1, ease: "none", stagger: 0.1, scrollTrigger: { trigger: el, start, end, scrub: true } },
         );
-        return () => split.revert();
+        // The accent words share one gradient per line (lib/lineSweep).
+        const stop = watchLineSweep(el, () => (split.words as HTMLElement[]).filter((w) => w.closest("em")));
+        return () => {
+          stop();
+          split.revert();
+        };
       });
       return () => mm.revert();
     },

@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "@/components/ui/SiteLink";
 import { Button } from "@/components/ui/Button";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { watchLineSweep } from "@/lib/lineSweep";
 import { platform } from "@/content/platform";
 import s from "./PlatformHero.module.scss";
 
@@ -67,11 +68,44 @@ const words = (text: string, from: number) =>
  * runs. The window leans back at first and stands up as the page scrolls. All its words are
  * real text; below 992px the pipeline stacks and the wires go.
  */
-export function PlatformHero() {
+type HeroCopy = {
+  crumbs: readonly { label: string; href?: string }[];
+  title: string;
+  em: string;
+  intro: string;
+  /** The first button (default: Request a demo). */
+  primary?: { label: string; href: string };
+  second: { label: string; href: string };
+  highlights: readonly string[];
+  location: string;
+};
+
+/**
+ * (Another page passes its own words, and may pass its own `visual` for the window below,
+ * which then leans back and stands up the same way if it carries `data-window`.)
+ */
+export function PlatformHero({ copy, visual }: { copy?: HeroCopy; visual?: ReactNode } = {}) {
   const root = useRef<HTMLElement>(null);
   const { hero } = platform;
+  const h: HeroCopy = copy ?? {
+    crumbs: [{ label: "Home", href: "/" }, { label: hero.crumb }],
+    title: hero.title,
+    em: hero.em,
+    intro: hero.intro,
+    second: { label: "See how it works", href: "#how" },
+    highlights: hero.highlights,
+    location: "platform-hero",
+  };
   const d = hero.diagram;
-  const n1 = hero.title.split(" ").length;
+  const n1 = h.title.split(" ").length;
+
+  // The accent words: one gradient across each line they make (lib/lineSweep).
+  useEffect(() => {
+    const em = root.current?.querySelector<HTMLElement>("h1 em");
+    const h1 = em?.closest<HTMLElement>("h1");
+    if (!em || !h1) return;
+    return watchLineSweep(h1, () => [...em.querySelectorAll<HTMLElement>("[style*='--i']")]);
+  }, []);
 
   useGSAP(
     () => {
@@ -101,33 +135,41 @@ export function PlatformHero() {
         <div className={`container ${s.copy}`}>
           <nav className={s.crumbs} aria-label="Breadcrumb">
             <ol>
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li aria-current="page">{hero.crumb}</li>
+              {h.crumbs.map((c) =>
+                c.href ? (
+                  <li key={c.label}>
+                    <Link href={c.href}>{c.label}</Link>
+                  </li>
+                ) : (
+                  <li key={c.label} aria-current="page">
+                    {c.label}
+                  </li>
+                ),
+              )}
             </ol>
           </nav>
           <h1 id="platform-title" className={s.title}>
-            {words(hero.title, 0)}
-            <em className={s.accent}>{words(hero.em, n1)}</em>
+            {words(h.title, 0)}
+            <em className={s.accent}>{words(h.em, n1)}</em>
           </h1>
-          <p className={s.intro}>{hero.intro}</p>
+          <p className={s.intro}>{h.intro}</p>
           <div className={s.actions}>
-            <Button href="/request-demo/" cta="Request a demo" ctaLocation="platform-hero">
-              Request a demo
+            <Button href={h.primary?.href ?? "/request-demo/"} cta={h.primary?.label ?? "Request a demo"} ctaLocation={h.location}>
+              {h.primary?.label ?? "Request a demo"}
             </Button>
-            <Button href="#how" variant="dark" cta="See how it works" ctaLocation="platform-hero">
-              See how it works
+            <Button href={h.second.href} variant="dark" cta={h.second.label} ctaLocation={h.location}>
+              {h.second.label}
             </Button>
           </div>
-          <ul className={s.highlights} aria-label="Platform highlights">
-            {hero.highlights.map((h) => (
-              <li key={h}>{h}</li>
+          <ul className={s.highlights} aria-label="Highlights">
+            {h.highlights.map((x) => (
+              <li key={x}>{x}</li>
             ))}
           </ul>
         </div>
 
         <div className={`container ${s.stage}`}>
+          {visual ?? (
           <figure className={s.window} data-window aria-label={d.label}>
             <div className={s.bar}>
               <span className={s.dots} aria-hidden="true">
@@ -241,6 +283,7 @@ export function PlatformHero() {
               </span>
             </figcaption>
           </figure>
+          )}
         </div>
       </div>
     </section>

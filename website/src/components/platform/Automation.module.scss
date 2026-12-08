@@ -457,7 +457,12 @@
     > * {
       padding: 0 0.07em 0.14em 0;
       margin: 0 -0.07em -0.14em 0;
-      background: linear-gradient(100deg, rgb(var(--rgb-rich-100)) 0%, var(--c-rich-300) 35%, var(--c-rich-400) 100%);
+      // One sweep per line, each word its stretch of it (--g0/--g1: lib/lineSweep, run by ScrubText).
+      background: linear-gradient(
+        100deg,
+        color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g0, 0%)),
+        color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g1, 100%))
+      );
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
