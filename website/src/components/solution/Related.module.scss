@@ -1,0 +1,324 @@
+@use "breakpoints" as *;
+
+// The related pages: a head (title and intro) over a row of link cards.
+.related {
+  padding-top: var(--space-section);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 52px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+.title {
+  font-size: calc(var(--fs-title) * 0.86);
+  text-wrap: balance;
+
+  em {
+    display: block;
+  }
+}
+
+.intro {
+  justify-self: end;
+  max-width: 50ch;
+  font-size: calc(var(--fs-lead) * 0.82);
+  line-height: 1.62;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+
+  @include mq(991) {
+    justify-self: start;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 20px;
+
+  @include mq(1199) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq(767) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 22px;
+  height: 100%;
+  min-height: 280px;
+  padding: 30px 30px 28px;
+  overflow: hidden;
+  border-radius: 28px;
+  color: #ffffff;
+  background: radial-gradient(90% 70% at 0% 0%, rgb(var(--rgb-rich) / 0.16), transparent 70%), linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 40px 80px -50px #000000;
+  transition:
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s;
+
+  // A soft light that follows the rim on hover.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(60% 60% at 100% 100%, rgb(var(--rgb-rich-400) / 0.28), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  &:hover {
+    translate: 0 -6px;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 50px 90px -50px rgb(var(--rgb-rich) / 0.7);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-rich-300);
+    outline-offset: 4px;
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: linear-gradient(160deg, #2a3550, #151b2a);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 10px 20px -10px #000000;
+
+  svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 1.6;
+  }
+}
+
+.kind {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+
+  &[data-kind="Template"] {
+    color: var(--c-rich-300);
+    background: rgb(var(--rgb-rich) / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.32);
+  }
+
+  &[data-kind="Case study"] {
+    color: #8eedbd;
+    background: rgb(95 227 161 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(95 227 161 / 0.3);
+  }
+}
+
+.text {
+  align-self: end;
+  display: grid;
+  gap: 10px;
+
+  b {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  span {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--c-text-2);
+  }
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 18px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 14px;
+  font-weight: 500;
+  color: #e6e9ef;
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    transition:
+      background 0.4s,
+      rotate 0.4s;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+
+  .card:hover & i {
+    background: var(--c-rich);
+    rotate: -45deg;
+  }
+}
+
+// ---------- The list variant: the head on the left, the pages as rows on the right ----------
+.listWrap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(48px, 5vw, 100px);
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.listHead {
+  position: sticky;
+  top: calc(var(--header-h) + 40px);
+  display: grid;
+  gap: 24px;
+}
+
+.listIntro {
+  max-width: 44ch;
+  font-size: calc(var(--fs-lead) * 0.82);
+  line-height: 1.62;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+}
+
+.list {
+  display: grid;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  padding: 34px 8px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  color: #ffffff;
+  transition:
+    padding 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.5s;
+
+  &:hover {
+    padding-inline: 24px;
+    background: linear-gradient(90deg, rgb(var(--rgb-rich) / 0.12), transparent 80%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-rich-300);
+    outline-offset: 4px;
+  }
+}
+
+.rowText {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+
+  b {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  > span:last-child {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--c-text-2);
+  }
+}
+
+.rowGo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #e6e9ef;
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    transition:
+      background 0.4s,
+      rotate 0.4s;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+
+  .row:hover & i {
+    background: var(--c-rich);
+    rotate: -45deg;
+  }
+}

@@ -1,0 +1,459 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+// The Blog: a light, editorial page (cool paper, black ink, fine rules, cobalt for the accent).
+// Covers sit whole in their frames over a blur of themselves: never cropped.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ink: #0d0f13;
+$mute: #555b66;
+$rule: rgb(13 15 19 / 0.12);
+
+// The closing call-to-action brings no top space of its own: the black under the paper gives it.
+.stageWrap {
+  padding: 12px 12px var(--space-section);
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--header-h) + 40px) 0 120px;
+  @include porcelain(40px);
+  background: radial-gradient(30% 24% at 85% 0%, rgb(var(--rgb-rich-400) / 0.12), transparent 70%), linear-gradient(180deg, #fafbfc 0%, #f2f4f7 100%);
+
+  h1 em,
+  h2 em {
+    background-image: linear-gradient(100deg, var(--c-rich-700), var(--c-rich) 90%);
+  }
+}
+
+.h2 {
+  font-size: var(--fs-title);
+  color: $ink;
+
+  em {
+    display: block;
+  }
+}
+
+.kicker {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-rich-600);
+}
+
+// ---------- The masthead ----------
+.mast {
+  display: grid;
+  gap: 40px;
+}
+
+.mastTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 1px solid $ink;
+}
+
+.mastCount {
+  font-size: 14px;
+  font-weight: 500;
+  color: $mute;
+
+  span {
+    margin: 0 6px;
+  }
+}
+
+.mastHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  align-items: end;
+  gap: 80px;
+  padding-bottom: 50px;
+  border-bottom: 1px solid $rule;
+}
+
+.mastTitle {
+  font-size: calc(var(--fs-hero) * 1.08);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+  color: $ink;
+
+  em {
+    display: block;
+  }
+}
+
+.mastSide {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+
+.mastIntro {
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.6;
+  color: $mute;
+}
+
+// ---------- The latest post ----------
+.lead {
+  display: grid;
+  gap: 0;
+  padding-top: 50px;
+}
+
+.cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1200 / 630;
+  border-radius: 18px;
+  background: #e8ebf0;
+}
+
+.coverBlur {
+  object-fit: cover;
+  filter: blur(26px) saturate(1.2);
+  scale: 1.25;
+  opacity: 0.7;
+}
+
+.coverImg {
+  object-fit: contain;
+  transition: scale 0.9s $ease;
+}
+
+.leadCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+  padding-bottom: 54px;
+  border-bottom: 1px solid $rule;
+
+  .cover {
+    border-radius: 26px;
+    box-shadow: 0 40px 70px -46px rgb(13 25 60 / 0.6);
+  }
+
+  &:hover {
+    .coverImg {
+      scale: 1.03;
+    }
+
+    .leadTitle {
+      color: var(--c-rich-600);
+    }
+
+    .leadGo svg {
+      transform: translate(3px, -3px);
+    }
+  }
+}
+
+.leadText {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+
+.leadMeta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: $mute;
+}
+
+.leadTag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: $ink;
+}
+
+.leadTitle {
+  font-family: var(--font-display);
+  font-size: calc(var(--fs-h3) * 1.7);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: $ink;
+  transition: color 0.3s;
+}
+
+.leadExcerpt {
+  font-size: 17px;
+  line-height: 1.65;
+  color: $mute;
+}
+
+.leadBy {
+  font-size: 14px;
+  color: #7a808b;
+
+  span {
+    margin: 0 6px;
+  }
+}
+
+.leadGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid $ink;
+  font-size: 16px;
+  font-weight: 600;
+  color: $ink;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    transition: transform 0.4s $ease;
+  }
+}
+
+// The three before it, in newspaper columns.
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li {
+    border-left: 1px solid $rule;
+  }
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  height: 100%;
+  padding: 40px 40px 10px;
+
+  &:hover .columnTitle {
+    color: var(--c-rich-600);
+  }
+}
+
+.columns li:first-child .column {
+  padding-left: 0;
+}
+
+.columns li:last-child .column {
+  padding-right: 0;
+}
+
+.columnMeta {
+  font-size: 13px;
+  font-weight: 500;
+  color: #7a808b;
+
+  span {
+    margin: 0 4px;
+  }
+}
+
+.columnTitle {
+  font-family: var(--font-display);
+  font-size: calc(var(--fs-h3) * 0.95);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: $ink;
+  transition: color 0.3s;
+}
+
+.columnExcerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.6;
+  color: $mute;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+// ---------- Every post ----------
+.all {
+  padding-top: var(--space-section);
+}
+
+.allHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 520px;
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 44px;
+
+  p {
+    font-size: calc(var(--fs-lead) * 0.86);
+    line-height: 1.6;
+    color: $mute;
+  }
+}
+
+.gridWrap {
+  display: grid;
+  gap: 40px;
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid $rule;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 15px;
+    color: #2b2f37;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.1);
+    cursor: pointer;
+    transition:
+      background 0.3s,
+      color 0.3s,
+      box-shadow 0.3s;
+
+    span {
+      font-size: 13px;
+      color: #8a909b;
+    }
+
+    &:hover {
+      box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.3);
+    }
+
+    &[aria-pressed="true"] {
+      color: #ffffff;
+      background: $ink;
+      box-shadow: none;
+
+      span {
+        color: #a4a7ae;
+      }
+    }
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+
+  .cover {
+    margin-bottom: 8px;
+    box-shadow: 0 30px 50px -40px rgb(13 25 60 / 0.6);
+  }
+
+  &:hover {
+    .coverImg {
+      scale: 1.04;
+    }
+
+    .postTitle {
+      color: var(--c-rich-600);
+    }
+  }
+}
+
+.postMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+
+  span {
+    color: var(--c-rich-600);
+  }
+
+  time {
+    color: #7a808b;
+  }
+}
+
+.postTitle {
+  font-family: var(--font-display);
+  font-size: calc(var(--fs-h3) * 0.92);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: $ink;
+  transition: color 0.3s;
+}
+
+.postBy {
+  font-size: 14px;
+  color: #7a808b;
+}
+
+.moreBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  background: $ink;
+  cursor: pointer;
+  transition:
+    transform 0.4s $ease,
+    background 0.3s;
+
+  span {
+    font-size: 14px;
+    color: #a4a7ae;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    background: var(--c-rich-600);
+
+    span {
+      color: #dbe5ff;
+    }
+  }
+}

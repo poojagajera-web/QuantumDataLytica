@@ -1,0 +1,170 @@
+@use "breakpoints" as *;
+
+// The small parts the Solutions pages share (parts.tsx). Each page lays them out its own way.
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--c-text-2);
+
+  li + li::before {
+    content: "/";
+    margin-right: 10px;
+    opacity: 0.5;
+  }
+
+  a {
+    transition: color 0.3s;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+
+  [aria-current] {
+    color: #ffffff;
+  }
+}
+
+.crumbs[data-light] ol {
+  color: #585e69;
+
+  a:hover,
+  [aria-current] {
+    color: #0d0f13;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+// The second action on a light page: a white pill with a fine ring.
+.actions .ringed {
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.12),
+    0 14px 30px -20px rgb(13 25 60 / 0.5);
+}
+
+.title {
+  em {
+    display: block;
+  }
+}
+
+// An accent line on a light ground: deeper blues, still one gradient per line.
+.title em[data-light],
+.lightH1 em {
+  background-image: linear-gradient(100deg, var(--c-rich-700), var(--c-rich) 90%);
+}
+
+.body {
+  display: grid;
+  gap: 18px;
+
+  p {
+    max-width: 56ch;
+    font-size: calc(var(--fs-lead) * 0.82);
+    line-height: 1.62;
+    color: var(--c-text-2);
+    text-wrap: pretty;
+  }
+
+  &[data-light] p {
+    color: #585e69;
+  }
+
+  &[data-light] .inline {
+    color: #0d0f13;
+    text-decoration-color: rgb(var(--rgb-rich-600) / 0.5);
+  }
+}
+
+.inline {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--rgb-rich-400) / 0.6);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color 0.3s,
+    text-decoration-color 0.3s;
+
+  &:hover {
+    color: var(--c-rich-300);
+    text-decoration-color: var(--c-rich-300);
+  }
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 36px;
+    padding: 0 16px 0 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    color: #e6e9ef;
+    background: rgb(255 255 255 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+
+    &::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c-rich-400);
+      box-shadow: 0 0 10px rgb(var(--rgb-rich-400) / 0.8);
+    }
+  }
+
+  &[data-light] li {
+    color: #2b2f37;
+    background: #ffffff;
+    box-shadow:
+      inset 0 0 0 1px rgb(13 15 19 / 0.08),
+      0 8px 20px -14px rgb(13 25 60 / 0.35);
+
+    &::before {
+      background: var(--c-rich-600);
+      box-shadow: none;
+    }
+  }
+}
+
+.eyebrow {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-rich-300);
+
+  &[data-light] {
+    color: var(--c-rich-600);
+  }
+}
+
+.note {
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: rgb(255 255 255 / 0.42);
+
+  &[data-light] {
+    color: #7a808b;
+  }
+}

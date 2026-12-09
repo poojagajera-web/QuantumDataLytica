@@ -1,0 +1,549 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+// Workflows: a light canvas (porcelain, a dotted grid), each template in its own colour, then
+// one dark band. Loops run only with motion allowed.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+.h2 {
+  font-size: var(--fs-title);
+
+  em {
+    display: block;
+  }
+}
+
+.stageWrap {
+  padding: 12px;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  @include porcelain(40px);
+  background: radial-gradient(40% 30% at 50% 0%, rgb(var(--rgb-rich-400) / 0.12), transparent 70%), linear-gradient(180deg, #fbfbfc 0%, #f1f3f8 100%);
+
+  // The designer's dotted canvas.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(13 15 19 / 0.12) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.35) 40%, rgb(0 0 0 / 0.2) 100%);
+    pointer-events: none;
+  }
+
+  h2,
+  h3 {
+    color: var(--ink);
+  }
+
+  h1 em,
+  h2 em {
+    background-image: linear-gradient(100deg, var(--c-rich-700), var(--c-rich) 90%);
+  }
+}
+
+// ---------- The opening ----------
+.hero {
+  position: relative;
+  padding: calc(var(--header-h) + 70px) 0 120px;
+}
+
+.heroHead {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.kicker {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #3b4250;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.08),
+    0 10px 24px -18px rgb(13 25 60 / 0.5);
+}
+
+.heroTitle {
+  font-size: calc(var(--fs-hero) * 1.1);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+
+  em {
+    display: block;
+  }
+}
+
+.heroIntro {
+  max-width: 60ch;
+  font-size: calc(var(--fs-lead) * 0.92);
+  line-height: 1.6;
+  color: var(--mute);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ringed {
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.12),
+    0 14px 30px -20px rgb(13 25 60 / 0.5);
+}
+
+// The four steps on one line, lit one after another, the last one held.
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  max-width: 1320px;
+  margin-top: 84px;
+  padding: 0;
+  list-style: none;
+
+  // The line the steps sit on, and the light that runs it.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 38px;
+    left: 12.5%;
+    right: 12.5%;
+    height: 2px;
+    border-radius: 2px;
+  }
+
+  &::before {
+    background: repeating-linear-gradient(90deg, rgb(13 15 19 / 0.18) 0 8px, transparent 8px 16px);
+  }
+
+  &::after {
+    right: auto;
+    background: linear-gradient(90deg, var(--c-rich-600), var(--c-rich));
+    box-shadow: 0 0 14px rgb(var(--rgb-rich) / 0.6);
+    width: 75%;
+
+    @include motion {
+      width: 0;
+      animation: run-line 6s 0.6s $ease infinite;
+    }
+  }
+}
+
+@keyframes run-line {
+  0% {
+    width: 0;
+    opacity: 1;
+  }
+  60% {
+    width: 75%;
+    opacity: 1;
+  }
+  85% {
+    width: 75%;
+    opacity: 1;
+  }
+  100% {
+    width: 75%;
+    opacity: 0;
+  }
+}
+
+.step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.stepIcon {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 24px;
+  color: var(--c-rich-600);
+  @include porcelain-tile(24px);
+
+  svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  @include motion {
+    animation: step-on 6s calc(0.6s + var(--i) * 1.2s) $ease infinite;
+  }
+}
+
+.step[data-last] .stepIcon {
+  color: #ffffff;
+  background: linear-gradient(160deg, var(--c-rich), var(--c-rich-700));
+  box-shadow: 0 20px 40px -18px rgb(var(--rgb-rich-600) / 0.8);
+}
+
+@keyframes step-on {
+  0%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: translateY(-8px) scale(1.06);
+  }
+  16% {
+    transform: none;
+  }
+}
+
+.stepText {
+  font-size: 17px;
+  font-weight: 500;
+  color: #2b2f37;
+}
+
+// ---------- The templates ----------
+.pick {
+  position: relative;
+  padding: 0 0 var(--space-section);
+}
+
+.pickHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 60px;
+}
+
+.pickIntro {
+  display: grid;
+  gap: 18px;
+
+  p {
+    max-width: 46ch;
+    font-size: calc(var(--fs-lead) * 0.86);
+    line-height: 1.6;
+    color: var(--mute);
+  }
+}
+
+.included {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px 0 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    color: #2b2f37;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.08);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: #12a46c;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  scroll-margin-top: calc(var(--header-h) + 30px);
+  @include porcelain-tile(28px);
+  transition:
+    transform 0.6s $ease,
+    box-shadow 0.6s $ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--hue) / 0.35),
+      0 40px 60px -36px rgb(var(--hue) / 0.55);
+
+    .packet {
+      opacity: 1;
+      animation: packet 1.8s linear infinite;
+    }
+  }
+
+  // Landed on from another page's link (#template): a ring in its colour.
+  &:target {
+    box-shadow:
+      inset 0 0 0 2px rgb(var(--hue) / 0.7),
+      0 40px 60px -36px rgb(var(--hue) / 0.55);
+  }
+}
+
+// The card's canvas: the pipeline in its colour on a tinted, dotted ground.
+.canvas {
+  position: relative;
+  display: grid;
+  align-content: center;
+  height: 200px;
+  padding: 0 22px;
+  background:
+    radial-gradient(70% 90% at 50% 100%, rgb(var(--hue) / 0.16), transparent 70%),
+    radial-gradient(rgb(var(--hue) / 0.22) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #ffffff, #f7f8fb);
+  border-bottom: 1px solid rgb(13 15 19 / 0.06);
+}
+
+.when {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(var(--hue));
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(var(--hue) / 0.3);
+  filter: saturate(1.1) brightness(0.85);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 26px;
+
+  // The connector behind the nodes.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 8%;
+    right: 8%;
+    height: 2px;
+    background: rgb(var(--hue) / 0.35);
+  }
+}
+
+.node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 58px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  font-family: $mono;
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: center;
+  color: #2b2f37;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--hue) / 0.35),
+    0 10px 20px -14px rgb(var(--hue) / 0.6);
+
+  &[data-end] {
+    color: #ffffff;
+    background: rgb(var(--hue));
+    box-shadow: 0 14px 26px -14px rgb(var(--hue));
+  }
+}
+
+.packet {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 8%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--hue));
+  box-shadow: 0 0 12px rgb(var(--hue));
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes packet {
+  from {
+    left: 8%;
+  }
+  to {
+    left: 92%;
+  }
+}
+
+.cardText {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+  padding: 30px 30px 32px;
+
+  p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--mute);
+  }
+}
+
+.cardTitle {
+  font-size: calc(var(--fs-h3) * 0.95);
+  letter-spacing: -0.03em;
+}
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    transition: transform 0.4s $ease;
+  }
+
+  &:hover {
+    color: var(--c-rich-600);
+
+    svg {
+      transform: translate(3px, -3px);
+    }
+  }
+}
+
+.note {
+  margin-top: 22px;
+  font-size: 13px;
+  color: #7a808b;
+}
+
+// ---------- Build your own ----------
+.buildGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 80px;
+}
+
+.buildHead {
+  display: grid;
+  gap: 24px;
+
+  p {
+    max-width: 44ch;
+    font-size: calc(var(--fs-lead) * 0.86);
+    line-height: 1.6;
+    color: var(--c-text-2);
+  }
+}
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.door {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 280px;
+  padding: 34px;
+  @include graphite(26px);
+  transition:
+    transform 0.6s $ease,
+    box-shadow 0.6s $ease;
+
+  b {
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-size: calc(var(--fs-h3) * 1.15);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+
+  > span:last-child {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--c-text-2);
+  }
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.4),
+      0 40px 70px -40px rgb(var(--rgb-rich) / 0.6);
+  }
+}
+
+.doorIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 60px;
+  border-radius: 16px;
+  color: #ffffff;
+  background: linear-gradient(160deg, #2a3550, #151b2a);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35);
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+}

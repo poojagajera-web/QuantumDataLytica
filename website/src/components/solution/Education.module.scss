@@ -1,0 +1,971 @@
+@use "breakpoints" as *;
+
+// Education: a school term, in coral, with paper for the things people write. A term calendar,
+// index cards, two overlapping sets, do and don't, a cycle and pinned notes. Loops run only with
+// motion allowed.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+$paper: #f7f2e8;
+$ink: #1a1712;
+
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+@mixin glass($r: 24px) {
+  border-radius: $r;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.065), rgb(255 255 255 / 0.015));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 40px 80px -50px #000000;
+}
+
+@mixin icon-tile($size: 44px, $icon: 20px) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: $size;
+  height: $size;
+  border-radius: calc($size * 0.3);
+  background: linear-gradient(160deg, #3a2622, #1d1514);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--coral) / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+
+  svg {
+    width: $icon;
+    height: $icon;
+    fill: none;
+    stroke: rgb(var(--coral));
+    stroke-width: 1.6;
+  }
+}
+
+@mixin paper {
+  color: $ink;
+  background:
+    linear-gradient(90deg, transparent 54px, rgb(230 110 100 / 0.45) 54px 56px, transparent 56px),
+    repeating-linear-gradient(180deg, transparent 0 35px, rgb(90 130 200 / 0.18) 35px 36px),
+    $paper;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 40px 70px -30px rgb(0 0 0 / 0.8);
+}
+
+// The page's accent, on every section.
+.hero,
+.cardSec,
+.vennSec,
+.doSec,
+.cycleSec,
+.noteSec {
+  --coral: 255 141 120;
+  --green: 95 227 161;
+}
+
+.h2 {
+  font-size: calc(var(--fs-title) * 0.9);
+
+  em {
+    display: block;
+  }
+}
+
+.cardSec,
+.vennSec,
+.doSec,
+.cycleSec,
+.noteSec {
+  padding-top: var(--space-section);
+}
+
+// ---------- The opening ----------
+.hero {
+  position: relative;
+  padding: calc(var(--header-h) + 80px) 0 0;
+  background:
+    radial-gradient(40% 45% at 75% 75%, rgb(var(--coral) / 0.1), transparent 70%),
+    radial-gradient(50% 50% at 15% 30%, rgb(var(--rgb-rich) / 0.14), transparent 70%);
+}
+
+.heroTitle {
+  display: grid;
+  margin-top: 30px;
+  font-size: calc(var(--fs-hero) * 1.12);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+
+  em {
+    justify-self: end;
+  }
+}
+
+.heroRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: 70px;
+  margin-top: 64px;
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.heroCopy {
+  display: grid;
+  justify-items: start;
+  gap: 28px;
+  padding-top: 10px;
+}
+
+.heroIntro {
+  font-size: calc(var(--fs-lead) * 0.94);
+  line-height: 1.6;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+}
+
+.term {
+  display: grid;
+  gap: 22px;
+  padding: 28px 30px 22px;
+  @include glass(30px);
+}
+
+.termHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  > span:nth-child(2) {
+    display: grid;
+    gap: 2px;
+  }
+
+  b {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  small {
+    font-size: 13.5px;
+    color: var(--c-text-2);
+  }
+}
+
+.termIcon {
+  @include icon-tile(44px, 20px);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--c-text-2);
+
+  i {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: rgb(var(--coral) / var(--a));
+  }
+
+  i:first-of-type {
+    margin-left: 4px;
+  }
+
+  i:last-of-type {
+    margin-right: 4px;
+  }
+}
+
+.cal {
+  display: grid;
+  grid-template-columns: 40px repeat(14, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wk,
+.day {
+  font-family: $mono;
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.42);
+}
+
+.wk {
+  text-align: center;
+}
+
+.day {
+  align-self: center;
+}
+
+.calRow {
+  display: contents;
+}
+
+@keyframes cellIn {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+.cell {
+  aspect-ratio: 1.3;
+  border-radius: 7px;
+  background: rgb(var(--coral) / var(--a));
+
+  &[data-break] {
+    background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 4px, transparent 4px 8px);
+  }
+
+  &[data-none] {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.3);
+    border: 0;
+    outline: 1px dashed rgb(255 255 255 / 0.25);
+    outline-offset: -1px;
+  }
+}
+
+@include motion {
+  .cell {
+    animation: cellIn 0.6s $ease calc(0.3s + var(--i) * 0.04s) backwards;
+  }
+}
+
+.termFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--c-text-2);
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.noneKey {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  outline: 1px dashed rgb(255 255 255 / 0.4);
+  outline-offset: -1px;
+}
+
+// ---------- The report, as an index card ----------
+.cardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(48px, 5vw, 100px);
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cardCopy {
+  display: grid;
+  gap: 24px;
+}
+
+.cards {
+  position: relative;
+  height: 480px;
+}
+
+.index,
+.indexBack {
+  position: absolute;
+  padding: 34px 40px 34px 80px;
+  border-radius: 8px;
+  @include paper;
+}
+
+.indexBack {
+  top: 10px;
+  left: 70px;
+  right: 10px;
+  height: 380px;
+  rotate: -5deg;
+  filter: brightness(0.82);
+}
+
+.index {
+  top: 60px;
+  left: 20px;
+  right: 50px;
+  display: grid;
+  gap: 2px;
+  rotate: 2deg;
+}
+
+.pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff9d8c, #c4392b 70%);
+  box-shadow: 0 6px 10px -2px rgb(0 0 0 / 0.5);
+}
+
+.indexTitle {
+  margin-bottom: 10px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+.indexRow {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 14px;
+  line-height: 36px;
+  font-size: 16px;
+
+  span {
+    color: #6b6257;
+  }
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.stamp {
+  justify-self: end;
+  margin-top: 22px;
+  padding: 8px 16px;
+  rotate: -5deg;
+  border: 2px solid rgb(var(--coral));
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d1533f;
+}
+
+// ---------- The record rules, as two sets ----------
+.vennHead {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  margin-bottom: 64px;
+  text-align: center;
+}
+
+.vennBody {
+  justify-items: center;
+
+  p {
+    max-width: 72ch;
+  }
+}
+
+.vennWrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 60px;
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.venn {
+  position: relative;
+  justify-self: center;
+  width: 720px;
+  height: 440px;
+}
+
+@keyframes nearA {
+  50% {
+    translate: 12px 0;
+  }
+}
+
+@keyframes nearB {
+  50% {
+    translate: -12px 0;
+  }
+}
+
+.setA,
+.setB {
+  position: absolute;
+  top: 10px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+
+  b {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  small {
+    font-size: 14px;
+    color: var(--c-text-2);
+  }
+}
+
+.setA {
+  left: 20px;
+  justify-items: start;
+  padding-left: 64px;
+  background: radial-gradient(circle at 40% 50%, rgb(var(--coral) / 0.16), rgb(var(--coral) / 0.05) 70%);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--coral) / 0.55);
+}
+
+.setB {
+  left: 280px;
+  justify-items: end;
+  padding-right: 64px;
+  text-align: right;
+  background: radial-gradient(circle at 60% 50%, rgb(var(--rgb-rich) / 0.24), rgb(var(--rgb-rich) / 0.06) 70%);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--rgb-rich-400) / 0.6);
+}
+
+@include motion {
+  .setA {
+    animation: nearA 6s ease-in-out infinite;
+  }
+
+  .setB {
+    animation: nearB 6s ease-in-out infinite;
+  }
+}
+
+.overlap {
+  position: absolute;
+  top: 50%;
+  left: 360px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  translate: -50% -50%;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 1.8;
+  }
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.rule {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  height: 100%;
+  padding: 24px;
+  @include glass(22px);
+
+  > span:last-child {
+    display: grid;
+    gap: 4px;
+  }
+
+  b {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  small {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--c-text-2);
+  }
+}
+
+.ruleIcon {
+  @include icon-tile(46px, 21px);
+}
+
+// ---------- Do and don't ----------
+.doHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 56px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.doGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.do,
+.dont,
+.platform {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 340px;
+  padding: 34px;
+  overflow: hidden;
+  border-radius: 30px;
+}
+
+.do {
+  background:
+    radial-gradient(80% 70% at 0% 0%, rgb(var(--green) / 0.14), transparent 70%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01));
+  box-shadow: inset 0 0 0 1px rgb(var(--green) / 0.3);
+}
+
+.dont {
+  background:
+    radial-gradient(80% 70% at 0% 0%, rgb(var(--coral) / 0.16), transparent 70%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01));
+  box-shadow: inset 0 0 0 1px rgb(var(--coral) / 0.35);
+}
+
+.platform {
+  @include glass(30px);
+}
+
+.doLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke-width: 2;
+    stroke: currentColor;
+  }
+
+  .do & {
+    color: #8eedbd;
+  }
+
+  .dont & {
+    color: rgb(var(--coral));
+  }
+}
+
+.doItem {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.redact {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px;
+
+  i {
+    position: relative;
+    height: 16px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.12);
+
+    &:nth-child(1) {
+      width: 86%;
+    }
+
+    &:nth-child(2) {
+      width: 64%;
+    }
+
+    &:nth-child(3) {
+      width: 74%;
+    }
+  }
+}
+
+.platItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 16.5px;
+
+  svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: rgb(var(--coral));
+    stroke-width: 1.7;
+  }
+}
+
+.platFoot {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--c-text-2);
+}
+
+// ---------- The cycle ----------
+.cycleGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(48px, 5vw, 100px);
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cycleCopy {
+  display: grid;
+  gap: 24px;
+}
+
+.cycle {
+  position: relative;
+  justify-self: center;
+  width: 580px;
+  height: 600px;
+}
+
+.ring {
+  position: absolute;
+  top: 80px;
+  left: 80px;
+  width: 420px;
+  height: 420px;
+  border: 1px dashed rgb(255 255 255 / 0.18);
+  border-radius: 50%;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.orbit {
+  position: absolute;
+  top: 80px;
+  left: 80px;
+  width: 420px;
+  height: 420px;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgb(var(--coral));
+    box-shadow: 0 0 16px 4px rgb(var(--coral) / 0.6);
+  }
+}
+
+@include motion {
+  .orbit {
+    animation: turn 12s linear infinite;
+  }
+}
+
+@keyframes nodeGlow {
+  0%,
+  14% {
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--coral) / 0.8),
+      0 0 30px -4px rgb(var(--coral) / 0.7);
+  }
+
+  24%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      0 0 0 0 transparent;
+  }
+}
+
+.node {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 190px;
+  text-align: center;
+
+  b {
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  small {
+    font-size: 13.5px;
+    color: var(--c-text-2);
+  }
+
+  // Each node's icon sits on the ring: top, right, bottom, left.
+  &[data-pos="0"] {
+    top: 44px;
+    left: 195px;
+  }
+
+  &[data-pos="1"] {
+    top: 254px;
+    left: 405px;
+  }
+
+  &[data-pos="2"] {
+    top: 464px;
+    left: 195px;
+  }
+
+  &[data-pos="3"] {
+    top: 254px;
+    left: -15px;
+  }
+}
+
+.nodeIcon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #22252e, #111318);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+
+  svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 1.6;
+  }
+
+  .node[data-staff] & {
+    background: rgb(var(--coral));
+
+    svg {
+      stroke: #2a0f0a;
+    }
+  }
+}
+
+@include motion {
+  .nodeIcon {
+    animation: nodeGlow 12s linear calc(var(--i) * 3s - 0.6s) infinite;
+  }
+}
+
+.core {
+  position: absolute;
+  top: 290px;
+  left: 290px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  translate: -50% -50%;
+  font-size: 15px;
+
+  svg {
+    width: 36px;
+    height: 36px;
+    fill: none;
+    stroke: rgb(var(--coral));
+    stroke-width: 1.5;
+  }
+
+  b {
+    font-weight: 500;
+    color: var(--c-text-2);
+  }
+}
+
+.notPromised {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+
+  p {
+    width: 100%;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  s {
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    color: rgb(255 255 255 / 0.5);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+}
+
+// ---------- The related pages, as pinned notes ----------
+.noteHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 64px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.noteIntro {
+  justify-self: end;
+  max-width: 50ch;
+  font-size: calc(var(--fs-lead) * 0.82);
+  line-height: 1.62;
+  color: var(--c-text-2);
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px;
+  padding: 0 10px;
+}
+
+.note {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  height: 100%;
+  min-height: 330px;
+  padding: 40px 34px 32px;
+  rotate: var(--r);
+  border-radius: 6px;
+  color: $ink;
+  background: $paper;
+  box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.8);
+  transition:
+    rotate 0.5s $ease,
+    translate 0.5s $ease;
+
+  b {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  &:hover {
+    rotate: 0deg;
+    translate: 0 -8px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgb(var(--coral));
+    outline-offset: 4px;
+  }
+}
+
+.noteKind {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c4493a;
+}
+
+.noteIcon {
+  margin-top: 18px;
+
+  svg {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: $ink;
+    stroke-width: 1.5;
+  }
+}
+
+.noteText {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #5d554b;
+}
+
+.noteGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid #c4493a;
+  font-size: 14.5px;
+  font-weight: 600;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+}

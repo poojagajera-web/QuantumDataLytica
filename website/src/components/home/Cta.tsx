@@ -9,6 +9,8 @@ import { platform } from "@/content/platform";
 import { wd } from "@/content/workflowDesigner";
 import { developer, COMMUNITY, DOCS } from "@/content/developer";
 import { FEATURE_CTA, FEATURE_PATHS } from "@/content/featureCta";
+import { SOLUTION_CTA } from "@/content/solutionCta";
+import { RESOURCE_CTA } from "@/content/resources";
 import s from "./Cta.module.scss";
 
 // The Developer Hub's close: the community and the docs, not a demo.
@@ -35,6 +37,17 @@ const FEATURE = {
   primary: "Request a demo",
   second: { label: "Browse templates", href: "/templates/" },
 };
+// The Solutions hub and the six industry pages share one close (their documents' [FINAL CTA]).
+const SOLUTION = {
+  ...SOLUTION_CTA,
+  location: "solutions-final-cta",
+  primary: "Request a demo",
+  second: { label: "Explore the platform", href: "/platform/" },
+};
+// The documentation: the Developer Hub's close, its second way on back to the hub.
+const DOCS_CLOSE = { ...DEVELOPER, location: "docs-final-cta", second: { label: "Developer Hub", href: "/developer/" } };
+// The Resources pages, each its own close (content/resources.ts).
+const resourceCta = (path: string) => Object.entries(RESOURCE_CTA).find(([p]) => path === p || path.startsWith(`${p}/`))?.[1];
 const isFeature = (path: string) => FEATURE_PATHS.some((p) => path === p || path === p.slice(0, -1));
 
 // The data's voice: a waveform of fine bars on each side of the actions, on a 720 × 260
@@ -128,17 +141,21 @@ function Wave({ side, heights }: { side: "left" | "right"; heights: number[] }) 
 export function Cta({ className }: { className?: string } = {}) {
   const root = useRef<HTMLElement>(null);
   const path = usePathname();
-  const cta = path.startsWith("/developer")
-    ? DEVELOPER
-    : path.startsWith("/platform/workflow-designer")
-      ? DESIGNER
-      : isFeature(path)
-        ? { ...FEATURE, location: `${path.split("/")[2]}-final-cta` }
-        : path.startsWith("/platform")
-          ? PLATFORM
-          : path.startsWith("/marketplace")
-            ? MARKETPLACE
-            : HOME;
+  const cta = path.startsWith("/developer/documentation")
+    ? DOCS_CLOSE
+    : path.startsWith("/developer")
+      ? DEVELOPER
+      : path.startsWith("/platform/workflow-designer")
+        ? DESIGNER
+        : isFeature(path)
+          ? { ...FEATURE, location: `${path.split("/")[2]}-final-cta` }
+          : path.startsWith("/platform")
+            ? PLATFORM
+            : path.startsWith("/marketplace")
+              ? MARKETPLACE
+              : path.startsWith("/solutions")
+                ? { ...SOLUTION, location: `${path.split("/")[2] || "solutions"}-final-cta` }
+                : (resourceCta(path) ?? HOME);
 
   useGSAP(
     () => {

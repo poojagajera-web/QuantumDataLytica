@@ -1,0 +1,595 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+// About Us: an amber page on black, with one ivory stage for the values. Loops run only with
+// motion allowed.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$amber: #f6c46a;
+$amber-deep: #f0a033;
+
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+// Accent lines on this page are warm: one gradient per line, as everywhere.
+.page {
+  --amber: 246 196 106;
+
+  h1 em,
+  h2 em {
+    color: $amber;
+    background-image: linear-gradient(100deg, #fff3da 0%, $amber 45%, $amber-deep 100%);
+  }
+}
+
+// ---------- The opening ----------
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--header-h) + 44px) 0 0;
+  text-align: center;
+}
+
+.heroGlow {
+  position: absolute;
+  inset: auto 0 -10% 0;
+  height: 70%;
+  background: radial-gradient(40% 60% at 75% 100%, rgb(var(--amber) / 0.2), transparent 70%), radial-gradient(30% 50% at 20% 100%, rgb(var(--rgb-rich) / 0.1), transparent 70%);
+  pointer-events: none;
+}
+
+.heroHead {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3e4c6;
+  background: rgb(var(--amber) / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--amber) / 0.28);
+
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $amber;
+    box-shadow: 0 0 12px rgb(var(--amber) / 0.9);
+  }
+}
+
+.heroTitle {
+  font-size: calc(var(--fs-hero) * 1.12);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+
+  em {
+    display: block;
+  }
+}
+
+.heroIntro {
+  max-width: 62ch;
+  font-size: calc(var(--fs-lead) * 0.92);
+  line-height: 1.6;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+}
+
+// The band: points scattered on the left settle onto one rising line.
+.band {
+  position: relative;
+  margin-top: 16px;
+  height: 220px;
+}
+
+.bandSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bandLabel {
+  position: absolute;
+  top: 150px;
+  z-index: 1;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b6f78;
+
+  &[data-side="from"] {
+    left: 5%;
+  }
+
+  &[data-side="to"] {
+    top: 20px;
+    right: 5%;
+    color: #f3e4c6;
+  }
+}
+
+.bandLine {
+  fill: none;
+  stroke: url(#about-line);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+
+  @include motion {
+    stroke-dashoffset: 1;
+    animation: draw 1.8s 1.6s $ease forwards;
+  }
+}
+
+// Grey and loose at the left, amber and in line at the right.
+.dot {
+  fill: color-mix(in oklab, #6b6f78, $amber calc(var(--k) * 100%));
+  opacity: calc(0.5 + var(--k) * 0.5);
+
+  @include motion {
+    animation: settle 2.2s calc(0.2s + var(--i) * 14ms) $ease both;
+  }
+
+  // The loose ones keep wandering a little.
+  &[data-loose] {
+    @include motion {
+      animation:
+        settle 2.2s calc(0.2s + var(--i) * 14ms) $ease both,
+        wander calc(5s + var(--i) * 0.13s) 2.4s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes settle {
+  0% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+@keyframes wander {
+  to {
+    translate: calc(var(--dy) * 0.12) calc(var(--dx) * 0.05);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+// ---------- Who we are ----------
+.whoGrid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 80px;
+  align-items: start;
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.whoSide {
+  position: sticky;
+  top: calc(var(--header-h) + 40px);
+  display: grid;
+  justify-items: start;
+  gap: 28px;
+  padding-top: 14px;
+}
+
+.whoLabel {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f3e4c6;
+}
+
+.whoText {
+  font-family: var(--font-display);
+  font-size: calc(var(--fs-xl) * 0.95);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-wrap: pretty;
+}
+
+// ---------- Mission and vision ----------
+.mv {
+  padding-bottom: var(--space-section);
+}
+
+.mvGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  min-height: 640px;
+  overflow: hidden;
+  border-radius: 32px;
+  isolation: isolate;
+
+  p {
+    max-width: 34ch;
+    font-size: calc(var(--fs-lead) * 1.02);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  &[data-kind="mission"] {
+    grid-template-rows: 1fr auto;
+    @include graphite(32px);
+
+    p {
+      color: #d9dbe0;
+    }
+  }
+
+  &[data-kind="vision"] {
+    grid-template-rows: auto 1fr;
+    background: radial-gradient(70% 60% at 50% 100%, rgb(var(--amber) / 0.28), transparent 70%), linear-gradient(180deg, #120d06 0%, #1d1408 60%, #2a1a08 100%);
+    box-shadow: inset 0 0 0 1px rgb(var(--amber) / 0.16);
+
+    .panelArt {
+      order: 2;
+      align-self: end;
+    }
+
+    p {
+      color: #f6ead3;
+    }
+  }
+}
+
+.panelArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.panelText {
+  display: grid;
+  gap: 18px;
+  padding: 48px 52px;
+}
+
+.panelTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f3e4c6;
+
+  &::before {
+    content: "";
+    width: 26px;
+    height: 1px;
+    background: $amber;
+  }
+}
+
+.target {
+  width: 360px;
+  margin-top: 30px;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.14);
+  stroke-width: 1.2;
+
+  circle:nth-child(4),
+  circle:nth-child(5) {
+    stroke: rgb(var(--amber) / 0.55);
+  }
+
+  path {
+    stroke: rgb(var(--amber) / 0.4);
+    stroke-dasharray: 3 6;
+  }
+}
+
+.bull {
+  fill: $amber;
+  stroke: none;
+  filter: drop-shadow(0 0 10px rgb(var(--amber) / 0.9));
+
+  @include motion {
+    transform-origin: 200px 200px;
+    animation: beat 2.8s ease-in-out infinite;
+  }
+}
+
+@keyframes beat {
+  50% {
+    transform: scale(1.6);
+  }
+}
+
+.sun {
+  width: 100%;
+  height: 340px;
+}
+
+.ray {
+  stroke: rgb(var(--amber) / 0.22);
+  stroke-width: 1;
+}
+
+.disc {
+  @include motion {
+    transform-origin: 300px 340px;
+    animation: rise 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.horizon {
+  stroke: #120d06;
+}
+
+// ---------- Core values ----------
+.values {
+  padding: 0 12px;
+}
+
+.valuesStage {
+  padding: var(--space-section) 0;
+  @include porcelain(40px);
+  background: radial-gradient(40% 40% at 85% 10%, rgb(var(--amber) / 0.16), transparent 70%), linear-gradient(180deg, #fcfaf6 0%, #f3efe7 100%);
+}
+
+.valuesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 100px;
+  align-items: start;
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.valuesHead {
+  position: sticky;
+  top: calc(var(--header-h) + 40px);
+  display: grid;
+  justify-items: start;
+  gap: 22px;
+
+  p {
+    max-width: 42ch;
+    font-size: calc(var(--fs-lead) * 0.82);
+    line-height: 1.62;
+    color: #5d5a54;
+  }
+}
+
+.valuesTitle {
+  margin-bottom: 10px;
+  font-size: var(--fs-title);
+  color: var(--ink);
+}
+
+// On the ivory stage the warm line runs deeper.
+.page .valuesTitle em {
+  display: block;
+  color: #c27a12;
+  background-image: linear-gradient(100deg, #8a4f06 0%, #c27a12 55%, #e39a2c 100%);
+}
+
+.wall {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(13 15 19 / 0.1);
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 38px 10px;
+  border-bottom: 1px solid rgb(13 15 19 / 0.1);
+  transition: padding 0.6s $ease;
+
+  &:hover {
+    padding-left: 26px;
+
+    .emblem {
+      color: #ffffff;
+      background: linear-gradient(160deg, #e9a43a, #c27a12);
+      transform: rotate(-8deg);
+    }
+
+    .valueWord {
+      color: var(--ink);
+    }
+  }
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 108px;
+  height: 108px;
+  border-radius: 30px;
+  color: #c27a12;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(194 122 18 / 0.18),
+    0 20px 40px -26px rgb(90 50 0 / 0.5);
+  transition:
+    color 0.5s,
+    background 0.5s,
+    transform 0.7s $ease;
+
+  svg {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.valueWord {
+  font-size: calc(var(--fs-h1) * 0.82);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: #2b2925;
+  transition: color 0.4s;
+}
+
+// ---------- Where we've been, where we're going ----------
+.nextTitle {
+  margin-bottom: 64px;
+  font-size: var(--fs-title);
+
+  em {
+    display: block;
+  }
+}
+
+.nextGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  padding: 52px;
+  @include graphite(32px);
+
+  p {
+    max-width: 48ch;
+    font-size: calc(var(--fs-lead) * 0.86);
+    line-height: 1.6;
+    color: #c9ccd2;
+  }
+}
+
+.cardTitle {
+  font-size: calc(var(--fs-h3) * 1.3);
+  color: #ffffff;
+}
+
+.sectors {
+  display: grid;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 4px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    font-family: var(--font-display);
+    font-size: calc(var(--fs-h3) * 1.05);
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    transition:
+      color 0.3s,
+      padding 0.5s $ease;
+
+    &:hover {
+      padding-left: 16px;
+      color: $amber;
+
+      svg {
+        transform: translate(3px, -3px);
+        stroke: $amber;
+      }
+    }
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: #8b8f98;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    transition:
+      transform 0.4s $ease,
+      stroke 0.3s;
+  }
+}
+
+.ahead {
+  align-content: end;
+  background: radial-gradient(60% 50% at 90% 0%, rgb(var(--amber) / 0.18), transparent 70%), linear-gradient(160deg, #15161a 0%, #0c0d0f 100%);
+}
+
+.path {
+  width: 100%;
+  margin-bottom: 20px;
+
+  path {
+    fill: none;
+    stroke: $amber;
+    stroke-width: 2;
+    stroke-dasharray: 0.012 0.018;
+    stroke-linecap: round;
+  }
+
+  circle {
+    fill: $amber;
+    filter: drop-shadow(0 0 12px rgb(var(--amber) / 0.9));
+
+    @include motion {
+      transform-origin: 480px 24px;
+      animation: beat 2.4s ease-in-out infinite;
+    }
+  }
+}

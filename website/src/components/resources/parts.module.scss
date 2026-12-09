@@ -1,0 +1,39 @@
+// The Resources pages' shared breadcrumb (parts.tsx).
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--c-text-2);
+
+  li + li::before {
+    content: "/";
+    margin-right: 10px;
+    opacity: 0.5;
+  }
+
+  a {
+    transition: color 0.3s;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+
+  [aria-current] {
+    color: #ffffff;
+  }
+}
+
+.crumbs[data-light] ol {
+  color: #585e69;
+
+  a:hover,
+  [aria-current] {
+    color: #0d0f13;
+  }
+}

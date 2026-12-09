@@ -32,6 +32,19 @@ const BUILT_ROUTES = new Set([
   "/platform/security/",
   "/developer/",
   "/marketplace/",
+  "/solutions/",
+  "/solutions/hospitality/",
+  "/solutions/healthcare/",
+  "/solutions/retail/",
+  "/solutions/financial-services/",
+  "/solutions/education/",
+  "/solutions/manufacturing/",
+  "/about-us/",
+  "/services/",
+  "/workflows/",
+  "/use-cases/",
+  "/developer/documentation/",
+  "/blog/",
 ]);
 
 export const isBuilt = (path: string) => BUILT_ROUTES.has(path.split(/[?#]/)[0] || "/");
