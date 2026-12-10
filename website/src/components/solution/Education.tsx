@@ -4,7 +4,8 @@ import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
 import { SOLUTIONS } from "@/content/solutions";
-import { Actions, Body, Crumbs, Eyebrow, Note, Pills, Title } from "./parts";
+import { Body, Eyebrow, Title } from "./parts";
+import { SolutionHero } from "./Hero";
 import { relatedCards } from "./relatedCards";
 import s from "./Education.module.scss";
 
@@ -51,19 +52,13 @@ export function EducationPage() {
   const related = relatedCards(p.related.links);
   return (
     <>
-      {/* The opening: a full-width title, then the words beside a term calendar. */}
-      <section className={s.hero} data-header="dark" aria-labelledby="ed-title">
-        <div className="container">
-          <Crumbs name={p.name} />
-          <h1 id="ed-title" className={s.heroTitle}>
-            {p.hero.title} <em>{p.hero.em}</em>
-          </h1>
-          <div className={s.heroRow}>
-            <div className={s.heroCopy}>
-              <p className={s.heroIntro}>{p.hero.intro}</p>
-              <Actions location="education-hero" />
-              <Pills items={p.hero.highlights} />
-            </div>
+      {/* The shared opening, with a term calendar in the picture box. */}
+      <SolutionHero
+        slug="education"
+        className={s.hero}
+        label="Illustration: weekly attendance for a made-up fall term of 14 weeks. Each school day is shaded by attendance; week 8 is a mid-term break, and two days have no record."
+        note="Illustration: a made-up term, not student data"
+        visual={
             <div className={s.term}>
               <div className={s.termHead}>
                 <span className={s.termIcon}>
@@ -81,7 +76,7 @@ export function EducationPage() {
                   Higher
                 </span>
               </div>
-              <div className={s.cal} role="img" aria-label="Illustration: a made-up fall term of 14 weeks. Each school day is shaded by attendance; week 8 is a mid-term break, and two days have no record.">
+              <div className={s.cal}>
                 <span />
                 {Array.from({ length: WEEKS }, (_, w) => (
                   <span key={w} className={s.wk}>
@@ -102,12 +97,10 @@ export function EducationPage() {
                 <span>
                   <i className={s.noneKey} /> No record
                 </span>
-                <Note>Illustration: a made-up term, not student data</Note>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* The report, as an index card. */}
       <section className={s.cardSec} data-header="dark">

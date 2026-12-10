@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { platform, platformSchema } from "@/content/platform";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { Marquee } from "@/components/ui/Marquee";
 import { FaqSection } from "@/components/home/FaqSection";
 import { PlatformHero } from "@/components/platform/PlatformHero";
 import { Pillars } from "@/components/platform/Pillars";
@@ -30,7 +29,6 @@ export default function PlatformPage() {
     <>
       <JsonLd data={platformSchema} />
       <PlatformHero />
-      <Marquee items={[...platform.marquee]} tone="dim" />
       <Pillars />
       <How />
       <Designer />

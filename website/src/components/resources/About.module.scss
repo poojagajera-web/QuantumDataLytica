@@ -217,155 +217,60 @@ $amber-deep: #f0a033;
   text-wrap: pretty;
 }
 
-// ---------- Mission and vision ----------
-.mv {
-  padding-bottom: var(--space-section);
+// The photo band follows the statement closely.
+.who {
+  padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
 }
 
-.mvGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-
-  @include mq(991) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.panel {
+// ---------- The photo band ----------
+// Full width, opened from a rounded card by the scroll (AboutBand.tsx). The photo is the old
+// page's own, cut to the band and never stretched out of its proportions.
+.photoBand {
   position: relative;
-  display: grid;
-  min-height: 640px;
+  height: clamp(16rem, 8rem + 30vw, 36rem);
   overflow: hidden;
-  border-radius: 32px;
-  isolation: isolate;
-
-  p {
-    max-width: 34ch;
-    font-size: calc(var(--fs-lead) * 1.02);
-    line-height: 1.5;
-    text-wrap: pretty;
-  }
-
-  &[data-kind="mission"] {
-    grid-template-rows: 1fr auto;
-    @include graphite(32px);
-
-    p {
-      color: #d9dbe0;
-    }
-  }
-
-  &[data-kind="vision"] {
-    grid-template-rows: auto 1fr;
-    background: radial-gradient(70% 60% at 50% 100%, rgb(var(--amber) / 0.28), transparent 70%), linear-gradient(180deg, #120d06 0%, #1d1408 60%, #2a1a08 100%);
-    box-shadow: inset 0 0 0 1px rgb(var(--amber) / 0.16);
-
-    .panelArt {
-      order: 2;
-      align-self: end;
-    }
-
-    p {
-      color: #f6ead3;
-    }
-  }
+  background: #0b0b0d;
 }
 
-.panelArt {
-  position: relative;
-  display: grid;
-  place-items: center;
+.photoMedia {
+  position: absolute;
+  inset: 0;
 }
 
-.panelText {
-  display: grid;
-  gap: 18px;
-  padding: 48px 52px;
+.photoImg {
+  object-fit: cover;
 }
 
-.panelTitle {
+.photoShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.6));
+  pointer-events: none;
+}
+
+.photoTag {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 5%;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #f3e4c6;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgb(8 8 10 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
 
-  &::before {
-    content: "";
-    width: 26px;
-    height: 1px;
+  span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
     background: $amber;
+    box-shadow: 0 0 10px rgb(var(--amber) / 0.9);
   }
-}
-
-.target {
-  width: 360px;
-  margin-top: 30px;
-  fill: none;
-  stroke: rgb(255 255 255 / 0.14);
-  stroke-width: 1.2;
-
-  circle:nth-child(4),
-  circle:nth-child(5) {
-    stroke: rgb(var(--amber) / 0.55);
-  }
-
-  path {
-    stroke: rgb(var(--amber) / 0.4);
-    stroke-dasharray: 3 6;
-  }
-}
-
-.bull {
-  fill: $amber;
-  stroke: none;
-  filter: drop-shadow(0 0 10px rgb(var(--amber) / 0.9));
-
-  @include motion {
-    transform-origin: 200px 200px;
-    animation: beat 2.8s ease-in-out infinite;
-  }
-}
-
-@keyframes beat {
-  50% {
-    transform: scale(1.6);
-  }
-}
-
-.sun {
-  width: 100%;
-  height: 340px;
-}
-
-.ray {
-  stroke: rgb(var(--amber) / 0.22);
-  stroke-width: 1;
-}
-
-.disc {
-  @include motion {
-    transform-origin: 300px 340px;
-    animation: rise 5s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(14px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-.horizon {
-  stroke: #120d06;
 }
 
 // ---------- Core values ----------

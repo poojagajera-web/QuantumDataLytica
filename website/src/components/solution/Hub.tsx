@@ -4,7 +4,8 @@ import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
 import { SOLUTIONS } from "@/content/solutions";
-import { Actions, Body, Crumbs, Eyebrow, Title } from "./parts";
+import { Body, Eyebrow, Title } from "./parts";
+import { SolutionHero } from "./Hero";
 import { HubPicker, type Pick } from "./HubPicker";
 import s from "./Hub.module.scss";
 
@@ -107,41 +108,33 @@ export function HubPage() {
   const [s1, s2, s3, s4] = p.sections;
   return (
     <>
-      {/* The opening: the words, and the six industries circling the platform. */}
-      <section className={s.hero} data-header="dark" aria-labelledby="hub-title">
-        <div className={s.heroFrame}>
-          <span className={s.heroGlow} aria-hidden="true" />
-          <div className={`container ${s.heroGrid}`}>
-            <div className={s.heroCopy}>
-              <Crumbs />
-              <h1 id="hub-title" className={s.heroTitle}>
-                {p.hero.title} <em>{p.hero.em}</em>
-              </h1>
-              <p className={s.heroIntro}>{p.hero.intro}</p>
-              <Actions location="solutions-hero" />
-            </div>
-            <div className={s.orbit}>
-              <span className={s.ringA} aria-hidden="true" />
-              <span className={s.ringB} aria-hidden="true" />
-              <span className={s.core} aria-hidden="true">
-                <img src="/brand/chart-mark.svg" alt="" />
-              </span>
-              <ul className={s.spin} aria-label="Highlights">
-                {PICKS.map((it, i) => (
-                  <li key={it.name} style={v({ "--a": `${i * 60 - 90}deg` })}>
-                    <Link href={it.href} className={s.planet}>
-                      <span className={s.planetIcon}>
-                        <Icon name={it.icon} />
-                      </span>
-                      {p.hero.highlights[i]}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      {/* The shared opening, with the six industries circling the platform in the picture box
+          (they are the highlights, as links, so the row of highlights is left out). */}
+      <SolutionHero
+        slug="hub"
+        pills={false}
+        visual={
+          <div className={s.orbit}>
+            <span className={s.ringA} aria-hidden="true" />
+            <span className={s.ringB} aria-hidden="true" />
+            <span className={s.core} aria-hidden="true">
+              <img src="/brand/chart-mark.svg" alt="" />
+            </span>
+            <ul className={s.spin} aria-label="Highlights">
+              {PICKS.map((it, i) => (
+                <li key={it.name} style={v({ "--a": `${i * 60 - 90}deg` })}>
+                  <Link href={it.href} className={s.planet}>
+                    <span className={s.planetIcon}>
+                      <Icon name={it.icon} />
+                    </span>
+                    {p.hero.highlights[i]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* Work backward from the decision. */}
       <section className={s.chainSec} data-header="dark">

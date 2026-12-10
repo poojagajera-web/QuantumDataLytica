@@ -99,16 +99,17 @@ $cycle: 6s;
   }
 }
 
+// Two lines on every platform page (user, 2026-12-10: "put this 3 line into 2 line and decrease
+// little font size"): the words, then the accent on its own line.
 .title {
-  max-width: 21ch;
-  font-size: calc(var(--fs-hero) * 0.8);
+  font-size: calc(var(--fs-hero) * 0.72);
   font-weight: 500;
   letter-spacing: -0.045em;
-  line-height: 1.06;
+  line-height: 1.08;
   text-wrap: balance;
 
   @include mq(767) {
-    font-size: calc(var(--fs-hero) * 0.86);
+    font-size: calc(var(--fs-hero) * 0.8);
   }
 }
 
@@ -122,6 +123,7 @@ $cycle: 6s;
 // The accent: the periwinkle-to-cobalt gradient sits on each word (a gradient on the whole <em>
 // would not paint through the words' own layers), as its stretch of one sweep per line.
 .accent {
+  display: block;
   background: none !important;
   -webkit-text-fill-color: currentcolor !important;
   padding: 0 !important;
@@ -144,8 +146,9 @@ $cycle: 6s;
   }
 }
 
+// Two lines on every platform page (user, 2026-12-10); balance keeps the two lines even.
 .intro {
-  max-width: 62ch;
+  max-width: min(1260px, 100%);
   font-size: calc(var(--fs-lead) * 0.92);
   line-height: 1.5;
   color: var(--c-text-2);

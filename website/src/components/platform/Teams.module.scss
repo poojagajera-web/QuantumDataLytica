@@ -6,7 +6,7 @@
 }
 
 .head {
-  margin-bottom: 64px;
+  margin-bottom: 56px;
   @include centred-head(22px);
 
   @include mq(767) {
@@ -14,153 +14,241 @@
   }
 }
 
-.stack {
+.grid {
   display: grid;
-  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 720px;
+    margin-inline: auto;
+  }
 }
 
-// Stacking: each card sticks a little lower than the last.
+.item {
+  display: grid;
+}
+
+// Live: the cards rise in, one after another.
 .section[data-live] .item {
-  position: sticky;
-  top: calc(var(--header-h) + 18px + var(--i) * 18px);
+  opacity: 0;
+  transform: translateY(90px);
+  transition:
+    opacity 1s $ease calc(var(--i) * 0.12s),
+    transform 1.3s $ease calc(var(--i) * 0.12s);
+
+  &[data-in] {
+    opacity: 1;
+    transform: none;
+  }
 }
 
+// ---------- A card (white, graphite or cobalt) ----------
 .card {
-  --dim: 0;
+  --kind: var(--c-rich-400);
+  --text: var(--c-text-2);
+  --soft: rgb(255 255 255 / 0.08);
 
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: 60px;
-  min-height: 600px;
-  padding: 64px 72px 64px 88px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
   overflow: hidden;
-  border-radius: 44px;
-
-  // Darkens as the next card slides over.
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: #000000;
-    opacity: var(--dim);
-    pointer-events: none;
-  }
+  border-radius: 36px;
+  transition:
+    translate 0.7s $ease,
+    box-shadow 0.7s $ease;
 
   &[data-key="leaders"] {
-    @include porcelain(44px);
+    --kind: var(--c-rich-600);
+    --soft: rgb(13 15 19 / 0.07);
+
+    @include porcelain(36px);
   }
 
   &[data-key="ops"] {
-    @include graphite(44px);
-
+    @include graphite(36px);
     background:
-      radial-gradient(60% 90% at 82% 40%, rgb(var(--rgb-rich) / 0.2), transparent 70%),
+      radial-gradient(80% 60% at 50% 0%, rgb(var(--rgb-rich) / 0.18), transparent 70%),
       linear-gradient(160deg, #1a1c22 0%, #0d0e11 100%);
   }
 
   &[data-key="devs"] {
+    --kind: rgb(255 255 255 / 0.9);
+    --text: rgb(255 255 255 / 0.88);
+    --soft: rgb(255 255 255 / 0.16);
+
+    color: #ffffff;
     background:
-      radial-gradient(70% 90% at 90% 0%, rgb(255 255 255 / 0.2), transparent 64%),
+      radial-gradient(70% 60% at 90% 0%, rgb(255 255 255 / 0.2), transparent 64%),
       linear-gradient(155deg, var(--c-rich) 0%, var(--c-rich-700) 64%, rgb(var(--rgb-rich-900)) 110%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 40px 80px -50px rgb(var(--rgb-rich) / 0.8);
   }
 
-  @include mq(1399) {
-    min-height: 500px;
-    padding: 48px 48px 48px 60px;
-    gap: 40px;
+  &:hover,
+  &:focus-visible {
+    translate: 0 -8px;
   }
 
-  @include mq(991) {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 44px 40px;
-    border-radius: 34px;
+  &[data-key="leaders"]:hover {
+    box-shadow: 0 50px 80px -46px rgb(255 255 255 / 0.35);
   }
 
-  @include mq(767) {
-    gap: 26px;
-    min-height: 0;
-    padding: 30px 24px;
-    border-radius: 28px;
+  &[data-key="ops"]:hover {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      0 50px 80px -44px rgb(0 0 0 / 0.95);
+  }
+
+  &:focus-visible {
+    border-radius: 36px;
   }
 }
 
-.copy {
-  display: grid;
-  justify-items: start;
-  gap: 20px;
+// The drawing’s window.
+.window {
+  display: block;
+  height: 290px;
+  padding: 18px 22px;
+  overflow: hidden;
+  border-radius: 26px;
+
+  [data-key="leaders"] & {
+    background:
+      radial-gradient(70% 70% at 50% 0%, #ffffff, transparent 70%),
+      linear-gradient(180deg, #edf1f7 0%, #e3e8f0 100%);
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.05);
+  }
+
+  [data-key="ops"] & {
+    background:
+      radial-gradient(60% 70% at 50% 50%, rgb(var(--rgb-rich) / 0.16), transparent 70%),
+      radial-gradient(circle, rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 16px 16px space,
+      #0b0c10;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+
+  [data-key="devs"] & {
+    background:
+      linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+      rgb(4 10 40 / 0.22);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+
+  @include mq(1399) {
+    height: 250px;
+  }
+}
+
+.vis {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: scale 0.8s $ease;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .card:hover & {
+    scale: 1.04;
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px 22px 16px;
 }
 
 .kind {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-size: 14px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--c-rich-400);
-  font-variant-numeric: tabular-nums;
-
-  i {
-    width: 22px;
-    height: 1px;
-    background: currentcolor;
-    opacity: 0.6;
-  }
-
-  [data-key="leaders"] & {
-    color: var(--c-rich-600);
-  }
-
-  [data-key="devs"] & {
-    color: rgb(255 255 255 / 0.85);
-  }
+  color: var(--kind);
+  background: var(--soft);
 }
 
 .title {
-  max-width: 14ch;
-  font-size: clamp(34px, 3.35vw, 72px);
-  letter-spacing: -0.042em;
-  line-height: 1.04;
+  margin-top: 16px;
+  font-size: 34px;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+
+  @include mq(1699) {
+    font-size: 30px;
+  }
 }
 
 .line {
-  max-width: 46ch;
-  font-size: clamp(16px, 1vw, 21px);
-  line-height: 1.56;
-  color: var(--c-text-2);
+  max-width: 44ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
   text-wrap: pretty;
 
   [data-key="leaders"] & {
     color: var(--mute);
   }
-
-  [data-key="devs"] & {
-    color: rgb(255 255 255 / 0.88);
-  }
 }
 
-.more {
-  margin-top: 12px;
-
-  [data-key="devs"] & > span {
-    background: rgb(255 255 255 / 0.16);
-  }
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 26px;
+  font-size: 15.5px;
+  font-weight: 500;
 }
 
-.vis svg {
-  display: block;
-  width: 100%;
-  max-width: 720px;
-  margin-left: auto;
-  overflow: visible;
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--soft);
+  transition:
+    background 0.5s $ease,
+    color 0.5s $ease,
+    translate 0.5s $ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .card:hover & {
+    color: #ffffff;
+    background: var(--c-rich-600);
+    translate: 4px 0;
+  }
+
+  [data-key="devs"]:hover & {
+    color: var(--c-rich-700);
+    background: #ffffff;
+  }
 }
 
 // ---------- The drawings ----------

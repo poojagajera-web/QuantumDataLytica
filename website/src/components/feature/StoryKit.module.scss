@@ -1,0 +1,99 @@
+@use "./fig" as *;
+
+// Shared by the feature pages' own-design sections (StoryKit.tsx).
+
+.section {
+  // Channels for the "done" green and the report greens and reds.
+  --okc: 95 227 161;
+  --okg: 30 160 100;
+  --okr: 220 60 60;
+
+  padding-top: var(--space-section);
+}
+
+// ---------- Words ----------
+.words {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 22px;
+}
+
+.title {
+  margin-bottom: 6px;
+  font-size: calc(var(--fs-title) * 0.86);
+  text-wrap: balance;
+
+  em {
+    display: block;
+  }
+}
+
+// Words beside a drawing; `flip` puts the drawing first.
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(48px, 5vw, 96px);
+}
+
+.flip {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+}
+
+// Title on the left, the paragraph on the right, above a wide drawing.
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 56px;
+}
+
+.headBody {
+  display: grid;
+  gap: 18px;
+  justify-self: end;
+  max-width: 56ch;
+}
+
+// ---------- Stages ----------
+.stage {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: var(--w) / var(--h);
+}
+
+.inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  transform-origin: 0 0;
+  scale: tan(atan2(100cqw, calc(var(--w) * 1px)));
+}
+
+// Icons default to 18 px; any rule of the drawing's own sizes them otherwise.
+:where(.inner) svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.at {
+  position: absolute;
+}
+
+.canvas {
+  @include canvas(32px);
+}
+
+.pill {
+  @include chip;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}

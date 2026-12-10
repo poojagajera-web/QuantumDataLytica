@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "@/components/ui/SiteLink";
 import { ArrowIcon } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
@@ -11,7 +11,8 @@ import { useLive } from "./useLive";
 import s from "./Integrations.module.scss";
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
-type Key = (typeof platform.integrations.items)[number]["key"];
+type Item = (typeof platform.integrations.items)[number];
+type Key = Item["key"];
 
 const ICON: Record<Key, ReactNode> = {
   db: <path d="M12 9.500c4.100 0 7.500-1.300 7.500-3s-3.400-3-7.500-3-7.500 1.300-7.500 3 3.400 3 7.500 3ZM4.500 6.500v11c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3v-11M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3" />,
@@ -21,7 +22,7 @@ const ICON: Record<Key, ReactNode> = {
   files: <path d="M4 4h16v16H4zM4 9.500h16M4 15h16M10 4v16" />,
 };
 
-// The drawing at the foot of an open door, 340 × 190.
+// A drawing in each box's corner, 340 × 190.
 const ART: Record<Key, ReactNode> = {
   db: (
     <>
@@ -52,22 +53,71 @@ const ART: Record<Key, ReactNode> = {
       ))}
     </>
   ),
+  // Files: a sheet comes in untidy; one row is out of line and one cell is wrong, then it's put right.
   files: (
     <>
-      {[0, 1, 2, 3].map((r) =>
-        [0, 1, 2, 3].map((k) => <rect key={`${r}${k}`} className={r === 0 ? s.cellHead : k === 2 && r === 2 ? s.cellHot : s.cell} x={18 + k * 78} y={18 + r * 40} width="70" height="32" rx="9" style={vars({ "--i": r + k })} />),
-      )}
+      {[0, 1, 2, 3, 4].map((r) => (
+        <g key={r} className={r === 2 ? s.rowFix : undefined} style={vars({ "--i": r })}>
+          {[0, 1, 2, 3].map((k) => (
+            <rect key={k} className={r === 0 ? s.cellHead : r === 2 && k === 1 ? s.cellBad : s.cell} x={10 + k * 82} y={8 + r * 36} width={k === 0 ? 70 : 74} height="26" rx="8" />
+          ))}
+        </g>
+      ))}
     </>
   ),
 };
 
+// Each box's wire, in percent of the hub's box (which reaches into the gaps, to the boxes' edges):
+// in from the left, out to the right and down.
+const WIRES: { key: Key; d: string; out?: boolean }[] = [
+  { key: "db", d: "M0 24C24 24 26 50 50 50" },
+  { key: "cloud", d: "M0 74C24 74 26 50 50 50" },
+  { key: "saas", d: "M100 24C76 24 74 50 50 50", out: true },
+  { key: "api", d: "M100 74C76 74 74 50 50 50", out: true },
+  { key: "files", d: "M50 50V100" },
+];
+
+function Card({ item, title }: { item: Item; title: string }) {
+  return (
+    <Link href={item.href} className={s.card} data-key={item.key} data-cta={item.title} data-cta-location="platform-integrations">
+      <span className={s.top}>
+        <span className={s.icon} aria-hidden="true">
+          <svg viewBox="0 0 24 24">{ICON[item.key]}</svg>
+        </span>
+        <span className={s.arrow} aria-hidden="true">
+          <ArrowIcon />
+        </span>
+      </span>
+      <svg className={s.art} viewBox="0 0 340 190" aria-hidden="true">
+        {ART[item.key]}
+      </svg>
+      <span className={s.words}>
+        <h3 className={s.title}>{item.title}</h3>
+        <span className={s.line}>{item.line}</span>
+      </span>
+      <span className={s.machines}>
+        <span className={s.mTitle}>{title}</span>
+        <span className={s.chips}>
+          {item.machines.map((m) => (
+            <span key={m} className={s.chip}>
+              <i aria-hidden="true">{m[0]}</i>
+              {m}
+            </span>
+          ))}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 /**
- * 07 / Integrations: five doors. One stands open; pointing at another (or focusing it) opens
- * that one. Each is a link. Stacked and all open on phones.
+ * Integrations: the five kinds of system round QuantumDataLytica, on a white stage. Four boxes
+ * sit either side of the hub and the fifth runs under it; wires carry data between them (in from
+ * the left, out to the right and down). Each box says what it connects, lists machines on the
+ * marketplace for it, and is the link. Pointing at a box lights its wire.
  */
 export function Integrations() {
   const root = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(0);
   const { integrations: c } = platform;
   useLive(root);
 
@@ -88,28 +138,36 @@ export function Integrations() {
       </div>
 
       <div className={`container ${s.wrap}`}>
-        <ul className={s.doors} data-io="top 80%">
-          {c.items.map((item, i) => (
-            <li key={item.key} className={s.door} data-open={open === i || undefined} style={vars({ "--i": i })} onPointerEnter={() => setOpen(i)} onFocus={() => setOpen(i)}>
-              <Link href={item.href} className={s.link} data-cta={item.title} data-cta-location="platform-integrations">
-                <span className={s.no}>0{i + 1}</span>
-                <span className={s.icon} aria-hidden="true">
-                  <svg viewBox="0 0 24 24">{ICON[item.key]}</svg>
-                </span>
-                <svg className={s.art} viewBox="0 0 340 190" aria-hidden="true">
-                  {ART[item.key]}
-                </svg>
-                <div className={s.words}>
-                  <h3 className={s.title}>{item.title}</h3>
-                  <p className={s.line}>{item.line}</p>
-                </div>
-                <span className={s.arrow} aria-hidden="true">
-                  <ArrowIcon />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Reveal className={s.stage} y={60} rotateX={0}>
+          <div className={s.grid} data-io="top 80%">
+            {c.items.map((item) => (
+              <Card key={item.key} item={item} title={c.machinesTitle} />
+            ))}
+
+            <div className={s.hub} aria-hidden="true">
+              <svg className={s.wires} viewBox="0 0 100 100" preserveAspectRatio="none">
+                {WIRES.map((w) => (
+                  <g key={w.key} data-to={w.key}>
+                    <path className={s.wire} d={w.d} />
+                    <path className={s.flow} d={w.d} pathLength={100} data-out={w.out || undefined} />
+                  </g>
+                ))}
+              </svg>
+              {WIRES.map((w) => (
+                <span key={w.key} className={s.port} data-to={w.key} />
+              ))}
+              <span className={s.rings}>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className={s.core}>
+                <img src="/brand/mark-on-dark.svg" alt="" width={60} height={35} />
+              </span>
+              <span className={s.hubLabel}>{c.hubLabel}</span>
+            </div>
+          </div>
+        </Reveal>
         <div className={s.more}>
           <More href={c.href} location="platform-integrations">
             {c.link}

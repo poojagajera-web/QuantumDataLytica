@@ -4,7 +4,8 @@ import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
 import { SOLUTIONS } from "@/content/solutions";
-import { Actions, Body, Crumbs, Eyebrow, Pills, Title } from "./parts";
+import { Body, Eyebrow, Title } from "./parts";
+import { SolutionHero } from "./Hero";
 import { relatedCards } from "./relatedCards";
 import s from "./Manufacturing.module.scss";
 
@@ -43,20 +44,14 @@ export function ManufacturingPage() {
   const related = relatedCards(p.related.links);
   return (
     <>
-      {/* The opening: a blueprint frame, the words left, a drawing of the handoff right. */}
-      <section className={s.hero} aria-labelledby="mf-title">
-        <div className={s.heroFrame} data-header="dark">
-          <div className={`container ${s.heroGrid}`}>
-            <div className={s.heroCopy}>
-              <Crumbs name={p.name} />
-              <h1 id="mf-title" className={s.heroTitle}>
-                {p.hero.title} <em>{p.hero.em}</em>
-              </h1>
-              <p className={s.heroIntro}>{p.hero.intro}</p>
-              <Actions location="manufacturing-hero" />
-              <Pills items={p.hero.highlights} />
-            </div>
-            <div className={s.drawing} role="img" aria-label="Illustration: a technical drawing of a production-reporting handoff. Production exports from two made-up sites run into one step that aligns site and period fields, which prepares a dataset for the production report's review.">
+      {/* The shared opening, with a blueprint drawing of the handoff in the picture box. */}
+      <SolutionHero
+        slug="manufacturing"
+        className={s.hero}
+        note="Illustration: made-up sites and fields"
+        label="Illustration: a technical drawing of a production-reporting handoff. Production exports from two made-up sites run into one step that aligns site and period fields, which prepares a dataset for the production report's review."
+        visual={
+            <div className={s.drawing}>
               <svg viewBox="0 0 760 560" className={s.dwg} aria-hidden="true">
                 {/* Site A */}
                 <g className={s.box}>
@@ -147,9 +142,8 @@ export function ManufacturingPage() {
                 </span>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* The handoff, as a work order. */}
       <section className={s.orderSec} data-header="dark">

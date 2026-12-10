@@ -477,9 +477,11 @@ export const USE_CASES: UseCase[] = [
     date: "2025-08-27",
     industry: "Healthcare marketing",
     line: "In the highly regulated and competitive world of healthcare marketing, consistency, accuracy, and timing matter—especially on social media.",
-    image: "/images/use-cases/how-we-helped-a-healthcare-digital-marketing-firm-automate-10k-social-posts-with-99-99-success-75-cost-reduction.jpg",
-    w: 1024,
-    h: 507,
+    // The user's own clean copy of the cover (2026-12-10): the old site's file had a broken
+    // background. A new name, so no cache serves the old picture.
+    image: "/images/use-cases/healthcare-digital-marketing-firm-case-study.jpg",
+    w: 1117,
+    h: 530,
   },
   {
     title: "How Exitofresh Supermarket Accelerated Operational Efficiency with QuantumDataLytica",

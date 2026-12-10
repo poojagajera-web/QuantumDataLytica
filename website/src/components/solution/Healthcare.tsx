@@ -2,7 +2,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
 import { SOLUTIONS } from "@/content/solutions";
-import { Actions, Body, Crumbs, Eyebrow, Note, Pills, Title } from "./parts";
+import { Body, Eyebrow, Title } from "./parts";
+import { SolutionHero } from "./Hero";
 import { Related } from "./Related";
 import { relatedCards } from "./relatedCards";
 import s from "./Healthcare.module.scss";
@@ -57,54 +58,45 @@ export function HealthcarePage() {
   const [s1, s2, s3, s4] = p.sections;
   return (
     <>
-      {/* The opening, light: the words left, a prepared dataset right. */}
-      <section className={s.hero} aria-labelledby="hc-title">
-        <div className={s.heroFrame} data-header="light">
-          <div className={`container ${s.heroGrid}`}>
-            <div className={s.heroCopy}>
-              <Crumbs name={p.name} light />
-              <h1 id="hc-title" className={s.heroTitle}>
-                {p.hero.title} <em>{p.hero.em}</em>
-              </h1>
-              <p className={s.heroIntro}>{p.hero.intro}</p>
-              <Actions location="healthcare-hero" light />
-              <Pills items={p.hero.highlights} light />
+      {/* The shared opening, with a prepared dataset in the picture box. */}
+      <SolutionHero
+        slug="healthcare"
+        label="Illustration: a prepared dataset with made-up rows from three study sites; most rows are ready and two are flagged for the reviewer, one with a missing value and one outside the expected range."
+        note="Illustration: made-up rows, not patient data"
+        visual={
+          <div className={s.sheet}>
+            <div className={s.sheetTop}>
+              <span className={s.sheetIcon}>
+                <Icon name="table" />
+              </span>
+              <span>
+                <b>Prepared dataset</b>
+                <small>Three sites · combined</small>
+              </span>
+              <span className={s.stamp}>For qualified review</span>
             </div>
-            <div className={s.sheet} role="img" aria-label="Illustration: a prepared dataset with made-up rows from three study sites; most rows are ready and two are flagged for the reviewer, one with a missing value and one outside the expected range.">
-              <div className={s.sheetTop}>
-                <span className={s.sheetIcon}>
-                  <Icon name="table" />
-                </span>
-                <span>
-                  <b>Prepared dataset</b>
-                  <small>Three sites · combined</small>
-                </span>
-                <span className={s.stamp}>For qualified review</span>
-              </div>
-              <div className={s.table}>
-                <span className={s.th}>Site</span>
-                <span className={s.th}>Subject</span>
-                <span className={s.th}>Visit</span>
-                <span className={s.th}>Value</span>
-                <span className={s.th}>Status</span>
-                {ROWS.map(([site, id, visit, val, st], i) => (
-                  <span key={id} className={s.tr} data-flag={st === "flag" ? "" : undefined} style={v({ "--i": i })}>
-                    <span>{site}</span>
-                    <span className={s.mono}>{id}</span>
-                    <span>{visit}</span>
-                    <span className={s.mono}>{val}</span>
-                    <span>
-                      <i className={s.status}>{st === "flag" ? "For reviewer" : "Ready"}</i>
-                    </span>
+            <div className={s.table}>
+              <span className={s.th}>Site</span>
+              <span className={s.th}>Subject</span>
+              <span className={s.th}>Visit</span>
+              <span className={s.th}>Value</span>
+              <span className={s.th}>Status</span>
+              {ROWS.map(([site, id, visit, val, st], i) => (
+                <span key={id} className={s.tr} data-flag={st === "flag" ? "" : undefined} style={v({ "--i": i })}>
+                  <span>{site}</span>
+                  <span className={s.mono}>{id}</span>
+                  <span>{visit}</span>
+                  <span className={s.mono}>{val}</span>
+                  <span>
+                    <i className={s.status}>{st === "flag" ? "For reviewer" : "Ready"}</i>
                   </span>
-                ))}
-                <span className={s.scan} aria-hidden="true" />
-              </div>
-              <Note light>Illustration: made-up rows, not patient data</Note>
+                </span>
+              ))}
+              <span className={s.scan} aria-hidden="true" />
             </div>
           </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* The template as a spec sheet. */}
       <section className={s.specSec} data-header="dark">

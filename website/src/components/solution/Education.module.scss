@@ -83,57 +83,12 @@ $ink: #1a1712;
   padding-top: var(--space-section);
 }
 
-// ---------- The opening ----------
-.hero {
-  position: relative;
-  padding: calc(var(--header-h) + 80px) 0 0;
-  background:
-    radial-gradient(40% 45% at 75% 75%, rgb(var(--coral) / 0.1), transparent 70%),
-    radial-gradient(50% 50% at 15% 30%, rgb(var(--rgb-rich) / 0.14), transparent 70%);
-}
-
-.heroTitle {
-  display: grid;
-  margin-top: 30px;
-  font-size: calc(var(--fs-hero) * 1.12);
-  line-height: 0.95;
-  letter-spacing: -0.06em;
-
-  em {
-    justify-self: end;
-  }
-}
-
-.heroRow {
-  display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-  align-items: start;
-  gap: 70px;
-  margin-top: 64px;
-
-  @include mq(1199) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.heroCopy {
-  display: grid;
-  justify-items: start;
-  gap: 28px;
-  padding-top: 10px;
-}
-
-.heroIntro {
-  font-size: calc(var(--fs-lead) * 0.94);
-  line-height: 1.6;
-  color: var(--c-text-2);
-  text-wrap: pretty;
-}
-
+// ---------- The opening's picture (the shared hero, Hero.tsx): a term calendar ----------
 .term {
   display: grid;
   gap: 22px;
-  padding: 28px 30px 22px;
+  width: 100%;
+  padding: 28px 30px 24px;
   @include glass(30px);
 }
 

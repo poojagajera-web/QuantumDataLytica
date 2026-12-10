@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "@/components/ui/SiteLink";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLenis } from "lenis/react";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
-import { isGroup, MAIN_NAV, PORTALS, SITE, type NavGroup, type NavItem, type NavLink } from "@/lib/site";
+import { isBuilt, isGroup, MAIN_NAV, PORTALS, SITE, type NavGroup, type NavItem, type NavLink } from "@/lib/site";
 import { ArrowIcon, Button } from "@/components/ui/Button";
 import { MegaIcon } from "./MegaIcon";
 import s from "./Header.module.scss";
@@ -310,21 +310,12 @@ function Peek({ hrefs, hot, open }: { hrefs: string[]; hot: number | null; open:
 
 /**
  * Resources' little window: a browser at a page's address, a loading line running under it,
- * then the page itself (its blue tile, its name, a picture and its text, sketched): the hovered
- * page's, or, left alone, each in turn.
+ * then the page itself (its blue tile, its name, a picture and its text, sketched): the page at
+ * `index` (the hovered one, or, left alone, each in turn: the panel keeps the turn).
  */
-function Browse({ links, hot, open }: { links: NavLink[]; hot: number | null; open: boolean }) {
+function Browse({ links, index }: { links: NavLink[]; index: number }) {
   const id = useId();
-  const [turn, setTurn] = useState(0);
-  const n = links.length;
-
-  useEffect(() => {
-    if (!open || hot !== null || window.matchMedia(MQ.reduce).matches) return;
-    const t = window.setInterval(() => setTurn((v) => (v + 1) % n), 1800);
-    return () => window.clearInterval(t);
-  }, [open, hot, n]);
-
-  const link = links[hot ?? turn];
+  const link = links[index];
 
   return (
     <span className={`${s.peek} ${s.browse}`} aria-hidden="true">
@@ -467,6 +458,34 @@ function MegaPanel({
   const panel = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [hot, setHot] = useState<number | null>(null);
+  // Resources' window: the page it shows when none is pointed at, and whether it holds still.
+  const browse = group.peek === "browser";
+  const [turn, setTurn] = useState(0);
+  const [hold, setHold] = useState(false);
+
+  // A page in the menu opens on the mouse press, not when the button comes back up (user,
+  // 2026-12-10: the menu's links took a moment to open their pages). The pages are already
+  // prefetched, so the move starts at once; the click that follows the press is then ignored.
+  // Only a plain left press of a mouse, and only to a page this site has built; anything else
+  // (a new tab, touch, the keyboard) is left to the link.
+  const router = useRouter();
+  const pressed = useRef<{ href: string; at: number } | null>(null);
+  const press = (e: PointerEvent<HTMLAnchorElement>) => {
+    const href = e.currentTarget.getAttribute("href") ?? "";
+    if (e.pointerType !== "mouse" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !isBuilt(href)) return;
+    pressed.current = { href, at: Date.now() };
+    router.push(href);
+    onNavigate();
+  };
+  const go = (e: MouseEvent<HTMLAnchorElement>) => {
+    const p = pressed.current;
+    pressed.current = null;
+    if (p && p.href === e.currentTarget.getAttribute("href") && Date.now() - p.at < 1500) {
+      e.preventDefault();
+      return;
+    }
+    onNavigate();
+  };
 
   useGSAP(
     () => {
@@ -523,28 +542,57 @@ function MegaPanel({
   };
   const unpoint = () => {
     list.current?.removeAttribute("data-on");
+    // The window stays on the page last pointed at, so the left card leads there.
+    if (hot !== null) setTurn(hot);
     setHot(null);
   };
 
+  // Resources' window: left alone, it shows each page in turn; it holds still while the pointer
+  // is on the card, so a click opens the page it shows (user, 2026-12-10: a click on the box
+  // that shows the selected page goes to that page, not only a click on the page's name).
+  const count = group.links.length;
+  useEffect(() => {
+    if (!browse || !open || hot !== null || hold || window.matchMedia(MQ.reduce).matches) return;
+    const t = window.setInterval(() => setTurn((v) => (v + 1) % count), 1800);
+    return () => window.clearInterval(t);
+  }, [browse, open, hot, hold, count]);
+  const shown = group.links[hot ?? turn];
+
   const feature = group.feature;
   const tab = open ? 0 : -1;
-  const peek =
-    group.peek === "browser" ? (
-      <Browse links={group.links} hot={hot} open={open} />
-    ) : (
-      <Peek hrefs={group.links.map((link) => link.href)} hot={hot} open={open} />
-    );
+  const peek = browse ? <Browse links={group.links} index={hot ?? turn} /> : <Peek hrefs={group.links.map((link) => link.href)} hot={hot} open={open} />;
 
   return (
     <div ref={panel} id={`mega-${group.label}`} className={s.mega} data-open={open || undefined} aria-hidden={!open}>
       <div className="container">
         <div className={s.megaCard} data-mega-card onMouseEnter={onEnter} onMouseLeave={onLeave}>
-          {/* The group, and its own page (a group without one has no arrow). */}
+          {/* The group, and its own page. Resources has none: its card leads to the page its
+              window shows (for the pointer only; the same links are in the list beside it). */}
           {group.href ? (
-            <Link href={group.href} className={s.rail} onClick={onNavigate} tabIndex={tab} data-mega-item>
+            <Link href={group.href} className={s.rail} onPointerDown={press} onClick={go} tabIndex={tab} data-mega-item>
               <span className="kicker">{group.label}</span>
               <span className={s.railTitle}>{group.title}</span>
               <span className={s.round} aria-hidden="true">
+                <ArrowIcon />
+              </span>
+              {peek}
+            </Link>
+          ) : browse ? (
+            <Link
+              href={shown.href}
+              className={s.rail}
+              data-browse=""
+              onPointerDown={press}
+              onClick={go}
+              onMouseEnter={() => setHold(true)}
+              onMouseLeave={() => setHold(false)}
+              tabIndex={-1}
+              aria-hidden="true"
+              data-mega-item
+            >
+              <span className="kicker">{group.label}</span>
+              <span className={s.railTitle}>{group.title}</span>
+              <span className={s.round}>
                 <ArrowIcon />
               </span>
               {peek}
@@ -569,7 +617,8 @@ function MegaPanel({
                 <Link
                   href={link.href}
                   className={s.megaLink}
-                  onClick={onNavigate}
+                  onPointerDown={press}
+                  onClick={go}
                   tabIndex={tab}
                   aria-current={pathname === link.href ? "page" : undefined}
                 >
@@ -587,7 +636,7 @@ function MegaPanel({
           </ul>
 
           {feature && (
-            <Link href={feature.href} className={s.feature} onClick={onNavigate} tabIndex={tab} data-mega-item>
+            <Link href={feature.href} className={s.feature} onPointerDown={press} onClick={go} tabIndex={tab} data-mega-item>
               <span className={s.featureGrid} aria-hidden="true" />
               <span className="kicker">{feature.eyebrow}</span>
               <span className={s.round} aria-hidden="true">

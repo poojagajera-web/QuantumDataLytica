@@ -1,26 +1,24 @@
 "use client";
 
-import { Fragment, useRef, type CSSProperties, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { More } from "@/components/ui/More";
 import { wd } from "@/content/workflowDesigner";
-import { box } from "@/components/developer/iso";
 import { useLive } from "./useLive";
 import s from "./WdSections.module.scss";
 
 /**
- * The Workflow Designer page's middle. How it works: the four steps (H3s) as one pipeline on a
- * canvas, each a node with a small working drawing, wired in order. Then three sections, each
- * with a figure: the machine chain, the Templates Hub, and four tiles for the wider platform.
+ * The Workflow Designer page's later sections: the Templates Hub, and four tiles for the wider
+ * platform (How it works and Quantum Machines are WdHow and WdMachines). The icon set is shared
+ * with them.
  * The words are the page's final copy; the labels inside the drawings are illustrative.
  */
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
-const nn = (i: number) => String(i + 1).padStart(2, "0");
 
 // ---------- Icons (24 × 24, stroked) ----------
-const P = {
+export const P = {
   db: (
     <>
       <ellipse cx="12" cy="6" rx="7" ry="2.8" />
@@ -103,211 +101,13 @@ const P = {
   ),
 } satisfies Record<string, ReactNode>;
 
-type IconName = keyof typeof P;
+export type IconName = keyof typeof P;
 
-function Icon({ name, className }: { name: IconName; className?: string }) {
+export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={[s.icon, className].filter(Boolean).join(" ")} aria-hidden="true">
       {P[name]}
     </svg>
-  );
-}
-
-// A small isometric machine (the Developer Hub's cube), for the machine chain.
-const CUBE = box(0, 0, 0, 15, 15, 15, [16, 18]);
-function Cube() {
-  return (
-    <svg viewBox="0 0 32 36" className={s.cube} aria-hidden="true">
-      <polygon points={CUBE.top} data-f="t" />
-      <polygon points={CUBE.left} data-f="l" />
-      <polygon points={CUBE.right} data-f="r" />
-    </svg>
-  );
-}
-
-// ---------- How it works: one drawing per step ----------
-const SOURCES: { icon: IconName; label: string }[] = [
-  { icon: "db", label: "Database" },
-  { icon: "tool", label: "Business tool" },
-  { icon: "cloud", label: "Cloud storage" },
-  { icon: "api", label: "API" },
-];
-
-function ArtSources() {
-  return (
-    <ul className={s.pick}>
-      {SOURCES.map((src, k) => (
-        <li key={src.label} style={vars({ "--k": k })}>
-          <span className={s.pickIco}>
-            <Icon name={src.icon} />
-          </span>
-          <span className={s.pickName}>{src.label}</span>
-          <span className={s.pickTick}>
-            <Icon name="check" />
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const MINI: { icon: IconName; label: string }[] = [
-  { icon: "extract", label: "Extract" },
-  { icon: "transform", label: "Transform" },
-  { icon: "analyse", label: "Analyse" },
-];
-
-function ArtMachines() {
-  return (
-    <div className={s.mini}>
-      {MINI.map((m, k) => (
-        <div key={m.label} className={s.miniNode} data-drop={k === 2 ? "" : undefined}>
-          <span className={s.miniSlot} />
-          <span className={s.miniBody}>
-            <span className={s.miniTile}>
-              <Icon name={m.icon} />
-            </span>
-            <span className={s.miniLabel}>{m.label}</span>
-            {k === 2 && (
-              <svg viewBox="0 0 24 24" className={s.cursor} aria-hidden="true">
-                <path d="M5 3.5 19 10.4l-6.2 1.7-2.7 6.4z" />
-              </svg>
-            )}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-const SEQ = ["Source", "Prepare", "Report"];
-
-function ArtSequence() {
-  return (
-    <div className={s.deck}>
-      {[0, 1, 2].map((k) => (
-        <div key={k} className={s.seq} style={vars({ "--k": k })}>
-          <div className={s.seqHead}>
-            <Icon name="template" />
-            <span>Weekly report</span>
-            <b>Template</b>
-          </div>
-          <div className={s.seqChain}>
-            {SEQ.map((step, j) => (
-              <Fragment key={step}>
-                {j > 0 && <i />}
-                <span>{step}</span>
-              </Fragment>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ArtRuns() {
-  return (
-    <div className={s.runs}>
-      <div className={s.when}>
-        <Icon name="clock" />
-        Every day · 07:00
-      </div>
-      <ul className={s.log}>
-        {["Mon", "Tue"].map((d) => (
-          <li key={d}>
-            <i data-s="ok" />
-            <span>{d} 07:00</span>
-            <b>Succeeded</b>
-          </li>
-        ))}
-        <li className={s.live}>
-          <i data-s="run" />
-          <span>Wed 07:00</span>
-          <b className={s.swap}>
-            <span>Running</span>
-            <span>Succeeded</span>
-          </b>
-          <span className={s.prog} />
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-const HOW: { icon: IconName; kind: string; art: ReactNode }[] = [
-  { icon: "db", kind: "Sources", art: <ArtSources /> },
-  { icon: "machine", kind: "Quantum Machines", art: <ArtMachines /> },
-  { icon: "template", kind: "Sequence", art: <ArtSequence /> },
-  { icon: "clock", kind: "Schedule & monitor", art: <ArtRuns /> },
-];
-
-export function WdSteps() {
-  const root = useRef<HTMLElement>(null);
-  const c = wd.how;
-  useLive(root);
-  return (
-    <section ref={root} id="how" className={s.section} data-header="dark">
-      <div className="container">
-        <div className={s.head}>
-          <div className={s.headText}>
-            <Reveal>
-              <p className="kicker">{c.eyebrow}</p>
-            </Reveal>
-            <SplitHeading>
-              {c.title[0]} <br />
-              <em>{c.title[1]}</em>
-            </SplitHeading>
-          </div>
-          <Reveal className={s.lead} delay={0.1}>
-            <p>{c.lead}</p>
-          </Reveal>
-        </div>
-
-        {/* The four steps as one pipeline on a canvas. */}
-        <div className={s.flow} data-io="top 78%">
-          <div className={s.flowBar} aria-hidden="true">
-            <span className={s.flowDots}>
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className={s.flowName}>
-              Workflow Designer <i>/</i> <b>Your pipeline</b>
-            </span>
-            <span className={s.flowRun}>
-              <Icon name="play" />
-              Run
-            </span>
-          </div>
-          <Reveal as="ol" className={s.steps} stagger={0.1} y={40} rotateX={0}>
-            {c.steps.map((step, i) => (
-              <li key={step.title} className={s.step} style={vars({ "--i": i })}>
-                {i > 0 && <span className={s.portIn} aria-hidden="true" />}
-                {i < c.steps.length - 1 && (
-                  <>
-                    <span className={s.portOut} aria-hidden="true" />
-                    <span className={s.wire} aria-hidden="true" />
-                  </>
-                )}
-                <div className={s.node} aria-hidden="true">
-                  <span className={s.nodeIco}>
-                    <Icon name={HOW[i].icon} />
-                  </span>
-                  <span className={s.nodeKind}>{HOW[i].kind}</span>
-                  <span className={s.nodeNum}>{nn(i)}</span>
-                </div>
-                <div className={s.art} aria-hidden="true">
-                  {HOW[i].art}
-                </div>
-                <h3 className={s.stepTitle}>{step.title}</h3>
-                <p className={s.stepLine}>{step.line}</p>
-              </li>
-            ))}
-          </Reveal>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -338,49 +138,6 @@ function BlockWords({ b }: { b: BlockCopy }) {
         ))}
       </Reveal>
     </div>
-  );
-}
-
-// Quantum Machines: the chain from the copy (extraction, transformation, analysis), and the
-// custom machine developers build in Python.
-const CHAIN: { name: string; role: string; fn: string }[] = [
-  { name: "Extraction", role: "Brings data in", fn: "extract()" },
-  { name: "Transformation", role: "Prepares it", fn: "transform()" },
-  { name: "Analysis", role: "Processes it for the next step", fn: "analyse()" },
-];
-
-function MachineChain() {
-  return (
-    <figure className={s.chain} data-io="top 80%" aria-hidden="true">
-      <div className={s.chainBar}>
-        <span>Quantum Machines</span>
-        <span className={s.chainCount}>On the canvas</span>
-      </div>
-      <ol className={s.chainList}>
-        {CHAIN.map((m, k) => (
-          <li key={m.name} className={s.mach} style={vars({ "--k": k })}>
-            <span className={s.machIco}>
-              <Cube />
-            </span>
-            <span className={s.machText}>
-              <b>{m.name}</b>
-              <span>{m.role}</span>
-            </span>
-            <code className={s.machFn}>{m.fn}</code>
-          </li>
-        ))}
-        <li className={`${s.mach} ${s.machCustom}`} style={vars({ "--k": 3 })}>
-          <span className={s.machIco}>
-            <Icon name="braces" />
-          </span>
-          <span className={s.machText}>
-            <b>Custom machine</b>
-            <span>Built in Python by developers</span>
-          </span>
-          <code className={s.machFn}>main.py</code>
-        </li>
-      </ol>
-    </figure>
   );
 }
 
@@ -594,12 +351,11 @@ function Wider({ b }: { b: Extract<BlockCopy, { items: unknown }> }) {
 
 export function WdBlocks() {
   const root = useRef<HTMLElement>(null);
-  const [machines, start, repeat] = wd.blocks;
+  const [, start, repeat] = wd.blocks;
   useLive(root);
   return (
     <section ref={root} className={`${s.section} ${s.blocks}`} data-header="dark">
       <div className="container">
-        <Block b={machines} art={<MachineChain />} />
         <Block b={start} art={<TemplatesHub />} flip />
         <Wider b={repeat} />
       </div>

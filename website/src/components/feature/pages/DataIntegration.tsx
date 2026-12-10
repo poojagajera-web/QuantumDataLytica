@@ -1,10 +1,10 @@
 import { FeatureWindow } from "../Window";
-import { At, Bars, Board, Chip, curve, Dot, Group, Icon, k, Label, Node, Panel, Paper, Tag, Tile, Toggle, v, vcurve, Wires } from "../Kit";
+import { At, Bars, Board, Chip, curve, Dot, Group, Icon, k, Label, Node, Panel, Tag, Tile, Toggle, v, vcurve, Wires } from "../Kit";
 import type { IconName } from "../icons";
 import c from "./Common.module.scss";
 import s from "./DataIntegration.module.scss";
 
-// Data Integration: the opening scene and the five section figures. All illustrative.
+// Data Integration: the opening scene and the figures for sections 1 and 4. All illustrative.
 
 const SOURCES: [IconName, string, string][] = [
   ["db", "Orders database", "Database · transactions"],
@@ -134,113 +134,9 @@ const fig0 = (
   </Board>
 );
 
-// 2. How the data integration platform fits together.
-const fig1 = (
-  <Board key="f1" w={920} h={540} label="Illustration: where information enters (a database, a business app and files), the preparation steps it passes through (extract, transform, integrate, with an optional custom Python machine) and where the result goes (a report).">
-    <Group x={20} y={90} w={184} h={330} kind="zone" label="Enters" />
-    <Group x={222} y={90} w={500} h={400} kind="zone" label="Preparation" />
-    <Group x={740} y={90} w={160} h={330} kind="zone" label="Goes" />
-    <Wires
-      w={920}
-      h={540}
-      lines={[
-        ...[0, 1, 2].map((i) => ({ d: curve(178, 192 + i * 58, 244, 250), tone: "accent" as const, dur: 1.6, delay: i * 0.4 })),
-        { d: curve(380, 250, 408, 250), tone: "accent", packets: 0 },
-        { d: curve(544, 250, 572, 250), tone: "accent", packets: 0 },
-        { d: curve(708, 250, 764, 250), tone: "accent", dur: 1.2, delay: 1.2 },
-        { d: vcurve(476, 312, 476, 372), dashed: true, packets: 0 },
-      ]}
-    />
-    {(
-      [
-        ["db", "Database"],
-        ["app", "Business app"],
-        ["file", "Files"],
-      ] as [IconName, string][]
-    ).map(([icon, name], i) => (
-      <At key={name} x={38} y={170 + i * 58} w={140} className={c.src}>
-        <Icon name={icon} />
-        {name}
-      </At>
-    ))}
-    <Tile x={244} y={188} w={136} icon="extract" name="Extract" sub="Pull the rows" lit={[0, 3, 1.2]} />
-    <Tile x={408} y={188} w={136} icon="transform" name="Transform" sub="Clean and shape" lit={[1, 3, 1.2]} />
-    <Tile x={572} y={188} w={136} icon="integrate" name="Integrate" sub="Join the sources" lit={[2, 3, 1.2]} />
-    <Node x={326} y={372} w={300} icon="braces" name="Custom Python machine" sub="Added by a developer" dashed ports="none" />
-    <Tile x={764} y={188} w={120} icon="report" name="Report" sub="Shared result" ports="in" />
-  </Board>
-);
-
-// 3. Choose the connection category.
-const CATS: [IconName, string, string, string][] = [
-  ["db", "Databases", "Tables and transactions", "table"],
-  ["app", "SaaS tools", "Records in business apps", "records"],
-  ["cloud", "Cloud storage", "Stored files and exports", "files"],
-  ["api", "APIs and webhooks", "Requests and events", "events"],
-];
-
-function CatArt({ kind }: { kind: string }) {
-  if (kind === "table")
-    return (
-      <span className={s.artTable}>
-        {Array.from({ length: 12 }, (_, i) => (
-          <i key={i} data-h={i < 3 ? "" : undefined} />
-        ))}
-      </span>
-    );
-  if (kind === "records")
-    return (
-      <span className={s.artRecords}>
-        {[0, 1, 2].map((i) => (
-          <span key={i}>
-            <i />
-            <b />
-          </span>
-        ))}
-      </span>
-    );
-  if (kind === "files")
-    return (
-      <span className={s.artFiles}>
-        {[0, 1, 2].map((i) => (
-          <Icon key={i} name="file" />
-        ))}
-      </span>
-    );
-  return (
-    <span className={s.artEvents}>
-      <span className={k.mono}>POST</span>
-      <i />
-      <span className={k.mono}>200</span>
-    </span>
-  );
-}
-
-const fig2 = (
-  <Board key="f2" w={920} h={540} label="Illustration: four connection categories (databases, SaaS tools, cloud storage, and APIs and webhooks), and the three things to discuss in a demo: source, destination and access requirements.">
-    {CATS.map(([icon, name, line, art], i) => (
-      <At key={name} x={40 + (i % 2) * 430} y={36 + Math.floor(i / 2) * 226} w={410} h={206} className={s.cat}>
-        <span className={`${k.lit} ${s.catLit}`} data-lit={4} style={v({ "--i": i, "--slot": "1.6s" })} />
-        <span className={s.catIcon}>
-          <Icon name={icon} />
-        </span>
-        <b>{name}</b>
-        <small>{line}</small>
-        <CatArt kind={art} />
-      </At>
-    ))}
-    <At x={40} y={492} w={840} className={c.discuss}>
-      <span>Discuss in a demo</span>
-      <Chip icon="pin">Source</Chip>
-      <Chip icon="target">Destination</Chip>
-      <Chip icon="key">Access requirements</Chip>
-    </At>
-  </Board>
-);
-
 // 4. Keep the process moving after setup.
 const fig3 = (
-  <Board key="f3" w={1720} h={520} label="Illustration: a schedule starts the integration workflow every Monday at 07:00, and monitoring shows its live status, run history and alerts.">
+  <Board key="f3" light w={1720} h={520} label="Illustration: a schedule starts the integration workflow every Monday at 07:00, and monitoring shows its live status, run history and alerts.">
     <Wires
       w={1720}
       h={520}
@@ -310,41 +206,5 @@ const fig3 = (
   </Board>
 );
 
-// 5. Show us the handoff that takes too much work.
-const BRIEF: [IconName, string, string][] = [
-  ["db", "Where the data comes from", "Two exports and a shared spreadsheet"],
-  ["transform", "How it changes", "Merged, cleaned and checked by hand"],
-  ["users", "Who needs the result", "Operations leads, every Monday"],
-];
-
-const fig4 = (
-  <Board key="f4" w={920} h={600} label="Illustration: a demo brief for a manual data handoff, noting where the data comes from, how it changes and who needs the result.">
-    <Paper x={150} y={40} w={620} h={516} rot={-2} stack>
-      <div className={c.briefTop}>
-        <span>Demo brief</span>
-        <span className={c.briefTag}>Manual handoff</span>
-      </div>
-      <p className={c.briefTitle}>Weekly sales handoff</p>
-      <ul className={c.brief}>
-        {BRIEF.map(([icon, q, a], i) => (
-          <li key={q}>
-            <span className={c.briefIcon}>
-              <Icon name={icon} />
-            </span>
-            <span>
-              <b>{q}</b>
-              <span className={c.answer} style={v({ "--i": i })}>
-                {a}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className={c.briefFoot}>
-        Bring this to your demo <Icon name="arrow" />
-      </p>
-    </Paper>
-  </Board>
-);
-
-export const diFigs = [fig0, fig1, fig2, fig3, fig4] as const;
+// Sections 2, 3 and 5 are drawn in their own designs (DiStory); only the opening and section 4 use figures.
+export const diFigs = [fig0, null, null, fig3] as const;

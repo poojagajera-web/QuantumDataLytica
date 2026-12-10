@@ -6,15 +6,16 @@ import { ArrowIcon } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { More } from "@/components/ui/More";
-import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { platform } from "@/content/platform";
+import { developer } from "@/content/developer";
+import { useLive } from "./useLive";
 import s from "./Machines.module.scss";
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 type Key = (typeof platform.machines.tiles)[number]["key"];
 
 // ---------- What each machine does, drawn 260 × 150 ----------
-const VIS: Record<Key, ReactNode> = {
+const VIS: Partial<Record<Key, ReactNode>> = {
   extract: (
     <svg viewBox="0 0 260 150" aria-hidden="true">
       {[40, 100, 160, 220].map((x, i) => (
@@ -68,71 +69,21 @@ const VIS: Record<Key, ReactNode> = {
       <path className={s.now} d="M150 14V138" />
     </svg>
   ),
-  hub: (
-    <svg viewBox="0 0 260 150" aria-hidden="true">
-      <rect className={s.term} x="14" y="6" width="232" height="138" rx="16" />
-      <circle className={s.termDot} cx="32" cy="23" r="3.500" />
-      <circle className={s.termDot} cx="44" cy="23" r="3.500" />
-      <circle className={s.termDot} cx="56" cy="23" r="3.500" />
-      {[
-        [32, 46, 60, 1],
-        [98, 46, 84, 0],
-        [48, 66, 96, 0],
-        [48, 86, 44, 1],
-        [98, 86, 62, 0],
-        [32, 106, 78, 0],
-        [32, 126, 40, 1],
-      ].map(([x, y, w, hot], i) => (
-        <rect key={i} className={hot ? s.codeHot : s.code} x={x} y={y} width={w} height="8" rx="4" style={vars({ "--i": i })} />
-      ))}
-    </svg>
-  ),
 };
 
-// Where each tile starts before it snaps into the grid.
-const FROM = [
-  [-120, -60, -5],
-  [0, -110, 3],
-  [120, -60, 5],
-  [-120, 70, 4],
-  [0, 120, -3],
-  [120, 70, -5],
-];
-
 /**
- * 04 / Quantum Machines: six blocks that snap together into one, as the section scrolls in;
- * the joints between them light as they touch. The sixth, in cobalt, is the Developer Hub.
+ * Quantum Machines: a console of five bays, one per kind of machine, joined by a rail. A pulse
+ * of data runs along the rail and lights each bay as it passes (pointing at a bay lights it
+ * too). Below, the Developer Hub in cobalt: the whole bar is the link, and its terminal types
+ * the documentation's own commands (content/developer.ts).
  */
 export function Machines() {
   const root = useRef<HTMLElement>(null);
   const { machines: c } = platform;
-
-  useGSAP(
-    () => {
-      const el = root.current;
-      const grid = el?.querySelector<HTMLElement>("[data-grid]");
-      if (!el || !grid) return;
-      const tiles = gsap.utils.toArray<HTMLElement>("[data-tile]", el);
-      const mm = gsap.matchMedia();
-      mm.add(`(min-width: 992px) and ${MQ.motion}`, () => {
-        el.setAttribute("data-live", "");
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: grid, start: "top 92%", end: "top 24%", scrub: 0.8 },
-          onUpdate: () => grid.toggleAttribute("data-snapped", tl.progress() > 0.94),
-        });
-        tiles.forEach((t, i) => {
-          const [x, y, r] = FROM[i];
-          tl.fromTo(t, { x, y, rotation: r, opacity: 0.25 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1, ease: "power2.out" }, i * 0.07);
-        });
-        return () => {
-          el.removeAttribute("data-live");
-          grid.removeAttribute("data-snapped");
-        };
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+  const { terminal: t } = developer;
+  const bays = c.tiles.filter((tile) => !("href" in tile));
+  const hub = c.tiles.find((tile) => "href" in tile);
+  useLive(root);
 
   return (
     <section ref={root} id="machines" className={s.section} data-header="dark">
@@ -149,40 +100,87 @@ export function Machines() {
           </Reveal>
         </div>
 
-        <ul className={s.grid} data-grid>
-          {c.tiles.map((tile, i) => {
-            const inner = (
-              <>
-                <span className={s.vis}>{VIS[tile.key]}</span>
-                <span className={s.kind}>
-                  0{i + 1}
-                  <i aria-hidden="true" />
+        <Reveal className={s.console} y={60} rotateX={0}>
+          <div className={s.bar} aria-hidden="true">
+            <span className={s.lights}>
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className={s.crumbs}>
+              {bays.map((tile, i) => (
+                <span key={tile.key}>
+                  {i > 0 && <b>→</b>}
                   {tile.kind}
                 </span>
-                <h3 className={s.title}>
-                  {tile.title}
-                  {"href" in tile && (
-                    <span className={s.arrow} aria-hidden="true">
-                      <ArrowIcon />
-                    </span>
-                  )}
-                </h3>
-                <p className={s.line}>{tile.line}</p>
-              </>
-            );
-            return (
-              <li key={tile.key} className={s.item} data-tile data-key={tile.key}>
-                {"href" in tile ? (
-                  <Link href={tile.href} className={s.tile} data-cta="Build your own" data-cta-location="platform-machines">
-                    {inner}
-                  </Link>
-                ) : (
-                  <div className={s.tile}>{inner}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+              ))}
+            </span>
+            <span className={s.lights} />
+          </div>
+
+          <div className={s.bays} data-io="top 78%">
+            <span className={s.rail} aria-hidden="true">
+              <span className={s.pulse} />
+            </span>
+            <ol className={s.list}>
+              {bays.map((tile, i) => (
+                <li key={tile.key} className={s.bay} data-key={tile.key} style={vars({ "--i": i })}>
+                  <span className={s.screen}>{VIS[tile.key]}</span>
+                  <span className={s.node} aria-hidden="true" />
+                  <span className={s.kind}>
+                    <span className={s.no}>0{i + 1}</span>
+                    {tile.kind}
+                  </span>
+                  <h3 className={s.title}>{tile.title}</h3>
+                  <p className={s.line}>{tile.line}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Reveal>
+
+        {hub && "href" in hub && (
+          <Reveal y={50} rotateX={0}>
+            <Link href={hub.href} className={s.hub} data-cta={hub.title} data-cta-location="platform-machines" data-io="top 85%">
+              <span className={s.hubCopy}>
+                <span className={s.hubKind}>{hub.kind}</span>
+                <span className={s.hubTitle}>
+                  {hub.title}
+                  <span className={s.arrow} aria-hidden="true">
+                    <ArrowIcon />
+                  </span>
+                </span>
+                <span className={s.hubLine}>{hub.line}</span>
+              </span>
+              <span className={s.term} role="img" aria-label={c.termLabel}>
+                <span className={s.termBar} aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <em>{t.title}</em>
+                </span>
+                <span className={s.termBody} aria-hidden="true">
+                  <code style={vars({ "--i": 0 })}>
+                    <b>$</b> {t.install}
+                  </code>
+                  <code style={vars({ "--i": 1 })}>
+                    <b>$</b> {t.init}
+                  </code>
+                  <code className={s.out} style={vars({ "--i": 2 })}>
+                    {t.tree
+                      .slice(0, 4)
+                      .map(([file]) => file)
+                      .join("  ")}
+                  </code>
+                  <code style={vars({ "--i": 3 })}>
+                    <b>$</b> {t.after[0]}
+                    <span className={s.caret} />
+                  </code>
+                </span>
+              </span>
+            </Link>
+          </Reveal>
+        )}
 
         <Reveal className={s.more} y={30} rotateX={0}>
           <More href={c.href} location="platform-machines">

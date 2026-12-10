@@ -83,6 +83,13 @@ button {
   border-radius: 4px;
 }
 
+// <main> is focusable only as the skip link's target (tabIndex -1). A click on an empty
+// spot focuses it too, and a key pressed after that would ring the whole page: its bottom
+// edge showed as a cobalt line across the top of the footer's call to action.
+main:focus-visible {
+  outline: none;
+}
+
 // ---------- Layout ----------
 .container {
   width: 100%;

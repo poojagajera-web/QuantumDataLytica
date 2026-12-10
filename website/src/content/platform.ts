@@ -34,7 +34,6 @@ export const platform = {
       last: ["Last run", "41s", "no errors"],
     },
   },
-  marquee: ["Connect", "Transform", "Automate", "Schedule", "Monitor", "Scale"],
   pillars: {
     eyebrow: "The platform",
     title: ["One platform.", "Every step", "from raw data to action."],
@@ -44,14 +43,6 @@ export const platform = {
       { key: "machines", kind: "Assemble", title: "Quantum Machines", line: "Ready-made, reusable steps that extract, clean, merge and analyse data. Snap them together; no code needed.", link: "Meet the machines", href: "/platform/quantum-machines/" },
       { key: "schedule", kind: "Automate", title: "Scheduling & Automation", line: "Run pipelines on a timetable, on an event, or right after another workflow finishes.", link: "See scheduling", href: "/platform/scheduling/" },
       { key: "monitor", kind: "Watch", title: "Real-Time Monitoring", line: "See every run as it happens, and get alerted the moment something needs attention.", link: "View monitoring", href: "/platform/monitoring/" },
-    ],
-    alsoTitle: "Also inside",
-    also: [
-      { label: "Data Integration", href: "/platform/data-integration/" },
-      { label: "QuantumLoop", href: "/platform/quantumloop/" },
-      { label: "Nested Workflows", href: "/platform/nested-workflows/" },
-      { label: "Security & Compliance", href: "/platform/security/" },
-      { label: "Templates Hub", href: "/templates/" },
     ],
   },
   how: {
@@ -110,6 +101,7 @@ export const platform = {
       { key: "predict", kind: "Predict", title: "Look ahead", line: "Run machine-learning models inside the pipeline to forecast demand and flag what’s unusual." },
       { key: "hub", kind: "Developer Hub", title: "Build your own", line: "Developers can build custom machines in Python with the Quantum CLI and publish them for any team to use.", href: "/developer/" },
     ],
+    termLabel: "Illustration: installing the Quantum CLI, creating a machine called HelloWorld and running it",
     link: "How Quantum Machines work",
     href: "/platform/quantum-machines/",
   },
@@ -118,10 +110,49 @@ export const platform = {
     title: ["Set it once.", "It keeps running."],
     lead: "Data workflow automation built into the platform, not bolted on. Three ways to take routine data work off your team’s plate.",
     cards: [
-      { key: "schedule", kind: "Scheduling", title: "Runs by the clock or by the event", line: "Trigger pipelines on a timetable, when new data arrives, or when another job completes. Your reports are ready before the morning meeting.", href: "/platform/scheduling/" },
-      { key: "loop", kind: "QuantumLoop", title: "Repeat at scale, build once", line: "Apply the same steps to thousands of records, files or locations without copying a single block.", href: "/platform/quantumloop/" },
-      { key: "nested", kind: "Nested Workflows", title: "Reuse what already works", line: "Package a proven workflow and drop it inside others. Complex pipelines stay modular and easy to maintain.", href: "/platform/nested-workflows/" },
+      { key: "schedule", kind: "Scheduling", title: "Runs by the clock or by the event", line: "Trigger pipelines on a timetable, when new data arrives, or when another job completes. Your reports are ready before the morning meeting.", href: "/platform/scheduling/", tags: ["On a schedule", "On an event", "After another workflow"] },
+      { key: "loop", kind: "QuantumLoop", title: "Repeat at scale, build once", line: "Apply the same steps to thousands of records, files or locations without copying a single block.", href: "/platform/quantumloop/", tags: ["Records", "Files", "Locations"] },
+      { key: "nested", kind: "Nested Workflows", title: "Reuse what already works", line: "Package a proven workflow and drop it inside others. Complex pipelines stay modular and easy to maintain.", href: "/platform/nested-workflows/", tags: ["Package it", "Drop it in", "Reuse it"] },
     ],
+    // Each panel's tags label its window: the triggers (as in How it works) name the timeline's
+    // lanes, the loop's three kinds are its picker, and the nested steps are its stepper. The
+    // windows' words below are drafts for the user's approval; their figures are illustrations.
+    cta: "Explore",
+    windows: {
+      schedule: {
+        title: "Today’s runs",
+        status: "Live",
+        now: "Now",
+        toast: "Morning report ready",
+        toastTime: "08:00",
+        hours:["00:00", "06:00", "12:00", "18:00", "24:00"],
+        label: "Illustration: a day of runs, some on a schedule, some on an event and some right after another workflow",
+      },
+      loop: {
+        title: "QuantumLoop",
+        running: "Running",
+        done: "Done",
+        each: "For each",
+        built: "Built once",
+        steps: ["Pull data", "Clean", "Save"],
+        total: 120,
+        unit: "locations",
+        label: "Illustration: one workflow, built once, running for each of 120 locations",
+      },
+      nested: {
+        title: "Nested workflows",
+        status: "Reusable",
+        name: "Clean guest data",
+        count: "3 steps",
+        packaged: "Packaged",
+        steps: ["Remove duplicates", "Fix formats", "Merge"],
+        parents: [
+          ["Bookings", "Weekly report"],
+          ["Reviews", "GM alert"],
+        ],
+        label: "Illustration: a workflow packaged once and dropped into two other workflows",
+      },
+    },
     statement: ["ETL automation,", "without the ETL project."],
   },
   monitoring: {
@@ -151,12 +182,16 @@ export const platform = {
     title: ["Connect the tools", "you already run on."],
     lead: "Keep the systems your teams rely on. QuantumDataLytica connects to them and moves the data where it’s needed.",
     items: [
-      { key: "db", title: "Databases", line: "Read from and write to the databases behind your operations.", href: "/integrations/databases/" },
-      { key: "saas", title: "SaaS tools", line: "CRM, marketing, finance and booking platforms your teams use every day.", href: "/integrations/saas-tools/" },
-      { key: "cloud", title: "Cloud storage", line: "Pick up and drop off files in the cloud automatically.", href: "/integrations/cloud-storage/" },
-      { key: "api", title: "APIs & webhooks", line: "Connect any system with an API, and trigger pipelines from events.", href: "/integrations/apis-webhooks/" },
-      { key: "files", title: "Files & sheets", line: "Spreadsheets and exports come in and are cleaned automatically.", href: "/platform/data-integration/" },
+      { key: "db", title: "Databases", line: "Read from and write to the databases behind your operations.", href: "/integrations/databases/", machines: ["MySQL", "PostgreSQL", "MongoDB", "MySQL Backup"] },
+      { key: "saas", title: "SaaS tools", line: "CRM, marketing, finance and booking platforms your teams use every day.", href: "/integrations/saas-tools/", machines: ["HubSpot", "Salesforce", "Shopify", "Airtable", "Notion", "Slack", "Trello", "Zoom"] },
+      { key: "cloud", title: "Cloud storage", line: "Pick up and drop off files in the cloud automatically.", href: "/integrations/cloud-storage/", machines: ["AWS S3", "Google Drive", "Dropbox", "OneDrive", "SFTP"] },
+      { key: "api", title: "APIs & webhooks", line: "Connect any system with an API, and trigger pipelines from events.", href: "/integrations/apis-webhooks/", machines: ["API Integration", "Webhook", "OpenAI", "Weather API", "Global Exchange Rates"] },
+      { key: "files", title: "Files & sheets", line: "Spreadsheets and exports come in and are cleaned automatically.", href: "/platform/data-integration/", machines: ["Google Sheet", "File To Data", "Data To File", "JSON To Excel"] },
     ],
+    // Each box’s chips are machines on the marketplace today (content/catalog.ts, the old site’s
+    // feed, read 2026-12-07): real names, no invented connectors.
+    machinesTitle: "On the marketplace",
+    hubLabel: "QuantumDataLytica",
     link: "See all integrations",
     href: "/integrations/",
   },

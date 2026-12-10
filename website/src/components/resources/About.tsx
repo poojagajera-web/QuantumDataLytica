@@ -1,16 +1,18 @@
-import type { ReactNode } from "react";
 import Link from "@/components/ui/SiteLink";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { ScrubText } from "@/components/ui/ScrubText";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { about, CONTACT } from "@/content/resources";
+import { AboutBand } from "./AboutBand";
+import { MissionVision } from "./MissionVision";
 import { Crumbs } from "./parts";
 import s from "./About.module.scss";
 
 // About Us (the old site's /about-us/, its words and order): an amber page. The opening's band
 // turns scattered points ("complex data") into one rising line ("actionable insights"); "Who we
-// are" lights up word by word; mission and vision stand as two panels, a target and a sunrise;
+// are" lights up word by word, and its photo opens from a card to the full width as it scrolls;
+// mission and vision share one held stage, an eclipse opening into a crescent sun;
 // the four values as a wall of words with an emblem each; then where the work has been, and next.
 
 // The band's points, left to right: scattered at the left ("complex data"), gathering through
@@ -91,20 +93,6 @@ function Emblem({ name }: { name: (typeof about.values.items)[number] }) {
   }
 }
 
-function Panel({ kind, title, children, art }: { kind: "mission" | "vision"; title: string; children: string; art: ReactNode }) {
-  return (
-    <article className={s.panel} data-kind={kind}>
-      <div className={s.panelArt} aria-hidden="true">
-        {art}
-      </div>
-      <div className={s.panelText}>
-        <h3 className={s.panelTitle}>{title}</h3>
-        <p>{children}</p>
-      </div>
-    </article>
-  );
-}
-
 export function AboutPage() {
   const { hero, who, values } = about;
   return (
@@ -172,52 +160,11 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Mission and vision: a target, then a sunrise. */}
-      <section className={s.mv} data-header="dark" aria-label="Our mission and vision">
-        <Reveal className={`container ${s.mvGrid}`} stagger={0.12} y={60} rotateX={-18}>
-          <Panel
-            kind="mission"
-            title="Our mission"
-            art={
-              <svg viewBox="0 0 400 400" className={s.target}>
-                {[170, 130, 92, 56, 22].map((r) => (
-                  <circle key={r} cx="200" cy="200" r={r} />
-                ))}
-                <path d="M200 10v90M200 300v90M10 200h90M300 200h90" />
-                <circle cx="200" cy="200" r="7" className={s.bull} />
-              </svg>
-            }
-          >
-            {about.mission}
-          </Panel>
-          <Panel
-            kind="vision"
-            title="Our vision"
-            art={
-              <svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMax slice" className={s.sun}>
-                <defs>
-                  <radialGradient id="about-sun">
-                    <stop offset="0" stopColor="#fff4dc" />
-                    <stop offset="0.45" stopColor="#f6c46a" />
-                    <stop offset="0.8" stopColor="#f0a033" stopOpacity="0.55" />
-                    <stop offset="1" stopColor="#f0a033" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                {Array.from({ length: 13 }, (_, i) => {
-                  const a = Math.PI + (i * Math.PI) / 12;
-                  return <line key={i} className={s.ray} x1={300 + Math.cos(a) * 150} y1={340 + Math.sin(a) * 150} x2={300 + Math.cos(a) * 290} y2={340 + Math.sin(a) * 290} />;
-                })}
-                <circle cx="300" cy="340" r="130" fill="url(#about-sun)" className={s.disc} />
-                {[0, 1, 2, 3, 4].map((k) => (
-                  <line key={k} className={s.horizon} x1="0" x2="600" y1={300 + k * 9} y2={300 + k * 9} style={{ strokeWidth: 1 + k * 0.9 }} />
-                ))}
-              </svg>
-            }
-          >
-            {about.vision}
-          </Panel>
-        </Reveal>
-      </section>
+      {/* The old page's photo, opening from a card to the full width as it scrolls up. */}
+      <AboutBand />
+
+      {/* Mission and vision: one held stage, an eclipse between the two statements. */}
+      <MissionVision />
 
       {/* Core values: the words left sticky, the four values as a wall of words. */}
       <section className={s.values} aria-labelledby="about-values">

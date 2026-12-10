@@ -4,7 +4,8 @@ import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
 import { SOLUTIONS } from "@/content/solutions";
-import { Actions, Body, Crumbs, Eyebrow, Note, Pills, Title } from "./parts";
+import { Body, Eyebrow, Title } from "./parts";
+import { SolutionHero } from "./Hero";
 import { RetailCadence } from "./RetailCadence";
 import { relatedCards } from "./relatedCards";
 import s from "./Retail.module.scss";
@@ -54,20 +55,14 @@ export function RetailPage() {
   const related = relatedCards(p.related.links);
   return (
     <>
-      {/* The opening: the words centred, a bento of stock tiles below. */}
-      <section className={s.hero} data-header="dark" aria-labelledby="rt-title">
-        <div className="container">
-          <div className={s.heroCopy}>
-            <Crumbs name={p.name} />
-            <h1 id="rt-title" className={s.heroTitle}>
-              {p.hero.title} <em>{p.hero.em}</em>
-            </h1>
-            <p className={s.heroIntro}>{p.hero.intro}</p>
-            <Actions location="retail-hero" className={s.heroActions} />
-            <Pills items={p.hero.highlights} className={s.heroPills} />
-          </div>
-
-          <div className={s.bento} role="img" aria-label="Illustration: stock tiles for one made-up item. Stock at three locations, when each source was last updated (one is from yesterday), three spellings of the item's identifier matched to one, and a prepared comparison for the operations team.">
+      {/* The shared opening, with a bento of stock tiles in the picture box. */}
+      <SolutionHero
+        slug="retail"
+        className={s.hero}
+        label="Illustration: stock tiles for one made-up item. Stock at three locations, when each source was last updated (one is from yesterday), three spellings of the item's identifier matched to one, and a prepared comparison for the operations team."
+        note="Illustration: a made-up item, stores and numbers"
+        visual={
+          <div className={s.bento}>
             <div className={`${s.tile} ${s.tStock}`}>
               <p className={s.tLabel}>
                 <Icon name="table" /> Item A-1042 · stock by location
@@ -127,11 +122,8 @@ export function RetailPage() {
               </span>
             </div>
           </div>
-          <div className={s.heroNote}>
-            <Note>Illustration: a made-up item, stores and numbers</Note>
-          </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* The first question, as a query with its three parts. */}
       <section className={s.askSec} data-header="dark">

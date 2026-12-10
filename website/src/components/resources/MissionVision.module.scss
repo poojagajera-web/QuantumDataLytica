@@ -1,0 +1,383 @@
+@use "sass:math";
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+// Mission and vision: one held stage with an eclipse between the two statements. Its parts are
+// layered from the light outwards: halo, rays, orbits, corona, sun, rim, the dark disc, and the
+// one bright point on the rim. Only transform and opacity move (MissionVision.tsx). Without the
+// held stage it stands still, halfway open.
+
+$amber: #f6c46a;
+$amber-deep: #f0a033;
+$d: 380px; // the sun, across
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+// Centred on the scene with margins, not transforms, so GSAP can scale and move freely.
+@mixin centre($size) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: $size;
+  max-width: none; // The site caps SVGs at their box; these spill past it on purpose.
+  height: $size;
+  margin: math.div($size, -2) 0 0 math.div($size, -2);
+}
+
+.mv {
+  --amber: 246 196 106;
+  position: relative;
+  height: 100vh;
+  min-height: 780px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #030303;
+
+  @include mq(1199) {
+    height: auto;
+    min-height: 0;
+    padding-block: var(--space-section);
+  }
+}
+
+// Warm light filling the stage as the sun opens.
+.wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(34% 50% at 50% 54%, rgb(var(--amber) / 0.2), transparent 70%), radial-gradient(70% 90% at 50% 50%, rgb(240 160 51 / 0.07), transparent 75%);
+  pointer-events: none;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.55;
+  @include grain;
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 600px minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+  height: 100%;
+  padding-top: var(--header-h);
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 40px;
+    padding-top: 0;
+  }
+}
+
+// ---------- The statements ----------
+.side {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 26px;
+  max-width: 500px;
+
+  &[data-side="vision"] {
+    justify-self: end;
+  }
+
+  @include mq(1199) {
+    &[data-side="vision"] {
+      justify-self: center;
+    }
+  }
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: $amber;
+
+  &::before {
+    content: "";
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, $amber);
+  }
+}
+
+.lead {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 0.9rem + 1vw, 34px);
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-wrap: pretty;
+
+  em {
+    font-style: normal;
+    color: $amber;
+    text-shadow: 0 0 28px rgb(var(--amber) / 0.35);
+  }
+}
+
+.more {
+  max-width: 42ch;
+  font-size: 17px;
+  line-height: 1.65;
+  color: #a9a39a;
+  text-wrap: pretty;
+}
+
+// ---------- The eclipse ----------
+// A square for the scene; the light spills well beyond it and the stage clips it.
+.orb {
+  position: relative;
+  width: 600px;
+  height: 600px;
+  justify-self: center;
+
+  @include mq(1199) {
+    order: -1;
+    zoom: 0.7;
+  }
+}
+
+.halo {
+  @include centre($d * 2.7);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 226 168 / 0.5), rgb(246 180 80 / 0.24) 34%, rgb(240 150 50 / 0.09) 58%, transparent);
+}
+
+.rays {
+  @include centre($d * 2.3);
+  overflow: visible;
+  mask-image: radial-gradient(closest-side, #000 46%, transparent 100%);
+
+  line {
+    stroke: #ffd99a;
+    stroke-width: 1;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @include motion {
+    animation: turn 200s linear infinite;
+  }
+}
+
+.orbits {
+  @include centre($d * 2.3);
+  overflow: visible;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.08);
+
+  circle {
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.dashed {
+  stroke-dasharray: 2 7;
+  stroke: rgb(var(--amber) / 0.16);
+}
+
+.moon {
+  fill: $amber;
+  stroke: none;
+  filter: drop-shadow(0 0 6px rgb(var(--amber) / 0.9));
+}
+
+.turnA,
+.turnB {
+  // The view box starts at its own corner (-1.15), so its 0 0 is the centre of the scene.
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+@include motion {
+  .turnA {
+    animation: turn 40s linear infinite;
+  }
+
+  .turnB {
+    animation: turn 64s linear infinite reverse;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// The corona: streaks of light in a ring just outside the sun, softened.
+.corona {
+  @include centre($d * 1.34);
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    rgb(255 236 200 / 0.95),
+    rgb(246 196 106 / 0.25) 8%,
+    rgb(255 226 168 / 0.8) 17%,
+    rgb(240 160 51 / 0.2) 27%,
+    rgb(255 240 210 / 0.9) 38%,
+    rgb(246 196 106 / 0.3) 50%,
+    rgb(255 226 168 / 0.85) 61%,
+    rgb(240 160 51 / 0.18) 72%,
+    rgb(255 236 200 / 0.9) 84%,
+    rgb(246 196 106 / 0.3) 93%,
+    rgb(255 236 200 / 0.95)
+  );
+  mask-image: radial-gradient(closest-side, transparent 72%, #000 75.5%, rgb(0 0 0 / 0.45) 84%, transparent 100%);
+  filter: blur(5px);
+}
+
+.sun {
+  @include centre($d);
+  border-radius: 50%;
+  background: radial-gradient(circle at 64% 40%, #fffaf0 0%, #ffe6b5 22%, #f8cd7c 46%, $amber-deep 80%, #d27a17 100%);
+  box-shadow:
+    0 0 50px 6px rgb(255 214 140 / 0.55),
+    0 0 140px 30px rgb(240 160 51 / 0.3);
+}
+
+// A fine bright line at the sun's edge: around the disc while it covers the sun.
+.rim {
+  @include centre($d + 4px);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px rgb(255 240 210 / 0.9),
+    0 0 16px 3px rgb(var(--amber) / 0.65);
+}
+
+.disc {
+  @include centre($d + 4px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 42%, #131315 0%, #070708 55%, #020202 100%);
+  box-shadow: inset 8px -6px 18px rgb(255 214 140 / 0.06);
+}
+
+// The one bright point where the light first breaks through, on the vision's side.
+.spark {
+  position: absolute;
+  top: calc(50% + #{math.sin(-30deg) * math.div($d, 2)});
+  left: calc(50% + #{math.cos(-30deg) * math.div($d, 2)});
+
+  i,
+  &::before,
+  &::after {
+    position: absolute;
+    content: "";
+    border-radius: 999px;
+  }
+
+  i {
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    background: #ffffff;
+    box-shadow:
+      0 0 10px 4px #fff3da,
+      0 0 36px 14px rgb(var(--amber) / 0.75),
+      0 0 90px 30px rgb(240 160 51 / 0.35);
+  }
+
+  // A thin cross of light through it.
+  &::before {
+    width: 280px;
+    height: 1.5px;
+    margin: -0.75px 0 0 -140px;
+    background: linear-gradient(90deg, transparent, rgb(255 243 218 / 0.95), transparent);
+  }
+
+  &::after {
+    width: 1.5px;
+    height: 140px;
+    margin: -70px 0 0 -0.75px;
+    background: linear-gradient(180deg, transparent, rgb(255 243 218 / 0.85), transparent);
+  }
+}
+
+// ---------- How far the stage has turned ----------
+.rail {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  width: 380px;
+  margin-left: -190px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.42);
+}
+
+.track {
+  position: relative;
+  height: 1px;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(var(--amber) / 0.2), $amber);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.dot {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: $amber;
+  box-shadow: 0 0 10px rgb(var(--amber) / 0.9);
+}
+
+// ---------- Standing still ----------
+// No held stage (small screens, or motion turned off): the eclipse half open, both statements
+// in full, and no rail.
+.mv:not([data-live]) {
+  .disc {
+    translate: -26% 15%;
+  }
+
+  .spark {
+    opacity: 0;
+  }
+
+  .corona {
+    opacity: 0.6;
+  }
+
+  .rays {
+    opacity: 0.55;
+  }
+
+  .rail {
+    display: none;
+  }
+}

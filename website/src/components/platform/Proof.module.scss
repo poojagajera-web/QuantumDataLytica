@@ -2,13 +2,20 @@
 @use "surfaces" as *;
 
 .section {
+  padding-top: calc(var(--space-section) * 0.7);
+}
+
+// ---------- The band ----------
+.band {
   position: relative;
   isolation: isolate;
-  margin-top: var(--space-section);
-  padding-block: 20px 0;
+  padding: 40px 48px 44px;
+  overflow: hidden;
+  @include graphite(36px);
 
   @include mq(767) {
-    padding-block: 80px 72px;
+    padding: 28px 24px 30px;
+    border-radius: 28px;
   }
 }
 
@@ -17,49 +24,34 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(44% 46% at 50% 38%, rgb(var(--rgb-rich) / 0.2), transparent 72%);
+  background:
+    radial-gradient(34% 90% at 12% 30%, rgb(var(--rgb-rich) / 0.24), transparent 72%),
+    radial-gradient(40% 80% at 100% 100%, rgb(var(--rgb-rich) / 0.12), transparent 70%);
   pointer-events: none;
 }
 
-// The properties, one small square each.
-.field {
-  position: relative;
-  width: 100%;
-  margin: 0 0 32px;
-
-  svg {
-    display: block;
-    width: 100%;
-  }
-
-  svg + svg {
-    position: absolute;
-    inset: 0;
-  }
-
-  @include mq(767) {
-    width: calc(100% + 40px);
-    margin-inline: -20px;
-  }
-}
-
-.base {
-  fill: rgb(255 255 255 / 0.09);
-}
-
-.inner {
+.row {
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  text-align: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 56px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
 }
 
 .number {
   font-family: var(--font-display);
-  font-size: clamp(150px, 19.5vw, 430px);
+  font-size: 168px;
   font-weight: 500;
   letter-spacing: -0.07em;
-  line-height: 0.94;
+  line-height: 0.9;
+
+  @include mq(1399) {
+    font-size: 136px;
+  }
 }
 
 .value {
@@ -71,6 +63,7 @@
   background: linear-gradient(180deg, #ffffff 12%, #c9d6f2 58%, #7fa4f5 100%);
   -webkit-background-clip: text;
   background-clip: text;
+  font-variant-numeric: tabular-nums;
 
   i {
     font-style: normal;
@@ -80,23 +73,76 @@
   }
 }
 
-.foot {
+.words {
   display: grid;
-  justify-items: center;
-  gap: 20px;
+  gap: 12px;
+  padding-left: 48px;
+  border-left: 1px solid rgb(255 255 255 / 0.1);
+
+  @include mq(991) {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 .label {
-  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--c-rich-300);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: rgb(255 255 255 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
 }
 
 .line {
-  max-width: 34ch;
+  max-width: 40ch;
   font-family: var(--font-display);
-  font-size: clamp(22px, 1.9vw, 38px);
+  font-size: 30px;
   letter-spacing: -0.025em;
-  line-height: 1.25;
+  line-height: 1.22;
   text-wrap: balance;
+
+  @include mq(1399) {
+    font-size: 25px;
+  }
+}
+
+.link {
+  white-space: nowrap;
+}
+
+// The properties, one small square each.
+.field {
+  position: relative;
+  width: 100%;
+  margin-top: 34px;
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  svg + svg {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.base {
+  fill: rgb(255 255 255 / 0.08);
 }

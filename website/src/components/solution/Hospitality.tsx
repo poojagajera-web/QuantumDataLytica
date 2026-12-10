@@ -3,7 +3,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
 import { SOLUTIONS } from "@/content/solutions";
-import { Actions, Body, Crumbs, Eyebrow, Note, Pills, Title } from "./parts";
+import { Body, Eyebrow, Title } from "./parts";
+import { SolutionHero } from "./Hero";
 import { Related } from "./Related";
 import { relatedCards } from "./relatedCards";
 import s from "./Hospitality.module.scss";
@@ -75,28 +76,20 @@ export function HospitalityPage() {
   const [s1, s2, s3, s4] = p.sections;
   return (
     <>
-      {/* The opening: the words left, three property cards fanned right. */}
-      <section className={s.hero} data-header="dark" aria-labelledby="hosp-title">
-        <div className={s.heroFrame}>
-          <div className={`container ${s.heroGrid}`}>
-            <div className={s.heroCopy}>
-              <Crumbs name={p.name} />
-              <h1 id="hosp-title" className={s.heroTitle}>
-                {p.hero.title} <em>{p.hero.em}</em>
-              </h1>
-              <p className={s.heroIntro}>{p.hero.intro}</p>
-              <Actions location="hospitality-hero" />
-              <Pills items={p.hero.highlights} />
-            </div>
-            <div className={s.fan} role="img" aria-label="Illustration: three example property cards, each comparing the property's rate with its competitor set over two weeks and showing a review score.">
-              {PROPS.map((x, i) => (
-                <PropCard key={x.name} {...x} i={i} />
-              ))}
-              <Note>Illustration: example properties</Note>
-            </div>
+      {/* The shared opening, with three property cards fanned in the picture box. */}
+      <SolutionHero
+        slug="hospitality"
+        className={s.hero}
+        label="Illustration: three example property cards, each comparing the property's rate with its competitor set over two weeks and showing a review score."
+        note="Illustration: example properties"
+        visual={
+          <div className={s.fan}>
+            {PROPS.map((x, i) => (
+              <PropCard key={x.name} {...x} i={i} />
+            ))}
           </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* Start with rates or guest feedback: the two templates as tiles. */}
       <section className={s.tplSec} data-header="dark">

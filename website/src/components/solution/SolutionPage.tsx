@@ -11,7 +11,9 @@ import { EducationPage } from "./Education";
 import { ManufacturingPage } from "./Manufacturing";
 
 // Each page has its own design (the user, 2026-12-09: not the platform pages' layout, and no two
-// alike). They share only the small parts in ./parts, the questions and the close.
+// alike), except the opening: all seven share one hero (./Hero, the user, 2026-12-10), with only
+// the words and the picture changing. Beyond that they share the small parts in ./parts, the
+// questions and the close.
 const PAGES: Record<SolutionSlug, () => ReactNode> = {
   hub: HubPage,
   hospitality: HospitalityPage,

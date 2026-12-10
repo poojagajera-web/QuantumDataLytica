@@ -491,6 +491,19 @@
   }
 }
 
+// Resources' card leads to the page its window shows; where the window is hidden (the slim row),
+// there is nothing to lead to, so it is not a link there.
+.rail[data-browse] {
+  @include mq(1599) {
+    padding-right: 16px;
+    pointer-events: none;
+
+    .round {
+      display: none;
+    }
+  }
+}
+
 // A small product window.
 .peek {
   align-self: end;

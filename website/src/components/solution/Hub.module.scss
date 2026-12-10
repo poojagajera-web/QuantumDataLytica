@@ -48,69 +48,11 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// ---------- The opening: words left, the orbit right ----------
-.hero {
-  padding: 12px;
-}
-
-.heroFrame {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 36px;
-  padding: calc(var(--header-h) + 72px) 0 72px;
-  background: radial-gradient(60% 70% at 78% 50%, rgb(var(--rgb-rich) / 0.22), transparent 70%), linear-gradient(180deg, #09090b, #040405);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
-}
-
-.heroGlow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.3px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(50% 70% at 78% 50%, #000, transparent 80%);
-}
-
-.heroGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 40px;
-
-  @include mq(1199) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.heroCopy {
-  display: grid;
-  justify-items: start;
-  gap: 30px;
-}
-
-.heroTitle {
-  font-size: calc(var(--fs-hero) * 0.92);
-  line-height: 0.98;
-  letter-spacing: -0.05em;
-
-  em {
-    display: block;
-  }
-}
-
-.heroIntro {
-  max-width: 46ch;
-  font-size: var(--fs-lead);
-  line-height: 1.6;
-  color: var(--c-text-2);
-}
-
+// ---------- The opening's picture (the shared hero, Hero.tsx): the orbit ----------
 .orbit {
-  --r: 250px;
+  --r: 232px;
   position: relative;
-  justify-self: center;
-  width: 640px;
+  width: 590px;
   aspect-ratio: 1;
 }
 

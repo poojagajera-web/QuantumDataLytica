@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, type CSSProperties, type ReactNode } from "react";
+import Link from "@/components/ui/SiteLink";
+import { ArrowIcon } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
-import { More } from "@/components/ui/More";
-import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { orSection } from "@/lib/links";
 import { platform } from "@/content/platform";
+import { useLive } from "./useLive";
 import s from "./Teams.module.scss";
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
@@ -83,36 +84,15 @@ const VIS: Record<Key, ReactNode> = {
 };
 
 /**
- * 10 / Built for: three wide cards that stack. Each sticks under the header as the next
- * slides over it, and the covered one steps back. Plain cards below 992px.
+ * Built for: three cards side by side, one per kind of team, each in its own material (white,
+ * graphite, cobalt). A drawing in a window at the top, the words below; the whole card is the
+ * link. They rise in one after another. (Three stacked full-width cards until 2026-12-10: too
+ * much empty space, user.)
  */
 export function Teams() {
   const root = useRef<HTMLElement>(null);
   const { teams: c } = platform;
-
-  useGSAP(
-    () => {
-      const el = root.current;
-      if (!el) return;
-      const mm = gsap.matchMedia();
-      mm.add(`${MQ.desktop} and (min-height: 700px) and ${MQ.motion}`, () => {
-        const items = gsap.utils.toArray<HTMLElement>("[data-card]", el);
-        el.setAttribute("data-live", "");
-        items.slice(0, -1).forEach((item, i) => {
-          gsap.to(item.firstElementChild, {
-            scale: 0.94,
-            "--dim": 0.72,
-            ease: "none",
-            transformOrigin: "50% 0%",
-            scrollTrigger: { trigger: items[i + 1], start: "top bottom", end: "top 20%", scrub: true },
-          });
-        });
-        return () => el.removeAttribute("data-live");
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+  useLive(root);
 
   return (
     <section ref={root} id="teams" className={s.section} data-header="dark">
@@ -126,24 +106,25 @@ export function Teams() {
           </SplitHeading>
         </div>
 
-        <ul className={s.stack}>
+        <ul className={s.grid}>
           {c.cards.map((card, i) => (
-            <li key={card.key} className={s.item} data-card style={vars({ "--i": i })}>
-              <article className={s.card} data-key={card.key}>
-                <div className={s.copy}>
-                  <p className={s.kind}>
-                    0{i + 1}
-                    <i aria-hidden="true" />
-                    {card.kind}
-                  </p>
+            <li key={card.key} className={s.item} data-io="top 88%" style={vars({ "--i": i })}>
+              <Link href={orSection(card.href)} className={s.card} data-key={card.key} data-cta={card.link} data-cta-location="platform-teams">
+                <span className={s.window}>
+                  <span className={s.vis}>{VIS[card.key]}</span>
+                </span>
+                <span className={s.body}>
+                  <span className={s.kind}>{card.kind}</span>
                   <h3 className={s.title}>{card.title}</h3>
-                  <p className={s.line}>{card.line}</p>
-                  <More href={orSection(card.href)} tone={card.key === "leaders" ? "light" : "dark"} location="platform-teams" className={s.more}>
+                  <span className={s.line}>{card.line}</span>
+                  <span className={s.go}>
                     {card.link}
-                  </More>
-                </div>
-                <div className={s.vis}>{VIS[card.key]}</div>
-              </article>
+                    <span className={s.arrow} aria-hidden="true">
+                      <ArrowIcon />
+                    </span>
+                  </span>
+                </span>
+              </Link>
             </li>
           ))}
         </ul>

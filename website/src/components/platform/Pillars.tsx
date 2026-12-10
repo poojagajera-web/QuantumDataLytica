@@ -109,9 +109,10 @@ const aim = (e: ReactPointerEvent<HTMLElement>) => {
 };
 
 /**
- * 01 / The platform: four tall cards, one per core feature, rising in from stepped heights.
- * The whole card is the link; on hover it floods to the light theme from the pointer, as the
- * homepage's boxes do. Each drawing plays while its card is in view.
+ * The platform: four compact cards, one per core feature, rising in from stepped heights. Each
+ * drawing sits in an inset screen. The whole card is the link to its feature page; on hover it
+ * floods to the light theme from the pointer, as the homepage's boxes do. Each drawing plays
+ * while its card is in view. (The "Also inside" row was removed: user, 2026-12-10.)
  */
 export function Pillars() {
   const root = useRef<HTMLElement>(null);
@@ -169,18 +170,21 @@ export function Pillars() {
             <li key={card.key} className={s.item} data-pillar>
               <Link href={orSection(card.href)} className={s.card} onPointerEnter={aim} onPointerLeave={aim} data-cta={card.link} data-cta-location="platform-pillars">
                 <span className={s.flood} aria-hidden="true" />
-                <span className={s.vis}>{VIS[card.key]}</span>
-                <span className={s.kind}>
-                  0{i + 1}
-                  <i aria-hidden="true" />
-                  {card.kind}
+                <span className={s.screen}>
+                  <span className={s.kind}>{card.kind}</span>
+                  <span className={s.no} aria-hidden="true">
+                    0{i + 1}
+                  </span>
+                  <span className={s.vis}>{VIS[card.key]}</span>
                 </span>
-                <h3 className={s.title}>{card.title}</h3>
-                <p className={s.line}>{card.line}</p>
-                <span className={s.go}>
-                  {card.link}
-                  <span className={s.arrow} aria-hidden="true">
-                    <ArrowIcon />
+                <span className={s.body}>
+                  <h3 className={s.title}>{card.title}</h3>
+                  <p className={s.line}>{card.line}</p>
+                  <span className={s.go}>
+                    {card.link}
+                    <span className={s.arrow} aria-hidden="true">
+                      <ArrowIcon />
+                    </span>
                   </span>
                 </span>
               </Link>
@@ -188,16 +192,6 @@ export function Pillars() {
           ))}
         </ul>
 
-        <Reveal className={s.also}>
-          <p>{c.alsoTitle}</p>
-          <ul>
-            {c.also.map((chip) => (
-              <li key={chip.label}>
-                <Link href={orSection(chip.href)}>{chip.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
       </div>
     </section>
   );

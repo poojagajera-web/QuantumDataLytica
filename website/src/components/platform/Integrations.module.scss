@@ -1,5 +1,9 @@
+@use "sass:list";
 @use "breakpoints" as *;
 @use "surfaces" as *;
+
+$keys: db, saas, cloud, api, files;
+$gap: 14px;
 
 .section {
   padding-top: var(--space-section);
@@ -29,332 +33,494 @@
   }
 }
 
-// ---------- The doors, on a white stage ----------
-.doors {
-  display: flex;
-  gap: 12px;
-  height: 560px;
-  margin: 0;
-  padding: 14px;
-  list-style: none;
+// ---------- The white stage: four boxes round the hub, the fifth under it ----------
+.stage {
+  padding: $gap;
   @include porcelain(44px);
 
+  @include mq(767) {
+    border-radius: 32px;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr) minmax(0, 1fr);
+  grid-template-areas:
+    "db hub saas"
+    "cloud hub api"
+    "files files files";
+  gap: $gap;
+
   @include mq(1199) {
-    height: 520px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "db saas"
+      "cloud api"
+      "files files";
   }
 
-  @include mq(991) {
-    flex-direction: column;
-    height: auto;
-    border-radius: 34px;
-  }
-}
-
-.door {
-  flex: 1 1 0;
-  min-width: 0;
-  transition: flex-grow 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-
-  &[data-open] {
-    flex-grow: 3.3;
-  }
-
-  @include mq(991) {
-    flex: none;
+  @include mq(767) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "db" "saas" "cloud" "api" "files";
   }
 }
 
-.link {
+@each $k in $keys {
+  .card[data-key="#{$k}"] {
+    grid-area: $k;
+  }
+}
+
+// ---------- A box ----------
+.card {
   position: relative;
   isolation: isolate;
-  display: block;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 26px 28px 28px;
   overflow: hidden;
   color: var(--ink);
-  @include porcelain-tile(32px);
+  transition:
+    translate 0.6s $ease,
+    box-shadow 0.6s $ease;
+  @include porcelain-tile(30px);
 
-  transition: color 0.5s $ease;
-
-  // The cobalt of the open door.
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(80% 70% at 100% 0%, rgb(255 255 255 / 0.22), transparent 70%),
-      linear-gradient(160deg, var(--c-rich) 0%, var(--c-rich-700) 75%, rgb(var(--rgb-rich-900)) 120%);
-    opacity: 0;
-    transition: opacity 0.6s $ease;
-  }
-
-  [data-open] > & {
-    color: #ffffff;
-
-    &::before {
-      opacity: 1;
-    }
+  &:hover,
+  &:focus-visible {
+    translate: 0 -5px;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich) / 0.22),
+      0 34px 60px -30px rgb(13 25 60 / 0.42);
   }
 
   &:focus-visible {
-    border-radius: 32px;
-    outline-offset: -4px;
+    border-radius: 30px;
   }
 
-  @include mq(991) {
+  // Files & sheets: a wide box in three columns: what it is, its machines, the sheet.
+  &[data-key="files"] {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 22px;
-    min-height: 116px;
-    padding: 18px 22px;
-    border-radius: 24px;
-  }
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) 330px;
+    grid-template-rows: auto 1fr;
+    column-gap: 48px;
+    padding-right: 96px;
 
-  @include mq(575) {
-    gap: 16px;
-    padding: 16px;
+    .top {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .words {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .machines {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      align-self: center;
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    @include mq(991) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      padding-right: 28px;
+
+      .top,
+      .words,
+      .machines {
+        grid-column: 1;
+        grid-row: auto;
+      }
+
+      .machines {
+        padding-top: 26px;
+      }
+    }
   }
 }
 
-.no {
-  position: absolute;
-  left: 30px;
-  top: 34px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  opacity: 0.5;
-
-  // (No room beside the icon on a closed door.)
-  @include mq(1199) {
-    display: none;
-  }
+.top {
+  display: flex;
+  align-items: center;
 }
 
 .icon {
-  position: absolute;
-  right: 24px;
-  top: 24px;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 19px;
-  background: linear-gradient(160deg, #ffffff, #e9eef6);
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  color: #ffffff;
+  background: linear-gradient(160deg, #1b1d23 0%, #0b0c0f 100%);
   box-shadow:
-    inset 0 0 0 1px rgb(13 15 19 / 0.07),
-    0 12px 20px -14px rgb(13 25 60 / 0.5);
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 14px 26px -14px rgb(13 15 19 / 0.7);
+  transition: background 0.5s $ease;
 
   svg {
-    width: 27px;
-    height: 27px;
+    width: 24px;
+    height: 24px;
     fill: none;
-    stroke: #10131a;
-    stroke-width: 1.5;
+    stroke: currentcolor;
+    stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  @include mq(1199) {
-    right: 18px;
-    top: 18px;
-    width: 50px;
-    height: 50px;
-  }
-
-  @include mq(991) {
-    position: static;
-    width: 54px;
-    height: 54px;
-  }
-}
-
-// The drawing and the words are a fixed width, so nothing reflows as a door opens.
-.art {
-  position: absolute;
-  left: 40px;
-  top: 112px;
-  width: 400px;
-  height: 224px;
-  overflow: visible;
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 0.4s $ease,
-    transform 0.8s $ease;
-  pointer-events: none;
-
-  [data-open] > .link > & {
-    opacity: 1;
-    transform: none;
-    transition-delay: 0.22s;
-  }
-
-  @include mq(1399) {
-    width: 320px;
-    height: 180px;
-  }
-
-  @include mq(991) {
-    display: none;
-  }
-}
-
-.words {
-  position: absolute;
-  left: 30px;
-  bottom: 32px;
-  display: block;
-  width: 360px;
-
-  @include mq(1399) {
-    width: 300px;
-  }
-
-  @include mq(991) {
-    position: static;
-    width: auto;
-  }
-}
-
-.title {
-  font-size: 34px;
-  letter-spacing: -0.032em;
-  white-space: nowrap;
-  // Closed, the name stands upright along the door.
-  transform-origin: 0 100%;
-  transition: transform 0.8s $ease;
-
-  .door:not([data-open]) & {
-    transform: translate(34px, -4px) rotate(-90deg) translateX(4px);
-  }
-
-  @include mq(1399) {
-    font-size: 28px;
-  }
-
-  @include mq(991) {
-    font-size: 23px;
-    white-space: normal;
-
-    .door:not([data-open]) & {
-      transform: none;
-    }
-  }
-}
-
-.line {
-  margin-top: 12px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: rgb(255 255 255 / 0.88);
-  opacity: 0;
-  transition: opacity 0.35s $ease;
-
-  [data-open] & {
-    opacity: 1;
-    transition-delay: 0.28s;
-  }
-
-  .door:not([data-open]) & {
-    position: absolute;
-    left: 0;
-    top: 100%;
-    visibility: hidden;
-  }
-
-  @include mq(1399) {
-    font-size: 15.5px;
-  }
-
-  @include mq(991) {
-    margin-top: 5px;
-    opacity: 1;
-
-    .door:not([data-open]) & {
-      position: static;
-      visibility: visible;
-      color: var(--mute);
-    }
+  .card:hover & {
+    background: linear-gradient(160deg, var(--c-rich) 0%, var(--c-rich-700) 100%);
   }
 }
 
 .arrow {
   position: absolute;
+  top: 26px;
   right: 26px;
-  bottom: 26px;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  color: var(--c-rich-700);
-  background: #ffffff;
-  opacity: 0;
-  scale: 0.6;
+  color: var(--ink);
+  background: #eef1f6;
+  box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.06);
   transition:
-    opacity 0.4s $ease,
-    scale 0.6s $ease;
+    color 0.5s $ease,
+    background 0.5s $ease,
+    translate 0.5s $ease;
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
 
-  [data-open] > .link > & {
-    opacity: 1;
-    scale: 1;
-    transition-delay: 0.2s;
+  .card:hover & {
+    color: #ffffff;
+    background: var(--c-rich-600);
+    translate: 3px -3px;
   }
+}
 
-  @include mq(991) {
+// The drawing sits in the box's right corner (the sheet fills the wide box's right side).
+.art {
+  position: absolute;
+  top: 86px;
+  right: 30px;
+  z-index: -1;
+  width: 196px;
+  height: auto;
+  overflow: visible;
+
+  .card[data-key="files"] & {
     position: static;
-    width: 42px;
-    height: 42px;
-    opacity: 1;
-    scale: 1;
+    grid-column: 3;
+    grid-row: 1 / -1;
+    align-self: center;
+    width: 100%;
+
+    @include mq(991) {
+      grid-column: 1;
+      grid-row: auto;
+      margin-top: 24px;
+    }
+  }
+
+  @include mq(575) {
+    display: none;
   }
 }
 
-.more {
-  display: flex;
-  justify-content: center;
-  margin-top: 44px;
+.words {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
 }
 
-// ---------- The drawings (white on cobalt) ----------
+.title {
+  font-size: 27px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.line {
+  max-width: 31ch;
+  font-size: 15.5px;
+  line-height: 1.52;
+  color: var(--mute);
+  text-wrap: pretty;
+
+  .card[data-key="files"] & {
+    max-width: 44ch;
+  }
+}
+
+.machines {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 26px;
+}
+
+.mTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #7a808c;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 6px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: #f3f5f9;
+  box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.06);
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--c-rich-700);
+    background: rgb(var(--rgb-rich) / 0.12);
+  }
+}
+
+// ---------- The hub ----------
+.hub {
+  position: relative;
+  grid-area: hub;
+  min-height: 600px;
+
+  @include mq(1199) {
+    display: none;
+  }
+}
+
+// The wires' box reaches across the gaps to the boxes' edges.
+.wires {
+  position: absolute;
+  top: 0;
+  left: -$gap;
+  width: calc(100% + #{$gap * 2});
+  max-width: none;
+  height: calc(100% + #{$gap});
+  overflow: visible;
+}
+
+.wire,
+.flow {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.wire {
+  stroke: rgb(13 15 19 / 0.13);
+  stroke-width: 2;
+  transition: stroke 0.4s $ease;
+}
+
+.flow {
+  stroke: var(--c-rich-600);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 7 93;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.port {
+  position: absolute;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 3px var(--c-rich-600),
+    0 0 0 5px rgb(var(--rgb-rich) / 0.1);
+
+  &[data-to="db"],
+  &[data-to="cloud"] {
+    left: -$gap;
+  }
+
+  &[data-to="saas"],
+  &[data-to="api"] {
+    left: calc(100% + #{$gap});
+  }
+
+  &[data-to="db"],
+  &[data-to="saas"] {
+    top: calc((100% + #{$gap}) * 0.24);
+  }
+
+  &[data-to="cloud"],
+  &[data-to="api"] {
+    top: calc((100% + #{$gap}) * 0.74);
+  }
+
+  &[data-to="files"] {
+    left: 50%;
+    top: calc(100% + #{$gap});
+  }
+}
+
+// The hub sits where the wires meet (half way down the wires' box).
+.rings,
+.core,
+.hubLabel {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + #{$gap * 0.5});
+  translate: -50% -50%;
+}
+
+.rings {
+  width: 0;
+  height: 0;
+
+  i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    translate: -50% -50%;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.08);
+
+    &:nth-child(1) {
+      width: 190px;
+      height: 190px;
+      background: radial-gradient(closest-side, rgb(var(--rgb-rich) / 0.1), transparent);
+    }
+
+    &:nth-child(2) {
+      width: 290px;
+      height: 290px;
+      box-shadow: none;
+      border: 1.5px dashed rgb(13 15 19 / 0.14);
+    }
+
+    &:nth-child(3) {
+      width: 400px;
+      height: 400px;
+    }
+  }
+}
+
+.core {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  border-radius: 38px;
+  background: linear-gradient(160deg, #1a1c22 0%, #08090b 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 8px rgb(255 255 255 / 0.9),
+    0 0 0 9px rgb(13 15 19 / 0.06),
+    0 40px 70px -24px rgb(13 25 60 / 0.55),
+    0 0 80px -10px rgb(var(--rgb-rich) / 0.45);
+
+  img {
+    display: block;
+    width: 72px;
+    height: auto;
+  }
+}
+
+.hubLabel {
+  z-index: 1;
+  top: calc(50% + #{$gap * 0.5} + 108px);
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.07),
+    0 12px 24px -14px rgb(13 25 60 / 0.4);
+}
+
+// Pointing at a box lights its wire.
+@each $k in $keys {
+  .grid:has(.card[data-key="#{$k}"]:hover) [data-to="#{$k}"] .wire {
+    stroke: var(--c-rich-600);
+  }
+}
+
+// ---------- The drawings (on white) ----------
 .disc {
-  fill: rgb(255 255 255 / 0.13);
-  stroke: rgb(255 255 255 / 0.45);
+  fill: rgb(var(--rgb-rich) / 0.05);
+  stroke: rgb(13 15 19 / 0.16);
   stroke-width: 1.6;
 }
 
 .lid {
-  fill: rgb(255 255 255 / 0.28);
-  stroke: rgb(255 255 255 / 0.7);
+  fill: rgb(var(--rgb-rich) / 0.14);
+  stroke: rgb(var(--rgb-rich-600) / 0.55);
   stroke-width: 1.6;
 }
 
 .appTile {
-  fill: rgb(255 255 255 / 0.16);
-  stroke: rgb(255 255 255 / 0.28);
+  fill: #eef1f6;
+  stroke: rgb(13 15 19 / 0.08);
   stroke-width: 1.4;
 }
 
 .appHot {
-  fill: #ffffff;
+  fill: var(--c-rich-600);
 }
 
 .cloud {
-  fill: rgb(255 255 255 / 0.15);
-  stroke: rgb(255 255 255 / 0.6);
+  fill: rgb(var(--rgb-rich) / 0.06);
+  stroke: rgb(13 15 19 / 0.18);
   stroke-width: 2;
 }
 
 .up {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--c-rich-600);
   stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -362,7 +528,7 @@
 
 .brace {
   fill: none;
-  stroke: rgb(255 255 255 / 0.75);
+  stroke: rgb(13 15 19 / 0.3);
   stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -370,18 +536,67 @@
 
 .call {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--c-rich-600);
   stroke-width: 6;
   stroke-linecap: round;
   stroke-dasharray: 26 74;
+}
 
-  [data-open] & {
-    animation: call 2.2s linear infinite;
-    animation-delay: calc(var(--i) * -0.7s);
+.cell {
+  fill: #e9edf3;
+}
+
+.cellHead {
+  fill: rgb(var(--rgb-rich) / 0.22);
+}
+
+.cellBad {
+  fill: #ff7a66;
+}
+
+.rowFix {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+// Live: data runs the wires; the drawings play.
+.section[data-live] .grid[data-in] {
+  .flow {
+    opacity: 1;
+    animation: i-flow 2.8s linear infinite;
+
+    &[data-out] {
+      animation-direction: reverse;
+    }
+  }
+
+  @each $k in $keys {
+    $i: list.index($keys, $k);
+
+    [data-to="#{$k}"] .flow {
+      animation-delay: #{$i * -0.55}s;
+    }
+  }
+
+  .rings i:nth-child(2) {
+    animation: i-turn 40s linear infinite;
+  }
+
+  .call {
+    animation: i-call 2.2s linear infinite;
+    animation-delay: calc(var(--i) * -0.5s);
+  }
+
+  .rowFix {
+    animation: i-fix 5.6s $ease infinite;
+  }
+
+  .cellBad {
+    animation: i-bad 5.6s linear infinite;
   }
 }
 
-@keyframes call {
+@keyframes i-flow {
   from {
     stroke-dashoffset: 100;
   }
@@ -391,53 +606,47 @@
   }
 }
 
-.cell {
-  fill: rgb(255 255 255 / 0.15);
-}
-
-.cellHead {
-  fill: rgb(255 255 255 / 0.36);
-}
-
-.cellHot {
-  fill: #ffffff;
-}
-
-// The pieces of an open door's drawing land one after another.
-.disc,
-.lid,
-.appTile,
-.appHot,
-.cell,
-.cellHead,
-.cellHot {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-
-  [data-open] & {
-    animation: land 0.8s $ease both;
-    animation-delay: calc(var(--i, 3) * 45ms + 0.2s);
+@keyframes i-turn {
+  to {
+    rotate: 360deg;
   }
 }
 
-@keyframes land {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.8);
+@keyframes i-call {
+  to {
+    stroke-dashoffset: -100;
   }
 }
 
-// Live: the doors come up together.
-.section[data-live] .door {
-  opacity: 0;
-  transform: translateY(70px);
-  transition:
-    flex-grow 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.8s $ease calc(var(--i) * 0.07s),
-    transform 1.1s $ease calc(var(--i) * 0.07s);
+@keyframes i-fix {
+  0%,
+  12%,
+  100% {
+    transform: translateX(18px) rotate(1.5deg);
+  }
+
+  34%,
+  88% {
+    transform: none;
+  }
 }
 
-.section[data-live] [data-in] .door {
-  opacity: 1;
-  transform: none;
+@keyframes i-bad {
+  0%,
+  24%,
+  98%,
+  100% {
+    fill: #ff7a66;
+  }
+
+  38%,
+  88% {
+    fill: #2fd27a;
+  }
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: 48px;
 }

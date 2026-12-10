@@ -62,85 +62,21 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   font-size: 13px;
 }
 
-// ---------- The opening, light ----------
-.hero {
-  padding: 12px;
-}
-
-.heroFrame {
-  position: relative;
-  overflow: hidden;
-  padding: calc(var(--header-h) + 80px) 0 90px;
-  @include porcelain(36px);
-  background:
-    radial-gradient(40% 50% at 80% 30%, rgb(var(--rgb-rich-400) / 0.12), transparent 70%),
-    radial-gradient(50% 60% at 50% 0%, #ffffff, rgb(255 255 255 / 0) 75%),
-    linear-gradient(180deg, #fbfbfc 0%, #eef1f6 100%);
-
-  // A faint clinical grid.
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgb(13 15 19 / 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(13 15 19 / 0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(60% 70% at 70% 40%, #000, transparent 80%);
-    pointer-events: none;
-  }
-}
-
-.heroGrid {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 60px;
-
-  @include mq(1199) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.heroCopy {
-  display: grid;
-  justify-items: start;
-  gap: 28px;
-}
-
-.heroTitle {
-  font-size: calc(var(--fs-hero) * 0.95);
-  line-height: 0.98;
-  letter-spacing: -0.05em;
-  color: var(--ink);
-
-  em {
-    display: block;
-    background-image: linear-gradient(100deg, var(--c-rich-700), var(--c-rich) 90%);
-  }
-}
-
-.heroIntro {
-  max-width: 46ch;
-  font-size: var(--fs-lead);
-  line-height: 1.6;
-  color: var(--mute);
-}
-
+// ---------- The opening's picture (the shared hero, Hero.tsx): a prepared dataset ----------
+// Dark like every hero picture; the light stages begin below it.
 .sheet {
   display: grid;
-  gap: 18px;
+  gap: 20px;
+  width: 100%;
   padding: 30px;
-  @include porcelain-tile(30px);
+  border-radius: 30px;
+  background: linear-gradient(160deg, #15171d, #0b0c10);
   box-shadow:
-    inset 0 0 0 1px rgb(13 15 19 / 0.06),
-    0 60px 100px -50px rgb(13 25 60 / 0.45);
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 80px -30px rgb(var(--rgb-rich) / 0.45),
+    0 60px 100px -50px #000000;
   rotate: 1.2deg;
-
-  > p:last-child {
-    justify-self: end;
-  }
 }
 
 .sheetTop {
@@ -156,30 +92,31 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   b {
     font-size: 18px;
     font-weight: 600;
-    color: var(--ink);
+    color: #ffffff;
   }
 
   small {
     font-size: 13.5px;
-    color: var(--mute);
+    color: var(--c-text-2);
   }
 }
 
 .sheetIcon {
-  @include light-icon(46px, 21px);
+  @include dark-icon(46px, 21px);
 }
 
 .stamp {
   margin-left: auto;
   padding: 8px 14px;
   rotate: -4deg;
-  border: 2px solid var(--c-rich-600);
+  border: 2px solid var(--c-rich-400);
   border-radius: 10px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--c-rich-600);
+  color: var(--c-rich-300);
+  box-shadow: 0 0 24px -8px rgb(var(--rgb-rich-400) / 0.6);
 }
 
 .table {
@@ -188,7 +125,7 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   grid-template-columns: 1fr 1fr 1fr 0.8fr 1.3fr;
   overflow: hidden;
   border-radius: 16px;
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
 .th {
@@ -197,8 +134,8 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--mute);
-  background: #f3f5f9;
+  color: rgb(255 255 255 / 0.45);
+  background: rgb(255 255 255 / 0.03);
 }
 
 .tr {
@@ -209,13 +146,13 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
     align-items: center;
     height: 50px;
     padding: 0 16px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgb(255 255 255 / 0.06);
     font-size: 14px;
-    color: var(--ink);
+    color: #e6e9ef;
   }
 
   &[data-flag] > span {
-    background: #fff8ef;
+    background: rgb(255 192 102 / 0.05);
   }
 }
 
@@ -225,14 +162,14 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   font-size: 12px;
   font-style: normal;
   font-weight: 500;
-  color: #12804f;
-  background: #e8f8f0;
-  box-shadow: inset 0 0 0 1px #bfe9d4;
+  color: #7ff0bb;
+  background: rgb(95 227 161 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(95 227 161 / 0.3);
 
   .tr[data-flag] & {
-    color: #a14b12;
-    background: #fff1e4;
-    box-shadow: inset 0 0 0 1px #f6d2b0;
+    color: #ffd08f;
+    background: rgb(255 192 102 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 192 102 / 0.32);
   }
 }
 

@@ -30,6 +30,15 @@ export const about = {
     body: "QuantumDataLytica is at the forefront of data management technology, providing innovative solutions that transform complex data into actionable insights. Founded by a team of data scientists and engineers, we are committed to developing technologies that empower businesses to leverage their data efficiently and effectively.",
     button: "Reach out to us",
   },
+  // The old page's "Who we are" photo, shown as a full-width band. The caption borrows the
+  // statement's own words.
+  band: {
+    src: "/images/about/who-we-are.jpg",
+    width: 2304,
+    height: 1237,
+    alt: "A hand working a phone and laptop, with data and commerce icons floating above the screens",
+    caption: "Complex data into actionable insights",
+  },
   mission:
     "Our mission is to simplify data management challenges through advanced technology, enabling organizations of all sizes to unlock the true potential of their data. We strive to deliver scalable, secure, and user-friendly platforms that cater to the unique needs of diverse industries.",
   vision:

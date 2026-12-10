@@ -4,7 +4,8 @@ import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
 import { SOLUTIONS } from "@/content/solutions";
-import { Actions, Body, Crumbs, Eyebrow, Note, Pills, Title } from "./parts";
+import { Body, Eyebrow, Title } from "./parts";
+import { SolutionHero } from "./Hero";
 import { relatedCards } from "./relatedCards";
 import s from "./Financial.module.scss";
 
@@ -64,24 +65,14 @@ export function FinancialPage() {
   const related = relatedCards(p.related.links);
   return (
     <>
-      {/* The opening: a split head over a terminal and the records it prepares. */}
-      <section className={s.hero} data-header="dark" aria-labelledby="fs-title">
-        <div className="container">
-          <div className={s.heroHead}>
-            <div className={s.heroLeft}>
-              <Crumbs name={p.name} />
-              <h1 id="fs-title" className={s.heroTitle}>
-                {p.hero.title} <em>{p.hero.em}</em>
-              </h1>
-            </div>
-            <div className={s.heroRight}>
-              <p className={s.heroIntro}>{p.hero.intro}</p>
-              <Actions location="financial-services-hero" />
-              <Pills items={p.hero.highlights} />
-            </div>
-          </div>
-
-          <div className={s.term} role="img" aria-label="Illustration: a terminal runs a review-preparation workflow on made-up files. It extracts three selected source files, standardizes three date formats to one, combines the records and prepares two records for an analyst. Beside it, the prepared records, two marked for the analyst; whether they are exceptions is the analyst's decision.">
+      {/* The shared opening, with a terminal and the records it prepares in the picture box. */}
+      <SolutionHero
+        slug="financial-services"
+        className={s.hero}
+        label="Illustration: a terminal runs a review-preparation workflow on made-up files. It extracts three selected source files, standardizes three date formats to one, combines the records and prepares two records for an analyst. Beside it, the prepared records, two marked for the analyst; whether they are exceptions is the analyst's decision."
+        note="Illustration: made-up files, records and amounts"
+        visual={
+          <div className={s.term}>
             <div className={s.termBar}>
               <span className={s.dots}>
                 <i />
@@ -133,11 +124,8 @@ export function FinancialPage() {
               </div>
             </div>
           </div>
-          <div className={s.heroNote}>
-            <Note>Illustration: made-up files, records and amounts</Note>
-          </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* The signal, as a form to fill in before any workflow is built. */}
       <section className={s.signalSec} data-header="dark">
