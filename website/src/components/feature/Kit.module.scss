@@ -945,6 +945,7 @@ $mute: #5d6370;
   .chip,
   .tile,
   .node,
+  .mini,
   .panel,
   .packet,
   .bars i {
@@ -1053,6 +1054,31 @@ $mute: #5d6370;
     border-color: rgb(13 15 19 / 0.16);
   }
 
+  .group[data-kind="loop"] {
+    border-color: rgb(var(--rgb-rich) / 0.5);
+    background: rgb(var(--rgb-rich) / 0.045);
+  }
+
+  // Steps inside a group: small white keys.
+  .mini {
+    color: $ink;
+    background: linear-gradient(165deg, #ffffff, #f3f5f9);
+    box-shadow:
+      inset 0 0 0 1px rgb(13 15 19 / 0.08),
+      0 12px 22px -14px rgb(13 25 60 / 0.4);
+
+    &[data-hl] {
+      color: #ffffff;
+      background: linear-gradient(160deg, var(--c-rich), var(--c-rich-600));
+    }
+
+    &[data-dashed] {
+      color: $mute;
+      background: rgb(13 15 19 / 0.02);
+      outline-color: rgb(13 15 19 / 0.2);
+    }
+  }
+
   .groupTab,
   .groupNote {
     color: var(--c-rich-600);
@@ -1060,6 +1086,13 @@ $mute: #5d6370;
     box-shadow:
       inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45),
       0 6px 14px -8px rgb(13 25 60 / 0.35);
+  }
+
+  .group[data-kind="zone"] > .groupTab {
+    color: $mute;
+    box-shadow:
+      inset 0 0 0 1px rgb(13 15 19 / 0.12),
+      0 6px 14px -8px rgb(13 25 60 / 0.3);
   }
 
   .bars i[data-tone="dim"] {

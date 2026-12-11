@@ -65,6 +65,16 @@ export function Header() {
     return () => window.cancelAnimationFrame(id);
   }, [pathname, detectTheme]);
 
+  // A link that stays on its page (the demo page's own links, see DemoLinks) asks the menus to close.
+  useEffect(() => {
+    const close = () => {
+      setOpenMenu(null);
+      setMobileOpen(false);
+    };
+    window.addEventListener("qdl:close-menus", close);
+    return () => window.removeEventListener("qdl:close-menus", close);
+  }, []);
+
   // Only release the scroll lock this menu took.
   const lockedByMenu = useRef(false);
   useEffect(() => {
@@ -121,6 +131,7 @@ export function Header() {
         className={s.header}
         data-theme={effectiveTheme}
         data-scrolled={scrolled || openMenu ? "" : undefined}
+        data-glass={scrolled && !mobileOpen ? "" : undefined}
         data-menu-open={navMenuOpen ? "" : undefined}
         data-hidden={hidden && !openMenu && !mobileOpen ? "" : undefined}
         data-mobile-open={mobileOpen ? "" : undefined}

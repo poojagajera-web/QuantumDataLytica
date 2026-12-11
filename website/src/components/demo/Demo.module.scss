@@ -1,0 +1,132 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+@use "glass" as *;
+
+// Request a Demo: the opening. (Its contact card: HeroContact.module.scss; the form:
+// DemoForm.module.scss.)
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+// ---------- The opening ----------
+.hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: calc(var(--header-h) + 24px) 0 72px;
+  overflow: hidden;
+}
+
+.heroGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(26% 38% at 76% 50%, rgb(var(--rgb-rich) / 0.2), transparent 72%),
+    radial-gradient(48% 42% at 78% 108%, rgb(var(--rgb-rich-900) / 0.42), transparent 72%),
+    radial-gradient(30% 40% at 8% 0%, rgb(255 255 255 / 0.04), transparent 70%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  @include grain;
+}
+
+.heroGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 640px;
+  gap: 64px;
+  align-items: center;
+}
+
+.heroText {
+  display: grid;
+  justify-items: start;
+  gap: 30px;
+
+  @include motion {
+    > * {
+      animation: rise 1.1s $ease both;
+    }
+
+    @for $i from 1 through 5 {
+      > :nth-child(#{$i}) {
+        animation-delay: #{0.08 + ($i - 1) * 0.09}s;
+      }
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.crumbs {
+  margin-bottom: 4px;
+}
+
+.title {
+  font-size: var(--fs-hero);
+  line-height: 0.98;
+  letter-spacing: -0.052em;
+
+  // One line each, so each accent line carries its own gradient.
+  > span,
+  > em {
+    display: block;
+  }
+}
+
+.lead {
+  max-width: 38ch;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+  margin-top: 6px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line-night);
+  font-size: var(--fs-sm);
+  color: #c9ccd3;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    padding: 3px;
+    border-radius: 50%;
+    color: #ffffff;
+    background: rgb(var(--rgb-rich-600));
+    box-shadow: 0 0 14px rgb(var(--rgb-rich) / 0.6);
+  }
+}

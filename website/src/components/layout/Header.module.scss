@@ -1,10 +1,12 @@
 @use "breakpoints" as *;
 
-// Floating header: the nav is a centred glass pill; once the page scrolls, the logo
-// and the CTA get their own glass chips instead of a full-width bar.
+// Floating header: the nav is a centred glass pill and Portal a glass chip; once the page
+// scrolls, a full-width band of glass sits behind the whole bar.
 .header {
   --fg: var(--c-white);
-  --glass: rgb(20 20 20 / 0.72);
+  // Clear glass (the user's choice): the pill and the chips blur what is behind them but add
+  // no tint, over dark and light sections alike.
+  --glass: transparent;
   --glass-line: rgb(255 255 255 / 0.09);
 
   position: fixed;
@@ -16,8 +18,25 @@
 
   &[data-theme="light"] {
     --fg: var(--c-black);
-    --glass: rgb(255 255 255 / 0.66);
     --glass-line: rgb(17 17 17 / 0.07);
+  }
+
+  // Away from the top (so whenever a scroll up brings the header back), a full-width band of
+  // clear glass sits behind the bar: blur only, no tint, no edge line. At the top it fades out.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    -webkit-backdrop-filter: blur(9px) saturate(1.5);
+    backdrop-filter: blur(9px) saturate(1.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s var(--ease-out);
+  }
+
+  &[data-glass]::before {
+    opacity: 1;
   }
 
   &[data-hidden] {

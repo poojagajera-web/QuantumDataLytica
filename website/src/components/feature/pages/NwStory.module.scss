@@ -1,0 +1,2041 @@
+@use "sass:list";
+@use "sass:math";
+@use "../fig" as *;
+
+// Nested Workflows, sections 2–5 (NwStory.tsx); the layouts and the stage are StoryKit's. Each drawing
+// is placed in stage pixels and scaled to its column. The finished picture is the default; the loops
+// below are written paused and run once the root is `data-live` and the stage is `data-in`, and only
+// with motion allowed. Loop times are written in seconds and turned into keyframe percentages.
+
+$live: "[data-live]";
+$ink: #0d0f13;
+$mute: #5b6170;
+
+@function pc($t, $T) {
+  @return math.percentage(math.div($t, $T));
+}
+
+@mixin props($map) {
+  @each $p, $v in $map {
+    #{$p}: $v;
+  }
+}
+
+// `$a` until `$on`, `$b` (reached over `$dur`) until `$end`, back to `$a` over `$back`.
+@mixin states($name, $T, $on, $a, $b, $dur: 0.35, $end: 0, $back: 0.3) {
+  @keyframes #{$name} {
+    0%,
+    #{pc($on, $T)} {
+      @include props($a);
+    }
+
+    #{pc($on + $dur, $T)},
+    #{pc($end, $T)} {
+      @include props($b);
+    }
+
+    #{pc($end + $back, $T)},
+    100% {
+      @include props($a);
+    }
+  }
+}
+
+// `$a`, then `$b` from `$t1`, then `$c` from `$t2` until `$end`.
+@mixin seq3($name, $T, $t1, $t2, $end, $a, $b, $c, $dur: 0.2) {
+  @keyframes #{$name} {
+    0%,
+    #{pc($t1, $T)} {
+      @include props($a);
+    }
+
+    #{pc($t1 + $dur, $T)},
+    #{pc($t2, $T)} {
+      @include props($b);
+    }
+
+    #{pc($t2 + $dur, $T)},
+    #{pc($end, $T)} {
+      @include props($c);
+    }
+
+    #{pc($end + 0.3, $T)},
+    100% {
+      @include props($a);
+    }
+  }
+}
+
+// `$b` for `$dur` from each time in `$starts`, `$a` otherwise.
+@mixin flashes($name, $T, $starts, $dur, $a, $b) {
+  @keyframes #{$name} {
+    0% {
+      @include props($a);
+    }
+
+    @each $t in $starts {
+      #{pc($t, $T)} {
+        @include props($a);
+      }
+
+      #{pc($t + 0.08, $T)},
+      #{pc($t + $dur, $T)} {
+        @include props($b);
+      }
+
+      #{pc($t + $dur + 0.15, $T)} {
+        @include props($a);
+      }
+    }
+
+    100% {
+      @include props($a);
+    }
+  }
+}
+
+// A packet along its offset path from `$t0` to `$t1`.
+@mixin travel($name, $T, $t0, $t1) {
+  @keyframes #{$name} {
+    0%,
+    #{pc($t0, $T)} {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+
+    #{pc($t0 + 0.05, $T)},
+    #{pc($t1 - 0.05, $T)} {
+      opacity: 1;
+    }
+
+    #{pc($t1, $T)},
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+}
+
+// Animations are written `var(--play, paused)`; a stage in view sets --play for everything inside it.
+@mixin run-in-view {
+  &[data-in] {
+    --play: running;
+  }
+}
+
+@mixin icon-tile($size, $r: 12px, $glyph: 20px) {
+  @include tile($r);
+  width: $size;
+  height: $size;
+  flex: none;
+
+  svg {
+    width: $glyph;
+    height: $glyph;
+  }
+}
+
+@mixin eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.handoff,
+.reuse,
+.decide,
+.explain {
+  --wht: 255 255 255;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(34% 40% at 50% 40%, rgb(var(--rgb-rich) / 0.16), transparent 72%),
+    radial-gradient(60% 50% at 50% 110%, rgb(var(--rgb-rich-900) / 0.4), transparent 70%);
+  pointer-events: none;
+}
+
+.zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  @include eyebrow;
+  white-space: nowrap;
+  color: var(--c-text-2);
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: var(--c-rich-300);
+  }
+
+  &[data-center] {
+    justify-content: center;
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  @include eyebrow;
+  color: var(--c-rich-300);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.wires {
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+
+  path {
+    stroke: rgb(var(--rgb-rich-400) / 0.55);
+    stroke-width: 1.5;
+  }
+}
+
+// A packet of light that rides an offset path drawn in stage pixels.
+.dot {
+  @include packet;
+  offset-anchor: 50% 50%;
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+  opacity: 0;
+}
+
+.tIcon {
+  @include icon-tile(32px, 9px, 16px);
+}
+
+// =====================================================================================
+// 2. Handoffs: the sealed module
+// =====================================================================================
+.module .glow {
+  background:
+    radial-gradient(30% 36% at 50% 36%, rgb(var(--rgb-rich) / 0.22), transparent 72%),
+    radial-gradient(60% 50% at 50% 115%, rgb(var(--rgb-rich-900) / 0.4), transparent 70%);
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  @include card(20px);
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    b {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+  }
+
+  ol {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-family: $mono;
+    font-size: 12px;
+    color: #e6e9ef;
+    background-color: rgb(255 255 255 / 0.03);
+  }
+
+  &[data-raw] [data-off] {
+    color: #ffd9a0;
+    text-decoration: underline dotted rgb(255 192 102 / 0.7);
+    text-underline-offset: 4px;
+  }
+
+  &[data-clean] {
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--okc) / 0.22),
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 20px 40px -24px #000000,
+      0 0 50px -24px rgb(var(--okc) / 0.5);
+
+    li {
+      background-color: rgb(var(--okc) / 0.06);
+      box-shadow: inset 0 0 0 1px rgb(var(--okc) / 0.14);
+    }
+  }
+}
+
+.cols {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 0 10px;
+
+  small {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-text-2);
+  }
+}
+
+.warn,
+.okNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  font-size: 12.5px;
+  font-weight: 500;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.warn {
+  color: $amber;
+}
+
+.okNote {
+  color: $green;
+}
+
+.wires .bus {
+  stroke-dasharray: 3 5;
+}
+
+// The module: a stadium of dark glass in a steel bezel.
+.capsule {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 30px;
+  border-radius: 120px;
+  background:
+    radial-gradient(110% 80% at 50% 0%, rgb(var(--rgb-rich) / 0.24), transparent 62%),
+    linear-gradient(180deg, #161a25, #0a0c12);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 44px 90px -34px #000000,
+    0 0 110px -26px rgb(var(--rgb-rich) / 0.6);
+
+  // The steel bezel.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    padding: 3px;
+    border-radius: inherit;
+    background: conic-gradient(from 210deg, #2c3240, #c7d0e4, #59627a, #1b1f28, #9aa4bc, #e9eefb, #3a4153, #2c3240);
+    -webkit-mask:
+      linear-gradient(#000000 0 0) content-box,
+      linear-gradient(#000000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  // A sheen across the glass.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.06) 44%, transparent 56%);
+    pointer-events: none;
+  }
+}
+
+// The name plate: the name that explains the job.
+.plate {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  margin-top: 12px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    inset 0 -1px 0 rgb(0 0 0 / 0.4),
+    0 10px 20px -12px #000000;
+}
+
+$typed: 206px;
+
+.typed {
+  display: inline-block;
+  overflow: hidden;
+  max-width: $typed;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+.caret {
+  width: 2px;
+  height: 26px;
+  margin-left: 3px;
+  border-radius: 1px;
+  background: var(--c-rich-300);
+  box-shadow: 0 0 8px rgb(var(--rgb-rich-400) / 0.9);
+}
+
+.window {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 24px;
+  height: 82px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding-top: 12px;
+  border-radius: 18px;
+  background: rgb(0 0 0 / 0.38);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    inset 0 8px 18px -10px #000000;
+}
+
+.rail {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 29px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--rgb-rich-400) / 0.6) 15%, rgb(var(--rgb-rich-400) / 0.6) 85%, transparent);
+}
+
+$step-off: (
+  background-color: #1a2032,
+  box-shadow: (
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35),
+    0 0 0 0 rgb(var(--rgb-rich) / 0),
+  ),
+  color: #c9d6ff,
+);
+$step-on: (
+  background-color: var(--c-rich-600),
+  box-shadow: (
+    inset 0 0 0 1px rgb(var(--rgb-rich-300) / 0.9),
+    0 0 22px 2px rgb(var(--rgb-rich) / 0.75),
+  ),
+  color: #ffffff,
+);
+
+.step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+
+  small {
+    font-size: 11px;
+    color: var(--c-text-2);
+  }
+}
+
+.stepIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  @include props($step-off);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.port {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #eef2fb, #8d97ad 55%, #2a2f3a);
+  box-shadow:
+    0 0 0 3px rgb(0 0 0 / 0.55),
+    0 0 14px rgb(var(--rgb-rich-400) / 0.7);
+}
+
+.depend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  small {
+    font-size: 13px;
+    color: var(--c-text-2);
+  }
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  @include card(20px);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(140deg, var(--c-rich-600), #1b2a55);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    0 0 0 4px rgb(var(--rgb-rich) / 0.14);
+
+  .person[data-i="1"] & {
+    background: linear-gradient(140deg, #1f9c63, #12402c);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.22),
+      0 0 0 4px rgb(var(--okc) / 0.12);
+  }
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+
+  b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--c-text-2);
+  }
+}
+
+.got {
+  display: grid;
+
+  > span {
+    grid-area: 1 / 1;
+    justify-self: end;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+.waiting {
+  @include chip(var(--wht), #c9ccd3);
+  opacity: 0;
+}
+
+.received {
+  @include chip(var(--okc), $green);
+}
+
+// ---------- The handoff's loop ----------
+$T2: 14;
+$end2: 13.3;
+$s2: 2.2;
+$row2: 1.45;
+
+$in-idle: (
+  background-color: rgb(255 255 255 / 0.03),
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0),
+  opacity: 1,
+);
+$in-now: (
+  background-color: rgb(var(--rgb-rich) / 0.2),
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.6),
+  opacity: 1,
+);
+$in-done: (
+  background-color: rgb(255 255 255 / 0.02),
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0),
+  opacity: 0.4,
+);
+
+@include states(nw-type, $T2, 0.3, (max-width: 0), (max-width: $typed), 1.3, $end2);
+
+@keyframes nw-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@for $k from 0 through 2 {
+  $starts: ();
+  @for $i from 0 through 3 {
+    $starts: list.append($starts, $s2 + $i * $row2 + 0.4 + $k * 0.27);
+  }
+  @include flashes(nw-step-#{$k}, $T2, $starts, 0.3, $step-off, $step-on);
+}
+
+@for $i from 0 through 3 {
+  $s: $s2 + $i * $row2;
+  @include seq3(nw-raw-#{$i}, $T2, $s, $s + 1.3, $end2, $in-idle, $in-now, $in-done);
+  @include travel(nw-in-#{$i}, $T2, $s, $s + 0.38);
+  @include travel(nw-out-#{$i}, $T2, $s + 1.08, $s + 1.45);
+  @include states(nw-row-#{$i}, $T2, $s + 1.4, (opacity: 0, translate: -10px 0), (opacity: 1, translate: 0 0), 0.3, $end2);
+}
+
+$done2: $s2 + 3 * $row2 + 1.45;
+@include states(nw-ok, $T2, $done2, (opacity: 0), (opacity: 1), 0.3, $end2);
+@include travel(nw-bus-0, $T2, $done2 + 0.2, $done2 + 1);
+@include travel(nw-bus-1, $T2, $done2 + 0.3, $done2 + 1.05);
+
+@for $i from 0 through 1 {
+  $t: $done2 + 1 + $i * 0.1;
+  @include states(nw-wait-#{$i}, $T2, $t, (opacity: 1), (opacity: 0), 0.25, $end2);
+  @include states(nw-got-#{$i}, $T2, $t, (opacity: 0, scale: 0.85), (opacity: 1, scale: 1), 0.3, $end2);
+}
+
+@include motion {
+  #{$live} .module {
+    .typed {
+      animation: nw-type #{$T2}s steps(16, end) infinite var(--play, paused);
+    }
+
+    .caret {
+      animation: nw-blink 1.05s linear infinite var(--play, paused);
+    }
+
+    @for $k from 0 through 2 {
+      .step[data-i="#{$k}"] .stepIcon {
+        animation: nw-step-#{$k} #{$T2}s linear infinite var(--play, paused);
+      }
+    }
+
+    @for $i from 0 through 3 {
+      [data-raw] li[data-i="#{$i}"] {
+        animation: nw-raw-#{$i} #{$T2}s linear infinite var(--play, paused);
+      }
+
+      [data-clean] li[data-i="#{$i}"] {
+        animation: nw-row-#{$i} #{$T2}s $ease infinite var(--play, paused);
+      }
+
+      [data-in-dot="#{$i}"] {
+        animation: nw-in-#{$i} #{$T2}s linear infinite var(--play, paused);
+      }
+
+      [data-out-dot="#{$i}"] {
+        animation: nw-out-#{$i} #{$T2}s linear infinite var(--play, paused);
+      }
+    }
+
+    .okNote {
+      animation: nw-ok #{$T2}s linear infinite var(--play, paused);
+    }
+
+    @for $i from 0 through 1 {
+      [data-bus="#{$i}"] {
+        animation: nw-bus-#{$i} #{$T2}s linear infinite var(--play, paused);
+      }
+
+      .person[data-i="#{$i}"] {
+        .waiting {
+          animation: nw-wait-#{$i} #{$T2}s linear infinite var(--play, paused);
+        }
+
+        .received {
+          animation: nw-got-#{$i} #{$T2}s $ease infinite var(--play, paused);
+        }
+      }
+    }
+
+    @include run-in-view;
+  }
+}
+
+// =====================================================================================
+// 3. Level of reuse: nested frames, a viewfinder and a gauge
+// =====================================================================================
+.levels .glow {
+  background:
+    radial-gradient(30% 34% at 40% 58%, rgb(var(--rgb-rich) / 0.18), transparent 72%),
+    radial-gradient(60% 50% at 50% 115%, rgb(var(--rgb-rich-900) / 0.4), transparent 70%);
+}
+
+.need {
+  @include card(20px);
+}
+
+.needRow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 28px;
+
+  &[data-k="a"] {
+    opacity: 0;
+  }
+}
+
+.needText {
+  small {
+    display: block;
+    @include eyebrow;
+    color: var(--c-text-2);
+  }
+
+  b {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+}
+
+// A line from the need to the unit that fits it.
+.needArrow {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  margin: 0 4px;
+  color: var(--c-rich-300);
+  background: linear-gradient(90deg, rgb(var(--rgb-rich-400) / 0.05), rgb(var(--rgb-rich-400) / 0.7));
+
+  svg {
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    translate: 0 -50%;
+  }
+}
+
+.fit {
+  @include chip;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(160deg, rgb(var(--rgb-rich) / 0.4), rgb(var(--rgb-rich) / 0.16));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-300) / 0.6),
+    0 0 30px -8px rgb(var(--rgb-rich) / 0.8);
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: var(--c-rich-300);
+  }
+}
+
+.proc {
+  border-radius: 26px;
+  border: 1px dashed rgb(255 255 255 / 0.16);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01));
+}
+
+// A label set into a frame's top edge.
+.legend {
+  @include chip(var(--wht), #c9ccd3);
+  background: #0c0e13;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  &[data-seq] {
+    color: var(--c-rich-300);
+    background: #0b1224;
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.5);
+  }
+}
+
+.task {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 10px;
+  align-content: center;
+  align-items: center;
+  padding: 0 14px;
+  @include card(16px);
+
+  .tIcon {
+    @include icon-tile(34px, 10px, 17px);
+    grid-row: span 2;
+  }
+
+  b {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    font-size: 11px;
+    color: var(--c-text-2);
+  }
+
+  &[data-end] .tIcon {
+    grid-row: auto;
+  }
+}
+
+.seq {
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgb(var(--rgb-rich) / 0.13), rgb(var(--rgb-rich) / 0.03));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45),
+    0 0 70px -24px rgb(var(--rgb-rich) / 0.7);
+}
+
+.mini {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  @include tile(12px);
+  font-size: 12.5px;
+  font-weight: 500;
+
+  svg {
+    width: 17px;
+    height: 17px;
+    color: var(--c-rich-300);
+  }
+}
+
+.seqNote {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+// The viewfinder: four corner brackets.
+$c: rgb(var(--rgb-rich-300));
+.focus {
+  background:
+    linear-gradient($c, $c) 0 0 / 24px 2px,
+    linear-gradient($c, $c) 0 0 / 2px 24px,
+    linear-gradient($c, $c) 100% 0 / 24px 2px,
+    linear-gradient($c, $c) 100% 0 / 2px 24px,
+    linear-gradient($c, $c) 0 100% / 24px 2px,
+    linear-gradient($c, $c) 0 100% / 2px 24px,
+    linear-gradient($c, $c) 100% 100% / 24px 2px,
+    linear-gradient($c, $c) 100% 100% / 2px 24px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 6px rgb(var(--rgb-rich-400) / 0.9));
+
+  &[data-k="a"] {
+    opacity: 0;
+  }
+}
+
+.task[data-solo] {
+  opacity: 0.4;
+}
+
+.gauge {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px;
+  @include card(22px);
+}
+
+.gaugeHead {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+
+  small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-text-2);
+  }
+}
+
+.level {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: center;
+  opacity: 0.45;
+
+  b {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    font-size: 11.5px;
+    color: var(--c-text-2);
+  }
+
+  &[data-l="1"] {
+    opacity: 1;
+  }
+}
+
+.squares {
+  position: relative;
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+
+  i {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 7px;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22);
+
+    &:nth-child(2) {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+    }
+
+    &:nth-child(3) {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+  }
+
+  @for $l from 0 through 2 {
+    &[data-l="#{$l}"] i:nth-child(#{$l + 1}) {
+      background: rgb(var(--rgb-rich) / 0.3);
+      box-shadow:
+        inset 0 0 0 1.5px var(--c-rich-300),
+        0 0 14px rgb(var(--rgb-rich) / 0.6);
+    }
+  }
+}
+
+.marker {
+  border-radius: 4px;
+  background: var(--c-rich-300);
+  box-shadow: 0 0 14px 1px rgb(var(--rgb-rich-400) / 0.9);
+}
+
+// ---------- The level's loop: the task, then the sequence ----------
+$T3: 12;
+$sw3: 5.8;
+$end3: 11.7;
+$gap3: 133px;
+
+@include states(nw-need-a, $T3, $sw3, (opacity: 1, translate: 0 0), (opacity: 0, translate: 0 -8px), 0.4, $end3, 0.4);
+@include states(nw-need-b, $T3, $sw3, (opacity: 0, translate: 0 8px), (opacity: 1, translate: 0 0), 0.4, $end3, 0.4);
+@include states(nw-focus-a, $T3, $sw3, (opacity: 1, scale: 1), (opacity: 0, scale: 1.08), 0.45, $end3, 0.45);
+@include states(nw-focus-b, $T3, $sw3, (opacity: 0, scale: 0.94), (opacity: 1, scale: 1), 0.45, $end3, 0.45);
+@include states(nw-seq-dim, $T3, $sw3, (opacity: 0.35), (opacity: 1), 0.4, $end3, 0.4);
+@include states(nw-solo-dim, $T3, $sw3, (opacity: 1), (opacity: 0.4), 0.4, $end3, 0.4);
+@include states(nw-lv-task, $T3, $sw3, (opacity: 1), (opacity: 0.45), 0.4, $end3, 0.4);
+@include states(nw-lv-seq, $T3, $sw3, (opacity: 0.45), (opacity: 1), 0.4, $end3, 0.4);
+@include states(nw-mark, $T3, $sw3, (translate: 0 $gap3), (translate: 0 0), 0.6, $end3, 0.6);
+
+@include motion {
+  #{$live} .levels {
+    .needRow[data-k="a"] {
+      animation: nw-need-a #{$T3}s $ease infinite var(--play, paused);
+    }
+
+    .needRow[data-k="b"] {
+      animation: nw-need-b #{$T3}s $ease infinite var(--play, paused);
+    }
+
+    .focus[data-k="a"] {
+      animation: nw-focus-a #{$T3}s $ease infinite var(--play, paused);
+    }
+
+    .focus[data-k="b"] {
+      animation: nw-focus-b #{$T3}s $ease infinite var(--play, paused);
+    }
+
+    .seq,
+    .mini,
+    .seqNote,
+    .legend[data-seq],
+    .wires [data-seq] {
+      animation: nw-seq-dim #{$T3}s linear infinite var(--play, paused);
+    }
+
+    .task[data-solo] {
+      animation: nw-solo-dim #{$T3}s linear infinite var(--play, paused);
+    }
+
+    .level[data-l="1"] {
+      animation: nw-lv-seq #{$T3}s linear infinite var(--play, paused);
+    }
+
+    .level[data-l="2"] {
+      animation: nw-lv-task #{$T3}s linear infinite var(--play, paused);
+    }
+
+    .marker {
+      animation: nw-mark #{$T3}s $ease infinite var(--play, paused);
+    }
+
+    @include run-in-view;
+  }
+}
+
+// =====================================================================================
+// 4. Reuse, repetition, timing: three decisions on one process
+// =====================================================================================
+.three .glow {
+  background:
+    radial-gradient(30% 40% at 62% 56%, rgb(var(--rgb-rich) / 0.14), transparent 72%),
+    radial-gradient(60% 50% at 50% 115%, rgb(var(--rgb-rich-900) / 0.4), transparent 70%);
+}
+
+.three [data-k="reuse"] {
+  --hue: var(--rgb-rich-400);
+}
+
+.three [data-k="repeat"] {
+  --hue: var(--okc);
+}
+
+.three [data-k="time"] {
+  --hue: 255 192 102;
+}
+
+.ask {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 22px 26px;
+  @include card(22px);
+
+  // Lights the card while its decision is shown.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(150deg, rgb(var(--hue) / 0.12), transparent 60%);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--hue) / 0.6),
+      0 0 50px -14px rgb(var(--hue) / 0.55);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  b {
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+}
+
+.askHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  small {
+    @include eyebrow;
+    color: rgb(var(--hue));
+  }
+}
+
+.askIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: rgb(var(--hue));
+  background: rgb(var(--hue) / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(var(--hue) / 0.4);
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+.does {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--c-text-2);
+
+  svg {
+    width: 15px;
+    height: 15px;
+    color: rgb(var(--hue));
+  }
+}
+
+.timer {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 16px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.06);
+  opacity: 0;
+
+  &::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: rgb(var(--hue));
+    box-shadow: 0 0 8px rgb(var(--hue));
+    transform-origin: 0 50%;
+    scale: 0 1;
+  }
+}
+
+.pipe {
+  @include card(28px);
+  background:
+    radial-gradient(60% 60% at 50% 60%, rgb(var(--rgb-rich) / 0.06), transparent 72%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
+}
+
+.pipeHead {
+  display: grid;
+  gap: 4px;
+
+  small {
+    @include eyebrow;
+    color: var(--c-text-2);
+  }
+
+  b {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+}
+
+.three .wires path[data-k] {
+  stroke: rgb(var(--hue) / 0.7);
+  stroke-dasharray: 3 5;
+}
+
+.when {
+  display: flex;
+  justify-content: center;
+
+  > span {
+    @include chip(var(--hue), #ffd9a0);
+
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+}
+
+.clock {
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #2b2416, #110e09 70%);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(var(--hue) / 0.65),
+    0 0 36px -6px rgb(var(--hue) / 0.6);
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+
+    line {
+      stroke: rgb(var(--hue) / 0.75);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+    }
+  }
+
+  // The centre pin.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+}
+
+.hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2.5px;
+  height: 22px;
+  margin-left: -1.25px;
+  border-radius: 2px;
+  background: #ffffff;
+  transform-origin: 50% 100%;
+
+  &[data-h] {
+    height: 15px;
+    background: rgb(var(--hue));
+    rotate: 210deg;
+  }
+}
+
+.under {
+  @include eyebrow;
+  text-align: center;
+  color: var(--c-text-2);
+}
+
+.node {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  @include card(16px);
+  // Opaque, so the packet passes behind it.
+  background: linear-gradient(160deg, #1b1e26, #111318);
+
+  svg {
+    width: 17px;
+    height: 17px;
+    color: var(--c-rich-300);
+  }
+}
+
+.alsoLabel {
+  @include eyebrow;
+  text-align: center;
+  color: rgb(var(--hue));
+}
+
+.ghost {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #dfe3ea;
+  background: rgb(var(--hue) / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(var(--hue) / 0.35);
+
+  svg {
+    width: 15px;
+    height: 15px;
+    color: rgb(var(--hue));
+  }
+}
+
+.nested {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #1d2c55, #101830);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--hue) / 0.65),
+    0 0 60px -12px rgb(var(--hue) / 0.6),
+    6px 6px 0 -1px #0e1426,
+    6px 6px 0 0 rgb(var(--hue) / 0.35),
+    12px 12px 0 -1px #0b0f1c,
+    12px 12px 0 0 rgb(var(--hue) / 0.2);
+
+  b {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--c-rich-300);
+  }
+}
+
+.nIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  color: #ffffff;
+  background: linear-gradient(150deg, var(--c-rich), var(--c-rich-700));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 8px 18px -8px rgb(var(--rgb-rich) / 0.9);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.loop {
+  border-radius: 24px;
+  border: 1.5px dashed rgb(var(--hue) / 0.6);
+  background: rgb(var(--hue) / 0.04);
+  box-shadow: 0 0 60px -20px rgb(var(--hue) / 0.4);
+}
+
+.loopTag {
+  @include chip(var(--hue), $green);
+  background: #0a1510;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+// Copies stacked behind the analysis: it runs once per item.
+.stacked {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--hue) / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    7px 7px 0 -1px #101a15,
+    7px 7px 0 0 rgb(var(--hue) / 0.32),
+    14px 14px 0 -1px #0c130f,
+    14px 14px 0 0 rgb(var(--hue) / 0.18);
+  background: linear-gradient(160deg, #18241e, #101813);
+
+  svg {
+    color: rgb(var(--hue));
+  }
+}
+
+$item-off: (
+  color: #9fb8ab,
+  background-color: rgb(var(--okc) / 0.06),
+  box-shadow: inset 0 0 0 1px rgb(var(--okc) / 0.25),
+);
+$item-on: (
+  color: #ffffff,
+  background-color: rgb(var(--okc) / 0.3),
+  box-shadow: inset 0 0 0 1px rgb(var(--okc) / 0.8),
+);
+
+.item {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  @include props($item-off);
+}
+
+.key {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  font-size: 12.5px;
+  color: var(--c-text-2);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(var(--hue));
+    box-shadow: 0 0 8px rgb(var(--hue));
+  }
+}
+
+// ---------- The decisions' loop: reuse, repetition, timing ----------
+$T4: 13.5;
+$turns: (
+  reuse: (0.2, 4.3),
+  repeat: (4.5, 8.8),
+  time: (9, 13.1),
+);
+
+@each $k, $w in $turns {
+  $from: list.nth($w, 1);
+  $to: list.nth($w, 2);
+  @include states(nw-ask-#{$k}, $T4, $from, (opacity: 0.5), (opacity: 1), 0.4, $to, 0.4);
+  @include states(nw-lit-#{$k}, $T4, $from, (opacity: 0), (opacity: 1), 0.4, $to, 0.4);
+  @include states(nw-pipe-#{$k}, $T4, $from, (opacity: 0.22), (opacity: 1), 0.4, $to, 0.4);
+  @include states(nw-timer-#{$k}, $T4, $from, (scale: 0 1), (scale: 1 1), $to - $from, $to, 0.2);
+}
+
+@keyframes nw-run {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  6%,
+  94% {
+    opacity: 1;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes nw-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes nw-item {
+  0%,
+  8% {
+    @include props($item-off);
+  }
+
+  14%,
+  30% {
+    @include props($item-on);
+  }
+
+  38%,
+  100% {
+    @include props($item-off);
+  }
+}
+
+@include motion {
+  #{$live} .three {
+    @each $k, $w in $turns {
+      .ask[data-k="#{$k}"] {
+        animation: nw-ask-#{$k} #{$T4}s linear infinite var(--play, paused);
+
+        &::before {
+          animation: nw-lit-#{$k} #{$T4}s linear infinite var(--play, paused);
+        }
+
+        .timer {
+          opacity: 1;
+
+          &::after {
+            animation: nw-timer-#{$k} #{$T4}s linear infinite var(--play, paused);
+          }
+        }
+      }
+
+      .when[data-k="#{$k}"],
+      .clock[data-k="#{$k}"],
+      .alsoLabel[data-k="#{$k}"],
+      .ghost[data-k="#{$k}"],
+      .nested[data-k="#{$k}"],
+      .loop[data-k="#{$k}"],
+      .loopTag[data-k="#{$k}"],
+      .stacked[data-k="#{$k}"],
+      .item[data-k="#{$k}"],
+      .key [data-k="#{$k}"],
+      .wires path[data-k="#{$k}"] {
+        animation: nw-pipe-#{$k} #{$T4}s linear infinite var(--play, paused);
+      }
+    }
+
+    // The items take turns, inside the loop's own fade.
+    @for $i from 0 through 2 {
+      .item[data-i="#{$i}"] {
+        animation:
+          nw-pipe-repeat #{$T4}s linear infinite var(--play, paused),
+          nw-item 2.1s linear #{$i * 0.7}s infinite backwards var(--play, paused);
+      }
+    }
+
+    .hand {
+      animation: nw-spin 4s linear infinite var(--play, paused);
+
+      &[data-h] {
+        animation: none;
+      }
+    }
+
+    [data-run] {
+      animation: nw-run 3.4s linear infinite var(--play, paused);
+    }
+
+    @include run-in-view;
+  }
+}
+
+// =====================================================================================
+// 5. The larger process: Workflow Designer in walkthrough mode
+// =====================================================================================
+.studio .glow {
+  background:
+    radial-gradient(40% 40% at 50% 40%, rgb(var(--rgb-rich) / 0.2), transparent 72%),
+    radial-gradient(60% 50% at 50% 115%, rgb(var(--rgb-rich-900) / 0.45), transparent 70%);
+}
+
+.win {
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, #ffffff, #f3f5f9) 0 0 / 100% 52px no-repeat,
+    #f6f8fb;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 70px 120px -40px #000000,
+    0 0 110px -30px rgb(var(--rgb-rich) / 0.55);
+
+  // The title bar's hairline.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52px;
+    height: 1px;
+    background: rgb(13 15 19 / 0.08);
+  }
+}
+
+.lights {
+  display: flex;
+  gap: 7px;
+
+  i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ff5f57;
+
+    & + i {
+      background: #febc2e;
+    }
+
+    & + i + i {
+      background: #28c840;
+    }
+  }
+}
+
+.app {
+  font-size: 13px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.crumbs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: $mute;
+}
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: $ink;
+  opacity: 0;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    color: $mute;
+  }
+}
+
+.mode {
+  @include chip(var(--rgb-rich-600), var(--c-rich-600));
+  background: #e8efff;
+
+  svg {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+.board {
+  overflow: hidden;
+  background-image: radial-gradient(rgb(13 15 19 / 0.1) 1px, transparent 1.3px);
+  background-size: 20px 20px;
+
+  .wires path {
+    stroke: #b4c0d8;
+    stroke-width: 1.6;
+  }
+
+  .dot {
+    background: var(--c-rich-600);
+    box-shadow: 0 0 10px 2px rgb(var(--rgb-rich) / 0.6);
+  }
+}
+
+.overview,
+.inside {
+  position: absolute;
+  inset: 0;
+  transform-origin: 365px 200px;
+}
+
+.inside {
+  opacity: 0;
+}
+
+$w-off: (
+  background-color: #ffffff,
+  box-shadow: (
+    0 0 0 1px rgb(13 15 19 / 0.08),
+    0 10px 24px -14px rgb(13 15 19 / 0.35),
+  ),
+);
+$w-on: (
+  background-color: #eef3ff,
+  box-shadow: (
+    0 0 0 1.5px rgb(var(--rgb-rich-600) / 0.6),
+    0 14px 30px -12px rgb(var(--rgb-rich-600) / 0.55),
+  ),
+);
+
+.wNode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink;
+  @include props($w-off);
+
+  svg {
+    width: 17px;
+    height: 17px;
+    color: var(--c-rich-600);
+  }
+}
+
+.prep {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #ffffff, #edf2ff);
+  box-shadow:
+    0 0 0 1.5px rgb(var(--rgb-rich-600) / 0.55),
+    0 0 0 7px rgb(var(--rgb-rich) / 0.1),
+    0 20px 36px -18px rgb(var(--rgb-rich-600) / 0.6),
+    7px 7px 0 -1px #f0f3fa,
+    7px 7px 0 0 rgb(var(--rgb-rich-600) / 0.25),
+    14px 14px 0 -1px #edf0f7,
+    14px 14px 0 0 rgb(var(--rgb-rich-600) / 0.14);
+
+  b {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    color: $ink;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--c-rich-600);
+  }
+}
+
+.pIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  color: #ffffff;
+  background: linear-gradient(150deg, var(--c-rich), var(--c-rich-700));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 8px 18px -8px rgb(var(--rgb-rich-600) / 0.9);
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+.board .handEdge {
+  stroke: var(--c-rich-600);
+  stroke-width: 2.4;
+}
+
+.board .leader {
+  stroke: rgb(15 143 82 / 0.55);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 4;
+}
+
+.passes,
+.caption {
+  display: flex;
+  justify-content: center;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+}
+
+.passes > span {
+  color: #0f8f52;
+  background: #e2f6eb;
+  box-shadow: inset 0 0 0 1px rgb(15 143 82 / 0.25);
+}
+
+.caption > span {
+  color: $mute;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.1),
+    0 6px 14px -8px rgb(13 15 19 / 0.25);
+}
+
+.inFrame {
+  border-radius: 22px;
+  border: 1.5px dashed rgb(var(--rgb-rich-600) / 0.45);
+  background: rgb(var(--rgb-rich) / 0.04);
+}
+
+.inTag {
+  @include chip(var(--rgb-rich-600), var(--c-rich-600));
+  background: #ffffff;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.inPort {
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 2px var(--c-rich-600),
+    0 0 0 4px rgb(var(--rgb-rich) / 0.12);
+}
+
+.inIO {
+  font-family: $mono;
+  font-size: 12px;
+  color: $mute;
+
+  &[data-end] {
+    text-align: right;
+  }
+}
+
+.ripple {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--c-rich-600);
+  opacity: 0;
+}
+
+.cursor {
+  opacity: 0;
+  filter: drop-shadow(0 3px 4px rgb(13 15 19 / 0.35));
+
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: $ink;
+    stroke: #ffffff;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+}
+
+.notes {
+  border-radius: 0 0 22px 22px;
+  background: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(13 15 19 / 0.08);
+}
+
+.notesHead {
+  @include eyebrow;
+  color: $mute;
+}
+
+.note {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  align-content: start;
+  padding-top: 18px;
+
+  b {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: $ink;
+  }
+
+  small {
+    font-size: 12.5px;
+    color: $mute;
+  }
+}
+
+.noteBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e6e9ef;
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--c-rich-600);
+    transform-origin: 0 50%;
+    scale: 0 1;
+  }
+}
+
+.noteNum {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-rich-600);
+  background: #e8efff;
+}
+
+// ---------- The walkthrough's loop ----------
+$T5: 14;
+$end5: 13.2;
+$notes: ((0.2, 2.6), (2.6, 7.6), (7.6, $end5));
+$cx: 372px;
+$cy: 212px;
+
+@for $i from 1 through 3 {
+  $w: list.nth($notes, $i);
+  $from: list.nth($w, 1);
+  $to: list.nth($w, 2);
+  @include states(nw-note-#{$i - 1}, $T5, $from, (opacity: 0.45), (opacity: 1), 0.3, $to, 0.3);
+  @include states(nw-bar-#{$i - 1}, $T5, $from, (scale: 0 1), (scale: 1 1), $to - $from, $end5, 0.3);
+}
+
+@keyframes nw-cursor {
+  0%,
+  #{pc(0.4, $T5)} {
+    opacity: 0;
+    translate: 700px 330px;
+    scale: 1;
+  }
+
+  #{pc(0.8, $T5)} {
+    opacity: 1;
+    translate: 700px 330px;
+  }
+
+  #{pc(2.1, $T5)} {
+    translate: $cx $cy;
+    scale: 1;
+  }
+
+  #{pc(2.25, $T5)} {
+    scale: 0.82;
+  }
+
+  #{pc(2.45, $T5)},
+  #{pc(2.6, $T5)} {
+    opacity: 1;
+    scale: 1;
+    translate: $cx $cy;
+  }
+
+  #{pc(2.9, $T5)},
+  100% {
+    opacity: 0;
+    translate: $cx $cy;
+    scale: 1;
+  }
+}
+
+@keyframes nw-ripple {
+  0%,
+  #{pc(2.25, $T5)} {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  #{pc(2.3, $T5)} {
+    opacity: 0.9;
+  }
+
+  #{pc(2.95, $T5)},
+  100% {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+
+@include states(nw-zoom-out, $T5, 2.6, (opacity: 1, scale: 1), (opacity: 0, scale: 1.18), 0.8, 7.2, 0.8);
+@include states(nw-zoom-in, $T5, 2.7, (opacity: 0, scale: 0.45), (opacity: 1, scale: 1), 0.8, 7.1, 0.7);
+@include states(nw-crumb, $T5, 3, (opacity: 0, translate: -6px 0), (opacity: 1, translate: 0 0), 0.3, 7.4);
+@for $i from 0 through 2 {
+  @include states(nw-inside-#{$i}, $T5, 3.9 + $i * 0.9, $w-off, $w-on, 0.3, 7);
+}
+@include travel(nw-inside-run, $T5, 3.6, 6.5);
+@include states(nw-edge, $T5, 8.3, (stroke: #b4c0d8, stroke-width: 1.6), (stroke: var(--c-rich-600), stroke-width: 2.4), 0.3, $end5);
+@include travel(nw-hand, $T5, 8.4, 9.1);
+@include states(nw-leader, $T5, 8.6, (opacity: 0), (opacity: 1), 0.35, $end5);
+@include states(nw-handoff, $T5, 8.6, (opacity: 0, translate: 0 6px), (opacity: 1, translate: 0 0), 0.35, $end5);
+@include states(nw-analyze, $T5, 9, $w-off, $w-on, 0.3, $end5);
+@include states(nw-caption, $T5, 9.5, (opacity: 0, translate: 0 6px), (opacity: 1, translate: 0 0), 0.35, $end5);
+
+@include motion {
+  #{$live} .studio {
+    @for $i from 0 through 2 {
+      .note[data-i="#{$i}"] {
+        animation: nw-note-#{$i} #{$T5}s linear infinite var(--play, paused);
+
+        .noteBar i {
+          animation: nw-bar-#{$i} #{$T5}s linear infinite var(--play, paused);
+        }
+      }
+
+      .inStep[data-i="#{$i}"] {
+        animation: nw-inside-#{$i} #{$T5}s linear infinite var(--play, paused);
+      }
+    }
+
+    .cursor {
+      animation: nw-cursor #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    .ripple {
+      animation: nw-ripple #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    .overview {
+      animation: nw-zoom-out #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    .inside {
+      animation: nw-zoom-in #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    .crumb {
+      animation: nw-crumb #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    [data-inside] {
+      animation: nw-inside-run #{$T5}s linear infinite var(--play, paused);
+    }
+
+    .handEdge {
+      animation: nw-edge #{$T5}s linear infinite var(--play, paused);
+    }
+
+    [data-hand] {
+      animation: nw-hand #{$T5}s linear infinite var(--play, paused);
+    }
+
+    .leader {
+      animation: nw-leader #{$T5}s linear infinite var(--play, paused);
+    }
+
+    .passes {
+      animation: nw-handoff #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    [data-analyze] {
+      animation: nw-analyze #{$T5}s linear infinite var(--play, paused);
+    }
+
+    .caption {
+      animation: nw-caption #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    @include run-in-view;
+  }
+}

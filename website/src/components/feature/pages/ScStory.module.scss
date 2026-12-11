@@ -1,0 +1,1577 @@
+@use "sass:math";
+@use "../fig" as *;
+
+// Scheduling & Automation, sections 2, 3 and 5 (ScStory.tsx); the layouts and the stage are
+// StoryKit's. Each drawing is placed in stage pixels and scaled to its column; the finished
+// picture is the default, and the loops below only run once the root is `data-live` and a stage
+// is `data-in`. Loop times are written in seconds and turned into keyframe percentages.
+
+$live: "[data-live]";
+$ink: #0d0f13;
+
+// A time in a loop of $T seconds, as a keyframe percentage.
+@function pc($t, $T) {
+  @return math.percentage(math.div($t, $T));
+}
+
+// A state change in a loop: `$a` until `$on`, `$b` (over `$dur`) until `$end`, back to `$a` at the
+// loop's end. The default style of the element is `$b`, the finished picture.
+@mixin states($name, $T, $on, $a, $b, $dur: 0.35, $end: 9.6) {
+  @keyframes #{$name} {
+    0%,
+    #{pc($on, $T)} {
+      @each $p, $v in $a {
+        #{$p}: $v;
+      }
+    }
+
+    #{pc($on + $dur, $T)},
+    #{pc($end, $T)} {
+      @each $p, $v in $b {
+        #{$p}: $v;
+      }
+    }
+
+    #{pc($end + 0.3, $T)},
+    100% {
+      @each $p, $v in $a {
+        #{$p}: $v;
+      }
+    }
+  }
+}
+
+// A small square that holds an icon.
+@mixin icon-tile($size, $r: 12px, $glyph: 20px) {
+  @include tile($r);
+  width: $size;
+  height: $size;
+  flex: none;
+
+  svg {
+    width: $glyph;
+    height: $glyph;
+  }
+}
+
+.wires {
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+
+// Lane colours: timed runs blue, the runs that follow them green, event runs amber.
+.approaches {
+  [data-lane="time"] {
+    --c: var(--rgb-rich-400);
+    --t: var(--c-rich-300);
+  }
+
+  [data-lane="after"] {
+    --c: var(--okc);
+    --t: #{$green};
+  }
+
+  [data-lane="event"] {
+    --c: 255 192 102;
+    --t: #{$amber};
+  }
+}
+
+// =====================================================================================
+// 2. Approaches: one week under three starting rules
+// =====================================================================================
+.week {
+  overflow: hidden;
+}
+
+.kick {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
+}
+
+.dayName {
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  color: rgb(255 255 255 / 0.62);
+
+  &[data-end] {
+    color: rgb(255 255 255 / 0.34);
+  }
+}
+
+.dayCol {
+  border-left: 1px solid rgb(255 255 255 / 0.06);
+
+  &[data-end] {
+    background: rgb(255 255 255 / 0.018);
+  }
+}
+
+.track {
+  border-radius: 18px;
+  background: linear-gradient(90deg, rgb(var(--c) / 0.06), rgb(var(--c) / 0.015) 45%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    left: 16px;
+    height: 1px;
+    background: rgb(var(--c) / 0.16);
+  }
+}
+
+.lane {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgb(var(--c) / 0.11), rgb(255 255 255 / 0.025) 55%);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--c) / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 24px 44px -28px #000000;
+}
+
+.laneIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 15px;
+  color: var(--t);
+  background: linear-gradient(160deg, rgb(var(--c) / 0.24), rgb(var(--c) / 0.06));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--c) / 0.42),
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 30px -8px rgb(var(--c) / 0.65);
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.laneText {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+
+  b {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  small {
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--c-text-2);
+  }
+}
+
+.rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 8px;
+  font-family: $mono;
+  font-size: 12px;
+  color: var(--t);
+  background: rgb(var(--c) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--c) / 0.26);
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.run {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-family: $mono;
+  font-size: 12.5px;
+  font-weight: 600;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// Planned: outlined. Ran: filled and glowing.
+.planned .run {
+  color: rgb(var(--c) / 0.8);
+  background: rgb(var(--c) / 0.04);
+  border: 1.5px dashed rgb(var(--c) / 0.45);
+}
+
+.ran .run {
+  color: #ffffff;
+  background: linear-gradient(160deg, rgb(var(--c) / 0.95), rgb(var(--c) / 0.6));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 0 0 1px rgb(var(--c) / 0.65),
+    0 8px 26px -6px rgb(var(--c) / 0.8);
+
+  &[data-lane="after"] {
+    color: #06210f;
+  }
+
+  &[data-lane="event"] {
+    color: #1c1405;
+  }
+}
+
+.guide {
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+
+  .planned & {
+    stroke: rgb(var(--okc) / 0.25);
+  }
+
+  .ran & {
+    stroke: rgb(var(--okc) / 0.75);
+  }
+}
+
+// A file arriving: the event that starts the run below it.
+.arrival {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: $amber;
+  background: rgb(255 192 102 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 192 102 / 0.38);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 1px;
+    height: 4px;
+    background: rgb(255 192 102 / 0.6);
+  }
+}
+
+// The playhead only exists while the week plays.
+.playhead {
+  opacity: 0;
+  background: linear-gradient(rgb(255 255 255 / 0), #ffffff 10%, #ffffff 90%, rgb(255 255 255 / 0));
+  box-shadow: 0 0 16px 1px rgb(var(--rgb-rich-400) / 0.85);
+
+  i {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    padding: 3px 9px;
+    border-radius: 999px;
+    translate: -50% 8px;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    color: $ink;
+    background: #ffffff;
+    box-shadow: 0 0 18px -2px rgb(var(--rgb-rich-400) / 0.9);
+  }
+}
+
+// The lit copy is revealed up to the playhead, held, then faded for the next week.
+$W: 11;
+$from: 1728px - 520px;
+$to: 1728px - 1682px;
+
+@keyframes reveal {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 $from 0 0);
+  }
+
+  #{pc(8, $W)},
+  #{pc(10.2, $W)} {
+    opacity: 1;
+    clip-path: inset(0 $to 0 0);
+  }
+
+  #{pc(10.8, $W)},
+  100% {
+    opacity: 0;
+    clip-path: inset(0 $to 0 0);
+  }
+}
+
+@keyframes sweep {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  #{pc(0.3, $W)} {
+    opacity: 1;
+  }
+
+  #{pc(8, $W)} {
+    opacity: 1;
+    translate: 1162px 0;
+  }
+
+  #{pc(8.6, $W)},
+  100% {
+    opacity: 0;
+    translate: 1162px 0;
+  }
+}
+
+#{$live} .approaches [data-io] {
+  .ran {
+    animation: reveal #{$W}s linear infinite paused;
+  }
+
+  .playhead {
+    animation: sweep #{$W}s linear infinite paused;
+  }
+
+  &[data-in] {
+    .ran,
+    .playhead {
+      animation-play-state: running;
+    }
+  }
+}
+
+// =====================================================================================
+// 3. Process first: confirm the process, then add its trigger
+// =====================================================================================
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.step {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+
+  b {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--c-text-2);
+  }
+}
+
+.stepNum {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+
+  > i {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    border-radius: 50%;
+    font-family: $mono;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2.4;
+  }
+}
+
+.stepOne {
+  opacity: 0;
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+.stepDone {
+  color: #06210f;
+  background: $green;
+  box-shadow: 0 0 20px -4px rgb(var(--okc) / 0.8);
+}
+
+.stepLock {
+  opacity: 0;
+  color: rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+
+  svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2;
+  }
+}
+
+.stepTwo {
+  color: #ffffff;
+  background: var(--c-rich);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 22px -4px rgb(var(--rgb-rich) / 0.9);
+}
+
+.stepLine {
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.1);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, $green, var(--c-rich-400));
+    box-shadow: 0 0 10px rgb(var(--rgb-rich-400) / 0.6);
+  }
+}
+
+.flow {
+  border-radius: 24px;
+  background: linear-gradient(165deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 30px 60px -36px #000000;
+}
+
+.flowName {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.78);
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: var(--c-rich-300);
+  }
+}
+
+.ready {
+  @include chip(var(--okc), $green);
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $green;
+    box-shadow: 0 0 8px rgb(var(--okc) / 0.9);
+  }
+}
+
+.wire {
+  stroke: rgb(var(--rgb-rich-400) / 0.45);
+  stroke-width: 2;
+}
+
+.packet {
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 18 120;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px rgb(var(--rgb-rich-400) / 0.95));
+}
+
+.slot {
+  border: 1.5px dashed rgb(var(--rgb-rich-400) / 0.45);
+  border-radius: 20px;
+  background: rgb(var(--rgb-rich) / 0.04);
+}
+
+.slotEmpty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  opacity: 0;
+  text-align: center;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 4px;
+    color: rgb(255 255 255 / 0.5);
+  }
+
+  b {
+    font-size: 15px;
+    font-weight: 600;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--c-text-2);
+  }
+}
+
+.part {
+  @include card(20px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  gap: 16px 14px;
+  padding: 20px;
+
+  b {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #ffffff;
+  }
+}
+
+.partLabel {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
+}
+
+.partIcon {
+  @include icon-tile(44px, 13px, 21px);
+}
+
+.confirmed {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #06210f;
+  background: $green;
+  box-shadow: 0 0 16px -2px rgb(var(--okc) / 0.8);
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.8;
+  }
+}
+
+// The ring that lights as the run passes through.
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(var(--rgb-rich-400) / 0.95),
+    0 0 40px -4px rgb(var(--rgb-rich) / 0.7);
+}
+
+.tray {
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.025);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.trayHead {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  b {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+}
+
+.trayNote {
+  display: grid;
+  justify-items: end;
+
+  > span {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.noteLocked {
+  opacity: 0;
+  color: var(--c-text-2);
+}
+
+.noteOpen {
+  color: $green;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+
+  b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  code {
+    display: block;
+    margin-top: 5px;
+    font-family: $mono;
+    font-size: 12px;
+    color: var(--c-text-2);
+  }
+
+  &[data-on] {
+    background: linear-gradient(160deg, rgb(var(--rgb-rich) / 0.2), rgb(var(--rgb-rich) / 0.05));
+    box-shadow:
+      inset 0 0 0 1.5px rgb(var(--rgb-rich-400) / 0.85),
+      0 0 34px -8px rgb(var(--rgb-rich) / 0.65);
+
+    code {
+      color: var(--c-rich-300);
+    }
+  }
+}
+
+.optIcon {
+  @include icon-tile(42px, 12px, 20px);
+}
+
+.radio {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.25);
+
+  [data-on] > & {
+    background: var(--c-rich-400);
+    box-shadow:
+      inset 0 0 0 4px #10172a,
+      0 0 0 1.5px var(--c-rich-400);
+  }
+}
+
+// The tray, dimmed while the process is still being confirmed.
+.trayLock {
+  border-radius: 20px;
+  opacity: 0;
+  background: rgb(6 6 7 / 0.66);
+}
+
+.flyer {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(160deg, #1b2a52, #0e1528);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(var(--rgb-rich-400) / 0.85),
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 44px -6px rgb(var(--rgb-rich) / 0.75),
+    0 24px 40px -20px #000000;
+
+  b {
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  code {
+    font-family: $mono;
+    font-size: 12px;
+    color: var(--c-rich-300);
+  }
+}
+
+// Motion: three checks, the tray unlocks, the timetable lifts into the slot, the workflow runs.
+$P: 10;
+
+@include states(p-fill, $P, 0.3, (scale: 0 1), (scale: 1 1), 1.9);
+@include states(p-one, $P, 2.2, (opacity: 1), (opacity: 0), 0.2);
+@include states(p-done, $P, 2.2, (opacity: 0, scale: 0.6), (opacity: 1, scale: 1), 0.3);
+@include states(p-lock, $P, 2.6, (opacity: 1), (opacity: 0), 0.3);
+@include states(p-two, $P, 2.6, (opacity: 0, scale: 0.6), (opacity: 1, scale: 1), 0.3);
+@include states(p-traylock, $P, 2.6, (opacity: 1), (opacity: 0), 0.4);
+@include states(p-locked, $P, 2.6, (opacity: 1), (opacity: 0), 0.3);
+@include states(p-open, $P, 2.6, (opacity: 0), (opacity: 1), 0.3);
+@include states(p-empty, $P, 4.2, (opacity: 1), (opacity: 0), 0.2);
+@include states(p-ready, $P, 6.2, (opacity: 0, translate: 0 6px), (opacity: 1, translate: 0 0), 0.4);
+@include states(
+  p-pick,
+  $P,
+  3.1,
+  (background: rgb(255 255 255 / 0.03), box-shadow: (inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 0 34px -8px rgb(var(--rgb-rich) / 0))),
+  (background: rgb(var(--rgb-rich) / 0.14), box-shadow: (inset 0 0 0 1.5px rgb(var(--rgb-rich-400) / 0.85), 0 0 34px -8px rgb(var(--rgb-rich) / 0.65))),
+  0.3
+);
+@include states(p-radio, $P, 3.1, (background: transparent), (background: var(--c-rich-400)), 0.2);
+
+@for $k from 0 through 2 {
+  @include states(p-tick-#{$k}, $P, 0.7 + $k * 0.7, (opacity: 0, scale: 0.4), (opacity: 1, scale: 1), 0.3);
+
+  $go: 4.6 + $k * 0.45;
+
+  @keyframes p-packet-#{$k} {
+    0%,
+    #{pc($go, $P)} {
+      opacity: 0;
+      stroke-dashoffset: 18;
+    }
+
+    #{pc($go + 0.02, $P)} {
+      opacity: 1;
+      stroke-dashoffset: 18;
+    }
+
+    #{pc($go + 0.5, $P)} {
+      opacity: 1;
+      stroke-dashoffset: -100;
+    }
+
+    #{pc($go + 0.52, $P)},
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -100;
+    }
+  }
+
+  $lit: 4.9 + $k * 0.45;
+
+  @keyframes p-ring-#{$k} {
+    0%,
+    #{pc($lit, $P)} {
+      opacity: 0;
+    }
+
+    #{pc($lit + 0.15, $P)},
+    #{pc($lit + 0.5, $P)} {
+      opacity: 1;
+    }
+
+    #{pc($lit + 0.9, $P)},
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes p-fly {
+  0%,
+  #{pc(3.5, $P)} {
+    opacity: 0;
+    translate: 0 var(--dy);
+  }
+
+  #{pc(3.7, $P)} {
+    opacity: 1;
+    translate: 0 var(--dy);
+  }
+
+  #{pc(4.4, $P)},
+  #{pc(9.6, $P)} {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  #{pc(9.9, $P)} {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 var(--dy);
+  }
+}
+
+#{$live} .process [data-io] {
+  $run: #{$P}s;
+
+  .stepLine i {
+    animation: p-fill $run linear infinite paused;
+  }
+
+  .stepOne {
+    animation: p-one $run linear infinite paused;
+  }
+
+  .stepDone {
+    animation: p-done $run $ease infinite paused;
+  }
+
+  .stepLock {
+    animation: p-lock $run linear infinite paused;
+  }
+
+  .stepTwo {
+    animation: p-two $run $ease infinite paused;
+  }
+
+  .trayLock {
+    animation: p-traylock $run linear infinite paused;
+  }
+
+  .noteLocked {
+    animation: p-locked $run linear infinite paused;
+  }
+
+  .noteOpen {
+    animation: p-open $run linear infinite paused;
+  }
+
+  .slotEmpty {
+    animation: p-empty $run linear infinite paused;
+  }
+
+  .ready {
+    animation: p-ready $run $ease infinite paused;
+  }
+
+  .option[data-on] {
+    animation: p-pick $run linear infinite paused;
+  }
+
+  .option[data-on] .radio {
+    animation: p-radio $run linear infinite paused;
+  }
+
+  .flyer {
+    animation: p-fly $run $ease infinite paused;
+  }
+
+  @for $k from 0 through 2 {
+    .part[data-k="#{$k}"] {
+      .confirmed {
+        animation: p-tick-#{$k} $run $ease infinite paused;
+      }
+
+      .ring {
+        animation: p-ring-#{$k} $run ease-in-out infinite paused;
+      }
+    }
+
+    g[data-k="#{$k}"] .packet {
+      animation: p-packet-#{$k} $run linear infinite paused;
+    }
+  }
+
+  &[data-in] {
+    .stepLine i,
+    .stepOne,
+    .stepDone,
+    .stepLock,
+    .stepTwo,
+    .trayLock,
+    .noteLocked,
+    .noteOpen,
+    .slotEmpty,
+    .ready,
+    .option[data-on],
+    .option[data-on] .radio,
+    .flyer,
+    .part .confirmed,
+    .part .ring,
+    g .packet {
+      animation-play-state: running;
+    }
+  }
+}
+
+// =====================================================================================
+// 5. Accountable: the job, its finish times, its owner
+// =====================================================================================
+.job {
+  @include card(22px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 22px;
+}
+
+.jobIcon {
+  @include icon-tile(48px, 14px, 22px);
+}
+
+.jobName {
+  display: grid;
+  gap: 4px;
+
+  b {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  code {
+    font-family: $mono;
+    font-size: 12.5px;
+    color: var(--c-rich-300);
+  }
+}
+
+.recurring {
+  --wht: 255 255 255;
+
+  @include chip(var(--wht), rgb(255 255 255 / 0.78));
+  margin-left: auto;
+  padding: 6px 12px;
+  font-size: 12.5px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.liveChip {
+  @include chip(var(--okc), $green);
+  padding: 6px 12px;
+  font-size: 12.5px;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $green;
+    box-shadow: 0 0 8px rgb(var(--okc) / 0.9);
+  }
+}
+
+.chartCard {
+  @include card(22px);
+}
+
+.chartHead {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+
+  b {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    font-size: 12.5px;
+    color: var(--c-text-2);
+  }
+}
+
+.yLabel {
+  font-family: $mono;
+  font-size: 11.5px;
+  color: rgb(255 255 255 / 0.4);
+}
+
+.grid {
+  background: rgb(255 255 255 / 0.05);
+}
+
+.axis {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.limit {
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 6px, transparent 6px 11px);
+
+  // The amber flash when today's run crosses it.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px 0;
+    opacity: 0;
+    background: repeating-linear-gradient(90deg, $amber 0 6px, transparent 6px 11px);
+    filter: drop-shadow(0 0 6px rgb(255 192 102 / 0.9));
+  }
+}
+
+.limitTag {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.66);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+// Earlier runs: a stem and a head.
+.pop {
+  &::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 0;
+    left: 5px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(rgb(var(--rgb-rich-400) / 0.75), rgb(var(--rgb-rich-400) / 0.08));
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--c-rich-400);
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.25),
+      0 0 10px rgb(var(--rgb-rich-400) / 0.7);
+  }
+}
+
+// Today's run: amber above the expected time.
+.late {
+  &::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    bottom: 0;
+    left: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient($amber 0 var(--cut), rgb(var(--rgb-rich-400) / 0.85) var(--cut), rgb(var(--rgb-rich-400) / 0.1));
+  }
+
+  i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: $amber;
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.3),
+      0 0 0 5px rgb(255 192 102 / 0.16),
+      0 0 18px rgb(255 192 102 / 0.9);
+  }
+}
+
+.lateTag {
+  --amb: 255 192 102;
+
+  @include chip(var(--amb), $amber);
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.xLabel {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.4);
+
+  &[data-today] {
+    text-align: center;
+    color: $amber;
+  }
+}
+
+.owner {
+  @include card(22px);
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 22px;
+}
+
+.ownerTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  b {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-rich-300);
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(150deg, #5b86ff, #1d2c66);
+  box-shadow:
+    0 0 0 3px #0b0c10,
+    0 0 0 4.5px rgb(var(--rgb-rich-400) / 0.6),
+    0 0 30px -6px rgb(var(--rgb-rich) / 0.8);
+}
+
+.knows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+
+  div {
+    display: grid;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+
+  dt {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    color: #ffffff;
+
+    svg {
+      width: 15px;
+      height: 15px;
+      color: var(--c-rich-300);
+    }
+  }
+}
+
+.alert {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 12px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgb(255 192 102 / 0.15), rgb(255 192 102 / 0.04));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 192 102 / 0.42),
+    0 0 40px -10px rgb(255 192 102 / 0.45),
+    0 20px 30px -20px #000000;
+}
+
+.alertHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: rgb(255 226 180 / 0.78);
+  }
+}
+
+.bell {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 11px;
+  color: #1c1405;
+  background: $amber;
+  box-shadow: 0 0 18px -2px rgb(255 192 102 / 0.75);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.act {
+  display: grid;
+
+  > span {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 7px;
+    justify-self: start;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.investigate {
+  opacity: 0;
+  font-weight: 600;
+  color: #1c1405;
+  background: $amber;
+}
+
+.investigating {
+  font-weight: 500;
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $amber;
+    box-shadow: 0 0 8px rgb(255 192 102 / 0.9);
+  }
+}
+
+.alertWire {
+  stroke: rgb(255 192 102 / 0.45);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 5;
+}
+
+.alertRun {
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 14 120;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgb(255 192 102 / 0.95));
+}
+
+// Motion: today's run climbs past 06:30, the alert travels to the owner, who starts investigating.
+$A: 10;
+
+@include states(a-stem, $A, 0.6, (clip-path: inset(100% 0 0 0)), (clip-path: inset(0 0 0 0)), 3.4);
+@include states(a-tag, $A, 4.1, (opacity: 0, translate: 8px 0), (opacity: 1, translate: 0 0), 0.4);
+@include states(a-alert, $A, 5.2, (opacity: 0, translate: 18px 0), (opacity: 1, translate: 0 0), 0.45);
+@include states(a-investigating, $A, 6.7, (opacity: 0), (opacity: 1), 0.3);
+@include states(a-wire, $A, 4.2, (opacity: 0), (opacity: 1), 0.3);
+
+@keyframes a-head {
+  0%,
+  #{pc(0.6, $A)} {
+    opacity: 1;
+    translate: 0 var(--h);
+    background: var(--c-rich-400);
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.3),
+      0 0 0 5px rgb(var(--rgb-rich-400) / 0.16),
+      0 0 18px rgb(var(--rgb-rich-400) / 0.9);
+  }
+
+  #{pc(3.05, $A)} {
+    background: var(--c-rich-400);
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.3),
+      0 0 0 5px rgb(var(--rgb-rich-400) / 0.16),
+      0 0 18px rgb(var(--rgb-rich-400) / 0.9);
+  }
+
+  #{pc(3.25, $A)} {
+    background: $amber;
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.3),
+      0 0 0 5px rgb(255 192 102 / 0.16),
+      0 0 18px rgb(255 192 102 / 0.9);
+  }
+
+  #{pc(4, $A)},
+  #{pc(9.6, $A)} {
+    opacity: 1;
+    translate: 0 0;
+    background: $amber;
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.3),
+      0 0 0 5px rgb(255 192 102 / 0.16),
+      0 0 18px rgb(255 192 102 / 0.9);
+  }
+
+  #{pc(9.9, $A)} {
+    translate: 0 0;
+    opacity: 0;
+  }
+
+  100% {
+    translate: 0 var(--h);
+    opacity: 0;
+  }
+}
+
+@keyframes a-flash {
+  0%,
+  #{pc(3.05, $A)} {
+    opacity: 0;
+  }
+
+  #{pc(3.25, $A)},
+  #{pc(3.7, $A)} {
+    opacity: 1;
+  }
+
+  #{pc(4.3, $A)},
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes a-run {
+  0%,
+  #{pc(4.4, $A)} {
+    opacity: 0;
+    stroke-dashoffset: 14;
+  }
+
+  #{pc(4.42, $A)} {
+    opacity: 1;
+    stroke-dashoffset: 14;
+  }
+
+  #{pc(5.2, $A)} {
+    opacity: 1;
+    stroke-dashoffset: -100;
+  }
+
+  #{pc(5.22, $A)},
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes a-ring {
+  0%,
+  #{pc(5.3, $A)},
+  #{pc(6.1, $A)},
+  100% {
+    rotate: 0deg;
+  }
+
+  #{pc(5.45, $A)},
+  #{pc(5.75, $A)} {
+    rotate: -14deg;
+  }
+
+  #{pc(5.6, $A)},
+  #{pc(5.9, $A)} {
+    rotate: 14deg;
+  }
+}
+
+@keyframes a-investigate {
+  0%,
+  #{pc(5.4, $A)} {
+    opacity: 0;
+    scale: 1;
+  }
+
+  #{pc(5.7, $A)},
+  #{pc(6.4, $A)} {
+    opacity: 1;
+    scale: 1;
+  }
+
+  #{pc(6.5, $A)} {
+    opacity: 1;
+    scale: 0.94;
+  }
+
+  #{pc(6.7, $A)},
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+@keyframes a-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 8px rgb(var(--okc) / 0.9),
+      0 0 0 0 rgb(var(--okc) / 0.5);
+  }
+
+  50% {
+    box-shadow:
+      0 0 8px rgb(var(--okc) / 0.9),
+      0 0 0 6px rgb(var(--okc) / 0);
+  }
+}
+
+#{$live} .accountable [data-io] {
+  $run: #{$A}s;
+
+  .late::before {
+    animation: a-stem $run linear infinite paused;
+  }
+
+  .late i {
+    animation: a-head $run linear infinite paused;
+  }
+
+  .limit::after {
+    animation: a-flash $run linear infinite paused;
+  }
+
+  .lateTag {
+    animation: a-tag $run $ease infinite paused;
+  }
+
+  .alertWire {
+    animation: a-wire $run linear infinite paused;
+  }
+
+  .alertRun {
+    animation: a-run $run linear infinite paused;
+  }
+
+  .alert {
+    animation: a-alert $run $ease infinite paused;
+  }
+
+  .bell {
+    animation: a-ring $run ease-in-out infinite paused;
+  }
+
+  .investigate {
+    animation: a-investigate $run $ease infinite paused;
+  }
+
+  .investigating {
+    animation: a-investigating $run linear infinite paused;
+  }
+
+  .liveChip i {
+    animation: a-pulse 1.8s ease-out infinite paused;
+  }
+
+  &[data-in] {
+    .late::before,
+    .late i,
+    .limit::after,
+    .lateTag,
+    .alertWire,
+    .alertRun,
+    .alert,
+    .bell,
+    .investigate,
+    .investigating,
+    .liveChip i {
+      animation-play-state: running;
+    }
+  }
+}

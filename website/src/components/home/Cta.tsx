@@ -11,6 +11,7 @@ import { developer, COMMUNITY, DOCS } from "@/content/developer";
 import { FEATURE_CTA, FEATURE_PATHS } from "@/content/featureCta";
 import { SOLUTION_CTA } from "@/content/solutionCta";
 import { RESOURCE_CTA } from "@/content/resources";
+import { demo } from "@/content/requestDemo";
 import s from "./Cta.module.scss";
 
 // The Developer Hub's close: the community and the docs, not a demo.
@@ -153,9 +154,11 @@ export function Cta({ className }: { className?: string } = {}) {
             ? PLATFORM
             : path.startsWith("/marketplace")
               ? MARKETPLACE
-              : path.startsWith("/solutions")
-                ? { ...SOLUTION, location: `${path.split("/")[2] || "solutions"}-final-cta` }
-                : (resourceCta(path) ?? HOME);
+              : path.startsWith("/request-demo")
+                ? demo.cta
+                : path.startsWith("/solutions")
+                  ? { ...SOLUTION, location: `${path.split("/")[2] || "solutions"}-final-cta` }
+                  : (resourceCta(path) ?? HOME);
 
   useGSAP(
     () => {

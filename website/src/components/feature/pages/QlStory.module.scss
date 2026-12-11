@@ -1,0 +1,2171 @@
+@use "sass:list";
+@use "sass:math";
+@use "../fig" as *;
+
+// QuantumLoop, sections 2–5 (QlStory.tsx); the layouts and the stage are StoryKit's. Each drawing is
+// placed in stage pixels and scaled to its column. The finished picture is the default; the loops
+// below are written paused and run once the root is `data-live` and the stage is `data-in`, and only
+// with motion allowed. Loop times are written in seconds and turned into keyframe percentages.
+
+$live: "[data-live]";
+$ink: #0d0f13;
+$mute: #5b6170;
+
+@function pc($t, $T) {
+  @return math.percentage(math.div($t, $T));
+}
+
+// `$a` until `$on`, `$b` (reached over `$dur`) until `$end`, back to `$a` 0.3 s later.
+@mixin states($name, $T, $on, $a, $b, $dur: 0.35, $end: 0) {
+  @keyframes #{$name} {
+    0%,
+    #{pc($on, $T)} {
+      @each $p, $v in $a {
+        #{$p}: $v;
+      }
+    }
+
+    #{pc($on + $dur, $T)},
+    #{pc($end, $T)} {
+      @each $p, $v in $b {
+        #{$p}: $v;
+      }
+    }
+
+    #{pc($end + 0.3, $T)},
+    100% {
+      @each $p, $v in $a {
+        #{$p}: $v;
+      }
+    }
+  }
+}
+
+@mixin props($map) {
+  @each $p, $v in $map {
+    #{$p}: $v;
+  }
+}
+
+// Animations are written `var(--play, paused)`; a stage in view sets --play for everything inside
+// it (an inherited variable, so no selector can outrank it).
+@mixin run-in-view {
+  &[data-in] {
+    --play: running;
+  }
+}
+
+@mixin icon-tile($size, $r: 12px, $glyph: 20px) {
+  @include tile($r);
+  width: $size;
+  height: $size;
+  flex: none;
+
+  svg {
+    width: $glyph;
+    height: $glyph;
+  }
+}
+
+// White as channels, for the neutral chips (fig chip() takes channels).
+.where,
+.visual,
+.timing,
+.review {
+  --wht: 255 255 255;
+}
+
+// A soft cobalt light inside a dark stage.
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(34% 40% at 50% 50%, rgb(var(--rgb-rich) / 0.16), transparent 72%),
+    radial-gradient(60% 50% at 50% 110%, rgb(var(--rgb-rich-900) / 0.4), transparent 70%);
+  pointer-events: none;
+}
+
+// =====================================================================================
+// 2. Where it helps: the orbit
+// =====================================================================================
+.orbit .glow {
+  background:
+    radial-gradient(26% 34% at 50% 50%, rgb(var(--rgb-rich) / 0.2), transparent 72%),
+    radial-gradient(60% 50% at 50% 115%, rgb(var(--rgb-rich-900) / 0.45), transparent 70%);
+}
+
+.zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--c-text-2);
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: var(--c-rich-300);
+  }
+
+  &[data-center] {
+    justify-content: center;
+  }
+}
+
+.lines {
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+
+  .bezel line {
+    stroke: rgb(255 255 255 / 0.12);
+    stroke-width: 1;
+
+    &[data-major] {
+      stroke: rgb(255 255 255 / 0.4);
+      stroke-width: 1.6;
+    }
+  }
+}
+
+.track {
+  stroke: url(#ql-ring);
+  stroke-width: 2;
+}
+
+.inner {
+  stroke: rgb(255 255 255 / 0.08);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+}
+
+.wire {
+  stroke: rgb(var(--rgb-rich-400) / 0.5);
+  stroke-width: 1.5;
+}
+
+.leader {
+  stroke: rgb(255 255 255 / 0.2);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.pulse {
+  @include packet;
+  opacity: 0;
+}
+
+// The comet: a bright head on the ring, with a tail that fades behind it (drawn on ::before, masked
+// to the ring, so the head's glow is not cut off).
+.comet {
+  border-radius: 50%;
+  opacity: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg 186deg, rgb(var(--rgb-rich-400) / 0) 186deg, rgb(var(--rgb-rich-300) / 0.95) 270deg, transparent 270deg);
+    mask: radial-gradient(circle closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px) calc(100% - 8px), transparent calc(100% - 7px));
+  }
+
+  i {
+    position: absolute;
+    left: 4px;
+    top: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+      0 0 12px 3px rgb(var(--rgb-rich-300) / 0.95),
+      0 0 30px 8px rgb(var(--rgb-rich) / 0.6);
+  }
+}
+
+$st-off: (
+  background-color: #0b0d12,
+  box-shadow: (
+    inset 0 0 0 2px rgb(255 255 255 / 0.28),
+    0 0 0 0 rgb(var(--rgb-rich) / 0),
+  ),
+  scale: 1,
+);
+$st-hot: (
+  background-color: #ffffff,
+  box-shadow: (
+    inset 0 0 0 2px #ffffff,
+    0 0 26px 8px rgb(var(--rgb-rich) / 0.9),
+  ),
+  scale: 1.35,
+);
+$st-on: (
+  background-color: #0b0d12,
+  box-shadow: (
+    inset 0 0 0 2px var(--c-rich-300),
+    0 0 18px 2px rgb(var(--rgb-rich) / 0.7),
+  ),
+  scale: 1,
+);
+
+.station {
+  border-radius: 50%;
+  @include props($st-on);
+}
+
+$card-off: (
+  background-color: rgb(255 255 255 / 0.035),
+  box-shadow: (
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 0 0 0 rgb(var(--rgb-rich) / 0),
+  ),
+);
+$card-hot: (
+  background-color: rgb(var(--rgb-rich) / 0.22),
+  box-shadow: (
+    inset 0 0 0 1px rgb(var(--rgb-rich-300) / 0.9),
+    0 0 34px -4px rgb(var(--rgb-rich) / 0.85),
+  ),
+);
+$card-on: (
+  background-color: rgb(var(--rgb-rich) / 0.1),
+  box-shadow: (
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45),
+    0 0 0 0 rgb(var(--rgb-rich) / 0),
+  ),
+);
+
+.stepCard {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  padding: 0 14px;
+  border-radius: 14px;
+  @include props($card-on);
+
+  b {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  em {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    background: var(--c-rich-600);
+  }
+
+  small {
+    padding-left: 28px;
+    font-size: 13px;
+    color: var(--c-text-2);
+  }
+}
+
+// Which file the loop is on.
+$num: 64px;
+
+.count {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.countKick {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+}
+
+.countNum {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: $num;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #ffffff;
+
+  i {
+    margin-left: 8px;
+    font-size: 22px;
+    font-style: normal;
+    letter-spacing: 0;
+    color: var(--c-text-2);
+  }
+}
+
+.roll {
+  display: block;
+  height: $num;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: $num;
+    line-height: $num;
+    translate: 0 ($num * -4);
+  }
+}
+
+.countNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: $mono;
+  font-size: 12px;
+  color: var(--c-rich-300);
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.next {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-family: $mono;
+  font-size: 12px;
+  color: var(--c-text-2);
+  background: #08090b;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+$q-next: (
+  opacity: 0.42,
+  background-color: rgb(255 255 255 / 0.03),
+  box-shadow: (
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 0 0 0 rgb(var(--rgb-rich) / 0),
+  ),
+  color: #a4a7ae,
+);
+$q-now: (
+  opacity: 1,
+  background-color: rgb(var(--rgb-rich) / 0.18),
+  box-shadow: (
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.75),
+    0 0 26px -6px rgb(var(--rgb-rich) / 0.85),
+  ),
+  color: #ffffff,
+);
+$q-done: (
+  opacity: 1,
+  background-color: rgb(255 255 255 / 0.045),
+  box-shadow: (
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    0 0 0 0 rgb(var(--rgb-rich) / 0),
+  ),
+  color: #cfd3db,
+);
+
+.queue {
+  display: grid;
+  gap: 12px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 12px 0 14px;
+    border-radius: 14px;
+    font-family: $mono;
+    font-size: 13px;
+    @include props($q-done);
+
+    > svg {
+      width: 16px;
+      height: 16px;
+      color: var(--c-text-2);
+    }
+
+    span {
+      flex: 1;
+    }
+  }
+}
+
+.done {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #5fe3a1;
+  background: rgb(var(--okc) / 0.16);
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.doc {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  @include card(18px);
+
+  b {
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  code {
+    margin-top: 2px;
+    font-family: $mono;
+    font-size: 12px;
+    color: var(--c-text-2);
+  }
+}
+
+.docIcon {
+  @include icon-tile(34px, 10px, 16px);
+}
+
+.docRows {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+
+  li {
+    display: grid;
+    grid-template-columns: 30px repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 5px;
+  }
+
+  span {
+    font-family: $mono;
+    font-size: 11px;
+    color: var(--c-text-2);
+  }
+
+  i {
+    height: 9px;
+    border-radius: 3px;
+    background: rgb(var(--rgb-rich-400) / 0.5);
+
+    & + i {
+      background: rgb(var(--rgb-rich-400) / 0.32);
+    }
+
+    & + i + i {
+      background: rgb(var(--rgb-rich-400) / 0.2);
+    }
+  }
+}
+
+.seal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 9px 10px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #5fe3a1;
+  background: rgb(var(--okc) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--okc) / 0.3);
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.same {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+
+.kind {
+  @include chip(var(--wht), #c9ccd3);
+
+  &[data-on] {
+    @include chip;
+  }
+}
+
+// ---------- The orbit's loop: five laps, one per file ----------
+$T2: 16;
+$L: 2.6;
+$A0: 0.8;
+$laps: 5;
+$fin: 14.1; // the finished frame
+$reset: 15.5;
+
+@function lap($n) {
+  @return $A0 + $n * $L;
+}
+
+@keyframes ql-comet {
+  0%,
+  #{pc($A0 - 0.25, $T2)} {
+    opacity: 0;
+    rotate: 0deg;
+  }
+
+  #{pc($A0, $T2)} {
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  @for $n from 1 through $laps {
+    #{pc(lap($n), $T2)} {
+      opacity: 1;
+      rotate: #{$n * 360}deg;
+    }
+  }
+
+  #{pc(lap($laps) + 0.35, $T2)},
+  100% {
+    opacity: 0;
+    rotate: #{$laps * 360}deg;
+  }
+}
+
+// A flash each time the comet passes, then the steady finished state.
+@mixin flashes($name, $o, $off, $hot, $on) {
+  @keyframes #{$name} {
+    0% {
+      @include props($off);
+    }
+
+    @for $n from 0 through $laps - 1 {
+      $t: lap($n) + $o;
+
+      #{pc($t - 0.06, $T2)} {
+        @include props($off);
+      }
+
+      #{pc($t, $T2)} {
+        @include props($hot);
+      }
+
+      #{pc($t + 0.6, $T2)} {
+        @include props($off);
+      }
+    }
+
+    #{pc(lap($laps), $T2)} {
+      @include props($off);
+    }
+
+    #{pc($fin, $T2)},
+    #{pc($reset, $T2)} {
+      @include props($on);
+    }
+
+    #{pc($reset + 0.3, $T2)},
+    100% {
+      @include props($off);
+    }
+  }
+}
+
+@for $k from 0 through 2 {
+  $o: ($k + 1) * 0.125 * $L;
+  @include flashes(ql-st-#{$k}, $o, $st-off, $st-hot, $st-on);
+  @include flashes(ql-card-#{$k}, $o, $card-off, $card-hot, $card-on);
+}
+
+// Each file: waiting, on the ring, then done when its row leaves for the combined file.
+$out: 0.5 * $L; // the comet is at the exit half-way round
+
+@for $n from 0 through $laps - 1 {
+  @keyframes ql-q-#{$n} {
+    0%,
+    #{pc(lap($n) - 0.45, $T2)} {
+      @include props($q-next);
+    }
+
+    #{pc(lap($n) - 0.2, $T2)},
+    #{pc(lap($n) + $out, $T2)} {
+      @include props($q-now);
+    }
+
+    #{pc(lap($n) + $out + 0.3, $T2)},
+    #{pc($reset, $T2)} {
+      @include props($q-done);
+    }
+
+    #{pc($reset + 0.3, $T2)},
+    100% {
+      @include props($q-next);
+    }
+  }
+
+  @include states(ql-ok-#{$n}, $T2, lap($n) + $out + 0.1, (opacity: 0, scale: 0.6), (opacity: 1, scale: 1), 0.3, $reset);
+  @include states(ql-row-#{$n}, $T2, lap($n) + $out + 0.4, (opacity: 0.14), (opacity: 1), 0.3, $reset);
+}
+
+// The packets: into the ring before each lap, out to the combined file half-way round.
+@mixin travels($name, $starts, $dur, $dist) {
+  @keyframes #{$name} {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+    }
+
+    @each $s in $starts {
+      #{pc($s - 0.01, $T2)} {
+        opacity: 0;
+        translate: 0 0;
+      }
+
+      #{pc($s, $T2)} {
+        opacity: 1;
+        translate: 0 0;
+      }
+
+      #{pc($s + $dur, $T2)} {
+        opacity: 1;
+        translate: $dist 0;
+      }
+
+      #{pc($s + $dur + 0.06, $T2)} {
+        opacity: 0;
+        translate: $dist 0;
+      }
+    }
+
+    100% {
+      opacity: 0;
+      translate: $dist 0;
+    }
+  }
+}
+
+$ins: ();
+$outs: ();
+@for $n from 0 through $laps - 1 {
+  $ins: list.append($ins, lap($n) - 0.42);
+  $outs: list.append($outs, lap($n) + $out);
+}
+@include travels(ql-in, $ins, 0.38, 120px);
+@include travels(ql-out, $outs, 0.36, 140px);
+
+@keyframes ql-roll {
+  0% {
+    translate: 0 0;
+  }
+
+  @for $n from 1 through $laps - 1 {
+    #{pc(lap($n) - 0.5, $T2)} {
+      translate: 0 ($num * -($n - 1));
+    }
+
+    #{pc(lap($n) - 0.2, $T2)} {
+      translate: 0 ($num * -$n);
+    }
+  }
+
+  #{pc($reset, $T2)} {
+    translate: 0 ($num * -4);
+  }
+
+  #{pc($reset + 0.3, $T2)},
+  100% {
+    translate: 0 0;
+  }
+}
+
+@include states(ql-seal, $T2, lap($laps) + 0.05, (opacity: 0, scale: 0.9), (opacity: 1, scale: 1), 0.4, $reset);
+
+@include motion {
+  #{$live} .orbit {
+    .comet {
+      animation: ql-comet #{$T2}s linear infinite var(--play, paused);
+    }
+
+    @for $k from 0 through 2 {
+      .station[data-k="#{$k}"] {
+        animation: ql-st-#{$k} #{$T2}s linear infinite var(--play, paused);
+      }
+
+      .stepCard[data-k="#{$k}"] {
+        animation: ql-card-#{$k} #{$T2}s linear infinite var(--play, paused);
+      }
+    }
+
+    @for $n from 0 through $laps - 1 {
+      .queue li[data-i="#{$n}"] {
+        animation: ql-q-#{$n} #{$T2}s linear infinite var(--play, paused);
+
+        .done {
+          animation: ql-ok-#{$n} #{$T2}s $ease infinite var(--play, paused);
+        }
+      }
+
+      .docRows li[data-i="#{$n}"] {
+        animation: ql-row-#{$n} #{$T2}s linear infinite var(--play, paused);
+      }
+    }
+
+    .pulse[data-way="in"] {
+      animation: ql-in #{$T2}s linear infinite var(--play, paused);
+    }
+
+    .pulse[data-way="out"] {
+      animation: ql-out #{$T2}s linear infinite var(--play, paused);
+    }
+
+    .roll span {
+      animation: ql-roll #{$T2}s $ease infinite var(--play, paused);
+    }
+
+    .seal {
+      animation: ql-seal #{$T2}s $ease infinite var(--play, paused);
+    }
+
+    @include run-in-view;
+  }
+}
+
+// =====================================================================================
+// 3. Build visually: the exploded layers
+// =====================================================================================
+.layers .glow {
+  background:
+    radial-gradient(40% 46% at 33% 52%, rgb(var(--rgb-rich) / 0.18), transparent 72%),
+    radial-gradient(60% 50% at 40% 115%, rgb(var(--rgb-rich-900) / 0.45), transparent 70%);
+}
+
+.scene {
+  transform-style: preserve-3d;
+  transform: rotateX(55deg) rotateZ(-40deg);
+}
+
+.plane {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  transform: translateZ(var(--z));
+
+  &[data-p="designer"] {
+    background:
+      radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.4px) 0 0 / 18px 18px,
+      linear-gradient(160deg, #1a1d26, #0d0f14);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 60px 80px -40px #000000;
+  }
+
+  &[data-p="machines"] {
+    background: linear-gradient(160deg, rgb(var(--rgb-rich) / 0.1), rgb(var(--rgb-rich) / 0.03));
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.4),
+      0 0 60px -20px rgb(var(--rgb-rich) / 0.5);
+  }
+
+  &[data-p="loop"] {
+    border: 1px dashed rgb(255 255 255 / 0.18);
+    background: rgb(255 255 255 / 0.015);
+  }
+}
+
+.planeTag {
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  @include chip(var(--wht), #c9ccd3);
+}
+
+.planeLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(var(--rgb-rich-400) / 0.6);
+  stroke-width: 2;
+}
+
+.node {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  color: #e4e7ed;
+  background: linear-gradient(160deg, #262b37, #151820);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 12px 22px -12px #000000;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    color: var(--c-rich-300);
+  }
+}
+
+.slot {
+  position: absolute;
+  border-radius: 22px;
+  border: 1.5px dashed rgb(255 255 255 / 0.2);
+  background: rgb(0 0 0 / 0.25);
+}
+
+.machine {
+  position: absolute;
+  @include tile(16px);
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  small {
+    position: absolute;
+    top: calc(100% + 9px);
+    left: 50%;
+    translate: -50% 0;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: #e4e7ed;
+  }
+}
+
+.packet {
+  @include packet;
+  offset-path: path("M170 158H350");
+  offset-distance: 50%;
+  opacity: 0;
+}
+
+.frame {
+  position: absolute;
+  border-radius: 22px;
+  border: 2px dashed rgb(var(--rgb-rich-300) / 0.9);
+  box-shadow:
+    0 0 34px rgb(var(--rgb-rich) / 0.45),
+    inset 0 0 34px rgb(var(--rgb-rich) / 0.22);
+}
+
+.frameTag,
+.frameEach {
+  position: absolute;
+  top: -15px;
+  @include chip;
+  background: #0d1120;
+}
+
+.frameTag {
+  left: 16px;
+}
+
+.frameEach {
+  right: 16px;
+  font-family: $mono;
+}
+
+.callLines {
+  overflow: visible;
+  fill: none;
+
+  circle {
+    fill: var(--c-rich-300);
+    stroke: none;
+    filter: drop-shadow(0 0 6px rgb(var(--rgb-rich) / 0.9));
+  }
+
+  path {
+    stroke: rgb(255 255 255 / 0.28);
+    stroke-width: 1;
+    stroke-dasharray: 80;
+  }
+}
+
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--c-text-2);
+  }
+}
+
+.callIcon {
+  @include icon-tile(44px, 13px, 20px);
+}
+
+.callout[data-k="0"] .callIcon {
+  background: linear-gradient(160deg, var(--c-rich), var(--c-rich-700));
+}
+
+@keyframes ql-lift {
+  from {
+    transform: translateZ(0);
+  }
+}
+
+@keyframes ql-call {
+  from {
+    opacity: 0;
+    translate: -16px 0;
+  }
+}
+
+@keyframes ql-draw {
+  from {
+    stroke-dashoffset: 80;
+  }
+}
+
+@keyframes ql-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ql-packet {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  10%,
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes ql-breathe {
+  50% {
+    box-shadow:
+      0 0 50px rgb(var(--rgb-rich) / 0.7),
+      inset 0 0 40px rgb(var(--rgb-rich) / 0.32);
+  }
+}
+
+@keyframes ql-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@include motion {
+  #{$live} .layers {
+    .plane[data-p="machines"] {
+      animation: ql-lift 1.5s 0.15s $ease both var(--play, paused);
+    }
+
+    .plane[data-p="loop"] {
+      animation: ql-lift 1.5s 0.3s $ease both var(--play, paused);
+    }
+
+    .callLines circle {
+      animation: ql-fade 0.6s 1.2s both var(--play, paused);
+    }
+
+    .callLines path {
+      animation: ql-draw 0.8s 1.25s $ease both var(--play, paused);
+    }
+
+    @for $k from 0 through 2 {
+      .callout[data-k="#{$k}"] {
+        animation: ql-call 0.9s #{1.3 + $k * 0.12}s $ease both var(--play, paused);
+      }
+    }
+
+    .packet {
+      animation: ql-packet 2.4s 1.8s linear infinite var(--play, paused);
+    }
+
+    .frame {
+      animation: ql-breathe 4s 1.8s ease-in-out infinite var(--play, paused);
+    }
+
+    .frameTag svg {
+      animation: ql-spin 4s linear infinite var(--play, paused);
+    }
+
+    @include run-in-view;
+  }
+}
+
+// =====================================================================================
+// 4. Repetition and timing: the porcelain board
+// =====================================================================================
+.board {
+  position: relative;
+  isolation: isolate;
+  border-radius: 36px;
+  color: $ink;
+  background:
+    radial-gradient(50% 70% at 50% 0%, #ffffff, rgb(255 255 255 / 0) 75%),
+    linear-gradient(180deg, #fbfbfc 0%, #eceff5 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 50px 100px -50px #000000;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: radial-gradient(rgb(13 15 19 / 0.12) 1px, transparent 1.3px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(85% 90% at 50% 40%, #000 25%, transparent 100%);
+  }
+}
+
+.card {
+  border-radius: 28px;
+  background: linear-gradient(165deg, #ffffff 0%, #f7f9fc 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.06),
+    0 26px 50px -30px rgb(13 25 60 / 0.4);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    color: $mute;
+  }
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  color: #ffffff;
+  background: linear-gradient(160deg, #2b3446, #11141b);
+  box-shadow: 0 12px 24px -12px rgb(13 25 60 / 0.7);
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  &[data-loop] {
+    background: linear-gradient(160deg, var(--c-rich), var(--c-rich-700));
+    box-shadow: 0 12px 26px -10px rgb(var(--rgb-rich-600) / 0.7);
+  }
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $mute;
+}
+
+.segment {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 15px;
+  background: #edf0f5;
+  box-shadow: inset 0 1px 2px rgb(13 15 19 / 0.06);
+
+  span {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: $mute;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &[data-on] {
+      color: $ink;
+      background: #ffffff;
+      box-shadow:
+        0 1px 2px rgb(13 15 19 / 0.08),
+        0 8px 16px -10px rgb(13 25 60 / 0.45);
+
+      svg {
+        color: var(--c-rich-600);
+      }
+    }
+  }
+}
+
+.time {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: 100px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: $ink;
+
+  small {
+    margin-left: 16px;
+    font-family: var(--font-body);
+    font-size: 18px;
+    letter-spacing: 0;
+    color: $mute;
+  }
+}
+
+$day-next: (
+  background-color: #f1f4f9,
+  color: $ink,
+  box-shadow: (
+    inset 0 0 0 1px rgb(13 15 19 / 0.06),
+    0 0 0 0 rgb(var(--rgb-rich-600) / 0),
+  ),
+);
+$day-now: (
+  background-color: rgb(var(--rgb-rich-600)),
+  color: #ffffff,
+  box-shadow: (
+    inset 0 0 0 1px rgb(var(--rgb-rich-600)),
+    0 14px 26px -10px rgb(var(--rgb-rich-600) / 0.75),
+  ),
+);
+$day-ran: (
+  background-color: #ffffff,
+  color: $ink,
+  box-shadow: (
+    inset 0 0 0 1px rgb(13 15 19 / 0.09),
+    0 0 0 0 rgb(var(--rgb-rich-600) / 0),
+  ),
+);
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+
+  li {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 4px;
+    border-radius: 15px;
+    @include props($day-ran);
+
+    b {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    small {
+      font-family: $mono;
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    i {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: #ffffff;
+      background: #12a05c;
+      box-shadow:
+        0 0 0 3px #ffffff,
+        0 6px 12px -4px rgb(18 160 92 / 0.6);
+
+      svg {
+        width: 12px;
+        height: 12px;
+      }
+    }
+
+    &[data-off] {
+      @include props($day-next);
+      opacity: 0.5;
+
+      i {
+        display: none;
+      }
+    }
+  }
+}
+
+.join {
+  overflow: visible;
+  fill: none;
+  stroke: rgb(var(--rgb-rich-600) / 0.55);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.joinLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--c-rich-600);
+}
+
+.start {
+  border-radius: 50%;
+  background: var(--c-rich-600);
+  box-shadow: 0 0 12px 3px rgb(var(--rgb-rich) / 0.55);
+  opacity: 0;
+}
+
+.runTags {
+  display: flex;
+  justify-content: flex-end;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $ink;
+    background: #eef1f6;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.06);
+
+    svg {
+      width: 15px;
+      height: 15px;
+      color: var(--c-rich-600);
+    }
+  }
+}
+
+.loopFrame {
+  border-radius: 22px;
+  border: 1.5px dashed rgb(var(--rgb-rich-600) / 0.45);
+  background: rgb(var(--rgb-rich) / 0.03);
+}
+
+.loopTag {
+  position: absolute;
+  top: -15px;
+  left: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: $mono;
+  font-size: 12.5px;
+  color: var(--c-rich-600);
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-600) / 0.35),
+    0 6px 14px -8px rgb(13 25 60 / 0.4);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+$row-idle: (
+  background-color: #ffffff,
+  box-shadow: (
+    inset 0 0 0 1px rgb(13 15 19 / 0.06),
+    0 0 0 0 rgb(var(--rgb-rich-600) / 0),
+  ),
+);
+$row-active: (
+  background-color: #f5f8ff,
+  box-shadow: (
+    inset 0 0 0 1.5px rgb(var(--rgb-rich-600) / 0.55),
+    0 12px 26px -12px rgb(var(--rgb-rich-600) / 0.5),
+  ),
+);
+$chip-grey: (
+  background-color: #eef1f6,
+  color: $mute,
+);
+$chip-lit: (
+  background-color: #e2eaff,
+  color: rgb(var(--rgb-rich-700)),
+);
+
+.rows {
+  display: grid;
+  gap: 8px;
+
+  li {
+    display: grid;
+    grid-template-columns: 160px repeat(3, 140px) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 13px;
+    @include props($row-idle);
+  }
+}
+
+.loc {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: var(--c-rich-600);
+  }
+}
+
+.chip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  @include props($chip-lit);
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.state {
+  position: relative;
+  height: 30px;
+
+  > span {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+.wait {
+  color: $mute;
+  opacity: 0;
+}
+
+.ok {
+  font-weight: 600;
+  color: #0f8f52;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// ---------- The board's loop: five weekdays of one start each ----------
+$D4: 3.2;
+$W4: $D4 * 5;
+
+@for $d from 0 through 4 {
+  @keyframes ql-day-#{$d} {
+    0%,
+    #{pc($d * $D4 + 0.01, $W4)} {
+      @include props($day-next);
+    }
+
+    #{pc($d * $D4 + 0.2, $W4)},
+    #{pc(($d + 1) * $D4 - 0.3, $W4)} {
+      @include props($day-now);
+    }
+
+    @if $d < 4 {
+      #{pc(($d + 1) * $D4 - 0.05, $W4)},
+      #{pc($W4 - 0.35, $W4)} {
+        @include props($day-ran);
+      }
+    }
+
+    100% {
+      @include props($day-next);
+    }
+  }
+
+  @if $d < 4 {
+    @include states(ql-dayok-#{$d}, $W4, ($d + 1) * $D4 - 0.2, (opacity: 0, scale: 0.5), (opacity: 1, scale: 1), 0.3, $W4 - 0.4);
+  }
+}
+
+@keyframes ql-start {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  3% {
+    opacity: 1;
+  }
+
+  14% {
+    opacity: 1;
+    translate: 150px 0;
+  }
+
+  17%,
+  100% {
+    opacity: 0;
+    translate: 150px 0;
+  }
+}
+
+$S0: 0.5;
+$step: 0.36;
+$hold4: 2.9;
+
+@for $i from 0 through 5 {
+  $s: $S0 + $i * $step;
+  @include states(ql-loc-#{$i}, $D4, $s, $row-idle, $row-active, 0.1, $s + $step - 0.1);
+  @include states(ql-wait-#{$i}, $D4, $s + $step, (opacity: 1), (opacity: 0), 0.12, $hold4);
+  @include states(ql-okk-#{$i}, $D4, $s + $step, (opacity: 0), (opacity: 1), 0.12, $hold4);
+
+  @for $k from 0 through 2 {
+    @include states(ql-chip-#{$i}-#{$k}, $D4, $s + $k * 0.11, $chip-grey, $chip-lit, 0.08, $hold4);
+  }
+}
+
+@include motion {
+  #{$live} .board {
+    @for $d from 0 through 4 {
+      .week li[data-i="#{$d}"] {
+        animation: ql-day-#{$d} #{$W4}s linear infinite var(--play, paused);
+      }
+    }
+
+    @for $d from 0 through 3 {
+      .week li[data-i="#{$d}"] i {
+        animation: ql-dayok-#{$d} #{$W4}s $ease infinite var(--play, paused);
+      }
+    }
+
+    .week li[data-i="4"] i {
+      opacity: 0;
+    }
+
+    .start {
+      animation: ql-start #{$D4}s linear infinite var(--play, paused);
+    }
+
+    @for $i from 0 through 5 {
+      .rows li[data-i="#{$i}"] {
+        animation: ql-loc-#{$i} #{$D4}s linear infinite var(--play, paused);
+
+        .wait {
+          animation: ql-wait-#{$i} #{$D4}s linear infinite var(--play, paused);
+        }
+
+        .ok {
+          animation: ql-okk-#{$i} #{$D4}s linear infinite var(--play, paused);
+        }
+
+        @for $k from 0 through 2 {
+          .chip[data-k="#{$k}"] {
+            animation: ql-chip-#{$i}-#{$k} #{$D4}s linear infinite var(--play, paused);
+          }
+        }
+      }
+    }
+
+    @include run-in-view;
+  }
+}
+
+// =====================================================================================
+// 5. Review first: the walkthrough review
+// =====================================================================================
+.reviewStage .glow {
+  background:
+    radial-gradient(36% 40% at 28% 40%, rgb(var(--rgb-rich) / 0.16), transparent 72%),
+    radial-gradient(40% 50% at 78% 30%, rgb(var(--rgb-rich-900) / 0.35), transparent 72%);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 30px;
+  border-radius: 28px;
+  color: $ink;
+  background: linear-gradient(172deg, #ffffff 0%, #f2f5fa 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 60px 100px -40px #000000,
+    0 0 80px -30px rgb(var(--rgb-rich) / 0.4);
+
+  // A cobalt rule along the top edge.
+  &::before {
+    content: "";
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    top: 0;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, var(--c-rich-600), var(--c-rich-300));
+  }
+}
+
+.sheetHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(13 15 19 / 0.08);
+
+  b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    color: $mute;
+  }
+}
+
+.status {
+  position: relative;
+  display: grid;
+  margin-top: 2px;
+
+  > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+}
+
+.inReview {
+  color: #9a6200;
+  background: #fff2d9;
+  opacity: 0;
+}
+
+.approved {
+  color: #0f8f52;
+  background: #e2f6eb;
+}
+
+.sheetLabel {
+  margin: 16px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $mute;
+}
+
+.samples {
+  display: flex;
+  gap: 8px;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    font-family: $mono;
+    font-size: 12.5px;
+    background: #eef1f6;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.05);
+
+    svg {
+      width: 15px;
+      height: 15px;
+      color: var(--c-rich-600);
+    }
+  }
+}
+
+$chk-idle: (
+  background-color: #f5f7fa,
+  box-shadow: (
+    inset 0 0 0 1px rgb(13 15 19 / 0.05),
+    0 0 0 0 rgb(var(--rgb-rich-600) / 0),
+  ),
+);
+$chk-active: (
+  background-color: #ffffff,
+  box-shadow: (
+    inset 0 0 0 1.5px rgb(var(--rgb-rich-600) / 0.6),
+    0 14px 30px -14px rgb(var(--rgb-rich-600) / 0.55),
+  ),
+);
+$box-empty: (
+  background-color: #ffffff,
+  box-shadow: inset 0 0 0 1.5px #c5ccd8,
+  color: rgb(255 255 255 / 0),
+);
+$box-ticked: (
+  background-color: #12a05c,
+  box-shadow: inset 0 0 0 1.5px #12a05c,
+  color: #ffffff,
+);
+
+.checks {
+  display: grid;
+  gap: 6px;
+
+  li {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) 26px;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 14px;
+    border-radius: 14px;
+    @include props($chk-idle);
+  }
+
+  em {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--c-rich-600);
+  }
+
+  b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: $mute;
+  }
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  @include props($box-ticked);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// The output label with its verdict on the right.
+.outHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 16px 0 8px;
+
+  .sheetLabel {
+    margin: 0;
+  }
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  align-items: center;
+}
+
+.table {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f5f7fa;
+  box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.05);
+
+  small {
+    font-size: 12px;
+    font-weight: 500;
+    color: $mute;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+
+  i {
+    height: 10px;
+    border-radius: 3px;
+    background: #cddcff;
+  }
+}
+
+.equals {
+  font-family: var(--font-display);
+  font-size: 24px;
+  text-align: center;
+  color: $mute;
+}
+
+.matches {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f8f52;
+  background: #e2f6eb;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+// The sign-off: a drawn signature on the left, the stamp on the right.
+.sheetFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px dashed rgb(13 15 19 / 0.14);
+}
+
+.sign {
+  display: grid;
+  gap: 2px;
+
+  svg {
+    width: 120px;
+    height: 32px;
+    overflow: visible;
+    fill: none;
+    stroke: #1d2b4f;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  small {
+    font-size: 12px;
+    color: $mute;
+  }
+}
+
+.stamp {
+  margin-right: 6px;
+  padding: 9px 16px;
+  border: 2px solid #12a05c;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #12a05c;
+  background: rgb(18 160 92 / 0.06);
+  rotate: -7deg;
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.9);
+}
+
+.beam {
+  overflow: visible;
+  fill: none;
+  stroke: rgb(var(--rgb-rich-400) / 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.beamDot {
+  @include packet;
+  opacity: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  @include card(22px);
+
+  &[data-monitor] {
+    gap: 10px;
+
+    .panelHead {
+      margin-bottom: 8px;
+    }
+  }
+}
+
+// A label row above the bar and the history.
+.meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+
+  small + small {
+    font-family: $mono;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--c-gray-400);
+  }
+}
+
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+
+  b {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #ffffff;
+
+    svg {
+      width: 16px;
+      height: 16px;
+      color: var(--c-rich-300);
+    }
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--c-text-2);
+  }
+}
+
+.phase {
+  display: grid;
+
+  > span {
+    grid-area: 1 / 1;
+    justify-self: end;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
+.planned {
+  color: #c9ccd3;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  opacity: 0;
+}
+
+.running {
+  color: var(--c-rich-300);
+  background: rgb(var(--rgb-rich) / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.4);
+
+  &[data-ok] {
+    color: #5fe3a1;
+    background: rgb(var(--okc) / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(var(--okc) / 0.35);
+  }
+}
+
+$cell-off: (
+  background-color: rgb(255 255 255 / 0.035),
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07),
+);
+$cell-on: (
+  background-color: rgb(var(--okg) / 0.4),
+  box-shadow: inset 0 0 0 1px rgb(var(--okc) / 0.45),
+);
+
+.cells {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+
+  i {
+    min-height: 26px;
+    border-radius: 8px;
+    @include props($cell-on);
+
+    // The samples reviewed first.
+    &[data-sample] {
+      background: rgb(var(--rgb-rich) / 0.35);
+      box-shadow:
+        inset 0 0 0 1px rgb(var(--rgb-rich-300) / 0.8),
+        0 0 16px -2px rgb(var(--rgb-rich) / 0.7);
+    }
+  }
+}
+
+.bar {
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.08);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--c-rich), #5fe3a1);
+    transform-origin: 0 50%;
+  }
+}
+
+.history {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 58px;
+
+  i {
+    flex: 1;
+    height: var(--h);
+    border-radius: 4px;
+    background: rgb(var(--okc) / 0.45);
+
+    &:last-child {
+      background: #5fe3a1;
+      box-shadow: 0 0 12px rgb(var(--okc) / 0.6);
+    }
+  }
+}
+
+// ---------- The review's loop ----------
+$T5: 15;
+$end5: 14.2;
+
+@for $i from 0 through 2 {
+  $s: 1 + $i * 0.8;
+  @include states(ql-chk-#{$i}, $T5, $s, $chk-idle, $chk-active, 0.2, $s + 0.75);
+  @include states(ql-box-#{$i}, $T5, $s + 0.55, $box-empty, $box-ticked, 0.2, $end5);
+}
+
+@include states(ql-res, $T5, 3.7, (background-color: #e6e9ef), (background-color: #cddcff), 0.25, $end5 - 0.5);
+@include states(ql-match, $T5, 4.4, (opacity: 0, translate: 0 6px), (opacity: 1, translate: 0 0), 0.35, $end5);
+@include states(ql-stamp, $T5, 5, (opacity: 0, scale: 1.6), (opacity: 1, scale: 1), 0.3, $end5);
+@include states(ql-sign, $T5, 4.5, (stroke-dashoffset: 1), (stroke-dashoffset: 0), 0.7, $end5);
+@include states(ql-review-a, $T5, 5.2, (opacity: 1), (opacity: 0), 0.25, $end5);
+@include states(ql-review-b, $T5, 5.2, (opacity: 0), (opacity: 1), 0.25, $end5);
+@include states(ql-beam, $T5, 5.45, (opacity: 0, translate: 0 0), (opacity: 1, translate: 40px 0), 0.45, 5.95);
+@include states(ql-phase-a, $T5, 5.9, (opacity: 1), (opacity: 0), 0.25, $end5);
+@include states(ql-phase-b, $T5, 5.9, (opacity: 0), (opacity: 1), 0.25, $end5);
+@include states(ql-cell, $T5, 6, $cell-off, $cell-on, 0.2, $end5 - 0.4);
+@include states(ql-bar, $T5, 6, (scale: 0 1), (scale: 1 1), 3, $end5);
+@include states(ql-done-a, $T5, 9.1, (opacity: 1), (opacity: 0), 0.25, $end5);
+@include states(ql-done-b, $T5, 9.1, (opacity: 0), (opacity: 1), 0.25, $end5);
+@include states(ql-last, $T5, 9.2, (opacity: 0, scale: 1 0.2), (opacity: 1, scale: 1 1), 0.4, $end5);
+
+@include motion {
+  #{$live} .reviewStage {
+    @for $i from 0 through 2 {
+      .checks li[data-i="#{$i}"] {
+        animation: ql-chk-#{$i} #{$T5}s linear infinite var(--play, paused);
+
+        .box {
+          animation: ql-box-#{$i} #{$T5}s $ease infinite var(--play, paused);
+        }
+      }
+    }
+
+    .table[data-result] .grid i {
+      animation: ql-res #{$T5}s linear infinite backwards var(--play, paused);
+      animation-delay: calc(var(--i) * 0.06s);
+    }
+
+    .matches {
+      animation: ql-match #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    .stamp {
+      animation: ql-stamp #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    .sign path {
+      animation: ql-sign #{$T5}s linear infinite var(--play, paused);
+    }
+
+    .inReview {
+      animation: ql-review-a #{$T5}s linear infinite var(--play, paused);
+    }
+
+    .approved {
+      animation: ql-review-b #{$T5}s linear infinite var(--play, paused);
+    }
+
+    .beamDot {
+      animation: ql-beam #{$T5}s linear infinite var(--play, paused);
+    }
+
+    .panel:not([data-monitor]) {
+      .planned {
+        animation: ql-phase-a #{$T5}s linear infinite var(--play, paused);
+      }
+
+      .running {
+        animation: ql-phase-b #{$T5}s linear infinite var(--play, paused);
+      }
+    }
+
+    .cells i:not([data-sample]) {
+      animation: ql-cell #{$T5}s linear infinite backwards var(--play, paused);
+      animation-delay: calc(var(--i) * 0.06s);
+    }
+
+    .bar i {
+      animation: ql-bar #{$T5}s linear infinite var(--play, paused);
+    }
+
+    [data-monitor] {
+      .planned {
+        animation: ql-done-a #{$T5}s linear infinite var(--play, paused);
+      }
+
+      .running {
+        animation: ql-done-b #{$T5}s linear infinite var(--play, paused);
+      }
+    }
+
+    .history i:last-child {
+      transform-origin: 50% 100%;
+      animation: ql-last #{$T5}s $ease infinite var(--play, paused);
+    }
+
+    @include run-in-view;
+  }
+}

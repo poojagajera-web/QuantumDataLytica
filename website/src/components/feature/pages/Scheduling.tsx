@@ -1,9 +1,9 @@
 import { FeatureWindow } from "../Window";
-import { At, Avatar, Bars, Board, Chip, curve, Dot, Group, Icon, k, Label, Mini, Node, Panel, Tag, Tile, Toggle, v, vcurve, Wires } from "../Kit";
+import { At, Board, Chip, curve, Group, Icon, k, Mini, Panel, Tag, Tile, Toggle, v, vcurve, Wires } from "../Kit";
 import type { IconName } from "../icons";
 import s from "./Scheduling.module.scss";
 
-// Scheduling & Automation: the opening scene and the five section figures. All illustrative.
+// Scheduling & Automation: the opening scene and the figures for sections 1 and 4. All illustrative.
 
 const DAYS = ["Mon 7", "Tue 8", "Wed 9", "Thu 10", "Fri 11", "Sat 12", "Sun 13"];
 const X0 = 262;
@@ -125,111 +125,9 @@ const fig0 = (
   </Board>
 );
 
-// 2. Choose the data pipeline scheduling approach.
-const fig1 = (
-  <Board key="f1" w={920} h={580} label="Illustration: three ways to start a pipeline. Time-based starts follow a regular timetable, event-based starts respond to activity such as a new file, and dependency-based starts follow another completed workflow.">
-    {(
-      [
-        ["clock", "Time-based", "Suits work tied to a regular timetable", "time"],
-        ["bolt", "Event-based", "Responds to activity, such as a new file", "event"],
-        ["link", "Dependency-based", "Follows another completed workflow", "after"],
-      ] as [IconName, string, string, string][]
-    ).map(([icon, name, line, kind], i) => (
-      <div key={name} className={`${k.lit} ${s.trig}`} data-lit={3} style={v({ top: 34 + i * 176, "--i": i, "--slot": "1.8s" })}>
-        <span className={s.trigIcon}>
-          <Icon name={icon} />
-        </span>
-        <span className={s.trigText}>
-          <b>{name}</b>
-          <small>{line}</small>
-        </span>
-        <span className={s.trigArt} data-kind={kind}>
-          {kind === "time" && (
-            <>
-              {[0, 1, 2, 3, 4, 5].map((t) => (
-                <i key={t} style={v({ left: `${8 + t * 16.4}%`, "--i": t })} />
-              ))}
-              <em>every day · 06:00</em>
-            </>
-          )}
-          {kind === "event" && (
-            <>
-              {[7, 31, 38, 71, 90].map((x, t) => (
-                <i key={x} style={v({ left: `${x}%`, "--i": t })} />
-              ))}
-              <em>when a file arrives</em>
-            </>
-          )}
-          {kind === "after" && (
-            <span className={s.chain}>
-              <span>
-                <Icon name="check" /> Rates refresh
-              </span>
-              <i />
-              <span data-next="">
-                <Icon name="play" /> Occupancy sync
-              </span>
-            </span>
-          )}
-        </span>
-      </div>
-    ))}
-  </Board>
-);
-
-// 3. Build the process before automating the start.
-const fig2 = (
-  <Board key="f2" w={920} h={560} label="Illustration: first the process is confirmed (its source, its sequence and its output, each checked), and only then is its trigger chosen and added.">
-    <Panel x={30} y={34} w={860} h={236} icon="canvas" title="Confirm the process" chip="3 of 3 checked" tone="ok">
-      <span />
-    </Panel>
-    <Wires
-      w={920}
-      h={560}
-      lines={[
-        { d: curve(298, 174, 350, 174), tone: "accent", packets: 0 },
-        { d: curve(590, 174, 642, 174), tone: "accent", packets: 0 },
-        { d: vcurve(460, 270, 460, 310), tone: "accent", dashed: true, packets: 0 },
-      ]}
-    />
-    {(
-      [
-        ["db", "Source", "Booking export"],
-        ["transform", "Sequence", "Clean and join"],
-        ["report", "Output", "Rates table"],
-      ] as [IconName, string, string][]
-    ).map(([icon, name, sub], i) => (
-      <span key={name}>
-        <Label x={58 + i * 292} y={110}>
-          {name}
-        </Label>
-        <Node x={58 + i * 292} y={136} w={240} icon={icon} name={sub} ports={i === 0 ? "out" : i === 2 ? "in" : "both"} badge={<span className={s.tick} style={v({ "--i": i })}><Icon name="check" /></span>} />
-      </span>
-    ))}
-    <Panel x={30} y={310} w={860} h={216} icon="clock" title="Then choose its trigger" chip="Added last" tone="dim">
-      <span className={s.options}>
-        <Chip icon="clock">Timetable</Chip>
-        <Chip icon="bolt" tone="dim">
-          Event
-        </Chip>
-        <Chip icon="link" tone="dim">
-          After a workflow
-        </Chip>
-      </span>
-      <div className={s.chosen}>
-        <Icon name="calendar" />
-        <b>Every weekday at 06:00</b>
-        <span>
-          <Icon name="lock" /> Unlocked once the process is confirmed
-        </span>
-      </div>
-    </Panel>
-  </Board>
-);
-
 // 4. Repeat items and reuse sequences where needed.
 const fig3 = (
-  <Board key="f3" w={1720} h={520} label="Illustration: a schedule starts a weekly regional report every Monday at 07:00; inside it, QuantumLoop repeats steps for each region and a nested workflow reuses a report-preparation sequence.">
+  <Board key="f3" light w={1720} h={520} label="Illustration: a schedule starts a weekly regional report every Monday at 07:00; inside it, QuantumLoop repeats steps for each region and a nested workflow reuses a report-preparation sequence.">
     <Wires
       w={1720}
       h={520}
@@ -270,48 +168,5 @@ const fig3 = (
   </Board>
 );
 
-// 5. Make each recurring job accountable.
-const fig4 = (
-  <Board key="f4" w={920} h={520} label="Illustration: a recurring job card for the daily rates refresh, showing its trigger, a named owner, the expected output, where alerts go, and its live status and recent history.">
-    <Panel x={60} y={40} w={800} h={440} icon="clock" title="Daily rates refresh" chip="Recurring" tone="dim">
-      <dl className={s.job}>
-        <div>
-          <dt>Trigger</dt>
-          <dd>
-            <Icon name="clock" /> Every weekday · 06:00
-          </dd>
-        </div>
-        <div data-hl="">
-          <dt>Owner</dt>
-          <dd>
-            <Avatar initials="RA" /> Revenue analyst
-          </dd>
-        </div>
-        <div>
-          <dt>Expected output</dt>
-          <dd>
-            <Icon name="table" /> Rates table updated by 06:30
-          </dd>
-        </div>
-        <div>
-          <dt>Alerts</dt>
-          <dd>
-            <Icon name="bell" /> Failure or slow run, sent to the owner
-          </dd>
-        </div>
-      </dl>
-      <div className={s.lastRun}>
-        <span className={s.lastStatus}>
-          <Dot tone="ok" />
-          <span>
-            <b>Last run succeeded</b>
-            <small>Mon 7 Dec · 06:04</small>
-          </span>
-        </span>
-        <Bars values={[52, 64, 46, 78, 58, 70, 44, 82, 60, 54, 72, 88, 50, 66, 58, 80, 48, 70, 62, 76, 52, 84, 66, 58]} tones={{ 23: "ok" }} h={46} gap={4} />
-      </div>
-    </Panel>
-  </Board>
-);
-
-export const scFigs = [fig0, fig1, fig2, fig3, fig4] as const;
+// Sections 2, 3 and 5 are drawn in their own designs (ScStory).
+export const scFigs = [fig0, null, null, fig3] as const;
