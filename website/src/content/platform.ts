@@ -39,8 +39,8 @@ export const platform = {
     title: ["One platform.", "Every step", "from raw data to action."],
     lead: "Most businesses hold their data together with scripts, spreadsheets and separate tools. QuantumDataLytica replaces all of that with one data automation platform, where every pipeline is built, run and watched in the same place.",
     cards: [
-      { key: "designer", kind: "Build", title: "Workflow Designer", line: "A drag-and-drop canvas for building data pipelines. Anyone on the team can see how the data moves.", link: "Explore the designer", href: "/platform/workflow-designer/" },
       { key: "machines", kind: "Assemble", title: "Quantum Machines", line: "Ready-made, reusable steps that extract, clean, merge and analyse data. Snap them together; no code needed.", link: "Meet the machines", href: "/platform/quantum-machines/" },
+      { key: "designer", kind: "Build", title: "Workflow Designer", line: "A drag-and-drop canvas for building data pipelines. Anyone on the team can see how the data moves.", link: "Explore the designer", href: "/platform/workflow-designer/" },
       { key: "schedule", kind: "Automate", title: "Scheduling & Automation", line: "Run pipelines on a timetable, on an event, or right after another workflow finishes.", link: "See scheduling", href: "/platform/scheduling/" },
       { key: "monitor", kind: "Watch", title: "Real-Time Monitoring", line: "See every run as it happens, and get alerted the moment something needs attention.", link: "View monitoring", href: "/platform/monitoring/" },
     ],
@@ -213,7 +213,7 @@ export const platform = {
     value: 51,
     unit: "%",
     label: "Hotel Switchboard · Hospitality",
-    line: "Lower cloud costs across more than 500 properties, after moving their data pipelines onto QuantumDataLytica.",
+    line: "Lower cloud costs across 160+ properties, after moving their data pipelines onto QuantumDataLytica.",
     link: "Read the case study",
     href: "/case-studies/hotel-switchboard/",
   },

@@ -6,9 +6,9 @@ import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { platform } from "@/content/platform";
 import s from "./Proof.module.scss";
 
-// More than 500 properties: 135 × 4 small squares, one each.
-const COLS = 135;
-const ROWS = 4;
+// 160+ properties (user, 2026-12-11; was more than 500): 82 × 2 small squares, one each.
+const COLS = 82;
+const ROWS = 2;
 const FIELD = Array.from({ length: COLS * ROWS }, (_, i) => {
   const x = (i % COLS) * 20 + 2;
   const y = Math.floor(i / COLS) * 20 + 2;

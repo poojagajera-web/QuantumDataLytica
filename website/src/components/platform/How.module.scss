@@ -488,7 +488,18 @@
     align-content: center;
     height: 100vh;
     padding-top: calc(var(--header-h) + 4px);
+    // 20px more room under the steps (user, 2026-12-11), taken from the gaps between the rows,
+    // so the heading and the scene keep their place and size.
+    padding-bottom: 20px;
     overflow: clip;
+  }
+
+  .inner {
+    gap: 22px;
+  }
+
+  .steps {
+    margin-top: 7px;
   }
 
   // Fitted to the screen's height too.

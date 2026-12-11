@@ -3,7 +3,8 @@ import { developer } from "@/content/developer";
 import { SITE, ORG_ID, WEBSITE_ID } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { DevHero } from "@/components/developer/DevHero";
-import { DevMachine, DevWhy, DevStart, DevLifecycle, DevResources, DevReview, DevPractices } from "@/components/developer/DevSections";
+import { DevMachine, DevStart, DevLifecycle, DevResources, DevReview, DevPractices } from "@/components/developer/DevSections";
+import { DevWhy } from "@/components/developer/DevWhy";
 
 // Developer Hub: the old site's /developer/ page (and its documentation's commands and machine
 // lifecycle), rebuilt in the new design, in the old page's order. Copy: content/developer.ts.

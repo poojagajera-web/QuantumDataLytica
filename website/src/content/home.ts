@@ -247,7 +247,7 @@ export const home = {
         nodes: ["Bookings", "Demand", "Rooms", "Pricing", "Guest reviews", "Revenue"],
         line: "See what’s driving every property’s revenue.",
         view: { metric: "$2.41M", delta: "+8.4%", chart: "Rooms tonight · 87% booked" },
-        proof: { stat: "51%", text: "Hotel Switchboard: lower cloud costs across more than 500 properties." },
+        proof: { stat: "51%", text: "Hotel Switchboard: lower cloud costs across 160+ properties." },
       },
       {
         // Clinics and pharmacies in one (user, 2026-12-04: "add pharmacy… merge any 2 industry"; the

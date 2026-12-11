@@ -49,7 +49,7 @@ function Words({ sec, kicker, light }: { sec: Section; kicker?: string; light?: 
   );
 }
 
-/** Sections 2–5 (by index 1–4) that a page draws in its own design. */
+/** Sections 2–5 (by index 1–4) that a page draws in its own design; null leaves one out. */
 export type OwnSections = Partial<Record<1 | 2 | 3 | 4, ReactNode>>;
 
 /**
@@ -64,6 +64,8 @@ export function FeatureStory({ f, figs, own }: { f: Feature; figs: readonly Reac
   const root = useRef<HTMLDivElement>(null);
   const [a, b, c, d, e] = f.sections;
   useLive(root);
+  // A section the page left out (given as null): nothing is drawn in its place.
+  const gone = (i: 1 | 2 | 3 | 4) => own?.[i] === null;
   return (
     <div ref={root} className={s.story}>
       <section className={s.first} data-header="dark">
@@ -79,7 +81,7 @@ export function FeatureStory({ f, figs, own }: { f: Feature; figs: readonly Reac
 
       {[b, c].map((sec, i) => (
         <Fragment key={sec.title[0]}>
-          {own?.[(i + 1) as 1 | 2] ?? (
+          {gone((i + 1) as 1 | 2) ? null : own?.[(i + 1) as 1 | 2] ?? (
             <section className={s.row} data-flip={i === 1 ? "" : undefined} data-header="dark">
               <div className={`container ${s.split}`}>
                 <Words sec={sec} />
@@ -92,7 +94,7 @@ export function FeatureStory({ f, figs, own }: { f: Feature; figs: readonly Reac
         </Fragment>
       ))}
 
-      {own?.[3] ?? (
+      {gone(3) ? null : own?.[3] ?? (
         <section className={s.wide} data-header="dark">
           <div className="container">
             <div className={s.head}>
@@ -114,7 +116,7 @@ export function FeatureStory({ f, figs, own }: { f: Feature; figs: readonly Reac
         </section>
       )}
 
-      {own?.[4] ?? (
+      {gone(4) ? null : own?.[4] ?? (
         <section className={`${s.row} ${s.last}`} data-header="dark">
           <div className={`container ${s.split}`}>
             <Words sec={e} />

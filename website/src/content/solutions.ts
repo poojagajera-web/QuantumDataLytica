@@ -72,7 +72,7 @@ export const SOLUTIONS: Record<SolutionSlug, Solution> = {
           "from hospitality."
         ],
         "body": [
-          "Hotel Switchboard achieved 51% lower cloud costs across more than 500 properties after moving its data pipelines onto QuantumDataLytica. This is a customer result for the platform. It is not a forecast for another business, an individual feature or any proposed industry workflow."
+          "Hotel Switchboard achieved 51% lower cloud costs across 160+ properties after moving its data pipelines onto QuantumDataLytica. This is a customer result for the platform. It is not a forecast for another business, an individual feature or any proposed industry workflow."
         ]
       },
       {
@@ -249,7 +249,7 @@ export const SOLUTIONS: Record<SolutionSlug, Solution> = {
           "its proper context."
         ],
         "body": [
-          "Hotel Switchboard achieved 51% lower cloud costs across more than 500 properties after moving its data pipelines onto QuantumDataLytica. That result belongs to the wider platform migration. It does not establish the savings from a rate-shopping template, sentiment analysis or a new hotel deployment."
+          "Hotel Switchboard achieved 51% lower cloud costs across 160+ properties after moving its data pipelines onto QuantumDataLytica. That result belongs to the wider platform migration. It does not establish the savings from a rate-shopping template, sentiment analysis or a new hotel deployment."
         ]
       },
       {

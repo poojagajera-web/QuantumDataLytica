@@ -443,14 +443,16 @@ $mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
   text-wrap: pretty;
 }
 
+// The terminal in a light theme (user, 2026-12-11): a white window on the cobalt bar.
 .term {
   display: block;
+  overflow: hidden;
   border-radius: 22px;
-  background: rgb(4 8 30 / 0.55);
+  background: #ffffff;
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.2),
-    0 30px 60px -30px rgb(0 0 0 / 0.6);
-  backdrop-filter: blur(6px);
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 1px 0 rgb(255 255 255 / 0.5),
+    0 34px 64px -30px rgb(2 8 40 / 0.75);
 }
 
 .termBar {
@@ -459,13 +461,14 @@ $mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
   gap: 7px;
   height: 44px;
   padding: 0 18px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  background: #f3f5f9;
+  border-bottom: 1px solid rgb(13 15 19 / 0.07);
 
   i {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.3);
+    background: rgb(13 15 19 / 0.14);
   }
 
   em {
@@ -473,7 +476,7 @@ $mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
     font-family: $mono;
     font-size: 12.5px;
     font-style: normal;
-    color: rgb(255 255 255 / 0.55);
+    color: rgb(13 15 19 / 0.5);
   }
 }
 
@@ -490,18 +493,18 @@ $mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
     font-size: 15px;
     line-height: 1.4;
     white-space: nowrap;
-    color: #ffffff;
+    color: #0d0f13;
   }
 
   b {
     font-weight: 400;
-    color: #8ff0c0;
+    color: #0e8f5a;
   }
 }
 
 .termBody .out {
   padding-left: 18px;
-  color: rgb(255 255 255 / 0.55);
+  color: rgb(13 15 19 / 0.5);
   white-space: pre;
 }
 
@@ -511,7 +514,7 @@ $mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
   height: 17px;
   margin-left: 6px;
   vertical-align: -3px;
-  background: #ffffff;
+  background: #0d0f13;
   animation: m-blink 1.05s steps(1) infinite;
 }
 

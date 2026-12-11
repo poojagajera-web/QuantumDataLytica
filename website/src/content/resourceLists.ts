@@ -462,7 +462,7 @@ export const USE_CASES: UseCase[] = [
     h: 683,
   },
   {
-    title: "How Hotel Switchboard Cut Cloud Costs by 51% and Scaled to 500+ Properties Using QuantumDataLytica",
+    title: "How Hotel Switchboard Cut Cloud Costs by 51% and Scaled to 160+ Properties Using QuantumDataLytica",
     href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study",
     date: "2025-12-01",
     industry: "Hospitality",

@@ -28,7 +28,7 @@ type HeadProps = {
   stack?: boolean;
   light?: boolean;
 };
-const Head = ({ eyebrow, title, lead, center, stack, light }: HeadProps) => (
+export const Head = ({ eyebrow, title, lead, center, stack, light }: HeadProps) => (
   <div className={center ? s.headCenter : stack ? s.headStack : s.head}>
     <div className={s.headText}>
       <Reveal>
@@ -296,84 +296,8 @@ export function DevMachine() {
   );
 }
 
-// ---------- Why build: each reason with its own small picture ----------
-const PINGS: [number, number][] = [
-  [168, 150],
-  [262, 96],
-  [356, 128],
-  [420, 196],
-  [226, 206],
-];
-const LINKS: [number, number][] = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [0, 4],
-];
-const MERID = [140, 242.5];
-const PARALLEL: [number, number][] = [
-  [234, 263],
-  [150, 214.5],
-  [88, 140],
-];
-
-function Globe() {
-  return (
-    <svg
-      className={s.globe}
-      viewBox="0 0 560 240"
-      preserveAspectRatio="xMidYMax meet"
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id="dw-sphere" cx="0.42" cy="0.2" r="0.75">
-          <stop offset="0" stopColor="#1d2c52" />
-          <stop offset="0.6" stopColor="#0d1222" />
-          <stop offset="1" stopColor="#07090f" />
-        </radialGradient>
-        <clipPath id="dw-clip">
-          <circle cx="280" cy="330" r="280" />
-        </clipPath>
-      </defs>
-      <circle
-        cx="280"
-        cy="330"
-        r="280"
-        fill="url(#dw-sphere)"
-        className={s.sphere}
-      />
-      <g clipPath="url(#dw-clip)" className={s.mesh}>
-        <path d="M280 50V610" />
-        {MERID.map((rx) => (
-          <ellipse key={rx} cx="280" cy="330" rx={rx} ry="280" />
-        ))}
-        {PARALLEL.map(([y, hw]) => (
-          <ellipse key={y} cx="280" cy={y} rx={hw} ry={hw * 0.12} />
-        ))}
-      </g>
-      {LINKS.map(([a, b], i) => {
-        const [x1, y1] = PINGS[a];
-        const [x2, y2] = PINGS[b];
-        return (
-          <path
-            key={i}
-            className={s.arc}
-            d={`M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 70} ${x2} ${y2}`}
-            style={vars({ "--i": i })}
-          />
-        );
-      })}
-      {PINGS.map(([x, y], i) => (
-        <g key={i} style={vars({ "--i": i })}>
-          <circle className={s.ring} cx={x} cy={y} r="14" />
-          <circle className={s.ping} cx={x} cy={y} r="4" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-const MiniCube = () => {
+// The small glass block (a machine), also drawn in DevWhy.
+export const MiniCube = () => {
   const b = box(-10, -10, 0, 20, 20, 20, [18, 26]);
   return (
     <svg className={s.miniCube} viewBox="0 0 36 40" aria-hidden="true">
@@ -383,115 +307,6 @@ const MiniCube = () => {
     </svg>
   );
 };
-
-function Art({ k }: { k: string }) {
-  const a = developer.why.art;
-  if (k === "reach") return <Globe />;
-  if (k === "earn")
-    return (
-      <div className={s.earn}>
-        <div className={s.listing}>
-          <p className={s.listHead}>
-            <MiniCube />
-            <b>{developer.hero.scene.machine}</b>
-            <span>Marketplace</span>
-          </p>
-          <p className={s.pills}>
-            {a.earn.map((x) => (
-              <span key={x}>{x}</span>
-            ))}
-          </p>
-          <p className={s.spark}>
-            {[26, 34, 30, 46, 52, 64, 82].map((h, i) => (
-              <i key={i} style={vars({ "--h": `${h}%`, "--i": i })} />
-            ))}
-          </p>
-        </div>
-      </div>
-    );
-  if (k === "reuse")
-    return (
-      <div className={s.reuse}>
-        <span className={s.reuseFrom}>
-          <MiniCube />
-        </span>
-        <svg
-          className={s.wires}
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {[12.5, 37.5, 62.5, 87.5].map((y, i) => (
-            <path
-              key={y}
-              d={`M0 50 C 55 50 45 ${y} 100 ${y}`}
-              style={vars({ "--i": i })}
-            />
-          ))}
-        </svg>
-        <ul>
-          {a.reuse.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-      </div>
-    );
-  if (k === "versions")
-    return (
-      <div className={s.versions}>
-        <ol>
-          {a.versions.map((v, i) => (
-            <li
-              key={v}
-              data-last={i === a.versions.length - 1 || undefined}
-              style={vars({ "--i": i })}
-            >
-              <i />
-              {v}
-            </li>
-          ))}
-        </ol>
-      </div>
-    );
-  return (
-    <div className={s.together}>
-      <p className={s.faces} aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <i key={i} style={vars({ "--i": i })} />
-        ))}
-      </p>
-      <p className={s.roles}>
-        {a.together.map((x) => (
-          <span key={x}>{x}</span>
-        ))}
-      </p>
-    </div>
-  );
-}
-
-export function DevWhy() {
-  const W = developer.why;
-  return (
-    <section id="why" className={s.section} data-header="dark">
-      <div className="container">
-        <Head eyebrow={W.eyebrow} title={W.title} center />
-        <Reveal as="ul" className={s.why} stagger={0.07} y={40} rotateX={0}>
-          {W.cards.map((x) => (
-            <li key={x.key} className={s.whyCard} data-key={x.key}>
-              <div className={s.art}>
-                <Art k={x.key} />
-              </div>
-              <div className={s.whyBody}>
-                <h3 className={s.cardTitle}>{x.title}</h3>
-                <p className={s.cardLine}>{x.line}</p>
-              </div>
-            </li>
-          ))}
-        </Reveal>
-      </div>
-    </section>
-  );
-}
 
 // ---------- What you need to get started: three steps beside the terminal ----------
 export function DevStart() {

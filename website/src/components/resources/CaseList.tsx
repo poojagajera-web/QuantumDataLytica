@@ -13,7 +13,7 @@ import s from "./UseCases.module.scss";
 
 // The one approved result (SEO fact sheet): shown on its own case only.
 const APPROVED: Record<string, string[]> = {
-  "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study": ["51% lower cloud costs", "500+ properties"],
+  "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study": ["51% lower cloud costs", "160+ properties"],
 };
 
 export function CaseList({ items }: { items: UseCase[] }) {

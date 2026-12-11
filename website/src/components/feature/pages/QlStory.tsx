@@ -4,7 +4,7 @@ import { at, Body, k as sk, Stage, Title, vars, type Sec } from "../StoryKit";
 import s from "./QlStory.module.scss";
 
 /**
- * QuantumLoop, sections 2–5 in their own designs (user, 2026-12-11: "re-generate this sections in
+ * QuantumLoop, sections 2–4 in their own designs (user, 2026-12-11: "re-generate this sections in
  * luxurious and premium way"); section 1 stays shared. The titles and paragraphs are the page's SEO
  * copy, word for word; the labels inside the drawings are illustrative. Each drawing is finished by
  * default (no JS, reduced motion); with motion it plays once in view. No client JS: CSS only.
@@ -15,13 +15,11 @@ import s from "./QlStory.module.scss";
  *   4. Repetition and timing: a porcelain board. Scheduling (a timetable, weekdays at 07:00) starts
  *      the pipeline once a day; inside each run, QuantumLoop takes the same steps through six
  *      locations.
- *   5. Review first: a walkthrough review sheet (sample inputs, each step checked, the expected
- *      output matched, stamped "Ready to expand"), then the full collection fills and monitoring
- *      shows its status and history.
+ *   (5. Review first was removed by the user, 2026-12-11; the page shows four sections.)
  */
 
 const QL = FEATURES.quantumloop;
-const [, B, C, D, E] = QL.sections;
+const [, B, C, D] = QL.sections;
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -432,177 +430,6 @@ function Timing({ sec }: { sec: Sec }) {
   );
 }
 
-// =====================================================================================
-// 5. Review the process before expanding it.
-// =====================================================================================
-const SAMPLES = ["north.csv", "east.csv", "coast.csv"];
-const CHECKS = [
-  { name: "Extract the rows", means: "Every row is read from each file" },
-  { name: "Clean the columns", means: "Column names match the agreed list" },
-  { name: "Check the totals", means: "Totals match the source file" },
-];
-const CELLS = Array.from({ length: 48 }, (_, i) => i);
-const HISTORY = [62, 70, 58, 74, 66, 80, 72, 68, 84, 76, 70, 88];
-
-function Review({ sec }: { sec: Sec }) {
-  return (
-    <section className={`${sk.section} ${s.review}`} data-header="dark">
-      <div className={`container ${sk.split}`}>
-        <div className={sk.words}>
-          <Title sec={sec} />
-          <Body sec={sec} />
-        </div>
-        <Stage
-          w={1000}
-          h={770}
-          className={`${sk.canvas} ${s.reviewStage}`}
-          label="Illustration: reviewing a loop before expanding it. A walkthrough review sheet lists three representative input files, checks what each repeated step means (rows extracted, columns cleaned, totals checked) and compares the expected output with the result, which matches; it is stamped ready to expand. Then the full collection of 48 files runs, and monitoring shows its status and history."
-        >
-          <span className={s.glow} />
-
-          {/* The walkthrough review. */}
-          <div className={`${sk.at} ${s.sheet}`} style={at(40, 40, 500, 690)}>
-            <header className={s.sheetHead}>
-              <span>
-                <b>Walkthrough review</b>
-                <small>Weekly rate files · sample run</small>
-              </span>
-              <span className={s.status}>
-                <span className={s.inReview}>In review</span>
-                <span className={s.approved}>
-                  <Icon name="check" /> Approved
-                </span>
-              </span>
-            </header>
-
-            <span className={s.sheetLabel}>Representative inputs</span>
-            <ul className={s.samples}>
-              {SAMPLES.map((f) => (
-                <li key={f}>
-                  <Icon name="file" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-
-            <span className={s.sheetLabel}>Each repeated step</span>
-            <ol className={s.checks}>
-              {CHECKS.map((c, i) => (
-                <li key={c.name} data-i={i}>
-                  <em>{i + 1}</em>
-                  <span>
-                    <b>{c.name}</b>
-                    <small>{c.means}</small>
-                  </span>
-                  <i className={s.box}>
-                    <Icon name="check" />
-                  </i>
-                </li>
-              ))}
-            </ol>
-
-            <div className={s.outHead}>
-              <span className={s.sheetLabel}>Expected output</span>
-              <span className={s.matches}>
-                <Icon name="check" /> Matches
-              </span>
-            </div>
-            <div className={s.compare}>
-              <span className={s.table}>
-                <small>Expected</small>
-                <span className={s.grid}>
-                  {Array.from({ length: 9 }, (_, i) => (
-                    <i key={i} />
-                  ))}
-                </span>
-              </span>
-              <span className={s.equals}>=</span>
-              <span className={s.table} data-result="">
-                <small>Result</small>
-                <span className={s.grid}>
-                  {Array.from({ length: 9 }, (_, i) => (
-                    <i key={i} style={vars({ "--i": i })} />
-                  ))}
-                </span>
-              </span>
-            </div>
-
-            <footer className={s.sheetFoot}>
-              <span className={s.sign}>
-                <svg viewBox="0 0 150 40">
-                  <path pathLength={1} d="M4 28c10-14 18-22 22-18s-8 20-2 20 14-24 20-22-4 18 2 18 10-12 16-12 4 10 10 10 12-8 20-9 18 2 30-1" />
-                </svg>
-                <small>Reviewed in the walkthrough</small>
-              </span>
-              <span className={s.stamp}>Ready to expand</span>
-            </footer>
-          </div>
-
-          {/* The beam from the approved review to the full collection. */}
-          <svg className={`${sk.at} ${s.beam}`} style={at(540, 0, 40, 770)} viewBox="0 0 40 770">
-            <path d="M0 214H40" />
-          </svg>
-          <span className={`${sk.at} ${s.beamDot}`} style={at(535, 209, 10, 10)} />
-
-          {/* Then the full collection. */}
-          <div className={`${sk.at} ${s.panel}`} style={at(580, 40, 380, 360)}>
-            <header className={s.panelHead}>
-              <span>
-                <b>Then the full collection</b>
-                <small>48 rate files</small>
-              </span>
-              <span className={s.phase}>
-                <span className={s.planned}>Planned next</span>
-                <span className={s.running}>Expanded</span>
-              </span>
-            </header>
-            <span className={s.cells}>
-              {CELLS.map((i) => (
-                <i key={i} data-sample={i === 0 || i === 9 || i === 26 ? "" : undefined} style={vars({ "--i": i })} />
-              ))}
-            </span>
-          </div>
-
-          {/* Monitoring: status and history. */}
-          <div className={`${sk.at} ${s.panel}`} data-monitor="" style={at(580, 424, 380, 306)}>
-            <header className={s.panelHead}>
-              <span>
-                <b>
-                  <Icon name="history" /> Monitoring
-                </b>
-                <small>Status and history</small>
-              </span>
-              <span className={s.phase}>
-                <span className={s.planned}>Running</span>
-                <span className={s.running} data-ok="">
-                  Completed
-                </span>
-              </span>
-            </header>
-            <span className={s.meta}>
-              <small>Progress</small>
-              <small>48 files</small>
-            </span>
-            <span className={s.bar}>
-              <i />
-            </span>
-            <span className={s.meta}>
-              <small>History</small>
-              <small>Last 12 runs</small>
-            </span>
-            <span className={s.history}>
-              {HISTORY.map((h, i) => (
-                <i key={i} style={vars({ "--h": `${h}%` })} />
-              ))}
-            </span>
-          </div>
-        </Stage>
-      </div>
-    </section>
-  );
-}
-
 export const QlWhere = () => <Where sec={B} />;
 export const QlVisual = () => <Visual sec={C} />;
 export const QlTiming = () => <Timing sec={D} />;
-export const QlReview = () => <Review sec={E} />;

@@ -29,11 +29,36 @@ const FRESH: [string, string, boolean][] = [
   ["Online store export", "Yesterday 23:10", true],
 ];
 
+// The first question as a search: the three parts behind it in a list, each with a preview that
+// takes its turn. Example figures.
 const QUESTIONS: [IconName, string, string][] = [
-  ["pin", "Which locations hold it?", "Store 12 · Store 18 · Online warehouse"],
-  ["clock", "When was each source updated?", "06:00 · 05:40 · yesterday 23:10"],
-  ["key", "How is it identified?", "A-1042 · A1042 · a-1042"],
+  ["pin", "Which locations hold it?", "Stock by location"],
+  ["clock", "When was each source updated?", "Last update per source"],
+  ["key", "How is it identified?", "Item codes across sources"],
 ];
+const STOCK_TOTAL = STOCK.reduce((n, [, x]) => n + x, 0);
+// The update times on an axis from 22:00 yesterday to 07:00 (hours after 22:00, of 9).
+const AXIS: [string, number, boolean][] = [
+  ["Online store export", 1 + 10 / 60, true],
+  ["Warehouse sheet", 7 + 40 / 60, false],
+  ["Store sales export", 8, false],
+];
+
+// Growth: the first output for one location, then the same workflow repeated location by
+// location with QuantumLoop; monitoring tells a source-data problem from a failed run. Examples.
+type RollState = "ok" | "data" | "fail";
+const ROLL: { name: string; state: RollState; p: number; note?: string }[] = [
+  { name: "Store 18", state: "data", p: 100, note: "Completed · the store's file had empty rows" },
+  { name: "Store 21", state: "ok", p: 100 },
+  { name: "Store 27", state: "fail", p: 58, note: "Stopped at the transform step" },
+  { name: "Store 33", state: "ok", p: 100 },
+  { name: "Online warehouse", state: "ok", p: 100 },
+];
+const ROLL_STATE: Record<RollState, [IconName, string]> = {
+  ok: ["check", "Completed"],
+  data: ["alert", "Source-data problem"],
+  fail: ["x", "Failed run"],
+};
 
 const SOURCES: [IconName, string, string[]][] = [
   ["sheet", "Store sales export", ["A-1042", "Store 12", "14 Oct"]],
@@ -46,9 +71,6 @@ const RULES: [string, string][] = [
   ["Locations", "Map every code to one store list"],
   ["Dates", "Use one date format"],
 ];
-
-const STORES = 30;
-const LIT = [0, 1, 6, 7, 2, 12, 8, 13, 3, 18, 14, 9, 19, 24, 4, 15, 20, 25, 10, 5];
 
 export function RetailPage() {
   const [s1, s2, s3, s4] = p.sections;
@@ -133,27 +155,116 @@ export function RetailPage() {
             <Title t={s1.title} className={s.h2} />
             <Body body={s1.body} />
           </div>
-          <div className={s.query}>
-            <div className={s.queryBar}>
-              <Icon name="search" />
-              <span>
-                Stock review for item A-1042<i className={s.caret} aria-hidden="true" />
-              </span>
-            </div>
-            <Reveal className={s.queryList} stagger={0.1} y={24} rotateX={0}>
-              {QUESTIONS.map(([icon, q, a]) => (
-                <div key={q} className={s.qRow}>
-                  <span className={s.qIcon}>
-                    <Icon name={icon} />
-                  </span>
-                  <b>{q}</b>
-                  <span className={s.qAnswer}>{a}</span>
+          <div className={s.askStage}>
+            {/* Two more results stacked behind the panel. */}
+            <span className={s.askBack} aria-hidden="true" />
+
+            <div className={s.palette}>
+              <div className={s.palBar}>
+                <Icon name="search" />
+                <span>
+                  Stock review for item <b>A-1042</b>
+                  <i className={s.caret} aria-hidden="true" />
+                </span>
+                <span className={s.palCount}>3 parts</span>
+              </div>
+
+              <div className={s.palBody}>
+                <div>
+                  <p className={s.palGroup}>Behind this question</p>
+                  <ul className={s.palList}>
+                    {QUESTIONS.map(([icon, q, hint], i) => (
+                      <li key={q} className={s.palItem} data-first={i ? undefined : ""} style={v({ "--i": i })}>
+                        <span className={s.palIcon}>
+                          <Icon name={icon} />
+                        </span>
+                        <span>
+                          <b>{q}</b>
+                          <small>{hint}</small>
+                        </span>
+                        <span className={s.palGo} aria-hidden="true">
+                          <Icon name="arrow" />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              ))}
-            </Reveal>
-            <p className={s.queryFoot}>
-              <Icon name="users" /> A comparison for your operations team
-            </p>
+
+                {/* Each part's preview, in turn (example figures). */}
+                <div className={s.palPreview} aria-hidden="true">
+                  <div className={s.pane} data-first="" style={v({ "--i": 0 })}>
+                    <p className={s.paneKicker}>Item A-1042</p>
+                    <b className={s.paneSay}>Held at 3 locations</b>
+                    <span className={s.share}>
+                      {STOCK.map(([name, n], k) => (
+                        <i key={name} style={v({ flexGrow: n, "--k": k })} />
+                      ))}
+                    </span>
+                    <span className={s.shareKey}>
+                      {STOCK.map(([name, n], k) => (
+                        <span key={name} style={v({ "--k": k })}>
+                          <i />
+                          {name}
+                          <b>{n}</b>
+                        </span>
+                      ))}
+                      <span data-total="">
+                        Total
+                        <b>{STOCK_TOTAL}</b>
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className={s.pane} style={v({ "--i": 1 })}>
+                    <p className={s.paneKicker}>3 sources</p>
+                    <b className={s.paneSay}>One is from yesterday</b>
+                    <span className={s.axis}>
+                      {AXIS.map(([name, h, old]) => (
+                        <i key={name} data-old={old ? "" : undefined} style={v({ left: `${(h / 9) * 100}%` })} />
+                      ))}
+                      <small data-at="0">22:00</small>
+                      <small data-at="2">00:00</small>
+                      <small data-at="9">07:00</small>
+                    </span>
+                    <span className={s.axisKey}>
+                      {FRESH.map(([name, time, old]) => (
+                        <span key={name} data-old={old ? "" : undefined}>
+                          {name}
+                          <b>{time}</b>
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+
+                  <div className={s.pane} style={v({ "--i": 2 })}>
+                    <p className={s.paneKicker}>Item codes</p>
+                    <b className={s.paneSay}>Three spellings, one item</b>
+                    <span className={s.merge}>
+                      <span className={s.mergeIn}>
+                        {["A-1042", "A1042", "a-1042"].map((x) => (
+                          <code key={x}>{x}</code>
+                        ))}
+                      </span>
+                      <svg viewBox="0 0 60 120" preserveAspectRatio="none">
+                        <path d="M0 20 C34 20 26 60 60 60 M0 60 H60 M0 100 C34 100 26 60 60 60" />
+                      </svg>
+                      <span className={s.mergeOut}>
+                        <Icon name="check" />
+                        A1042
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <p className={s.palFoot}>
+                <span className={s.palOut}>
+                  <Icon name="users" />
+                </span>
+                A comparison for your operations team
+                <span className={s.palTag}>Output</span>
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -231,7 +342,7 @@ export function RetailPage() {
         </div>
       </section>
 
-      {/* The cadence: three ways to start, and what needs confirming. */}
+      {/* The cadence: a day of runs on three lanes, and what needs confirming. */}
       <section className={s.cadSec} data-header="dark">
         <div className="container">
           <div className={s.cadHead}>
@@ -239,13 +350,6 @@ export function RetailPage() {
             <Body body={s3.body} className={s.cadBody} />
           </div>
           <RetailCadence />
-          <div className={s.confirm}>
-            <p>
-              <Icon name="flag" /> Needs specific confirmation
-            </p>
-            <span>Real-time inventory updates</span>
-            <span>Write-back to commerce platforms</span>
-          </div>
         </div>
       </section>
 
@@ -253,34 +357,86 @@ export function RetailPage() {
       <section className={s.growSec} data-header="dark">
         <div className={`container ${s.growGrid}`}>
           <div className={s.growViz}>
-            <div className={s.wall} role="img" aria-label="Illustration: a wall of made-up stores. One lights first, with its first useful output; the others light one by one as the process repeats with QuantumLoop.">
-              {Array.from({ length: STORES }, (_, n) => {
-                const at = LIT.indexOf(n);
-                return <span key={n} className={s.store} data-first={n === 0 ? "" : undefined} data-lit={at > 0 ? "" : undefined} style={v({ "--i": at })} />;
-              })}
-              <span className={s.wallTag} data-first="">
-                First useful output
-              </span>
-              <span className={s.wallTag}>
-                <Icon name="loop" /> Repeat with QuantumLoop
-              </span>
-            </div>
-            <div className={s.monitor} role="img" aria-label="Illustration: two monitoring entries. One run completed but its source file had empty rows, a source-data problem; another run failed at its transform step.">
-              <p className={s.mon} data-tone="data">
-                <Icon name="alert" />
-                <span>
-                  <b>Run completed</b>
-                  <small>Store 18 file had empty rows · a source-data problem</small>
+            <div
+              className={s.roll}
+              role="img"
+              aria-label="Illustration: a stock comparison built first for one location, Store 12, from three sources; it answers the agreed question. The same workflow then repeats location by location with QuantumLoop. Monitoring shows each run: most complete; Store 18 completed but its file had empty rows, a source-data problem; Store 27 stopped at the transform step, a failed run."
+            >
+              <div className={s.rollHead}>
+                <span className={s.rollIcon}>
+                  <Icon name="loop" />
                 </span>
-              </p>
-              <p className={s.mon} data-tone="fail">
-                <Icon name="x" />
                 <span>
-                  <b>Run failed</b>
-                  <small>Stopped at the transform step · a failed run</small>
+                  <b>Stock comparison</b>
+                  <small>Repeated with QuantumLoop · one location at a time</small>
                 </span>
+                <span className={s.rollTally}>
+                  <span data-s="ok">
+                    <i />4 completed
+                  </span>
+                  <span data-s="data">
+                    <i />1 source-data problem
+                  </span>
+                  <span data-s="fail">
+                    <i />1 failed
+                  </span>
+                </span>
+              </div>
+
+              {/* The first: one destination, a small group of sources, a useful result. */}
+              <div className={s.rollFirst}>
+                <span className={s.rollBadge}>First useful output</span>
+                <span className={s.rollSrcs}>
+                  {(["sheet", "db", "globe"] as IconName[]).map((x) => (
+                    <span key={x}>
+                      <Icon name={x} />
+                    </span>
+                  ))}
+                  <small>3 sources</small>
+                </span>
+                <span className={s.rollPipe}>
+                  <i />
+                </span>
+                <span className={s.rollDest}>
+                  <Icon name="table" />
+                  <span>
+                    <b>Store 12</b>
+                    <small>One destination</small>
+                  </span>
+                </span>
+                <span className={s.rollOk}>
+                  <Icon name="check" />
+                  Answers the agreed question
+                </span>
+              </div>
+
+              <p className={s.rollThen}>
+                <Icon name="loop" />
+                Then the same steps for each location
               </p>
+
+              <ul className={s.rollList}>
+                {ROLL.map((r, i) => {
+                  const [icon, label] = ROLL_STATE[r.state];
+                  return (
+                    <li key={r.name} className={s.rollRow} data-s={r.state} style={v({ "--i": i, "--p": r.p / 100 })}>
+                      <span className={s.rollMark}>
+                        <Icon name={icon} />
+                      </span>
+                      <span className={s.rollName}>
+                        <b>{r.name}</b>
+                        {r.note && <small>{r.note}</small>}
+                      </span>
+                      <span className={s.rollBar}>
+                        <i />
+                      </span>
+                      <span className={s.rollState}>{label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
+            <p className={s.growNote}>Illustration: made-up locations and runs</p>
           </div>
           <div className={s.growCopy}>
             <Title t={s4.title} className={s.h2} />

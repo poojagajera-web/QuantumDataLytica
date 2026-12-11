@@ -1,4 +1,5 @@
 @use "breakpoints" as *;
+@use "surfaces" as *;
 
 // Hospitality: warm evening light over the brand's cobalt (an amber glow), property cards,
 // tiles and moving rows. Loops run only with motion allowed.
@@ -54,37 +55,6 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   font-size: calc(var(--fs-title) * 0.9);
 }
 
-.chart,
-.spark {
-  svg,
-  & {
-    display: block;
-    width: 100%;
-  }
-
-  path {
-    fill: none;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-}
-
-.yours {
-  stroke: var(--c-rich-300);
-}
-
-.theirs {
-  stroke: rgb(var(--amber) / 0.75);
-  stroke-dasharray: 5 6;
-}
-
-.band {
-  fill: rgb(var(--amber) / 0.06) !important;
-  stroke: none !important;
-}
-
 .meter {
   position: relative;
   display: block;
@@ -105,54 +75,225 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// ---------- The opening's picture (the shared hero, Hero.tsx) ----------
-.fan {
-  position: relative;
-  width: 620px;
-  height: 580px;
-  perspective: 1600px;
-}
+// ---------- The opening's picture (the shared hero, Hero.tsx): a portfolio report ----------
+// Two feeds (competitor rates, guest reviews) on the left, wired into the report on the right;
+// with motion the report runs down its properties one at a time.
+$brief-row: 1.3s;
+$brief-cycle: $brief-row * 6;
 
-@keyframes float {
-  50% {
-    translate: 0 -10px;
+.brief {
+  position: relative;
+  isolation: isolate;
+  width: 800px;
+  height: 560px;
+
+  // An evening glow behind the report.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 10px -60px 0 250px;
+    z-index: -1;
+    background:
+      radial-gradient(45% 40% at 78% 12%, rgb(var(--amber) / 0.2), transparent 70%),
+      radial-gradient(55% 50% at 40% 80%, rgb(var(--rgb-rich) / 0.22), transparent 70%);
+    filter: blur(14px);
   }
 }
 
-.prop {
+.briefWires {
   position: absolute;
-  top: calc(var(--i) * 178px);
-  left: calc(30px + var(--i) * 80px);
-  width: 410px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.2);
+    stroke-width: 1.4;
+    stroke-dasharray: 3 5;
+  }
+}
+
+.briefPacket {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a9c4ff;
+  box-shadow: 0 0 12px 2px rgb(var(--rgb-rich-400) / 0.7);
+  offset-path: var(--path);
+  offset-rotate: 0deg;
+  opacity: 0;
+
+  &:nth-of-type(2) {
+    background: #ffd08f;
+    box-shadow: 0 0 12px 2px rgb(var(--amber) / 0.6);
+  }
+}
+
+@keyframes brief-packet {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  12%,
+  82% {
+    opacity: 1;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+// A source card; `top` is its middle, where its wire starts.
+.feed {
+  position: absolute;
+  left: 0;
+  width: 226px;
   display: grid;
-  gap: 16px;
-  padding: 22px 24px;
-  transform: rotateY(-14deg) rotateX(6deg) rotate(calc(-4deg + var(--i) * 3deg));
-  border-radius: 24px;
-  background: linear-gradient(160deg, #191a20, #0d0e12);
+  gap: 14px;
+  padding: 16px;
+  translate: 0 -50%;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #1a1c23, #0d0e12);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 30px 60px -30px #000000;
+}
+
+.feedHead {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  > span:last-child {
+    display: grid;
+    gap: 2px;
+  }
+
+  b {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--c-text-2);
+  }
+}
+
+.feedIcon {
+  @include icon-tile(34px, 16px);
+
+  &[data-k="report"] {
+    @include icon-tile(40px, 18px);
+
+    background: linear-gradient(160deg, #3b2f1d, #18130b);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--amber) / 0.4),
+      inset 0 1px 0 rgb(255 255 255 / 0.14);
+
+    svg {
+      stroke: #ffd08f;
+    }
+  }
+}
+
+// The set's rate over a week (Friday and Saturday highest).
+.feedBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 62px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+
+  i {
+    flex: 1;
+    border-radius: 4px 4px 1px 1px;
+    background: linear-gradient(180deg, rgb(var(--rgb-rich-400) / 0.85), rgb(var(--rgb-rich) / 0.15));
+    transform-origin: 50% 100%;
+  }
+}
+
+@keyframes brief-bar {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+
+  50% {
+    scale: 1 0.84;
+  }
+}
+
+.feedStars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  b {
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffd08f;
+  }
+}
+
+// Positive share in green; the rest, negative, in a muted red.
+.feedSplit {
+  position: relative;
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(255 128 128 / 0.35);
+  overflow: hidden;
+
+  i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2fa874, #5fe3a1);
+  }
+}
+
+.feedNote {
+  margin-top: -6px;
+  font-size: 11.5px;
+  color: var(--c-text-2);
+}
+
+// The report.
+.report {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 508px;
+  display: grid;
+  padding: 6px 22px 4px;
+  translate: 0 -50%;
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 45% at 100% 0%, rgb(var(--amber) / 0.11), transparent 70%),
+    linear-gradient(160deg, #1b1c22, #0c0d11);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.1),
-    inset 0 1px 0 rgb(255 255 255 / 0.09),
-    0 50px 80px -40px #000000;
-
-  &:nth-child(3) {
-    box-shadow:
-      inset 0 0 0 1px rgb(var(--amber) / 0.35),
-      0 0 60px -20px rgb(var(--amber) / 0.4),
-      0 50px 80px -40px #000000;
-  }
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 60px 100px -50px #000000,
+    0 0 90px -40px rgb(var(--amber) / 0.4);
 }
 
-@include motion {
-  .prop {
-    animation: float 7s ease-in-out calc(var(--i) * -2.3s) infinite;
-  }
-}
-
-.propTop {
+.reportHead {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
 
   > span:nth-child(2) {
     display: grid;
@@ -165,42 +306,328 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   small {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--c-text-2);
+  }
+
+  .tplRun {
+    margin-left: auto;
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    color: #e6e9ef;
+    background: rgb(255 255 255 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  }
+}
+
+.reportCols,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 40px 40px 22px;
+  align-items: center;
+  column-gap: 14px;
+}
+
+.reportCols {
+  padding: 14px 0 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.4);
+
+  > span:nth-child(2) {
+    grid-column: span 2;
+  }
+}
+
+.row {
+  position: relative;
+  height: 58px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-radius: 14px;
+
+  & + &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 12px;
+    left: 12px;
+    height: 1px;
+    background: rgb(255 255 255 / 0.06);
+  }
+}
+
+.rowName {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+
+  b {
+    font-size: 14.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--c-text-2);
+  }
+}
+
+// The competitor set at the middle (a tick), your rate as a dot, the gap between as a bar.
+.gauge {
+  --tone: var(--c-rich-300);
+
+  position: relative;
+  height: 4px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.08);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    left: 50%;
+    width: 1.5px;
+    translate: -50% 0;
+    border-radius: 1px;
+    background: rgb(255 255 255 / 0.4);
+  }
+
+  &[data-tone="in"] {
+    --tone: #5fe3a1;
+  }
+
+  &[data-tone="over"] {
+    --tone: #ffc066;
+  }
+
+  i[data-k="fill"] {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: inherit;
+    background: var(--tone);
+    opacity: 0.55;
+  }
+
+  i[data-k="dot"] {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow:
+      0 0 0 3px #111217,
+      0 0 12px var(--tone);
+  }
+}
+
+.pct {
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--c-rich-300);
+
+  &[data-tone="in"] {
+    color: #8eedbd;
+  }
+
+  &[data-tone="over"] {
+    color: #ffd08f;
+  }
+}
+
+// The review score as a ring.
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+  }
+
+  circle {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.09);
+    stroke-width: 3;
+  }
+
+  circle + circle {
+    stroke: var(--c-rich-300);
+    stroke-linecap: round;
+  }
+
+  b {
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Ready (a tick); with motion, the row being run shows a turning arc instead.
+.state {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(95 227 161 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(95 227 161 / 0.35);
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: #8eedbd;
+    stroke-width: 2.4;
+  }
+
+  i {
+    position: absolute;
+    inset: -1px;
+    border: 2px solid transparent;
+    border-top-color: var(--c-rich-300);
+    border-right-color: var(--c-rich-300);
+    border-radius: 50%;
+    opacity: 0;
+  }
+}
+
+.reportFoot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 2px;
+  padding: 14px 0 13px;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  font-size: 12.5px;
+  color: var(--c-text-2);
+
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: var(--c-rich-300);
+    stroke-width: 1.8;
+  }
+
+  b {
+    margin-left: auto;
+    font-weight: 500;
+    color: #8eedbd;
+  }
+}
+
+// Each row's turn lasts $brief-row; the sixth slot is a rest. The 0% frames are the resting
+// state, which also shows while a row waits for its turn.
+@keyframes brief-row {
+  0%,
+  17%,
+  100% {
+    background: transparent;
+  }
+
+  1.5%,
+  14% {
+    background: rgb(255 255 255 / 0.05);
+  }
+}
+
+@keyframes brief-tick {
+  0%,
+  16%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  1%,
+  14% {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes brief-spin {
+  0% {
+    opacity: 0;
+    rotate: 0deg;
+  }
+
+  1.5% {
+    opacity: 1;
+  }
+
+  13.5% {
+    opacity: 1;
+  }
+
+  15%,
+  100% {
+    opacity: 0;
+    rotate: 540deg;
+  }
+}
+
+@keyframes brief-ring {
+  0%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+
+  1.5% {
+    stroke-dashoffset: var(--s);
+  }
+
+  13% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@include motion {
+  .briefPacket {
+    animation: brief-packet 2.6s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--i) * 1.3s) infinite;
+  }
+
+  .feedBars i {
+    animation: brief-bar 5s ease-in-out calc(var(--i) * -0.7s) infinite;
+  }
+
+  .row {
+    animation: brief-row $brief-cycle ease calc(var(--i) * $brief-row) infinite;
+  }
+
+  .state svg {
+    animation: brief-tick $brief-cycle ease calc(var(--i) * $brief-row) infinite;
+  }
+
+  .state i {
+    animation: brief-spin $brief-cycle linear calc(var(--i) * $brief-row) infinite;
+  }
+
+  .ring circle + circle {
+    animation: brief-ring $brief-cycle $ease calc(var(--i) * $brief-row) infinite;
   }
 }
 
 .propIcon {
   @include icon-tile(40px, 18px);
-}
-
-.propChip {
-  margin-left: auto;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #ffd08f;
-  background: rgb(var(--amber) / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(var(--amber) / 0.3);
-}
-
-.spark {
-  height: 80px;
-}
-
-.propFoot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--c-text-2);
-
-  b {
-    font-size: 15px;
-    color: #ffffff;
-  }
 }
 
 // ---------- The two templates ----------
@@ -248,33 +675,44 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 .tpls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+  gap: 24px;
 
   @include mq(991) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
+// A template: a tall dark card, an evening glow in its corner, its product window in the middle.
 .tpl {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
   height: 100%;
-  min-height: 520px;
-  padding: 44px 44px 36px;
+  padding: 36px 36px 32px;
   overflow: hidden;
-  border-radius: 34px;
+  border-radius: 36px;
   background:
-    radial-gradient(70% 50% at 100% 0%, rgb(var(--amber) / 0.1), transparent 70%),
-    linear-gradient(170deg, #121318, #08090b);
+    radial-gradient(60% 46% at 100% 0%, rgb(var(--amber) / 0.13), transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, rgb(var(--rgb-rich) / 0.12), transparent 70%),
+    linear-gradient(170deg, #121318, #07080a);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 50px 100px -60px #000000;
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 60px 120px -70px #000000;
   transition:
-    translate 0.5s $ease,
-    box-shadow 0.5s;
+    translate 0.6s $ease,
+    box-shadow 0.6s;
+
+  // A hairline of warm light along the top edge.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 14% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--amber) / 0.6), rgb(var(--rgb-rich-300) / 0.5), transparent);
+  }
 
   > b {
     font-family: var(--font-display);
@@ -287,8 +725,18 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   &:hover {
     translate: 0 -6px;
     box-shadow:
-      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45),
-      0 50px 100px -50px rgb(var(--rgb-rich) / 0.6);
+      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.4),
+      0 60px 120px -60px rgb(var(--rgb-rich) / 0.55);
+
+    .screen {
+      box-shadow:
+        inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.3),
+        0 30px 60px -30px rgb(var(--rgb-rich) / 0.55);
+    }
+
+    .tplGo svg {
+      translate: 4px 0;
+    }
   }
 
   &:focus-visible {
@@ -297,8 +745,14 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
+.tplTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
 .tplKind {
-  justify-self: start;
   padding: 6px 13px;
   border-radius: 999px;
   font-size: 12px;
@@ -310,80 +764,580 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.32);
 }
 
+// How it runs (every day; across sites), with a live dot.
+.tplRun {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--c-text-2);
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5fe3a1;
+    box-shadow: 0 0 0 3px rgb(95 227 161 / 0.16);
+
+    @include motion {
+      animation: tpl-live 2.4s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes tpl-live {
+  50% {
+    box-shadow: 0 0 0 6px rgb(95 227 161 / 0);
+  }
+}
+
 .tplLine {
   font-size: 17px;
   color: var(--c-text-2);
 }
 
-.chart {
-  align-self: stretch;
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-  padding: 24px;
+// ---- The product window ----
+// It takes the card's spare height, so both cards' source rows and links line up.
+.screen {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  margin-top: 18px;
+  overflow: hidden;
   border-radius: 22px;
-  background: rgb(0 0 0 / 0.35);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgb(var(--rgb-rich) / 0.08), transparent 70%),
+    rgb(0 0 0 / 0.42);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 30px 60px -36px #000000;
+  transition: box-shadow 0.6s;
+}
 
-  svg {
-    height: 150px;
+.screenBar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  font-size: 13px;
+  font-weight: 500;
+  color: #e6e9ef;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+
+  i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.14);
   }
 }
 
-.key {
+.legend {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13px;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--c-text-2);
 
   i {
-    width: 18px;
+    width: 16px;
     height: 2px;
     border-radius: 2px;
     background: var(--c-rich-300);
 
     &[data-k] {
-      margin-left: 14px;
-      background: rgb(var(--amber) / 0.8);
+      margin-left: 10px;
+      background: rgb(var(--amber) / 0.85);
     }
   }
 }
 
-.topics {
-  align-self: stretch;
+// Rate board: the week, then the chart with its stepping cursor.
+$slot: 1.5s;
+$days: 7;
+
+.days {
   display: grid;
-  gap: 14px;
-  margin-top: 20px;
-  padding: 24px;
-  border-radius: 22px;
-  background: rgb(0 0 0 / 0.35);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 14px 18px 0;
+
+  > span {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    margin: 0 4px;
+    padding: 7px 0;
+    border-radius: 12px;
+    font-size: 11.5px;
+    color: #7d828c;
+
+    b {
+      font-size: 15px;
+      font-weight: 500;
+      color: #e6e9ef;
+    }
+
+    // The still picture marks Friday, the day its cursor stands on (motion takes over).
+    &:nth-child(5) {
+      background: rgb(var(--rgb-rich) / 0.2);
+      box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45);
+    }
+
+    @include motion {
+      animation: tpl-day ($slot * $days) linear calc(var(--i) * #{$slot}) infinite backwards;
+    }
+  }
+}
+
+@keyframes tpl-day {
+  0%,
+  15%,
+  100% {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+
+  1.5%,
+  13% {
+    background: rgb(var(--rgb-rich) / 0.2);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45);
+  }
+}
+
+.board {
+  position: relative;
+  display: block;
+  margin: 8px 18px 18px;
+  aspect-ratio: 700 / 200;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.grid {
+  stroke: rgb(255 255 255 / 0.05);
+  stroke-width: 1;
+}
+
+.range {
+  fill: rgb(var(--amber) / 0.09) !important;
+}
+
+.setLine {
+  stroke: rgb(var(--amber) / 0.85);
+  stroke-width: 2;
+  stroke-dasharray: 0.012 0.014;
+}
+
+.area {
+  stroke: none;
+}
+
+.youLine {
+  stroke: var(--c-rich-300);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px rgb(var(--rgb-rich) / 0.7));
+}
+
+// Drawn in as the card scrolls into view (where the browser can tie it to scrolling).
+@supports (animation-timeline: view()) {
+  @include motion {
+    .youLine {
+      stroke-dasharray: 1;
+      animation: tpl-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+@keyframes tpl-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+// A day's column: its cursor line, the two points and the gap. With motion the days take turns
+// (in step with the week above); without it, Friday's stands still.
+.slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  opacity: 0;
+
+  &:nth-child(6) {
+    opacity: 1;
+  }
+
+  @include motion {
+    opacity: 1;
+
+    > * {
+      animation: tpl-slot ($slot * $days) linear calc(var(--i) * #{$slot}) infinite backwards;
+    }
+  }
+}
+
+@keyframes tpl-slot {
+  0% {
+    opacity: 0;
+  }
+
+  1.5%,
+  13% {
+    opacity: 1;
+  }
+
+  14.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cursor {
+  position: absolute;
+  top: -4px;
+  bottom: 0;
+  left: -0.5px;
+  width: 1px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.5) 30%, rgb(255 255 255 / 0.05));
+}
+
+.dotYou,
+.dotSet {
+  position: absolute;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.dotYou {
+  background: #ffffff;
+  box-shadow:
+    0 0 0 3px rgb(var(--rgb-rich-400) / 0.55),
+    0 0 16px 3px rgb(var(--rgb-rich) / 0.8);
+}
+
+.dotSet {
+  background: #0b0c10;
+  box-shadow: inset 0 0 0 2.5px rgb(var(--amber));
+}
+
+.readout {
+  position: absolute;
+  top: -2px;
+  left: 14px;
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  background: rgb(14 15 20 / 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 14px 30px -14px #000000;
+
+  &[data-side="left"] {
+    left: auto;
+    right: 14px;
+  }
+
+  b {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+
+    &[data-tone="over"] {
+      color: rgb(var(--amber));
+    }
+
+    &[data-tone="under"] {
+      color: var(--c-rich-300);
+    }
+  }
+
+  small {
+    font-size: 11.5px;
+    color: var(--c-text-2);
+  }
+}
+
+// Sentiment: the reviews coming in on the left, what they add up to on the right.
+.senti {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px;
+  padding: 14px 18px 18px;
+}
+
+// The track is laid out of flow, so the column is as tall as the row (at least 262px).
+.stream {
+  position: relative;
+  min-height: 262px;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.streamTrack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+
+  @include motion {
+    animation: tpl-stream 26s linear infinite;
+  }
+}
+
+@keyframes tpl-stream {
+  to {
+    translate: 0 calc(-50% - 5px);
+  }
+}
+
+.review {
+  display: grid;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.035);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
-.topic {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
+.reviewHead {
+  display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 14px;
+  justify-content: space-between;
+
+  b {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e6e9ef;
+  }
+}
+
+// Stars: five, the first --n lit.
+.stars {
+  width: 62px;
+  height: 11px;
+  background: linear-gradient(90deg, rgb(var(--amber)) calc(var(--n) * 20%), rgb(255 255 255 / 0.15) 0);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11'><path d='M6 0.6l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 8.8 2.8 10.5l.6-3.6L.8 4.4l3.6-.5z'/></svg>") 0 0 / 12.4px 11px repeat-x;
+}
+
+.quote {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #c9ccd2;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  span {
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--c-rich-300);
+    background: rgb(var(--rgb-rich) / 0.14);
+
+    &[data-neg] {
+      color: rgb(var(--amber));
+      background: rgb(var(--amber) / 0.12);
+    }
+  }
+}
+
+.aspects {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.025);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.aspect {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
   color: #e6e9ef;
 
   .meter {
-    height: 8px;
+    height: 7px;
+  }
+
+  b {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-@keyframes grow {
-  from {
-    scale: 0 1;
+@supports (animation-timeline: view()) {
+  @include motion {
+    .aspect .meter i {
+      transform-origin: 0 0;
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 50%;
+    }
   }
 }
 
-@include motion {
-  .topic .meter i {
-    transform-origin: 0 0;
-    animation: grow 1.2s $ease calc(var(--i) * 0.12s) backwards;
+.trend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+  font-size: 13px;
+  color: #e6e9ef;
+
+  small {
+    color: #7d828c;
+  }
+
+  svg {
+    width: 120px;
+    height: 32px;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke: #5fe3a1;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgb(95 227 161 / 0.6));
+  }
+}
+
+// ---- Example sources feeding the output ----
+.flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.flowLabel {
+  margin-right: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7d828c;
+}
+
+.src {
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: #e6e9ef;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+// A short wire with a packet running to the output.
+.flowWire {
+  position: relative;
+  flex: 1;
+  min-width: 40px;
+  height: 2px;
+  margin: 0 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.1), rgb(var(--rgb-rich-400) / 0.6));
+
+  i {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    translate: -50% -50%;
+    background: #ffffff;
+    box-shadow: 0 0 10px 2px rgb(var(--rgb-rich-400) / 0.9);
+    opacity: 0;
+
+    @include motion {
+      animation: tpl-packet 2.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes tpl-packet {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+.out {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgb(var(--rgb-rich-600) / 0.55), rgb(var(--rgb-rich-400) / 0.3));
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.5);
+
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
   }
 }
 
@@ -403,6 +1357,20 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
+    transition: translate 0.4s $ease;
+  }
+}
+
+.tplNote {
+  margin-top: 18px;
+  font-size: 12.5px;
+  text-align: right;
+  color: #6b6f78;
+}
+
+@keyframes grow {
+  from {
+    scale: 0 1;
   }
 }
 
@@ -668,87 +1636,606 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// ---------- Bring, agree, review ----------
-.plan {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+// ---------- A bounded first workflow, on a light stage ----------
+// The first workflow is drawn as a selected frame (dashed edge, corner handles, a name tag):
+// what the team brings, wired into the matches it agrees. Outside the frame, past a gate, what
+// needs a compatibility review. The three columns share one rhythm (a 40px head, then three 76px
+// rows), so the wires and the gate meet their rows exactly.
+$plan-head: 40px;
+$plan-gap: 22px;
+$plan-pad: 44px;
+$plan-list: 256px; // 3 × 76 + 2 × 14
+$plan-mid: $plan-pad + $plan-head + $plan-gap + $plan-list * 0.5;
+$match-row: 1.5s;
 
-  @include mq(991) {
-    grid-template-columns: minmax(0, 1fr);
+.planSec {
+  padding-inline: 12px;
+}
+
+.planStage {
+  @include porcelain(36px);
+
+  --plan-amber: 194 124 14;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 120px 0 88px;
+
+  .h2 {
+    color: var(--ink);
   }
 }
 
-.step {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  height: 100%;
-  padding: 36px 34px;
-  @include glass(30px);
+// A faint ink dot grid, strongest behind the frame.
+.planDots {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(13 15 19 / 0.09) 1px, transparent 1.3px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(55% 55% at 38% 72%, #000000, transparent 80%);
+}
 
-  > b {
-    margin-top: 22px;
+.planHead {
+  margin-bottom: 72px;
+}
+
+.scope {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 500px;
+}
+
+.colHead {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  height: $plan-head;
+  margin: 0 0 $plan-gap;
+
+  b {
     font-family: var(--font-display);
-    font-size: 40px;
+    font-size: 32px;
     font-weight: 500;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
     line-height: 1;
+    color: var(--ink);
   }
 
-  > small {
-    font-size: 12.5px;
-    font-weight: 500;
+  small {
+    font-size: 12px;
+    font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--c-rich-300);
+    color: var(--c-rich-600);
+  }
+}
+
+.colList {
+  display: grid;
+  grid-template-rows: repeat(3, 76px);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(160deg, #ffffff, #edf1f9);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich) / 0.18),
+    0 6px 14px -8px rgb(13 25 60 / 0.3);
+
+  svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: var(--c-rich-600);
+    stroke-width: 1.7;
   }
 
-  ul {
-    display: grid;
-    gap: 14px;
-    margin: 22px 0 0;
-    padding: 22px 0 0;
-    border-top: 1px solid rgb(255 255 255 / 0.08);
-    list-style: none;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 16px;
-    color: #e6e9ef;
+  &[data-k="warn"] {
+    background: linear-gradient(160deg, #ffffff, #fff3df);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--plan-amber) / 0.3),
+      0 6px 14px -8px rgb(120 70 0 / 0.3);
 
     svg {
-      width: 17px;
-      height: 17px;
-      flex: none;
-      fill: none;
-      stroke: #8eedbd;
-      stroke-width: 2;
-    }
-  }
-
-  &[data-warn] {
-    background:
-      radial-gradient(80% 60% at 100% 0%, rgb(var(--amber) / 0.12), transparent 70%),
-      linear-gradient(160deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
-    box-shadow:
-      inset 0 0 0 1px rgb(var(--amber) / 0.3),
-      0 40px 80px -50px #000000;
-
-    > small {
-      color: #ffd08f;
-    }
-
-    li svg {
-      stroke: #ffd08f;
+      stroke: rgb(var(--plan-amber));
     }
   }
 }
 
-.stepIcon {
-  @include icon-tile(56px, 25px);
+// The frame.
+.bound {
+  position: relative;
+  display: grid;
+  grid-template-columns: 340px 84px minmax(0, 1fr);
+  padding: $plan-pad;
+  border: 1.5px dashed rgb(var(--rgb-rich-600) / 0.55);
+  border-radius: 4px;
+  background:
+    radial-gradient(60% 80% at 30% 100%, rgb(var(--rgb-rich) / 0.07), transparent 70%),
+    rgb(var(--rgb-rich) / 0.025);
+}
+
+.boundTag {
+  position: absolute;
+  top: -14px;
+  left: 28px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: var(--c-rich-600);
+  box-shadow: 0 8px 18px -10px rgb(var(--rgb-rich) / 0.9);
+}
+
+// The corner handles: on the frame's border box.
+.handles {
+  position: absolute;
+  inset: -1.5px;
+  pointer-events: none;
+}
+
+.handles i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--c-rich-600);
+  border-radius: 2px;
+  background: #ffffff;
+
+  &:nth-child(1) {
+    top: -6.5px;
+    left: -6.5px;
+  }
+
+  &:nth-child(2) {
+    top: -6.5px;
+    right: -6.5px;
+  }
+
+  &:nth-child(3) {
+    bottom: -6.5px;
+    left: -6.5px;
+  }
+
+  &:nth-child(4) {
+    right: -6.5px;
+    bottom: -6.5px;
+  }
+}
+
+// Bring: what the team brings, a tile each, an example under its name.
+.bringItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px 0 16px;
+
+  @include porcelain-tile(18px);
+
+  > span:last-child {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  b {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  small {
+    font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+    font-size: 12px;
+    color: var(--mute);
+  }
+}
+
+// Three wires converging on the agreement, with packets along them.
+.bringWires {
+  position: relative;
+  height: $plan-list;
+  margin-top: $plan-head + $plan-gap;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke: rgb(var(--rgb-rich-600) / 0.35);
+    stroke-width: 1.5;
+  }
+
+  i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-rich-600);
+    box-shadow: 0 0 0 3px rgb(var(--rgb-rich) / 0.16);
+    offset-path: var(--path);
+    offset-rotate: 0deg;
+    opacity: 0;
+  }
+}
+
+@keyframes plan-packet {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+// Agree: one card, a row per match, the source's value against the report's.
+.agree {
+  min-width: 0;
+}
+
+.matchHead {
+  display: grid;
+  grid-template-columns: 150px 34px 96px;
+  margin: 0 22px 0 auto;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--mute);
+
+  // Over the columns below: the source's values end at the link, the report's start after it.
+  span:first-child {
+    justify-self: end;
+  }
+
+  span:last-child {
+    grid-column: 3;
+  }
+}
+
+.agreeCard {
+  @include porcelain-tile(20px);
+
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  height: $plan-list;
+  padding: 0 22px;
+}
+
+.match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  & + & {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.matchTitle {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.matchTick {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(31 157 102 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(31 157 102 / 0.3);
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: #1f9d66;
+    stroke-width: 2.6;
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 150px 34px 96px;
+  align-items: center;
+
+  code {
+    justify-self: end;
+    max-width: 100%;
+    padding: 5px 10px;
+    overflow: hidden;
+    border-radius: 8px;
+    font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ink);
+    background: #f1f4f9;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.08);
+  }
+
+  code:last-child {
+    justify-self: start;
+    color: var(--c-rich-700);
+    background: rgb(var(--rgb-rich) / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich) / 0.25);
+  }
+
+  // The link between the two: a short line; with motion, a pulse runs along it on the row's turn.
+  i {
+    position: relative;
+    height: 1.5px;
+    margin: 0 4px;
+    background: rgb(var(--rgb-rich-600) / 0.4);
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: var(--c-rich-600);
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes plan-link {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+
+  2% {
+    opacity: 1;
+  }
+
+  14% {
+    left: 100%;
+    opacity: 1;
+  }
+
+  17%,
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes plan-tick {
+  0%,
+  22%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+
+  1%,
+  12% {
+    scale: 0.55;
+    opacity: 0.35;
+  }
+}
+
+// The gate: the agreement's wire crosses the frame's edge to a shield; past it, dashed, the
+// review side (not joined yet).
+.gate {
+  position: relative;
+}
+
+.gateWire {
+  position: absolute;
+  top: $plan-mid;
+  left: -$plan-pad - 2px;
+  width: $plan-pad + 2px + 92px;
+  height: 0;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: -0.75px;
+    height: 1.5px;
+  }
+
+  // To the shield: solid cobalt.
+  &::before {
+    left: 0;
+    width: $plan-pad + 2px + 46px;
+    background: rgb(var(--rgb-rich-600) / 0.45);
+  }
+
+  // Past it: dashed amber.
+  &::after {
+    left: $plan-pad + 2px + 46px;
+    right: 0;
+    background: repeating-linear-gradient(90deg, rgb(var(--plan-amber) / 0.7) 0 5px, transparent 5px 10px);
+  }
+
+  i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--c-rich-600);
+    box-shadow: 0 0 0 3px rgb(var(--rgb-rich) / 0.16);
+    opacity: 0;
+  }
+}
+
+.gateBadge {
+  position: absolute;
+  top: $plan-mid;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #ffffff, #fff4e3);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(var(--plan-amber) / 0.45),
+    0 10px 24px -12px rgb(120 70 0 / 0.45);
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: rgb(var(--plan-amber));
+    stroke-width: 1.7;
+  }
+}
+
+// A packet reaches the shield and stops there; the shield answers with a ring.
+@keyframes plan-gate {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  55% {
+    left: calc(#{$plan-pad} + 2px + 26px);
+    opacity: 1;
+  }
+
+  62%,
+  100% {
+    left: calc(#{$plan-pad} + 2px + 26px);
+    opacity: 0;
+  }
+}
+
+@keyframes plan-ring {
+  0%,
+  55% {
+    box-shadow:
+      inset 0 0 0 1.5px rgb(var(--plan-amber) / 0.45),
+      0 0 0 0 rgb(var(--plan-amber) / 0.35),
+      0 10px 24px -12px rgb(120 70 0 / 0.45);
+  }
+
+  80%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1.5px rgb(var(--plan-amber) / 0.45),
+      0 0 0 12px rgb(var(--plan-amber) / 0),
+      0 10px 24px -12px rgb(120 70 0 / 0.45);
+  }
+}
+
+// Review: outside the frame, a warm dashed panel. (Not .review: the review cards above use it.)
+.reviewSide {
+  padding: $plan-pad;
+  border: 1.5px dashed rgb(var(--plan-amber) / 0.5);
+  border-radius: 28px;
+  background:
+    radial-gradient(70% 60% at 100% 0%, rgb(255 192 102 / 0.22), transparent 70%),
+    linear-gradient(165deg, #fffbf4, #fdf2e1);
+
+  .colHead small {
+    color: rgb(var(--plan-amber));
+  }
+}
+
+.reviewItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--plan-amber) / 0.2),
+    0 14px 30px -24px rgb(120 70 0 / 0.5);
+
+  b {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+}
+
+.reviewPill {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #95580a;
+  background: rgb(255 192 102 / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(var(--plan-amber) / 0.25);
+}
+
+.planNote {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+@include motion {
+  .bringWires i {
+    animation: plan-packet 2.8s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--i) * 0.9s) infinite;
+  }
+
+  .pair i::after {
+    animation: plan-link $match-row * 4 ease-in-out calc(var(--i) * $match-row) infinite;
+  }
+
+  .matchTick {
+    animation: plan-tick $match-row * 4 $ease calc(var(--i) * $match-row + 0.2s) infinite;
+  }
+
+  .gateWire i {
+    animation: plan-gate 3.4s ease-in-out infinite;
+  }
+
+  .gateBadge {
+    animation: plan-ring 3.4s ease-out infinite;
+  }
 }

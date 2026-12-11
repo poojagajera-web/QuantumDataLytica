@@ -23,7 +23,7 @@ const OTHER_TEXT: Record<string, string> = {
   "/templates/clinical-data-pipeline/": "Brings trial data together and prepares it for review.",
   "/templates/retail-inventory-sync/": "Explore retail inventory automation.",
   "/templates/financial-risk-monitoring/": "Explore a financial risk data pipeline.",
-  "/case-studies/hotel-switchboard/": "51% lower cloud costs across more than 500 properties.",
+  "/case-studies/hotel-switchboard/": "51% lower cloud costs across 160+ properties.",
 };
 const KIND_ICON: Record<string, IconName> = { Template: "template", "Case study": "report", Platform: "machine" };
 const PLATFORM_ICON: Record<string, IconName> = {

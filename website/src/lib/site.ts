@@ -46,6 +46,7 @@ const BUILT_ROUTES = new Set([
   "/developer/documentation/",
   "/blog/",
   "/request-demo/",
+  "/price-calculator/",
 ]);
 
 export const isBuilt = (path: string) => BUILT_ROUTES.has(path.split(/[?#]/)[0] || "/");
@@ -96,7 +97,7 @@ export const MAIN_NAV: NavItem[] = [
     feature: {
       eyebrow: "Hotel Switchboard",
       stat: "51%",
-      label: "Lower cloud costs across more than 500 properties.",
+      label: "Lower cloud costs across 160+ properties.",
       href: "/case-studies/hotel-switchboard/",
     },
   },
@@ -135,6 +136,8 @@ export const MAIN_NAV: NavItem[] = [
       { label: "Use Cases", href: "/use-cases/", description: "Real-world data automation success stories." },
       { label: "Documentation", href: "/developer/documentation/", description: "Build, test and publish Quantum Machines." },
       { label: "Blogs", href: "/blog/", description: "Articles, industry updates and strategies." },
+      // Added 2026-12-11 (user); not on the old site.
+      { label: "Price Calculator", href: "/price-calculator/", description: "Estimate the compute your pipelines use." },
     ],
     // The old site's top bar line, and the CLI's own commands from its documentation.
     feature: {

@@ -137,6 +137,18 @@ export const developer = {
       reuse: ["Locally", "Docker", "Cloud-native", "Quantum Workflows"],
       versions: ["v1.0", "v1.1", "v2.0"],
       together: ["Developers", "Engineers", "Workflow designers"],
+      // Drawing labels added in the 2026-12-11 redesign (drafts).
+      listing: { kind: "Quantum Machine", status: "Listed", key: "License key", keyValue: "QMK-7F2A-••••", active: "Active", runs: "Runs" },
+      notes: ["Release", "Bug fix", "Improvement"],
+      workflow: { label: "Your users’ workflow", status: "Running", steps: ["Extract", "Report"] },
+    },
+    // Labels for the pictures, read out in place of the drawings.
+    alt: {
+      reach: "Illustration: a turning globe with places across it linked, each one using Quantum Machines.",
+      earn: "Illustration: the HelloWorld machine listed on the Marketplace, switching between its two models: licensing, with an active license key, and usage-based, with its runs rising.",
+      reuse: "Illustration: one machine, HelloWorld, built once and running in four places: locally, in Docker, in cloud-native environments and in Quantum Workflows.",
+      versions: "Illustration: HelloWorld moving from v1.0 to v1.1, a bug fix, and on to v2.0, an improvement, while a user’s workflow that uses it keeps running.",
+      together: "Illustration: developers, engineers and workflow designers circling one shared machine.",
     },
   },
   practices: {

@@ -1,0 +1,289 @@
+@use "../fig" as *;
+
+// Security & Compliance, its own sections (SeStory.tsx); the layouts and the stage are StoryKit's.
+// Drawn in stage pixels and scaled to its column. The finished picture is the default; with motion,
+// the kit's packets run along the wires and the workflow's steps take turns lighting.
+
+$live: "[data-live]";
+
+// ---------- Data stays yours ----------
+.board {
+  @include canvas(32px);
+}
+
+// The three zones: yours, QuantumDataLytica's, yours.
+.zone {
+  border-radius: 26px;
+  background: linear-gradient(170deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+
+  &[data-qdl] {
+    background:
+      radial-gradient(70% 60% at 50% 0%, rgb(var(--rgb-rich) / 0.16), transparent 72%),
+      linear-gradient(170deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.012));
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.3),
+      0 30px 60px -40px rgb(var(--rgb-rich) / 0.6);
+  }
+}
+
+.zoneHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--c-text-2);
+  }
+}
+
+.zoneIcon {
+  @include tile(10px);
+
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  color: var(--c-rich-300);
+
+  svg {
+    @include icon(18px);
+  }
+}
+
+// A system: your source or your destination.
+.card {
+  @include card(18px);
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+
+  b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--c-text-2);
+  }
+}
+
+.cardIcon {
+  @include tile(12px);
+
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  color: var(--c-rich-300);
+
+  svg {
+    @include icon(20px);
+  }
+}
+
+// Blocks under the cards: the rows that stay, the tray that stays empty, the result.
+.sheet,
+.tray {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 18px;
+}
+
+.sheet {
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  b {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+}
+
+.blockFoot {
+  margin-top: auto;
+  font-family: $mono;
+  font-size: 12px;
+  color: #7d828c;
+}
+
+.rows {
+  display: grid;
+  gap: 10px;
+
+  i {
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, rgb(var(--rgb-rich-400) / 0.55), rgb(var(--rgb-rich-400) / 0.12));
+  }
+}
+
+// The workflow: three steps in a glass bar.
+.flow {
+  @include card(20px);
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.4),
+    0 18px 40px -22px rgb(var(--rgb-rich) / 0.8);
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 52px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+
+  svg {
+    @include icon(17px);
+    color: var(--c-rich-300);
+  }
+
+  // The arrow to the next step.
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -9px;
+    top: 50%;
+    width: 8px;
+    height: 2px;
+    background: rgb(var(--rgb-rich-400) / 0.7);
+  }
+
+  @include motion {
+    #{$live} & {
+      animation: se-step 3.6s ease-in-out calc(var(--i) * 1.2s) infinite;
+    }
+  }
+}
+
+@keyframes se-step {
+  0%,
+  40%,
+  100% {
+    background-color: rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  12%,
+  28% {
+    background-color: rgb(var(--rgb-rich) / 0.28);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.7),
+      0 0 22px -4px rgb(var(--rgb-rich) / 0.8);
+  }
+}
+
+// QuantumDataLytica's storage: an open, dashed tray holding nothing of yours.
+.tray {
+  background: rgb(0 0 0 / 0.25);
+  outline: 1.5px dashed rgb(var(--rgb-rich-400) / 0.4);
+  outline-offset: -1.5px;
+}
+
+.zero {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+  font-size: 84px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+
+  small {
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--c-text-2);
+  }
+}
+
+// Empty slots where stored data would sit.
+.empty {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: auto;
+
+  i {
+    height: 34px;
+    border-radius: 10px;
+    border: 1px dashed rgb(255 255 255 / 0.14);
+  }
+}
+
+// The result: revenue by region, as bars.
+.chart {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 8px;
+    height: 100%;
+  }
+
+  i {
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, rgb(var(--rgb-rich-300)), rgb(var(--rgb-rich) / 0.35));
+    box-shadow: 0 0 18px -6px rgb(var(--rgb-rich) / 0.8);
+  }
+
+  small {
+    font-family: $mono;
+    font-size: 11px;
+    text-align: center;
+    color: #7d828c;
+  }
+}
