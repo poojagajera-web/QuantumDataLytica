@@ -19,6 +19,75 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   }
 }
 
+// Laptops: beside the words the drawing got too narrow for its labels and code card (they
+// covered the machines and ran off the screen). Here the words sit in two columns above, and
+// the drawing below takes the full width, as large as the screen's height allows.
+@include mq(1599) {
+  .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .text {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "k a"
+      "t a"
+      "t b"
+      "l b";
+    column-gap: 64px;
+
+    > :nth-child(1) {
+      grid-area: k;
+    }
+
+    > :nth-child(3) {
+      grid-area: a;
+    }
+
+    > :nth-child(4) {
+      grid-area: b;
+    }
+  }
+
+  .title {
+    grid-area: t;
+  }
+
+  .links {
+    grid-area: l;
+    align-self: end;
+  }
+
+  .stage {
+    container-type: inline-size;
+    justify-self: center;
+    width: min(100%, 1192px, calc((100svh - 150px) * 1160 / 680));
+  }
+
+  // The labels keep at least 80% of their size; the drawing may be smaller than that.
+  .tag,
+  .code {
+    zoom: clamp(0.8, tan(atan2(100cqw, 1192px)), 1);
+  }
+}
+
+@include mq(991) {
+  .text {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+
+    > * {
+      grid-area: auto;
+    }
+  }
+
+  .title,
+  .links {
+    grid-area: auto;
+  }
+}
+
 // ---------- The words ----------
 .text {
   display: grid;

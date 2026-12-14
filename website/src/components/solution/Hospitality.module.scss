@@ -86,6 +86,8 @@ $brief-cycle: $brief-row * 6;
   isolation: isolate;
   width: 800px;
   height: 560px;
+  // Drawn for the 1920 box (821px); smaller boxes scale the whole picture down to fit.
+  zoom: min(1, tan(atan2(100cqw, 800px)));
 
   // An evening glow behind the report.
   &::before {

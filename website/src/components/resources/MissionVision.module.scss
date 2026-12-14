@@ -31,9 +31,12 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 .mv {
   --amber: 246 196 106;
+  // The eclipse is drawn at 600px; on screens too short or narrow for that it is scaled down
+  // to fit under the header with the rail below it (1 on a 1920×945 screen).
+  --oz: min(1, tan(atan2(calc(100vh - var(--header-h) - 120px), 600px)), tan(atan2(38vw, 600px)));
   position: relative;
   height: 100vh;
-  min-height: 780px;
+  min-height: 540px;
   overflow: hidden;
   isolation: isolate;
   background: #030303;
@@ -65,7 +68,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 .grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 600px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) calc(600px * var(--oz)) minmax(0, 1fr);
   align-items: center;
   gap: 56px;
   height: 100%;
@@ -149,6 +152,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   width: 600px;
   height: 600px;
   justify-self: center;
+  zoom: var(--oz);
 
   @include mq(1199) {
     order: -1;
@@ -310,6 +314,25 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     height: 140px;
     margin: -70px 0 0 -0.75px;
     background: linear-gradient(180deg, transparent, rgb(255 243 218 / 0.85), transparent);
+  }
+}
+
+// Short laptop screens: the statements a size smaller, so both fit beside the eclipse.
+@media (max-height: 799px) and (min-width: 1200px) {
+  .side {
+    gap: 18px;
+  }
+
+  .lead {
+    font-size: 24px;
+  }
+
+  .more {
+    font-size: 15px;
+  }
+
+  .rail {
+    bottom: 24px;
   }
 }
 

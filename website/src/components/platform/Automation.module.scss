@@ -55,17 +55,28 @@
 }
 
 // ---------- The deck: three panels; the open one takes four shares of the row ----------
+// Drawn for the 1728px container of a 1920 screen. Narrower, the open panel's words were
+// squeezed out by its 660px window, so the deck is laid out at 1728px and scaled down to the
+// container. A transform, not zoom: Safari counts zoom twice in the panels' container units.
+.section :global(.container):has(> .deck) {
+  container-type: inline-size;
+}
+
 .deck {
   --gap: 14px;
   --grow: 4;
+  --fit: min(1, tan(atan2(100cqw, 1728px)));
 
   container-type: inline-size;
   display: flex;
   gap: var(--gap);
+  width: max(100%, 1728px);
   height: 640px;
-  margin: 0;
+  margin: 0 0 calc(640px * (var(--fit) - 1));
   padding: 0;
   list-style: none;
+  scale: var(--fit);
+  transform-origin: 0 0;
 }
 
 .panel {

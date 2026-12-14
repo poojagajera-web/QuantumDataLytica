@@ -1,3 +1,4 @@
+@use "breakpoints" as *;
 @use "surfaces" as *;
 @use "glass" as *;
 
@@ -1060,5 +1061,50 @@ $red: #c0331f;
 
   &:hover {
     transform: translateY(-2px);
+  }
+}
+
+// ---------- Laptop sizes (the stage was drawn at 1920) ----------
+// The two paths stack once side by side would squeeze each into four short lines.
+@include mq(1599) {
+  .pathGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .path {
+    padding-block: 16px;
+  }
+}
+
+// Below 1440 the 480px words column left the form too narrow (the two path cards squeezed
+// their words under the tick). The words take a share of the width instead.
+@include mq(1439) {
+  .frame {
+    padding: 64px 48px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .card {
+    padding: 44px 40px 40px;
+  }
+}
+
+// On screens too short for the whole column (words, note and brief), only the live brief
+// stays in view beside the form; the words above it scroll away with the page.
+@media (max-height: 939px) {
+  .side {
+    position: static;
+    align-self: stretch;
+    align-content: start;
+  }
+
+  .brief {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
   }
 }

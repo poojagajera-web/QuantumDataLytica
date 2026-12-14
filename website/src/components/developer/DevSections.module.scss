@@ -582,6 +582,19 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
+// The terminal and main.py are about 520px tall: on the shortest laptop screens they stick
+// closer under the header and are drawn a little smaller, so their foot stays in view.
+@media (max-height: 699px) and (min-width: 1200px) {
+  .termWrap,
+  .stick {
+    top: calc(var(--header-h) + 16px);
+
+    > * {
+      zoom: min(1, tan(atan2(calc(100svh - var(--header-h) - 32px), 530px)));
+    }
+  }
+}
+
 .rail {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

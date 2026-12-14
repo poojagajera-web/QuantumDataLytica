@@ -941,3 +941,41 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   display: grid;
   gap: 22px;
 }
+
+// ---------- Laptop sizes ----------
+// Below 1600 the right half is too narrow for the bill on one line: the price and the button share
+// the top row and what the price is made of runs beneath. Below 1400 the dial steps down so the
+// CPU and RAM figures keep their width.
+@include mq(1599) {
+  .price {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 18px;
+  }
+
+  .priceLines {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: 36px;
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+}
+
+@include mq(1399) {
+  .outBody {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .ring {
+    zoom: 0.85;
+  }
+}
+
+@include mq(1299) {
+  .ring {
+    zoom: 0.78;
+  }
+}

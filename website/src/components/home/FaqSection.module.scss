@@ -37,6 +37,12 @@
   @include mq(991) {
     position: static;
   }
+
+  // Short laptop screens: closer under the header and tighter, so the column fits while it sticks.
+  @media (max-height: 699px) and (min-width: 992px) {
+    top: calc(var(--header-h) + 20px);
+    gap: 20px;
+  }
 }
 
 .title {

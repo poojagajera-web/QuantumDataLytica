@@ -1747,3 +1747,82 @@
     animation: none;
   }
 }
+
+// ======================================================================
+// Laptop sizes (the page was drawn at 1920)
+// ======================================================================
+// The opening: below 1600 the 820px map left the words too little room (they ran under it).
+// The two columns share the width, and the map keeps its 820px drawing, scaled to its column.
+@include mq(1599) {
+  .heroGrid {
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .map {
+    zoom: min(1, tan(atan2(calc((100cqw - 48px) / 1.92), 820px)));
+  }
+
+  .stats {
+    gap: 0 32px;
+
+    dd {
+      font-size: 38px;
+    }
+  }
+}
+
+// The catalog: a narrower list beside the cards, and two cards a row on the smallest laptops,
+// so each card's foot keeps the maker's name and "View machine" whole.
+@include mq(1599) {
+  .stage {
+    grid-template-columns: 256px minmax(0, 1fr);
+    gap: 40px;
+    padding: 40px;
+  }
+}
+
+@include mq(1399) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// The list of categories is taller than a short screen: there it scrolls away with the page
+// instead of sticking (it never fits, so it would be cut off at the foot).
+@media (max-height: 849px) {
+  .side {
+    position: static;
+  }
+}
+
+// Pinned, the stage is one screen tall: on shorter screens the "build your own" card goes
+// (the band below the catalog says the same), and on the shortest the rows tighten.
+@media (max-height: 929px) {
+  .stage[data-pinned] .sideBuild {
+    display: none;
+  }
+}
+
+@media (max-height: 779px) {
+  .stage[data-pinned] {
+    .side {
+      gap: 10px;
+    }
+
+    .cats button {
+      height: 33px;
+    }
+  }
+}
+
+@include mq(1499) {
+  .card {
+    padding-inline: 18px;
+  }
+
+  .cardFoot {
+    gap: 8px;
+  }
+}

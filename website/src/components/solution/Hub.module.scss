@@ -54,6 +54,8 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   width: 590px;
   aspect-ratio: 1;
+  // The chips ride out to about 706px across; smaller boxes scale the orbit down to keep them in.
+  zoom: min(1, tan(atan2(100cqw, 706px)));
 }
 
 .ringA,
@@ -328,6 +330,11 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   align-items: center;
   gap: clamp(48px, 5vw, 100px);
 
+  // Laptop sizes: more of the row to the picker, so the panel's three steps keep their width.
+  @include mq(1299) {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+
   @include mq(1199) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -342,6 +349,11 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   gap: 20px;
+
+  @include mq(1439) {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 16px;
+  }
 }
 
 .tabs {
@@ -369,6 +381,11 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     color 0.3s,
     background 0.3s,
     box-shadow 0.3s;
+
+  @include mq(1439) {
+    gap: 12px;
+    padding: 0 14px 0 8px;
+  }
 
   &:hover {
     color: #ffffff;
@@ -414,6 +431,10 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.08),
     0 50px 100px -60px rgb(var(--rgb-rich) / 0.8);
+
+  @include mq(1439) {
+    padding: 34px 30px 30px;
+  }
 }
 
 .panelKicker {
@@ -430,13 +451,24 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.05;
+
+  @include mq(1439) {
+    font-size: 34px;
+  }
 }
 
 .panelFlow {
+  --g: 12px;
+
   display: flex;
   align-items: stretch;
-  gap: 12px;
+  gap: var(--g);
   margin-top: 26px;
+
+  // Laptop sizes: tighter steps, so the longest words (Operational, Standardize) still fit.
+  @include mq(1599) {
+    --g: 10px;
+  }
 }
 
 @keyframes rise {
@@ -459,12 +491,16 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   background: rgb(255 255 255 / 0.035);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 
+  @include mq(1599) {
+    padding: 16px;
+  }
+
   & + &::before {
     content: "";
     position: absolute;
     top: 50%;
     right: 100%;
-    width: 12px;
+    width: var(--g);
     height: 2px;
     background: var(--c-rich-400);
   }

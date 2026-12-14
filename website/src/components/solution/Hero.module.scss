@@ -76,10 +76,12 @@
   }
 }
 
-// The picture's box: the same size on every page, the picture centred in it.
+// The picture's box: the same size on every page, the picture centred in it. A container, so a
+// picture drawn at a fixed width can scale itself down to the box on laptop screens.
 .stage {
   position: relative;
   display: grid;
   place-items: center;
   height: 600px;
+  container-type: inline-size;
 }

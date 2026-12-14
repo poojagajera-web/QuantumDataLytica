@@ -756,6 +756,12 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   padding: 0 16px 0 13px;
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
+
+  @include mq(1439) {
+    gap: 6px;
+    padding: 0 13px 0 11px;
+  }
 }
 
 .shareIcon {
