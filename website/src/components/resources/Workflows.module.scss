@@ -1,8 +1,9 @@
 @use "breakpoints" as *;
 @use "surfaces" as *;
 
-// Workflows: a light canvas (porcelain, a dotted grid), each template in its own colour, then
-// one dark band. Loops run only with motion allowed.
+// Workflows: the opening on black (every hero is black, user 2026-12-11), then a light canvas
+// (porcelain, a dotted grid), each template in its own colour, then one dark band. Loops run only
+// with motion allowed.
 
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
 $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
@@ -22,7 +23,7 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
 }
 
 .stageWrap {
-  padding: 12px;
+  padding: 0 12px 12px;
 }
 
 .stage {
@@ -47,44 +48,46 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
     color: var(--ink);
   }
 
-  h1 em,
   h2 em {
     background-image: linear-gradient(100deg, var(--c-rich-700), var(--c-rich) 90%);
   }
 }
 
-// ---------- The opening ----------
+// ---------- The opening, on black ----------
 .hero {
   position: relative;
-  padding: calc(var(--header-h) + 70px) 0 120px;
+  overflow: hidden;
+  padding: calc(var(--header-h) + 70px) 0 110px;
+}
+
+// The designer's dotted canvas in faint white, lit cobalt from the middle.
+.heroGrid {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40% 55% at 50% 30%, rgb(var(--rgb-rich) / 0.2), transparent 70%),
+    radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.4px) 0 0 / 26px 26px;
+  mask-image: radial-gradient(80% 90% at 50% 35%, #000000 30%, transparent 85%);
+  pointer-events: none;
 }
 
 .heroHead {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 24px;
   text-align: center;
-}
 
-.kicker {
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #3b4250;
-  background: #ffffff;
-  box-shadow:
-    inset 0 0 0 1px rgb(13 15 19 / 0.08),
-    0 10px 24px -18px rgb(13 25 60 / 0.5);
+  // The shared eyebrow pill starts at the left; here it sits over the centred words.
+  :global(.kicker) {
+    justify-self: center;
+  }
 }
 
 .heroTitle {
   font-size: calc(var(--fs-hero) * 1.1);
   line-height: 0.96;
   letter-spacing: -0.055em;
-  color: var(--ink);
 
   em {
     display: block;
@@ -95,7 +98,7 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   max-width: 60ch;
   font-size: calc(var(--fs-lead) * 0.92);
   line-height: 1.6;
-  color: var(--mute);
+  color: var(--c-text-2);
 }
 
 .actions {
@@ -103,12 +106,6 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   flex-wrap: wrap;
   justify-content: center;
   gap: 14px;
-}
-
-.ringed {
-  box-shadow:
-    inset 0 0 0 1px rgb(13 15 19 / 0.12),
-    0 14px 30px -20px rgb(13 25 60 / 0.5);
 }
 
 // The four steps on one line, lit one after another, the last one held.
@@ -135,7 +132,7 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   }
 
   &::before {
-    background: repeating-linear-gradient(90deg, rgb(13 15 19 / 0.18) 0 8px, transparent 8px 16px);
+    background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 8px, transparent 8px 16px);
   }
 
   &::after {
@@ -185,8 +182,12 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   width: 78px;
   height: 78px;
   border-radius: 24px;
-  color: var(--c-rich-600);
-  @include porcelain-tile(24px);
+  color: var(--c-rich-300);
+  background: linear-gradient(160deg, #1c1e24 0%, #101115 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 24px 44px -26px #000000;
 
   svg {
     width: 30px;
@@ -220,13 +221,13 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
 .stepText {
   font-size: 17px;
   font-weight: 500;
-  color: #2b2f37;
+  color: rgb(255 255 255 / 0.88);
 }
 
 // ---------- The templates ----------
 .pick {
   position: relative;
-  padding: 0 0 var(--space-section);
+  padding: 96px 0 var(--space-section);
 }
 
 .pickHead {
@@ -437,32 +438,9 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   letter-spacing: -0.03em;
 }
 
+// The card's button (the site's button, small).
 .view {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   margin-top: 6px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-
-  svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    transition: transform 0.4s $ease;
-  }
-
-  &:hover {
-    color: var(--c-rich-600);
-
-    svg {
-      transform: translate(3px, -3px);
-    }
-  }
 }
 
 .note {

@@ -511,10 +511,10 @@ function Drawer({ id, onClose, onOpen }: { id: number | null; onClose: () => voi
           </div>
 
           <div className={s.dActions}>
-            <Button href={T.drawer.primary.href} size="sm" className={s.dPrimary} cta={T.drawer.primary.label} ctaLocation="marketplace-quick-view">
+            <Button href={T.drawer.primary.href} size="sm" cta={T.drawer.primary.label} ctaLocation="marketplace-quick-view">
               {T.drawer.primary.label}
             </Button>
-            <Button href={T.drawer.second.href} size="sm" variant="outline" className={s.dSecond} cta={T.drawer.second.label} ctaLocation="marketplace-quick-view">
+            <Button href={T.drawer.second.href} size="sm" cta={T.drawer.second.label} ctaLocation="marketplace-quick-view">
               {T.drawer.second.label}
             </Button>
           </div>

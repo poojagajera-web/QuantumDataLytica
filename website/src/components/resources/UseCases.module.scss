@@ -222,36 +222,6 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: #c9ccd2;
 }
 
-.read {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 24px;
-  border-radius: 999px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #0d0f13;
-  background: #ffffff;
-  transition:
-    background 0.3s,
-    transform 0.4s $ease;
-
-  svg {
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-  }
-
-  &:hover {
-    background: var(--c-rich-300);
-    transform: translateY(-2px);
-  }
-}
-
 .featureImage {
   overflow: hidden;
   border-radius: 22px;

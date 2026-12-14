@@ -49,7 +49,7 @@ export function ServicesPage() {
               <Button href={SIGN_UP} cta="Start free" ctaLocation="services-hero">
                 Start free
               </Button>
-              <Button href="/request-demo/" variant="dark" cta="Request a demo" ctaLocation="services-hero">
+              <Button href="/request-demo/" cta="Request a demo" ctaLocation="services-hero">
                 Request a demo
               </Button>
             </div>
@@ -138,12 +138,9 @@ export function ServicesPage() {
                 <li>Configured through the platform</li>
                 <li>Invisible to your existing code</li>
               </ul>
-              <Link href={available.service.href} className={s.more}>
-                Learn about {available.service.name}
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M4 12 12 4M5.5 4H12v6.5" />
-                </svg>
-              </Link>
+              <Button href={available.service.href} cta={`Learn about ${available.service.name}`} ctaLocation="services-available">
+                {`Learn about ${available.service.name}`}
+              </Button>
             </div>
             <svg viewBox="0 0 320 240" className={s.globe} aria-hidden="true">
               <ellipse cx="160" cy="120" rx="146" ry="110" />
@@ -239,12 +236,9 @@ export function ServicesPage() {
             <SplitHeading as="h2" className={s.h2}>
               <span id="svc-templates">{templates.title[0]}</span> <em>{templates.title[1]}</em>
             </SplitHeading>
-            <Link href="/workflows/" className={s.more}>
+            <Button href="/workflows/" cta="All workflow templates" ctaLocation="services-templates">
               All workflow templates
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M4 12 12 4M5.5 4H12v6.5" />
-              </svg>
-            </Link>
+            </Button>
           </div>
           <Reveal as="ul" className={s.tplList} stagger={0.1} y={40} rotateX={-10}>
             {templates.items.map((t) => (

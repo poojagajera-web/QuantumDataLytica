@@ -1,3 +1,5 @@
+import { BLOG_ROUTES } from "@/content/blog/routes";
+
 // Approved business facts (SEO/00 Reference/Fact Sheet.md). Keep these identical
 // everywhere they appear: footer, contact page and schema.
 export const SITE = {
@@ -47,6 +49,7 @@ const BUILT_ROUTES = new Set([
   "/blog/",
   "/request-demo/",
   "/price-calculator/",
+  ...BLOG_ROUTES,
 ]);
 
 export const isBuilt = (path: string) => BUILT_ROUTES.has(path.split(/[?#]/)[0] || "/");
@@ -57,7 +60,10 @@ export const WEBSITE_ID = `${SITE.url}/#website`;
 export type NavLink = { label: string; href: string; description?: string };
 // A menu's feature card: a saving (stat), a terminal (code: "$ " lines are commands, the rest
 // what they print), or, with neither, ready-made templates.
-export type NavFeature = NavLink & { eyebrow: string; stat?: string; code?: string[] };
+// The card's drawing: a stat (two bars), a terminal (code), a calculator (calc) or, with none,
+// ready-made templates.
+export type NavCalc = { rows: [string, string][]; total: [string, string]; note: string; caption: string; ticks: number };
+export type NavFeature = NavLink & { eyebrow: string; stat?: string; code?: string[]; calc?: NavCalc };
 export type NavGroup = {
   label: string;
   // The group's own page, where its left card goes. Resources has none (as on the old site).
@@ -136,15 +142,29 @@ export const MAIN_NAV: NavItem[] = [
       { label: "Use Cases", href: "/use-cases/", description: "Real-world data automation success stories." },
       { label: "Documentation", href: "/developer/documentation/", description: "Build, test and publish Quantum Machines." },
       { label: "Blogs", href: "/blog/", description: "Articles, industry updates and strategies." },
-      // Added 2026-12-11 (user); not on the old site.
-      { label: "Price Calculator", href: "/price-calculator/", description: "Estimate the compute your pipelines use." },
+      // The Price Calculator was a 7th link here (2026-12-11); the user removed it the same day,
+      // as the feature card below leads to it.
     ],
-    // The old site's top bar line, and the CLI's own commands from its documentation.
+    // The Price Calculator (user, 2026-12-11: in place of the Quantum-CLI card). Its window shows
+    // the calculator's opening run (content/priceCalculator.ts; one run since the user removed the
+    // workflow and run counts): 1 vCPU, 2 GB and 2 minutes, so 2 vCPU-minutes and 4 GB-minutes.
+    // No rate is set, so the price reads as the page has it: on request. Keep these in step with
+    // the page's initial values. The line is a draft; "Pay as you go" is the platform page's.
     feature: {
-      eyebrow: "Quantum-CLI",
-      label: "A powerful CLI to build, run, and test Quantum Machines.",
-      href: "/developer/documentation/#InstallQuantumMachineCLI",
-      code: ["$ pip install quantum-machine", "$ quantum init machine HelloWorld", "Creates HelloWorld/main.py"],
+      eyebrow: "Price Calculator",
+      label: "Pay as you go. Estimate the compute your pipelines use.",
+      href: "/price-calculator/",
+      calc: {
+        rows: [
+          ["Each run", "1 vCPU · 2 GB · 2 min"],
+          ["CPU time", "2 vCPU-min"],
+          ["RAM time", "4 GB-min"],
+        ],
+        total: ["Price per run", "On request"],
+        note: "Pay as you go",
+        caption: "One run",
+        ticks: 30,
+      },
     },
   },
 ];

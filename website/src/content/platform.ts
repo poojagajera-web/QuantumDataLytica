@@ -73,20 +73,44 @@ export const platform = {
     ],
     link: "Explore the Workflow Designer",
     href: "/platform/workflow-designer/",
-    mock: {
-      label: "Illustration of the Workflow Designer canvas: two sources feed a sentiment score, which alerts the GM or goes into the weekly report",
-      name: "Guest review insights",
-      paletteTitle: "Machines",
-      palette: ["Extract", "Scrape", "Transform", "Merge", "Analyse", "Predict", "Notify"],
-      nodes: [
-        { kind: "Extract", name: "Review sites" },
-        { kind: "Extract", name: "Booking system" },
-        { kind: "Analyse", name: "Sentiment score" },
-        { kind: "If score < 3", name: "Alert GM" },
-        { kind: "Deliver", name: "Weekly report" },
+    // The real portal, drawn in code from the user's screenshot of the workflow
+    // "beta-slack-hubsports" (2026-12-11). Names, figures and notes are the portal's own, as shown.
+    portal: {
+      label:
+        "Illustration: the Workflow Designer in the QuantumDataLytica portal, showing the workflow beta-slack-hubsports. Five numbered notes explain its steps: Trigger, Slack HubSpot Monitor, Store Credentials, Prepare Data and Upload to Drive. Its machines are Starter, hubspot, Password Vault, dataopration-1 and Google Drive, each with its run time this week, this month and this year. The Last Run panel shows a run of 01:27 that cost $0.00565.",
+      page: "Workflow",
+      name: "beta-slack-hubsports",
+      publish: "Publish",
+      run: "Run Now",
+      tools: ["Notifications", "Scheduler", "Cost & Usage", "Log", "Support", "Config"],
+      left: "Machines",
+      right: ["Machine Setup", "Status", "Cost Summary"],
+      periods: ["This week", "This Month", "This year"],
+      details: "Details",
+      notes: [
+        { title: ["Trigger"], body: ["Workflow starts on", "a schedule or event", "trigger."] },
+        { title: ["Slack HubSpot", "Monitor"], body: ["Monitors Slack for new", "HubSpot notifications", "or updates."] },
+        { title: ["Store Credentials"], body: ["Retrieve and store", "Password Vault", "credentials securely."] },
+        { title: ["Prepare Data"], body: ["Prepare and validate", "data for HubSpot", "operations."] },
+        { title: ["Upload to Drive"], body: ["Upload processed", "files and logs to", "Google Drive."] },
       ],
-      foot: ["5 steps", "2 sources", "1 branch", "Runs daily 06:00"],
-      hint: "Drag a block",
+      machines: [
+        { name: "Starter", version: "1.0.6", times: ["04s", "36s", "36s"], trend: "87.5%" },
+        { name: "hubspot", version: "1.0.3", times: ["04s", "23s", "23s"], trend: "78.95%" },
+        { name: "Password Vault", version: "1.0.6", times: ["06s", "50s", "50s"], trend: "86.36%" },
+        { name: "dataopration-1", version: "1.0.1", times: ["06s", "31s", "31s"], trend: "76%" },
+        { name: "Google Drive", version: "1.0.0", times: ["09s", "35s", "35s"], trend: "65.38%" },
+      ],
+      last: {
+        title: "Last Run",
+        run: "Run Now",
+        when: "07/20/2026 11:06",
+        time: "01:27",
+        cost: "$0.00565",
+        times: ["1m 51s", "42m 46s", "42m 46s"],
+        trend: "61.67%",
+      },
+      foot: ["AI-Enhanced Machine", "Recommendation"],
     },
   },
   machines: {
@@ -256,7 +280,7 @@ export const platform = {
       {
         question: "How is QuantumDataLytica different from traditional ETL tools?",
         answer: "Traditional ETL tools usually need specialist engineers, long set-up projects and fixed licences. QuantumDataLytica gives you ETL automation through a visual builder and reusable building blocks, with pay-as-you-go pricing, so teams can launch and change pipelines in days instead of months.",
-        link: { label: "Read the full comparison", href: `${SITE.url}/blog/quantumdatalytica-vs-traditional-etl-tools/` },
+        link: { label: "Read the full comparison", href: "/blog/quantumdatalytica-vs-traditional-etl-tools/" },
       },
       { question: "Is QuantumDataLytica a data orchestration platform?", answer: "Yes. Beyond moving data, QuantumDataLytica orchestrates the order and timing of every step: pipelines can run on a schedule, on an event, or after another workflow finishes, and the platform monitors each run and alerts you if something fails." },
       {

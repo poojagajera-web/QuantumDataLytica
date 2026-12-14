@@ -1,8 +1,8 @@
 // Generated from the old site's WordPress feed (read 2026-12-09) by scratchpad gen/resdata.js:
 // every published post and use case, newest first, with its own title, date, author, category and
-// cover (downloaded to public/images). Posts and use cases are not rebuilt here (main pages only),
-// so each links to its live address on the old site. Left out: the one post whose title names a
-// competitor. Use-case titles are kept as published; their figures other than Hotel Switchboard's
+// cover (downloaded to public/images). Each post has its own page (content/blogPosts.ts, built
+// 2026-12-14); use cases are not rebuilt (main page only), so each links to its live address on
+// the old site. Left out: the one post whose title names a competitor. Use-case titles are kept as published; their figures other than Hotel Switchboard's
 // 51% / 500+ are not approved (flagged to the user).
 
 export type Post = { title: string; href: string; date: string; author: string; category: string; excerpt: string; image: string; w: number; h: number };
@@ -67,7 +67,7 @@ export const POSTS: Post[] = [
   },
   {
     title: "Compute as a Service: Dedicated VMs for Workflow Execution",
-    href: "/blog/compute-as-a-service-quantum-datafactory",
+    href: "/blog/compute-as-a-service-quantum-datafactory/",
     date: "2026-08-20",
     author: "Nitin Suvagiya",
     category: "Workflow Automation",
@@ -354,7 +354,7 @@ export const POSTS: Post[] = [
   },
   {
     title: "Execute Your Workflow in a Loop with QuantumDataLytica",
-    href: "/blog/quantumloop-automating-no-code-workflows",
+    href: "/blog/quantumloop-automating-no-code-workflows/",
     date: "2025-02-07",
     author: "Nitin Suvagiya",
     category: "Workflow Automation",

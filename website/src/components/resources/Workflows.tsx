@@ -7,10 +7,11 @@ import { workflows, SIGN_UP, live } from "@/content/resources";
 import { Crumbs } from "./parts";
 import s from "./Workflows.module.scss";
 
-// Workflows (the old site's /workflows/, its words and order): a light page, like a canvas. The
-// opening runs the lead's own four steps along one line; each template is a card with its
-// pipeline sketched from its own description, in its own colour. Templates are not rebuilt here:
-// each card links to its live page on the old site.
+// Workflows (the old site's /workflows/, its words and order). The opening is on black (every
+// hero is black, user 2026-12-11) and runs the lead's own four steps along one line; below it a
+// light page, like a canvas, where each template is a card with its pipeline sketched from its
+// own description, in its own colour. Templates are not rebuilt here: each card links to its live
+// page on the old site.
 
 const STEP_ICONS: IconName[] = ["template", "link", "clock", "check"];
 
@@ -18,38 +19,39 @@ export function WorkflowsPage() {
   const { hero, pick, items, build } = workflows;
   return (
     <>
+      {/* The opening, on black: the words centred over the four steps. */}
+      <section className={s.hero} data-header="dark" aria-labelledby="wf-title">
+        <span className={s.heroGrid} aria-hidden="true" />
+        <div className={`container ${s.heroHead}`}>
+          <Crumbs trail={[{ label: "Workflows" }]} />
+          <p className="kicker">{hero.eyebrow}</p>
+          <h1 id="wf-title" className={s.heroTitle}>
+            {hero.title[0]} <em>{hero.title[1]}</em>
+          </h1>
+          <p className={s.heroIntro}>{hero.intro}</p>
+          <div className={s.actions}>
+            <Button href={SIGN_UP} cta="Start free" ctaLocation="workflows-hero">
+              Start free
+            </Button>
+            <Button href="/request-demo/" cta="Request a demo" ctaLocation="workflows-hero">
+              Request a demo
+            </Button>
+          </div>
+        </div>
+        <ol className={`container ${s.steps}`} aria-label="How a template runs">
+          {hero.steps.map((step, i) => (
+            <li key={step} className={s.step} style={{ "--i": i } as React.CSSProperties} data-last={i === hero.steps.length - 1 ? "" : undefined}>
+              <span className={s.stepIcon} aria-hidden="true">
+                <Icon name={STEP_ICONS[i]} />
+              </span>
+              <span className={s.stepText}>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <div className={s.stageWrap}>
         <div className={s.stage} data-header="light">
-          {/* The opening: the words centred over the four steps. */}
-          <section className={s.hero} aria-labelledby="wf-title">
-            <div className={`container ${s.heroHead}`}>
-              <Crumbs trail={[{ label: "Workflows" }]} light />
-              <p className={s.kicker}>{hero.eyebrow}</p>
-              <h1 id="wf-title" className={s.heroTitle}>
-                {hero.title[0]} <em>{hero.title[1]}</em>
-              </h1>
-              <p className={s.heroIntro}>{hero.intro}</p>
-              <div className={s.actions}>
-                <Button href={SIGN_UP} variant="dark" cta="Start free" ctaLocation="workflows-hero">
-                  Start free
-                </Button>
-                <Button href="/request-demo/" variant="light" className={s.ringed} cta="Request a demo" ctaLocation="workflows-hero">
-                  Request a demo
-                </Button>
-              </div>
-            </div>
-            <ol className={`container ${s.steps}`} aria-label="How a template runs">
-              {hero.steps.map((step, i) => (
-                <li key={step} className={s.step} style={{ "--i": i } as React.CSSProperties} data-last={i === hero.steps.length - 1 ? "" : undefined}>
-                  <span className={s.stepIcon} aria-hidden="true">
-                    <Icon name={STEP_ICONS[i]} />
-                  </span>
-                  <span className={s.stepText}>{step}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
           {/* The templates. */}
           <section className={s.pick} aria-labelledby="wf-pick">
             <div className="container">
@@ -90,12 +92,9 @@ export function WorkflowsPage() {
                     <div className={s.cardText}>
                       <h3 className={s.cardTitle}>{t.title}</h3>
                       <p>{t.body}</p>
-                      <Link href={live(`/workflows/${t.id}/`)} className={s.view}>
+                      <Button href={live(`/workflows/${t.id}/`)} size="sm" cta="View template" ctaLocation="workflows-card" className={s.view}>
                         View template
-                        <svg viewBox="0 0 16 16" aria-hidden="true">
-                          <path d="M4 12 12 4M5.5 4H12v6.5" />
-                        </svg>
-                      </Link>
+                      </Button>
                     </div>
                   </li>
                 ))}

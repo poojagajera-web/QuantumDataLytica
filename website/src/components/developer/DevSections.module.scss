@@ -785,9 +785,11 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
+// The card's button, at the foot of the card (a margin, not padding: padding would shift the
+// pill's words).
 .resMore {
+  align-self: flex-start;
   margin-top: auto;
-  padding-top: 8px;
 }
 
 .pvTerm {
@@ -1250,6 +1252,12 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     stroke-linejoin: round;
     background: rgb(59 108 240 / 0.1);
   }
+}
+
+// The card's button: as wide as its words, not the card.
+.pubMore {
+  align-self: flex-start;
+  justify-self: start;
 }
 
 // ---------- Best practices, on the white stage ----------

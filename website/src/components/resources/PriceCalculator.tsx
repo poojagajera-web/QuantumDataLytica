@@ -7,8 +7,8 @@ import { PriceTool } from "./PriceTool";
 import s from "./PriceCalculator.module.scss";
 
 // Price Calculator (Resources; user, 2026-12-11): the calculator opens the page, under a split
-// head; then how the estimate is worked out, on a white stage, as three sums that feed each
-// other; then the questions. No rates are published, so no dollar figure is shown until one is
+// head; then how the estimate for one run is worked out, on a black stage, as three sums that
+// feed each other; then the questions. No rates are published, so no dollar figure is shown until one is
 // set in content/priceCalculator.ts.
 
 export function PriceCalculatorPage() {

@@ -80,7 +80,7 @@ $gap: 14px;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-  padding: 26px 28px 28px;
+  padding: 22px 24px 24px;
   overflow: hidden;
   color: var(--ink);
   transition:
@@ -103,7 +103,7 @@ $gap: 14px;
   // Files & sheets: a wide box in three columns: what it is, its machines, the sheet.
   &[data-key="files"] {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) 330px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) 230px;
     grid-template-rows: auto 1fr;
     column-gap: 48px;
     padding-right: 96px;
@@ -113,7 +113,7 @@ $gap: 14px;
       grid-row: 1;
     }
 
-    .words {
+    .line {
       grid-column: 1;
       grid-row: 2;
     }
@@ -129,10 +129,10 @@ $gap: 14px;
     @include mq(991) {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
-      padding-right: 28px;
+      padding-right: 24px;
 
       .top,
-      .words,
+      .line,
       .machines {
         grid-column: 1;
         grid-row: auto;
@@ -145,17 +145,21 @@ $gap: 14px;
   }
 }
 
+// The icon and the name on one line, so the box is shorter (the stage fits one screen).
 .top {
   display: flex;
   align-items: center;
+  gap: 14px;
+  padding-right: 56px;
 }
 
 .icon {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   color: #ffffff;
   background: linear-gradient(160deg, #1b1d23 0%, #0b0c0f 100%);
   box-shadow:
@@ -164,8 +168,8 @@ $gap: 14px;
   transition: background 0.5s $ease;
 
   svg {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.6;
@@ -180,8 +184,8 @@ $gap: 14px;
 
 .arrow {
   position: absolute;
-  top: 26px;
-  right: 26px;
+  top: 24px;
+  right: 22px;
   display: grid;
   place-items: center;
   width: 42px;
@@ -207,13 +211,14 @@ $gap: 14px;
   }
 }
 
-// The drawing sits in the box's right corner (the sheet fills the wide box's right side).
+// The drawing sits in the box's top corner, left of the arrow (the sheet fills the wide box's
+// right side).
 .art {
   position: absolute;
-  top: 86px;
-  right: 30px;
+  top: 24px;
+  right: 78px;
   z-index: -1;
-  width: 196px;
+  width: 168px;
   height: auto;
   overflow: visible;
 
@@ -236,22 +241,17 @@ $gap: 14px;
   }
 }
 
-.words {
-  display: grid;
-  gap: 8px;
-  margin-top: 22px;
-}
-
 .title {
-  font-size: 27px;
+  font-size: 25px;
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
 
 .line {
   max-width: 31ch;
-  font-size: 15.5px;
-  line-height: 1.52;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--mute);
   text-wrap: pretty;
 
@@ -262,10 +262,10 @@ $gap: 14px;
 
 .machines {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   margin-top: auto;
-  padding-top: 26px;
+  padding-top: 18px;
 }
 
 .mTitle {
@@ -289,17 +289,17 @@ $gap: 14px;
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px 0 6px;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px 0 5px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   white-space: nowrap;
   background: #f3f5f9;
@@ -308,10 +308,10 @@ $gap: 14px;
   i {
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    font-size: 11.5px;
+    font-size: 11px;
     font-style: normal;
     font-weight: 700;
     color: var(--c-rich-700);
@@ -323,7 +323,7 @@ $gap: 14px;
 .hub {
   position: relative;
   grid-area: hub;
-  min-height: 600px;
+  min-height: 0;
 
   @include mq(1199) {
     display: none;
@@ -423,21 +423,21 @@ $gap: 14px;
     box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.08);
 
     &:nth-child(1) {
-      width: 190px;
-      height: 190px;
+      width: 214px;
+      height: 214px;
       background: radial-gradient(closest-side, rgb(var(--rgb-rich) / 0.1), transparent);
     }
 
     &:nth-child(2) {
-      width: 290px;
-      height: 290px;
+      width: 314px;
+      height: 314px;
       box-shadow: none;
       border: 1.5px dashed rgb(13 15 19 / 0.14);
     }
 
     &:nth-child(3) {
-      width: 400px;
-      height: 400px;
+      width: 424px;
+      height: 424px;
     }
   }
 }
@@ -446,9 +446,9 @@ $gap: 14px;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 128px;
-  height: 128px;
-  border-radius: 38px;
+  width: 152px;
+  height: 152px;
+  border-radius: 44px;
   background: linear-gradient(160deg, #1a1c22 0%, #08090b 100%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.14),
@@ -459,14 +459,14 @@ $gap: 14px;
 
   img {
     display: block;
-    width: 72px;
+    width: 110px;
     height: auto;
   }
 }
 
 .hubLabel {
   z-index: 1;
-  top: calc(50% + #{$gap * 0.5} + 108px);
+  top: calc(50% + #{$gap * 0.5} + 120px);
   display: inline-flex;
   align-items: center;
   height: 34px;

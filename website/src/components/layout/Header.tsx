@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
-import { isBuilt, isGroup, MAIN_NAV, PORTALS, SITE, type NavGroup, type NavItem, type NavLink } from "@/lib/site";
+import { isBuilt, isGroup, MAIN_NAV, PORTALS, SITE, type NavCalc, type NavGroup, type NavItem, type NavLink } from "@/lib/site";
 import { ArrowIcon, Button } from "@/components/ui/Button";
 import { MegaIcon } from "./MegaIcon";
 import s from "./Header.module.scss";
@@ -379,9 +379,43 @@ function Browse({ links, index }: { links: NavLink[]; index: number }) {
 
 /**
  * The feature card's drawing: the saving as two bars, a terminal (each command types itself in
- * as the menu opens, then what it printed, then the prompt), or ready-made templates fanned out.
+ * as the menu opens, then what it printed, then the prompt), a calculator (its lines come in one
+ * by one, then a bar of ticks lights up and the total shows), or ready-made templates fanned out.
  */
-function FeatureArt({ stat, code }: { stat?: string; code?: string[] }) {
+function FeatureArt({ stat, code, calc }: { stat?: string; code?: string[]; calc?: NavCalc }) {
+  if (calc) {
+    const last = 0.2 + calc.rows.length * 0.12;
+    return (
+      <span className={s.calc} aria-hidden="true">
+        <span className={s.calcBar}>
+          <span className={s.termDots}>
+            <i />
+            <i />
+            <i />
+          </span>
+          <small>{calc.caption}</small>
+        </span>
+        {calc.rows.map(([name, value], i) => (
+          <span key={name} className={s.calcRow} style={{ "--d": `${(0.2 + i * 0.12).toFixed(2)}s` } as CSSProperties}>
+            <span>{name}</span>
+            <b>{value}</b>
+          </span>
+        ))}
+        <span className={s.calcDays} style={{ "--d": `${last.toFixed(2)}s` } as CSSProperties}>
+          {Array.from({ length: calc.ticks }, (_, i) => (
+            <i key={i} style={{ "--i": i } as CSSProperties} />
+          ))}
+        </span>
+        <span className={s.calcSum} style={{ "--d": `${(last + 0.8).toFixed(2)}s` } as CSSProperties}>
+          <span>
+            <small>{calc.total[0]}</small>
+            <b>{calc.total[1]}</b>
+          </span>
+          <em>{calc.note}</em>
+        </span>
+      </span>
+    );
+  }
   if (code) {
     // When each line starts: a command takes a beat per letter, what it printed a short pause.
     const starts: number[] = [];
@@ -653,7 +687,7 @@ function MegaPanel({
               <span className={s.round} aria-hidden="true">
                 <ArrowIcon />
               </span>
-              <FeatureArt stat={feature.stat} code={feature.code} />
+              <FeatureArt stat={feature.stat} code={feature.code} calc={feature.calc} />
               {feature.stat && (
                 <span className={s.featureStat} data-mega-num={feature.stat}>
                   {feature.stat}

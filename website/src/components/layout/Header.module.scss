@@ -1319,6 +1319,148 @@
   }
 }
 
+// A small calculator (Resources: the Price Calculator), in the terminal's window. As the menu
+// opens its inputs come in one by one (from --d), the month's days light up in turn, then the
+// total shows.
+.calc {
+  align-self: center;
+  justify-self: stretch;
+  display: grid;
+  gap: 6px;
+  padding: 14px 18px 16px;
+  border-radius: 18px;
+  font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e9edf5;
+  background: linear-gradient(180deg, #161a23 0%, #0b0d12 100%);
+  box-shadow:
+    0 0 0 1px rgb(13 15 19 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 26px 44px -24px rgb(13 25 60 / 0.75);
+  transition: translate 0.7s var(--ease-out);
+
+  .feature:hover & {
+    translate: 0 -4px;
+  }
+
+  @include mq(1699) {
+    padding: 12px 14px 14px;
+    font-size: 11px;
+  }
+}
+
+.calcBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+
+  > span {
+    margin-bottom: 0;
+  }
+
+  small {
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: rgb(233 237 245 / 0.4);
+  }
+}
+
+.calcRow,
+.calcSum {
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0s 0.3s,
+    translate 0s 0.3s;
+
+  .mega[data-open] & {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.35s var(--ease-out) var(--d),
+      translate 0.45s var(--ease-out) var(--d);
+  }
+}
+
+.calcRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+
+  span {
+    color: rgb(233 237 245 / 0.55);
+  }
+
+  b {
+    font-weight: 500;
+    color: #ffffff;
+  }
+}
+
+// The month, a square a day: every day runs the same, so each one lights.
+.calcDays {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+
+  i {
+    height: 12px;
+    border-radius: 2px;
+    background-color: rgb(255 255 255 / 0.08);
+    transition: background-color 0s 0.3s;
+
+    .mega[data-open] & {
+      background-color: var(--c-rich-400);
+      transition: background-color 0.25s var(--ease-out) calc(var(--d) + var(--i) * 0.025s);
+    }
+  }
+}
+
+.calcSum {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+
+  > span {
+    display: grid;
+    gap: 1px;
+  }
+
+  small {
+    font-size: 10.5px;
+    color: rgb(233 237 245 / 0.5);
+  }
+
+  b {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  em {
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-style: normal;
+    white-space: nowrap;
+    color: var(--c-rich-400);
+    background: rgb(var(--rgb-rich) / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich) / 0.4);
+  }
+}
+
 // ---------- Portal: a white card under the bar's right end ----------
 .portalPanel {
   position: absolute;
@@ -1965,6 +2107,16 @@
 
   .mega[data-open] .termCaret {
     animation: none;
+  }
+
+  // The calculator shows finished.
+  .calcRow,
+  .calcSum,
+  .calcDays i,
+  .mega[data-open] .calcRow,
+  .mega[data-open] .calcSum,
+  .mega[data-open] .calcDays i {
+    transition: none;
   }
 
   // The Portal's pictures stand finished.

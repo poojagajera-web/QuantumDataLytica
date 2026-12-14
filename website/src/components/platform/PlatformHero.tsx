@@ -157,7 +157,7 @@ export function PlatformHero({ copy, visual }: { copy?: HeroCopy; visual?: React
             <Button href={h.primary?.href ?? "/request-demo/"} cta={h.primary?.label ?? "Request a demo"} ctaLocation={h.location}>
               {h.primary?.label ?? "Request a demo"}
             </Button>
-            <Button href={h.second.href} variant="dark" cta={h.second.label} ctaLocation={h.location}>
+            <Button href={h.second.href} cta={h.second.label} ctaLocation={h.location}>
               {h.second.label}
             </Button>
           </div>

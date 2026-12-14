@@ -5,12 +5,12 @@ import { useRef, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import s from "./Button.module.scss";
 
-type Variant = "primary" | "light" | "dark" | "outline";
-
+// One look across the site (user, 2026-12-14): no variants, a size only.
 type ButtonProps = {
   href: string;
   children: string;
-  variant?: Variant;
+  /** Ignored: the old variants are gone. Kept only so the frozen /backup copy (never edited) still compiles. */
+  variant?: "primary" | "light" | "dark" | "outline";
   size?: "md" | "sm";
   cta?: string;
   ctaLocation?: string;
@@ -26,10 +26,12 @@ export function ArrowIcon() {
   );
 }
 
-export function Button({ href, children, variant = "primary", size = "md", cta, ctaLocation, icon, className }: ButtonProps) {
+export function Button({ href, children, size = "md", cta, ctaLocation, icon, className }: ButtonProps) {
   const ref = useRef<HTMLAnchorElement>(null);
 
-  // Magnetic pull on pointer devices only.
+  // A slight lean toward the pointer, on pointer devices only: capped at a few pixels, so the
+  // pill never jumps out of its place (it used to follow the pointer by up to a third of its
+  // width).
   useGSAP(
     () => {
       const el = ref.current;
@@ -37,10 +39,12 @@ export function Button({ href, children, variant = "primary", size = "md", cta, 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
       const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
+      const clampX = gsap.utils.clamp(-6, 6);
+      const clampY = gsap.utils.clamp(-3, 3);
       const move = (e: PointerEvent) => {
         const r = el.getBoundingClientRect();
-        xTo((e.clientX - (r.left + r.width / 2)) * 0.22);
-        yTo((e.clientY - (r.top + r.height / 2)) * 0.32);
+        xTo(clampX((e.clientX - (r.left + r.width / 2)) * 0.08));
+        yTo(clampY((e.clientY - (r.top + r.height / 2)) * 0.15));
       };
       const leave = () => {
         xTo(0);
@@ -56,7 +60,7 @@ export function Button({ href, children, variant = "primary", size = "md", cta, 
     { scope: ref },
   );
 
-  const classes = [s.btn, s[variant], size === "sm" ? s.sm : "", className].filter(Boolean).join(" ");
+  const classes = [s.btn, size === "sm" ? s.sm : "", className].filter(Boolean).join(" ");
   const content = (
     <>
       <span className={s.label}>

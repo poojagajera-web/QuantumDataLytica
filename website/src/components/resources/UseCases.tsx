@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "@/components/ui/SiteLink";
+import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { USE_CASES } from "@/content/resourceLists";
@@ -68,12 +68,9 @@ export function UseCasesPage() {
                 </p>
                 <h3 className={s.featureTitle}>{featured.title}</h3>
                 <p className={s.featureLine}>{featured.line}</p>
-                <Link href={live(featured.href)} className={s.read}>
+                <Button href={live(featured.href)} cta="Read the use case" ctaLocation="use-cases-featured">
                   Read the use case
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M4 12 12 4M5.5 4H12v6.5" />
-                  </svg>
-                </Link>
+                </Button>
               </div>
               <div className={s.featureImage}>
                 <Image src={featured.image} alt={featured.title} width={featured.w} height={featured.h} sizes="(max-width: 1199px) 90vw, 900px" />

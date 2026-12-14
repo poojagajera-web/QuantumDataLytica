@@ -237,8 +237,8 @@ export function DocsPage() {
             </aside>
 
             <article className={s.article}>
-              {DOCS.map((d, n) => {
-                const next = DOCS[n + 1];
+              {/* (Each topic used to end with a "Next topic" card; the user removed them, 2026-12-11.) */}
+              {DOCS.map((d) => {
                 return (
                   <section key={d.id} id={d.id} className={s.topic} aria-labelledby={`${d.id}-title`}>
                     <p className={s.topicGroup}>{d.group}</p>
@@ -249,15 +249,6 @@ export function DocsPage() {
                     {d.blocks.map((b, i) => (
                       <BlockView key={i} b={b} />
                     ))}
-                    {next && (
-                      <a href={`#${next.id}`} className={s.next}>
-                        <span>Next topic</span>
-                        <b>{next.title}</b>
-                        <svg viewBox="0 0 16 16" aria-hidden="true">
-                          <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" />
-                        </svg>
-                      </a>
-                    )}
                   </section>
                 );
               })}
@@ -267,19 +258,15 @@ export function DocsPage() {
               <div className={s.help}>
                 <h2 className={s.helpTitle}>Join the developer community</h2>
                 <p>Ask questions, share feedback and solve problems with other developers.</p>
-                <Button href={COMMUNITY} variant="dark" size="sm" cta="Join the community" ctaLocation="docs-aside">
+                <Button href={COMMUNITY} size="sm" cta="Join the community" ctaLocation="docs-aside">
                   Join the community
                 </Button>
               </div>
               <div className={s.help}>
                 <h2 className={s.helpTitle}>Questions? Need help?</h2>
                 <p>
-                  {/* Too long for the column: it breaks after the @, never inside a word. */}
-                  Email us at{" "}
-                  <a href={`mailto:${DEV_EMAIL}`}>
-                    {DEV_EMAIL.split("@")[0]}@<wbr />
-                    {DEV_EMAIL.split("@")[1]}
-                  </a>
+                  {/* The address stays on one line (user, 2026-12-11): it moves under "Email us at". */}
+                  Email us at <a href={`mailto:${DEV_EMAIL}`}>{DEV_EMAIL}</a>
                 </p>
                 <Link href="/developer/" className={s.helpLink}>
                   Back to the Developer Hub

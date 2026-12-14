@@ -331,7 +331,7 @@ function Wider({ b }: { b: Extract<BlockCopy, { items: unknown }> }) {
               </div>
               <h3 className={s.tileTitle}>{it.title}</h3>
               <p className={s.tileLine}>{it.line}</p>
-              <More href={it.link.href} location={`workflow-designer-${b.key}`} className={s.tileMore}>
+              <More href={it.link.href} location={`workflow-designer-${b.key}`} className={s.tileMore} size="sm">
                 {it.link.label}
               </More>
             </li>

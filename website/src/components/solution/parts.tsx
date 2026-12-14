@@ -29,13 +29,13 @@ export function Crumbs({ name, light, className }: { name?: string; light?: bool
   );
 }
 
-export function Actions({ location, light, className }: { location: string; light?: boolean; className?: string }) {
+export function Actions({ location, className }: { location: string; className?: string }) {
   return (
     <div className={[s.actions, className].filter(Boolean).join(" ")}>
-      <Button href="/request-demo/" variant={light ? "dark" : "primary"} cta="Request a demo" ctaLocation={location}>
+      <Button href="/request-demo/" cta="Request a demo" ctaLocation={location}>
         Request a demo
       </Button>
-      <Button href="/platform/" variant={light ? "light" : "dark"} className={light ? s.ringed : undefined} cta="Explore the platform" ctaLocation={location}>
+      <Button href="/platform/" cta="Explore the platform" ctaLocation={location}>
         Explore the platform
       </Button>
     </div>

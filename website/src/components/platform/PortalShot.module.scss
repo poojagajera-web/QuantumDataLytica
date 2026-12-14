@@ -1,0 +1,765 @@
+@use "surfaces" as *;
+
+// The portal's Workflow Designer, drawn at its own 1635 × 895 layout. Every size is written in the
+// portal's pixels and multiplied by --u (a 1635th of the figure's width), so the whole screen
+// scales with the column as one picture. Colours are the portal's, read from the screenshot.
+
+@function u($n) {
+  @return calc(#{$n} * var(--u));
+}
+
+@mixin at {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+
+$text: #1d1e20;
+$soft: #4a4c50;
+$frame: #e3e4e6;
+$card: #3dbd40;
+$bar: #17804b;
+$port: #2e8fe6;
+$note: #2346c6;
+$dash: #2c4bd6;
+$trend: #2aa52d;
+
+.shot {
+  position: relative;
+  margin: 0;
+  container-type: inline-size;
+  aspect-ratio: 1635 / 895;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 60px 90px -56px rgb(13 25 60 / 0.5),
+    0 20px 40px -30px rgb(13 25 60 / 0.3);
+
+  // The window's edge, over everything.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.12);
+    pointer-events: none;
+  }
+}
+
+.screen {
+  --u: calc(100cqw / 1635);
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-display);
+  font-size: u(14);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: $text;
+  user-select: none;
+
+  :where(p) {
+    margin: 0;
+  }
+}
+
+.g {
+  flex: none;
+  width: u(18);
+  height: u(18);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark {
+  flex: none;
+  width: u(21);
+  height: u(21);
+}
+
+// ---------- The bar ----------
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: u(62);
+  background: #f3f3f4;
+  border-bottom: u(1) solid $frame;
+}
+
+.home {
+  composes: g;
+  position: absolute;
+  left: u(13);
+  top: u(20);
+  width: u(23);
+  height: u(23);
+  color: #5a5c60;
+  stroke-width: 1.7;
+}
+
+.sep {
+  position: absolute;
+  left: u(41);
+  top: u(22);
+  width: u(1);
+  height: u(20);
+  background: #d9dadd;
+}
+
+.page {
+  position: absolute;
+  left: u(52);
+  top: 0;
+  font-size: u(19.5);
+  font-weight: 700;
+  line-height: u(62);
+}
+
+.field {
+  @include at;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 u(10) 0 u(10);
+  border: u(1) solid #d6d7da;
+  border-radius: u(5);
+  background: #ffffff;
+  font-size: u(14.5);
+  color: #303236;
+}
+
+.info {
+  composes: g;
+  width: u(21);
+  height: u(21);
+  color: #2f7de0;
+  stroke-width: 1.7;
+}
+
+.btn {
+  @include at;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 u(12);
+  border-radius: u(5);
+  font-size: u(14);
+  font-weight: 600;
+  color: #ffffff;
+
+  &[data-tone="blue"] {
+    background: linear-gradient(180deg, #1468d1, #0b5bc3);
+  }
+
+  &[data-tone="green"] {
+    background: linear-gradient(180deg, #2fb02f, #25a125);
+  }
+
+  .g {
+    width: u(19);
+    height: u(19);
+  }
+
+  &[data-small] {
+    position: static;
+    width: u(102);
+    height: u(33);
+    font-size: u(12.5);
+
+    .g {
+      width: u(17);
+      height: u(17);
+    }
+  }
+}
+
+.people {
+  @include at;
+
+  svg {
+    position: absolute;
+    left: calc((var(--k) * 16 + 2) * var(--u));
+    top: u(1);
+    width: u(23);
+    height: u(34);
+    fill: #a2a4a8;
+    stroke: #f3f3f4;
+    stroke-width: 1.6;
+  }
+}
+
+.tool {
+  @include at;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: u(6);
+  border: u(1) solid #dfe0e3;
+  border-radius: u(5);
+  background: #ffffff;
+  font-size: u(13.5);
+  font-weight: 500;
+  white-space: nowrap;
+
+  .g {
+    width: u(17);
+    height: u(17);
+    stroke-width: 1.8;
+  }
+}
+
+.hash {
+  width: u(27);
+  height: u(21);
+  fill: #3a3b3e;
+  stroke: #3a3b3e;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+
+  path {
+    fill: none;
+  }
+}
+
+.close {
+  position: absolute;
+  left: u(1599);
+  top: u(18);
+  display: grid;
+  place-items: center;
+  width: u(26);
+  height: u(26);
+  border-radius: u(3);
+  background: #e4252b;
+  color: #ffffff;
+
+  .g {
+    width: u(16);
+    height: u(16);
+    stroke-width: 2.6;
+  }
+}
+
+// ---------- The rails and the canvas ----------
+.railL,
+.railR {
+  position: absolute;
+  top: u(62);
+  bottom: 0;
+  background: #f6f6f7;
+
+  span {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    font-size: u(14.5);
+    font-weight: 500;
+    writing-mode: vertical-rl;
+    color: #2a2b2e;
+  }
+}
+
+.railL {
+  left: 0;
+  width: u(42);
+  border-right: u(1) solid $frame;
+
+  span {
+    left: u(23);
+    top: u(18);
+    rotate: 180deg;
+  }
+}
+
+.railR {
+  right: 0;
+  width: u(40);
+  border-left: u(1) solid $frame;
+
+  span {
+    top: calc(var(--t) * var(--u));
+
+    &[data-on] {
+      color: #1d62d6;
+    }
+  }
+}
+
+.canvas {
+  position: absolute;
+  left: u(42);
+  top: u(62);
+  width: u(1553);
+  height: u(786);
+  background:
+    radial-gradient(circle, #d9dadd 0 u(1), transparent u(1.5)) u(10) u(10) / u(20) u(20),
+    #ffffff;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.arrow {
+  fill: none;
+  stroke: $dash;
+  stroke-width: 1.7;
+  stroke-dasharray: 6.5 4.5;
+}
+
+.wire {
+  fill: none;
+  stroke: #a3a7ae;
+  stroke-width: 1.6;
+}
+
+.linkDot {
+  position: absolute;
+  left: calc((var(--x) - 12) * var(--u));
+  top: calc((var(--y) - 12) * var(--u));
+  display: grid;
+  place-items: center;
+  width: u(24);
+  height: u(24);
+  border: u(1) solid #dde1e7;
+  border-radius: 50%;
+  background: #eef1f5;
+  color: #4a80e2;
+
+  .g {
+    width: u(14);
+    height: u(14);
+    stroke-width: 2.2;
+  }
+}
+
+// ---------- The notes ----------
+.note {
+  @include at;
+  padding: u(9) u(8) u(8) u(21);
+  border: u(1) solid #e6e8f3;
+  border-radius: u(8);
+  background: #ffffff;
+  box-shadow: 0 u(3) u(12) rgb(40 60 160 / 0.1);
+}
+
+.disc {
+  position: absolute;
+  left: calc((var(--dx) - 19) * var(--u));
+  top: calc((var(--dy) - 19) * var(--u));
+  display: grid;
+  place-items: center;
+  width: u(38);
+  height: u(38);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #3157d6, #1b379d);
+  box-shadow: 0 u(3) u(8) rgb(20 40 140 / 0.35);
+  font-size: u(25);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.noteTitle,
+.noteBody {
+  span {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+.noteTitle {
+  font-size: u(16.5);
+  font-weight: 700;
+  line-height: u(22);
+  color: $note;
+}
+
+.noteBody {
+  margin-top: u(7);
+  font-size: u(14.3);
+  line-height: u(22.3);
+  color: #232427;
+}
+
+// ---------- The machines ----------
+.mach {
+  @include at;
+  padding: 0 u(10) 0 u(11);
+  border: u(1.5) solid $card;
+  border-radius: u(5);
+  background: #ffffff;
+}
+
+.port {
+  position: absolute;
+  width: u(33);
+  height: u(4);
+  border-radius: u(1);
+  background: $port;
+
+  &[data-at="top"] {
+    top: u(-3.5);
+    left: calc((var(--pt) - 18) * var(--u));
+  }
+
+  &[data-at="bot"] {
+    bottom: u(-3.5);
+    left: calc((var(--pb) - 18) * var(--u));
+  }
+}
+
+.ico {
+  display: grid;
+  place-items: center;
+  width: u(22);
+  height: u(24);
+  margin-right: u(11);
+  color: #3a3c40;
+
+  .g {
+    width: u(20);
+    height: u(20);
+    stroke-width: 1.8;
+  }
+
+  &[data-ver] .g {
+    width: u(17);
+    height: u(17);
+  }
+}
+
+.mach[data-tone="green"] .mHead .ico {
+  color: #22a33a;
+}
+
+.mHead,
+.mVer {
+  display: flex;
+  align-items: center;
+  height: u(24);
+}
+
+.mHead {
+  margin-top: u(10);
+  font-size: u(15);
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.mVer {
+  margin-top: u(1);
+  font-size: u(14.5);
+  color: #303236;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  gap: u(8);
+  margin-left: auto;
+  font-size: u(12.5);
+  color: $soft;
+
+  .g {
+    width: u(18);
+    height: u(18);
+    color: #1d1e20;
+    stroke-width: 2.1;
+  }
+}
+
+.bars,
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1.48fr 0.96fr;
+  gap: u(6);
+}
+
+.bars {
+  margin-top: u(5);
+
+  i {
+    height: u(4);
+    border-radius: u(2);
+    background: $bar;
+  }
+}
+
+.stats {
+  margin-top: u(7);
+
+  p {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  span {
+    font-size: u(12.5);
+    line-height: u(19);
+    color: $soft;
+  }
+
+  b {
+    font-size: u(13.5);
+    font-weight: 700;
+    line-height: u(19);
+  }
+
+  em,
+  i {
+    display: flex;
+    align-items: center;
+    gap: u(3);
+    font-size: u(12.5);
+    font-style: normal;
+    font-weight: 700;
+    line-height: u(21);
+  }
+
+  em {
+    color: $trend;
+  }
+}
+
+.up {
+  composes: g;
+  width: u(13);
+  height: u(13);
+  stroke-width: 2.6;
+}
+
+// ---------- Last run ----------
+.last {
+  @include at;
+  padding: u(13) u(13) 0 u(14);
+  border: u(1.5) solid #c8b65c;
+  border-radius: u(6);
+  background: #fcf5d9;
+}
+
+.lastHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  b {
+    font-size: u(21.5);
+    font-weight: 600;
+  }
+}
+
+.lastWhen {
+  margin-top: u(10);
+  font-size: u(14.5);
+  line-height: u(20);
+  color: #55575b;
+}
+
+.lastTime {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: u(32);
+
+  b {
+    font-size: u(27);
+    font-weight: 700;
+  }
+
+  span {
+    margin-top: u(-8);
+    font-size: u(21);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #55575b;
+  }
+}
+
+.last .stats {
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0;
+  margin-top: u(12);
+  padding: u(7) u(4) 0;
+  border-top: u(2) solid #a9aaad;
+
+  span {
+    font-size: u(15);
+    line-height: u(19);
+  }
+
+  b {
+    font-size: u(16);
+    line-height: u(27);
+  }
+
+  em,
+  i {
+    font-size: u(15);
+    line-height: u(22);
+  }
+
+  .up {
+    width: u(15);
+    height: u(15);
+  }
+}
+
+// ---------- Zoom, the minimap and the foot ----------
+.zoom {
+  position: absolute;
+  left: u(57);
+  top: u(686);
+  display: grid;
+
+  svg {
+    width: u(34);
+    height: u(35);
+    margin-top: u(-1);
+    padding: u(8);
+    border: u(1) solid #e0e1e4;
+    background: #ffffff;
+    color: #1d1e20;
+    stroke-width: 2.2;
+  }
+}
+
+.mini {
+  position: absolute;
+  left: u(1313);
+  top: u(644);
+  width: u(256);
+  height: u(188);
+  background: #efeff0;
+
+  span {
+    position: absolute;
+    left: u(21);
+    top: u(35);
+    width: u(214);
+    height: u(106);
+    background: #ffffff;
+  }
+
+  i {
+    position: absolute;
+    left: calc((var(--x) - 1313) * var(--u));
+    top: calc((var(--y) - 644) * var(--u));
+    width: u(14);
+    height: u(14);
+    background: #22b02b;
+  }
+}
+
+.foot {
+  position: absolute;
+  left: u(42);
+  right: u(40);
+  top: u(848);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: u(10);
+  padding-left: u(13);
+  border-top: u(1) solid $frame;
+  background: #ffffff;
+
+  b {
+    font-size: u(15.5);
+    font-weight: 600;
+  }
+
+  span {
+    padding: u(3) u(7);
+    border-radius: u(3);
+    background: #fbefc0;
+    font-size: u(11.5);
+    font-weight: 500;
+    color: #5f5318;
+  }
+}
+
+// ---------- Live: the notes, machines and lines arrive once it is in view ----------
+:global([data-live]) .shot {
+  .note,
+  .mach,
+  .last {
+    opacity: 0;
+    translate: 0 u(18);
+    transition:
+      opacity 0.6s $ease var(--d),
+      translate 0.9s $ease var(--d);
+  }
+
+  .note {
+    --d: calc(var(--i) * 0.07s + 0.1s);
+  }
+
+  .mach {
+    --d: calc(var(--i) * 0.09s + 0.3s);
+  }
+
+  .last {
+    --d: 0.55s;
+  }
+
+  .linkDot {
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.45s $ease calc(var(--i) * 0.06s + 0.95s),
+      scale 0.6s $ease calc(var(--i) * 0.06s + 0.95s);
+  }
+
+  .wire {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition:
+      opacity 0.2s linear calc(var(--i) * 0.08s + 0.75s),
+      stroke-dashoffset 1s $ease calc(var(--i) * 0.08s + 0.75s);
+  }
+
+  .arrow {
+    opacity: 0;
+    transition: opacity 0.6s $ease calc(var(--i) * 0.07s + 0.6s);
+  }
+
+  &[data-in] {
+    .note,
+    .mach,
+    .last {
+      opacity: 1;
+      translate: none;
+    }
+
+    .linkDot {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .wire {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+
+    .arrow {
+      opacity: 1;
+    }
+  }
+}

@@ -78,7 +78,7 @@ export function Marketplace() {
             <p className={`lead ${s.lead}`}>{m.lead}</p>
           </Reveal>
           <Reveal delay={0.15} y={30} rotateX={0}>
-            <Button href={m.cta.href} variant="light" cta={m.cta.label} ctaLocation="marketplace">
+            <Button href={m.cta.href} cta={m.cta.label} ctaLocation="marketplace">
               {m.cta.label}
             </Button>
           </Reveal>

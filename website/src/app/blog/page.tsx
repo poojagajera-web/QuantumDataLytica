@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { BlogPage } from "@/components/resources/Blog";
 import { meta, pageSchema } from "@/components/resources/parts";
-import { blog, live } from "@/content/resources";
+import { blog } from "@/content/resources";
 import { POSTS } from "@/content/resourceLists";
 import { ORG_ID, SITE } from "@/lib/site";
 
@@ -22,7 +22,7 @@ const schema = pageSchema({
     blogPost: POSTS.map((p) => ({
       "@type": "BlogPosting",
       headline: p.title,
-      url: live(p.href),
+      url: `${SITE.url}${p.href}`,
       datePublished: p.date,
       image: `${SITE.url}${p.image}`,
       author: { "@type": "Person", name: p.author },

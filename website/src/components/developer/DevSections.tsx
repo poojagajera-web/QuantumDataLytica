@@ -614,6 +614,7 @@ export function DevResources() {
                   href={x.href}
                   location="developer-resources"
                   className={s.resMore}
+                  size="sm"
                 >
                   {x.link}
                 </More>
@@ -711,8 +712,8 @@ export function DevReview() {
             </ul>
             <More
               href={R.published.link.href}
-              tone="light"
               location="developer-review"
+              className={s.pubMore}
             >
               {R.published.link.label}
             </More>

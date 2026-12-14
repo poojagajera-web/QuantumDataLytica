@@ -1,8 +1,9 @@
 // The Price Calculator (/price-calculator/, Resources menu; user, 2026-12-11). The old site has
-// no pricing page or rates, so the calculator works out usage only: runs a month, the hours they
-// take, how much of the month that is, and the CPU and RAM time on the chosen machine size (user,
-// 2026-12-11: "ram, cpu and minute selection"). The words are drafts, except the two pricing lines
-// taken from the platform page (content/platform.ts).
+// no pricing page or rates, so the calculator works out usage only. Since the user removed the
+// workflow and run counts (2026-12-11: "remove workflows and runs per workflows"; "give me price
+// result that depends on ram, cpu, minutes"), it prices one run: the CPU time and RAM time a run
+// takes on the chosen machine size, times the rates. The words are drafts, except the two
+// pricing lines taken from the platform page (content/platform.ts).
 
 // The prices, in US dollars, per vCPU-minute and per GB of RAM a minute. Left null until the
 // user gives the real rates: with null, the calculator shows no dollar figure and asks for the
@@ -12,64 +13,41 @@ export const RATES: { perVcpuMinute: number | null; perGbMinute: number | null }
   perGbMinute: null,
 };
 
-// A month, for every figure on the page: 30 days of 24 hours.
-export const MONTH_DAYS = 30;
-export const MONTH_HOURS = MONTH_DAYS * 24;
-
-export type RunUnit = "day" | "week" | "month";
-
 export const priceCalculator = {
   meta: {
     title: "Price Calculator: Estimate Your Pipeline Compute | QuantumDataLytica",
     description:
-      "Estimate the compute your data pipelines use each month, from the CPU, RAM and minutes each run takes. QuantumDataLytica is pay as you go: you pay only for the compute your pipelines use.",
+      "Estimate the compute one run of your data pipeline uses, from the CPU, RAM and minutes it takes. QuantumDataLytica is pay as you go: you pay only for the compute your pipelines use.",
   },
   hero: {
     eyebrow: "Price Calculator",
     title: ["Estimate the compute", "your pipelines use"],
     intro:
-      "Choose how many workflows you run and how often, then the CPU, RAM and minutes each run takes. The calculator works out the compute they use in a month: what you pay for.",
-    basis: "Based on a 30-day month.",
+      "Choose the CPU, RAM and minutes one run of your workflow takes. The calculator works out the compute that run uses: what you pay for.",
+    basis: "For one run of a workflow.",
   },
   calc: {
-    label: "Your workflows",
-    workflows: { label: "Workflows", hint: "How many workflows you run", min: 1, max: 100, initial: 4 },
-    runs: {
-      label: "Runs per workflow",
-      hint: "How often each one runs",
-      min: 1,
-      initial: 12,
-      // The slider's top for each unit (the field takes more).
-      max: { day: 96, week: 168, month: 720 } as Record<RunUnit, number>,
-      units: [
-        { value: "day", label: "a day" },
-        { value: "week", label: "a week" },
-        { value: "month", label: "a month" },
-      ] as { value: RunUnit; label: string }[],
-    },
-    // Each run: the machine size and the minutes. The sizes are drafts until the user gives the
-    // real ones.
-    run: {
-      label: "Each run",
-      cpu: { label: "CPU", hint: "vCPU per run", unit: "vCPU", options: [0.5, 1, 2, 4, 8], initial: 1 },
-      ram: { label: "RAM", hint: "Memory per run", unit: "GB", options: [1, 2, 4, 8, 16], initial: 2 },
-      minutes: { label: "Minutes", hint: "One run, start to finish", unit: "min", options: [1, 2, 5, 15, 30, 60], initial: 2 },
-    },
+    label: "Your run",
+    // The machine size and the minutes. The sizes are drafts until the user gives the real ones.
+    cpu: { label: "CPU", hint: "vCPU per run", unit: "vCPU", options: [0.5, 1, 2, 4, 8], initial: 1 },
+    ram: { label: "RAM", hint: "Memory per run", unit: "GB", options: [1, 2, 4, 8, 16], initial: 2 },
+    minutes: { label: "Minutes", hint: "One run, start to finish", unit: "min", options: [1, 2, 5, 15, 30, 60], initial: 2 },
     results: {
-      runs: "Runs a month",
-      hours: "Compute time",
-      share: "of the month",
+      time: "Run time",
+      share: "of an hour",
       cpu: "CPU time",
       ram: "RAM time",
+      run: "One run",
     },
-    grid: {
-      caption: "Hour by hour",
-      legend: "Each square is one hour of a 30-day month. The lit ones are the hours your pipelines run.",
-      overlap: "Your runs overlap: more compute than the month has hours.",
-      days: ["Day 1", "Day 15", "Day 30"],
+    // The dial: one hour round a ring, a mark a minute, lit clockwise for the run's minutes.
+    clock: {
+      caption: "On the clock",
+      legend: "The ring is one hour, a mark a minute. The lit part is how long one run takes.",
+      over: "Over an hour: the amber ring is the time past the first hour.",
+      marks: ["60", "15", "30", "45"],
     },
     price: {
-      label: "Estimated price",
+      label: "Estimated price per run",
       onRequest: "On request",
       note: "Send us these numbers for your exact price.",
       cta: "Get your exact price",
@@ -82,22 +60,17 @@ export const priceCalculator = {
     intro: "QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use.",
     steps: [
       {
-        title: "Runs a month",
-        terms: ["Workflows", "Runs per workflow"],
-        body: "Every workflow, times how often it runs. Runs a day count 30 times, runs a week 30 ÷ 7 times.",
+        title: "CPU time",
+        terms: ["Minutes per run", "vCPU"],
+        body: "How long one run takes, times the vCPU it runs on: vCPU-minutes.",
       },
       {
-        title: "Compute time",
-        terms: ["Runs a month", "Minutes per run"],
-        body: "How long those runs take in total, in hours.",
+        title: "RAM time",
+        terms: ["Minutes per run", "GB of RAM"],
+        body: "The same minutes, times the memory the run uses: GB-minutes.",
       },
       {
-        title: "CPU and RAM time",
-        terms: ["Compute time", "CPU and RAM"],
-        body: "The same hours on the machine size you chose: vCPU-hours for the CPU, GB-hours for the RAM.",
-      },
-      {
-        title: "Price",
+        title: "Price per run",
         terms: ["CPU and RAM time", "Your rate"],
         body: "Ask us for your rate: request a demo and bring these numbers with you.",
       },
@@ -114,7 +87,7 @@ export const priceCalculator = {
       {
         question: "Is this estimate a quote?",
         answer:
-          "No. It estimates the compute your workflows use from the numbers you choose. For your exact price, request a demo and bring these numbers with you.",
+          "No. It estimates the compute one run uses from the numbers you choose. For your exact price, request a demo and bring these numbers with you.",
       },
       {
         question: "Which CPU and RAM should I choose?",
@@ -123,15 +96,15 @@ export const priceCalculator = {
       {
         question: "What should I enter as the minutes?",
         answer:
-          "The average time one run of a workflow takes, from start to finish. Pick the nearest value or type your own. If your workflows differ a lot, work them out one group at a time.",
+          "The average time one run of a workflow takes, from start to finish. Pick the nearest value or type your own. If your workflows differ a lot, work them out one at a time.",
       },
       {
-        question: "Why does the estimate use a 30-day month?",
-        answer: "So every month counts the same. A day's runs are counted 30 times, and a week's runs 30 ÷ 7 times.",
+        question: "How do I estimate a month?",
+        answer: "Multiply the figures for one run by the number of times your workflows run in a month.",
       },
     ],
   },
   alt: {
-    grid: "Illustration: a 30-day month drawn as a grid of hours, with the hours your pipelines run lit.",
+    clock: "Illustration: one run drawn on an hour clock, a mark a minute, lit clockwise for the minutes it takes.",
   },
 };

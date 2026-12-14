@@ -80,10 +80,12 @@ const WIRES: { key: Key; d: string; out?: boolean }[] = [
 function Card({ item, title }: { item: Item; title: string }) {
   return (
     <Link href={item.href} className={s.card} data-key={item.key} data-cta={item.title} data-cta-location="platform-integrations">
+      {/* The icon and the name on one line (user, 2026-12-14: the stage in one screen). */}
       <span className={s.top}>
         <span className={s.icon} aria-hidden="true">
           <svg viewBox="0 0 24 24">{ICON[item.key]}</svg>
         </span>
+        <h3 className={s.title}>{item.title}</h3>
         <span className={s.arrow} aria-hidden="true">
           <ArrowIcon />
         </span>
@@ -91,10 +93,7 @@ function Card({ item, title }: { item: Item; title: string }) {
       <svg className={s.art} viewBox="0 0 340 190" aria-hidden="true">
         {ART[item.key]}
       </svg>
-      <span className={s.words}>
-        <h3 className={s.title}>{item.title}</h3>
-        <span className={s.line}>{item.line}</span>
-      </span>
+      <span className={s.line}>{item.line}</span>
       <span className={s.machines}>
         <span className={s.mTitle}>{title}</span>
         <span className={s.chips}>
@@ -162,7 +161,7 @@ export function Integrations() {
                 <i />
               </span>
               <span className={s.core}>
-                <img src="/brand/mark-on-dark.svg" alt="" width={60} height={35} />
+                <img src="/brand/chart-mark.svg" alt="" width={128} height={77} />
               </span>
               <span className={s.hubLabel}>{c.hubLabel}</span>
             </div>

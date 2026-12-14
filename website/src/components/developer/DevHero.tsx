@@ -318,7 +318,6 @@ export function DevHero() {
               </Button>
               <Button
                 href={h.second.href}
-                variant="dark"
                 cta={h.second.label}
                 ctaLocation={h.location}
               >

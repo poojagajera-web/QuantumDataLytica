@@ -27,34 +27,6 @@ $on: 2.2s; // when the switch flips in the opening
   color: #6b6f78;
 }
 
-.more {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #ffffff;
-  transition: color 0.3s;
-
-  svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    transition: transform 0.4s $ease;
-  }
-
-  &:hover {
-    color: var(--c-rich-300);
-
-    svg {
-      transform: translate(3px, -3px);
-    }
-  }
-}
-
 // ---------- The opening ----------
 .hero {
   position: relative;

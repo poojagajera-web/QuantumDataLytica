@@ -276,7 +276,7 @@ $mute: #4f5561;
   display: grid;
   justify-items: start;
   gap: 14px;
-  padding: 26px;
+  padding: 26px 22px;
   border-radius: 22px;
   background: #ffffff;
   box-shadow:
@@ -289,11 +289,12 @@ $mute: #4f5561;
     color: $mute;
   }
 
+  // The email address is never broken (user, 2026-12-11): it wraps whole onto its own line.
   a:not([class]) {
     color: var(--c-rich-600);
     text-decoration: underline;
     text-underline-offset: 3px;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 }
 
@@ -879,56 +880,4 @@ p.lifeLabel {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #8a909b;
-}
-
-// Next topic.
-.next {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 4px 20px;
-  justify-self: end;
-  min-width: 360px;
-  margin-top: 26px;
-  padding: 18px 22px;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.1);
-  transition:
-    box-shadow 0.3s,
-    transform 0.4s $ease;
-
-  span {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #8a909b;
-  }
-
-  b {
-    grid-row: 2;
-    font-size: 18px;
-    font-weight: 600;
-    color: $ink;
-  }
-
-  svg {
-    grid-row: 1 / 3;
-    grid-column: 2;
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: var(--c-rich-600);
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      inset 0 0 0 1px rgb(var(--rgb-rich-600) / 0.45),
-      0 18px 30px -22px rgb(var(--rgb-rich-600) / 0.6);
-  }
 }

@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import Link from "@/components/ui/SiteLink";
 import type { Post } from "@/content/resourceLists";
-import { live } from "@/content/resources";
 import { formatDate } from "./parts";
 import s from "./Blog.module.scss";
 
@@ -55,7 +54,7 @@ export function BlogGrid({ posts }: { posts: Post[] }) {
       <ul className={s.grid}>
         {shown.map((p) => (
           <li key={p.href}>
-            <Link href={live(p.href)} className={s.post}>
+            <Link href={p.href} className={s.post}>
               <PostCover post={p} sizes="(max-width: 1199px) 45vw, 560px" />
               <span className={s.postMeta}>
                 <span>{p.category}</span>

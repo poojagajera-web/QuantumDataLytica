@@ -29,7 +29,7 @@ export default function NotFound() {
             <Button href="/platform/" cta="Explore the platform" ctaLocation="404">
               Explore the platform
             </Button>
-            <Button href="/" variant="outline" cta="Back to home" ctaLocation="404">
+            <Button href="/" cta="Back to home" ctaLocation="404">
               Back to home
             </Button>
           </div>

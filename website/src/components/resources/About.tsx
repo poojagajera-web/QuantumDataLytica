@@ -150,7 +150,7 @@ export function AboutPage() {
             <h2 id="about-who" className={s.whoLabel}>
               {who.eyebrow}
             </h2>
-            <Button href={CONTACT} variant="dark" cta={who.button} ctaLocation="about-who">
+            <Button href={CONTACT} cta={who.button} ctaLocation="about-who">
               {who.button}
             </Button>
           </div>
@@ -177,7 +177,7 @@ export function AboutPage() {
               {values.body.map((p) => (
                 <p key={p}>{p}</p>
               ))}
-              <Button href={CONTACT} variant="dark" cta={values.button} ctaLocation="about-values">
+              <Button href={CONTACT} cta={values.button} ctaLocation="about-values">
                 {values.button}
               </Button>
             </div>

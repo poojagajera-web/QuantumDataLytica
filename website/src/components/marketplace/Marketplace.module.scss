@@ -1738,23 +1738,6 @@
   padding: 18px 28px 22px;
   border-top: 1px solid var(--line);
   background: rgb(255 255 255 / 0.6);
-
-  // The site's buttons, in the white panel's colours.
-  .dPrimary {
-    --btn-bg: var(--ink);
-    --btn-fg: #ffffff;
-    --btn-icon-bg: var(--c-rich-600);
-    --btn-hover-bg: #1d2027;
-  }
-
-  .dSecond {
-    --btn-bg: transparent;
-    --btn-fg: var(--ink);
-    --btn-icon-bg: var(--ink);
-    --btn-icon-fg: #ffffff;
-    --btn-hover-bg: rgb(13 15 19 / 0.05);
-    --btn-ring: rgb(13 15 19 / 0.14);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

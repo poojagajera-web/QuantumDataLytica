@@ -64,7 +64,7 @@ export function Templates() {
             </Reveal>
           </div>
           <Reveal delay={0.15} className={s.all}>
-            <Button href={c.href} variant="outline" cta="Browse templates" ctaLocation="platform-templates">
+            <Button href={c.href} cta="Browse templates" ctaLocation="platform-templates">
               {c.button}
             </Button>
           </Reveal>

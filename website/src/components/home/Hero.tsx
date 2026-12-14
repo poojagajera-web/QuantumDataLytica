@@ -3,7 +3,6 @@
 import { Fragment, useRef, type CSSProperties } from "react";
 import { gsap, keepCssTransforms, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
-import Link from "@/components/ui/SiteLink";
 import { home } from "@/content/home";
 import { HeroFlow } from "./HeroFlow";
 import { BENEFIT_CARDS, BENEFIT_POINTS } from "./Benefits";
@@ -721,15 +720,13 @@ export function Hero() {
               <div className={s.side}>
                 <p className={s.body}>{hero.body}</p>
                 <div className={s.actions}>
-                  <Button href="/request-demo/" className={s.go} icon={false} cta="Book a demo" ctaLocation="hero">
+                  {/* The site's one button theme (user, 2026-12-14), for both actions. */}
+                  <Button href="/request-demo/" cta="Book a demo" ctaLocation="hero">
                     Book a demo
                   </Button>
-                  <Link href={hero.explore.href} className={s.how} data-cta={hero.explore.label} data-cta-location="hero">
+                  <Button href={hero.explore.href} cta={hero.explore.label} ctaLocation="hero">
                     {hero.explore.label}
-                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </Link>
+                  </Button>
                 </div>
               </div>
             </div>

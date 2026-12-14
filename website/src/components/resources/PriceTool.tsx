@@ -1,45 +1,30 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { priceCalculator, RATES, MONTH_DAYS, MONTH_HOURS, type RunUnit } from "@/content/priceCalculator";
+import { priceCalculator, RATES } from "@/content/priceCalculator";
 import s from "./PriceCalculator.module.scss";
 
-// The calculator: figures in, a month out. Runs a month = workflows × runs × (30, 30 ÷ 7 or 1);
-// compute time = runs × minutes; CPU and RAM time = that time × the vCPU and GB chosen; the
-// share is the compute time against the month's 720 hours. The grid is the month, one square an
-// hour, lit in a fixed scattered order: each square has a rank, and the grid's --pc-lit says how
-// many are lit (CSS works out each square's light from the two), so a change only sets one
-// number and the light spreads to the new count.
+// The calculator, for one run (user, 2026-12-11: light theme, "redesign this in premium way",
+// then "remove workflows and runs per workflows" and "give me price result that depends on ram,
+// cpu, minutes"). One porcelain surface: on the left the run's CPU, RAM and minutes, each a large
+// figure over a grey segmented choice (the minutes figure can be typed); on the right one tinted
+// pane: a porcelain ring of one hour (a mark a minute) lit cobalt for the run's minutes, with an
+// amber second lap past the hour; beside it CPU and RAM time, each with its sum; under them the
+// bill on black: CPU and RAM time times your rate, and the price per run, on request until a
+// rate is set. CPU time = minutes × vCPU; RAM time = minutes × GB; price = each times its rate.
 
 const C = priceCalculator.calc;
-const PER_MONTH: Record<RunUnit, number> = { day: MONTH_DAYS, week: MONTH_DAYS / 7, month: 1 };
-
-// The squares' order: a fixed shuffle (a small seeded random), the same on server and browser.
-const RANKS = (() => {
-  const order = Array.from({ length: MONTH_HOURS }, (_, i) => i);
-  let seed = 7;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  const rank = new Array<number>(MONTH_HOURS);
-  order.forEach((cell, r) => (rank[cell] = r));
-  return rank;
-})();
+const HOUR = 60;
 
 const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const one = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// A run costs fractions of a cent to a few dollars: show up to five decimals.
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 5 });
 const rate = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
 
-/** Hours and the like: a decimal under 10, whole numbers above, short past 100,000. */
-const amount = (n: number) => (n < 10 ? one.format(n) : n < 100000 ? whole.format(n) : compact.format(n));
+/** Minutes and the like: a decimal under 10, whole numbers above. */
+const amount = (n: number) => (n < 10 ? one.format(n) : whole.format(n));
 
 /** A number field, kept as text while typed and read as a number. */
 function useFigure(initial: number, min: number, max: number) {
@@ -48,29 +33,8 @@ function useFigure(initial: number, min: number, max: number) {
   const value = Number.isFinite(parsed) ? Math.min(Math.max(parsed, min), max) : min;
   return { text, setText, value, fix: () => setText(String(+value.toFixed(2))) };
 }
-type Figure = ReturnType<typeof useFigure>;
 
-function NumberBox({ id, fig, min, max, step, unit, label }: { id: string; fig: Figure; min: number; max: number; step: number; unit?: string; label?: string }) {
-  return (
-    <span className={s.box}>
-      <input
-        id={id}
-        type="number"
-        inputMode="decimal"
-        min={min}
-        max={max}
-        step={step}
-        value={fig.text}
-        onChange={(e) => fig.setText(e.target.value)}
-        onBlur={fig.fix}
-        aria-label={label}
-      />
-      {unit && <span className={s.boxUnit}>{unit}</span>}
-    </span>
-  );
-}
-
-/** A row of choices (native radios, so the arrow keys move between them). */
+/** A segmented choice (native radios, so the arrow keys move between them); the white thumb slides. */
 function Choice<T extends string | number>({
   name,
   label,
@@ -86,10 +50,18 @@ function Choice<T extends string | number>({
   onChange: (v: T) => void;
   text?: (v: T) => string;
 }) {
+  const k = value === null ? -1 : options.indexOf(value);
   return (
-    <span className={s.chips} role="radiogroup" aria-label={label}>
+    <span
+      className={s.seg}
+      role="radiogroup"
+      aria-label={label}
+      data-none={k < 0 || undefined}
+      style={{ "--n": options.length, "--k": Math.max(k, 0) } as CSSProperties}
+    >
+      <span className={s.segThumb} aria-hidden="true" />
       {options.map((o) => (
-        <label key={String(o)} className={s.chip}>
+        <label key={String(o)} className={s.segOpt}>
           <input type="radio" name={name} checked={value === o} onChange={() => onChange(o)} />
           <span>{text(o)}</span>
         </label>
@@ -98,86 +70,43 @@ function Choice<T extends string | number>({
   );
 }
 
-function Field({
-  id,
-  label,
-  hint,
-  fig,
-  min,
-  max,
-  sliderMax,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint: string;
-  fig: Figure;
-  min: number;
-  max: number;
-  sliderMax: number;
-  children?: ReactNode;
-}) {
-  const p = Math.min(1, (Math.min(fig.value, sliderMax) - min) / (sliderMax - min));
-  return (
-    <div className={s.field}>
-      <div className={s.fieldHead}>
-        <label htmlFor={id} className={s.fieldLabel}>
-          {label}
-          <span>{hint}</span>
-        </label>
-        <NumberBox id={id} fig={fig} min={min} max={max} step={1} />
-      </div>
-      {children}
-      <input
-        type="range"
-        className={s.slider}
-        min={min}
-        max={sliderMax}
-        step={1}
-        value={Math.min(fig.value, sliderMax)}
-        onChange={(e) => fig.setText(e.target.value)}
-        aria-label={`${label}, slider`}
-        style={{ "--p": p } as CSSProperties}
-      />
-    </div>
-  );
-}
-
-/** One line of the run's size: its name on the left, the choices on the right. */
-function Pick({ label, hint, children }: { label: string; hint: string; children: ReactNode }) {
+/** One setting of the run: its name and its figure on one line, the choices under them. */
+function Pick({ label, hint, figure, children }: { label: string; hint: string; figure: ReactNode; children: ReactNode }) {
   return (
     <div className={s.pick}>
-      <span className={s.fieldLabel}>
+      <span className={s.ctlLabel}>
         {label}
         <span>{hint}</span>
       </span>
-      <span className={s.pickEnd}>{children}</span>
+      <span className={s.pickVal}>{figure}</span>
+      {children}
     </div>
   );
 }
 
+// The ring: a 320 box, the minutes track's radius.
+const BOX = 320;
+const MID = BOX / 2;
+const TRACK = 124;
+
 export function PriceTool() {
   const id = useId();
-  const R = C.run;
-  const workflows = useFigure(C.workflows.initial, C.workflows.min, 10000);
-  const [unit, setUnit] = useState<RunUnit>("day");
-  const runs = useFigure(C.runs.initial, C.runs.min, 100000);
-  const [cpu, setCpu] = useState(R.cpu.initial);
-  const [ram, setRam] = useState(R.ram.initial);
-  const minutes = useFigure(R.minutes.initial, 0.1, 1440);
+  const uid = id.replace(/[^a-zA-Z0-9_-]/g, "");
+  const [cpu, setCpu] = useState(C.cpu.initial);
+  const [ram, setRam] = useState(C.ram.initial);
+  const minutes = useFigure(C.minutes.initial, 0.1, 1440);
 
-  const runsMonth = workflows.value * runs.value * PER_MONTH[unit];
-  const hours = (runsMonth * minutes.value) / 60;
-  const share = (hours / MONTH_HOURS) * 100;
-  const over = hours > MONTH_HOURS;
-  const cpuHours = hours * cpu;
-  const ramHours = hours * ram;
+  const min = minutes.value;
+  const share = min / HOUR;
+  const over = share > 1;
+  const cpuMin = min * cpu;
+  const ramMin = min * ram;
 
-  // The grid lights up once it is in view (it starts dark, then spreads to the count).
-  const grid = useRef<HTMLDivElement>(null);
+  // The ring lights once it is in view (it starts unlit, then sweeps round to the minutes).
+  const ring = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    const el = grid.current;
+    const el = ring.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
@@ -191,158 +120,212 @@ export function PriceTool() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
-
-  const cells = useMemo(() => RANKS.map((r, i) => <i key={i} style={{ "--r": r } as CSSProperties} />), []);
+  const lap = seen ? Math.min(share, 1) : 0;
+  const lap2 = seen ? Math.min(Math.max(share - 1, 0), 1) : 0;
 
   const priced = RATES.perVcpuMinute !== null && RATES.perGbMinute !== null;
-  const price = priced ? cpuHours * 60 * (RATES.perVcpuMinute ?? 0) + ramHours * 60 * (RATES.perGbMinute ?? 0) : null;
-  const minuteChip = R.minutes.options.includes(minutes.value) ? minutes.value : null;
+  const cpuCost = priced ? cpuMin * (RATES.perVcpuMinute ?? 0) : null;
+  const ramCost = priced ? ramMin * (RATES.perGbMinute ?? 0) : null;
+  const price = cpuCost !== null && ramCost !== null ? cpuCost + ramCost : null;
+  const minuteChip = C.minutes.options.includes(min) ? min : null;
+  const steps = priceCalculator.how.steps;
+  const rateTerm = steps[steps.length - 1].terms[1];
+  const big = amount(min);
+  const machine = `${one.format(cpu)} ${C.cpu.unit} · ${one.format(ram)} ${C.ram.unit}`;
 
   return (
-    <div className={s.tool}>
-      {/* The figures in. */}
-      <form className={s.inputs} aria-label={C.label} onSubmit={(e) => e.preventDefault()}>
-        <div className={s.inputsHead}>
+    <div className={s.tool} data-header="light">
+      {/* The run in: its CPU, RAM and minutes. */}
+      <form className={s.cfg} aria-label={C.label} onSubmit={(e) => e.preventDefault()}>
+        <p className={s.cfgHead}>
           <span className={s.dot} aria-hidden="true" />
-          <span>{C.label}</span>
-        </div>
-
-        {/* How many and how often, side by side. */}
-        <div className={s.pair}>
-          <Field id={`${id}w`} label={C.workflows.label} hint={C.workflows.hint} fig={workflows} min={C.workflows.min} max={10000} sliderMax={C.workflows.max} />
-
-          <Field id={`${id}r`} label={C.runs.label} hint={C.runs.hint} fig={runs} min={C.runs.min} max={100000} sliderMax={C.runs.max[unit]}>
-            <Choice
-              name={`${id}unit`}
-              label={`${C.runs.label}: how often`}
-              options={C.runs.units.map((u) => u.value)}
-              value={unit}
-              onChange={setUnit}
-              text={(v) => C.runs.units.find((u) => u.value === v)?.label ?? v}
-            />
-          </Field>
-        </div>
-
-        {/* Each run: its machine size and its minutes. */}
-        <div className={s.inputsHead} data-group>
-          <span className={s.dot} aria-hidden="true" />
-          <span>{R.label}</span>
-        </div>
+          {C.label}
+        </p>
         <div className={s.picks}>
-          <Pick label={R.cpu.label} hint={R.cpu.hint}>
-            <Choice name={`${id}cpu`} label={`${R.cpu.label}, ${R.cpu.unit}`} options={R.cpu.options} value={cpu} onChange={setCpu} />
-            <span className={s.pickUnit}>{R.cpu.unit}</span>
+          <Pick
+            label={C.cpu.label}
+            hint={C.cpu.hint}
+            figure={
+              <>
+                {one.format(cpu)}
+                <small>{C.cpu.unit}</small>
+              </>
+            }
+          >
+            <Choice name={`${id}cpu`} label={`${C.cpu.label}, ${C.cpu.unit}`} options={C.cpu.options} value={cpu} onChange={setCpu} />
           </Pick>
-          <Pick label={R.ram.label} hint={R.ram.hint}>
-            <Choice name={`${id}ram`} label={`${R.ram.label}, ${R.ram.unit}`} options={R.ram.options} value={ram} onChange={setRam} />
-            <span className={s.pickUnit}>{R.ram.unit}</span>
+          <Pick
+            label={C.ram.label}
+            hint={C.ram.hint}
+            figure={
+              <>
+                {one.format(ram)}
+                <small>{C.ram.unit}</small>
+              </>
+            }
+          >
+            <Choice name={`${id}ram`} label={`${C.ram.label}, ${C.ram.unit}`} options={C.ram.options} value={ram} onChange={setRam} />
           </Pick>
-          <Pick label={R.minutes.label} hint={R.minutes.hint}>
+          <Pick
+            label={C.minutes.label}
+            hint={C.minutes.hint}
+            figure={
+              <>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={0.1}
+                  max={1440}
+                  step={0.5}
+                  value={minutes.text}
+                  onChange={(e) => minutes.setText(e.target.value)}
+                  onBlur={minutes.fix}
+                  aria-label={`${C.minutes.label} per run`}
+                  style={{ "--ch": Math.max(minutes.text.length, 1) } as CSSProperties}
+                />
+                <small>{C.minutes.unit}</small>
+              </>
+            }
+          >
             <Choice
               name={`${id}min`}
-              label={`${R.minutes.label} per run`}
-              options={R.minutes.options}
+              label={`${C.minutes.label} per run, quick picks`}
+              options={C.minutes.options}
               value={minuteChip}
               onChange={(v) => minutes.setText(String(v))}
             />
-            <NumberBox id={`${id}m`} fig={minutes} min={0.1} max={1440} step={0.5} unit={R.minutes.unit} label={`${R.minutes.label} per run, exact`} />
           </Pick>
         </div>
-
-        {/* The sums, written out. */}
-        <p className={s.sum}>
-          <span>{whole.format(workflows.value)}</span> × <span>{whole.format(runs.value)}</span>
-          {unit !== "month" && (
-            <>
-              {" "}
-              × <span>{unit === "day" ? "30" : "30 ÷ 7"}</span>
-            </>
-          )}{" "}
-          × <span>{one.format(minutes.value)} min</span> = <b>{amount(hours)} h</b>
-          <br />
-          <span>{amount(hours)} h</span> × <span>{one.format(cpu)} vCPU</span> = <b>{amount(cpuHours)} vCPU-h</b> ·{" "}
-          <span>{amount(hours)} h</span> × <span>{one.format(ram)} GB</span> = <b>{amount(ramHours)} GB-h</b>
-        </p>
       </form>
 
-      {/* The month out. */}
+      {/* The run out. */}
       <div className={s.out}>
-        <div className={s.stats} aria-live="polite">
-          <div className={s.stat}>
-            <span className={s.statLabel}>{C.results.runs}</span>
-            <span className={s.statNum}>{amount(runsMonth)}</span>
+        <p className={s.outHead}>
+          <span>
+            <span className={s.dot} aria-hidden="true" />
+            {C.clock.caption}
+          </span>
+          <span>{priceCalculator.hero.basis}</span>
+        </p>
+
+        <div className={s.outBody}>
+          <div ref={ring} className={s.ring} data-over={over || undefined}>
+            {/* A porcelain dish in the middle of the ring. */}
+            <span className={s.ringDish} aria-hidden="true" />
+            <svg className={s.ringSvg} viewBox={`0 0 ${BOX} ${BOX}`} role="img" aria-label={priceCalculator.alt.clock}>
+              <defs>
+                {/* The track, with a gap every five minutes. */}
+                <mask id={`${uid}-fives`} maskUnits="userSpaceOnUse" x="0" y="0" width={BOX} height={BOX}>
+                  <circle cx={MID} cy={MID} r={TRACK} fill="none" stroke="#ffffff" strokeWidth="18" />
+                  <circle cx={MID} cy={MID} r={TRACK} fill="none" stroke="#000000" strokeWidth="20" pathLength={120} strokeDasharray="0.25 9.75" strokeDashoffset="0.125" />
+                </mask>
+                <linearGradient id={`${uid}-lit`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#8fb6ff" />
+                  <stop offset="0.55" stopColor="#2f6bff" />
+                  <stop offset="1" stopColor="#1640c8" />
+                </linearGradient>
+              </defs>
+
+              {/* The rim: a hairline, a fine mark each minute and a longer one every five. */}
+              <circle className={s.ringEdge} cx={MID} cy={MID} r="154" />
+              <g transform={`rotate(-90 ${MID} ${MID})`}>
+                <circle className={s.ringTicks} cx={MID} cy={MID} r="145" pathLength={HOUR} />
+                <circle className={s.ringFives} cx={MID} cy={MID} r="144" pathLength={12} />
+              </g>
+
+              {/* The minutes: the track cut every five, the lit arc on it, and a second lap inside. */}
+              <g transform={`rotate(-90 ${MID} ${MID})`}>
+                <circle className={s.ringGlow} cx={MID} cy={MID} r={TRACK} pathLength={1} style={{ strokeDasharray: `${lap} 1` }} />
+                <g mask={`url(#${uid}-fives)`}>
+                  <circle className={s.ringTrack} cx={MID} cy={MID} r={TRACK} />
+                  <circle className={s.ringLit} cx={MID} cy={MID} r={TRACK} pathLength={1} stroke={`url(#${uid}-lit)`} style={{ strokeDasharray: `${lap} 1` }} />
+                </g>
+                <circle className={s.ringLap} cx={MID} cy={MID} r="110" pathLength={1} style={{ strokeDasharray: `${lap2} 1` }} data-off={lap2 === 0 || undefined} />
+              </g>
+
+              {/* The knob, at the end of the lit arc. */}
+              <g className={s.ringKnob} style={{ rotate: `${lap * 360}deg` }} data-off={lap === 0 || undefined}>
+                <circle cx={MID} cy={MID - TRACK} r="9" />
+              </g>
+            </svg>
+
+            {(["top", "right", "bottom", "left"] as const).map((at, i) => (
+              <span key={at} className={s.ringMark} data-at={at} aria-hidden="true">
+                {C.clock.marks[i]}
+              </span>
+            ))}
+
+            <div className={s.ringCenter} aria-live="polite">
+              <span className={s.ringLabel}>{C.results.time}</span>
+              <span className={s.ringNum} data-long={big.length > 4 || undefined}>
+                {big}
+                <small>{C.minutes.unit}</small>
+              </span>
+              <span className={s.ringSub}>
+                {over ? `${one.format(share)} hours` : `${share * 100 < 10 ? one.format(share * 100) : whole.format(share * 100)}% ${C.results.share}`}
+              </span>
+            </div>
           </div>
-          <div className={s.stat} data-main>
-            <span className={s.statLabel}>{C.results.hours}</span>
-            <span className={s.statNum}>
-              {amount(hours)}
-              <small> h</small>
-            </span>
-            <span className={s.statSub}>
-              {share < 10 ? one.format(share) : whole.format(share)}% {C.results.share}
-            </span>
-          </div>
-          <div className={s.stat}>
-            <span className={s.statLabel}>{C.results.cpu}</span>
-            <span className={s.statNum}>
-              {amount(cpuHours)}
-              <small> vCPU-h</small>
-            </span>
-          </div>
-          <div className={s.stat}>
-            <span className={s.statLabel}>{C.results.ram}</span>
-            <span className={s.statNum}>
-              {amount(ramHours)}
-              <small> GB-h</small>
-            </span>
+
+          <div className={s.metrics} aria-live="polite">
+            <p className={s.metric}>
+              <span className={s.metricText}>
+                <span className={s.metricLabel}>{C.results.cpu}</span>
+                <span className={s.metricHow}>
+                  {amount(min)} min × {one.format(cpu)} vCPU
+                </span>
+              </span>
+              <span className={s.metricNum}>
+                {amount(cpuMin)}
+                <small>vCPU-min</small>
+              </span>
+            </p>
+            <p className={s.metric}>
+              <span className={s.metricText}>
+                <span className={s.metricLabel}>{C.results.ram}</span>
+                <span className={s.metricHow}>
+                  {amount(min)} min × {one.format(ram)} GB
+                </span>
+              </span>
+              <span className={s.metricNum}>
+                {amount(ramMin)}
+                <small>GB-min</small>
+              </span>
+            </p>
           </div>
         </div>
 
-        <figure className={s.month}>
-          <figcaption className={s.monthHead}>
-            <span>{C.grid.caption}</span>
-            <span className={s.legend}>{over ? C.grid.overlap : C.grid.legend}</span>
-          </figcaption>
-          <div className={s.monthBody}>
-            <span className={s.hoursAxis} aria-hidden="true">
-              <span>00:00</span>
-              <span>12:00</span>
-              <span>23:00</span>
-            </span>
-            <div
-              ref={grid}
-              className={s.grid}
-              role="img"
-              aria-label={priceCalculator.alt.grid}
-              data-seen={seen || undefined}
-              style={{ "--pc-lit": seen ? Math.min(hours, MONTH_HOURS) : 0 } as CSSProperties}
-            >
-              {cells}
-            </div>
-            <span className={s.daysAxis} aria-hidden="true">
-              {C.grid.days.map((d) => (
-                <span key={d}>{d}</span>
-              ))}
-            </span>
-          </div>
-        </figure>
+        {/* The run in a line, and what the ring shows. */}
+        <p className={s.sumLine} data-over={over || undefined}>
+          <b>
+            {C.results.run}: <em>{amount(min)} min</em> on {machine}
+          </b>
+          <span>{over ? C.clock.over : C.clock.legend}</span>
+        </p>
 
+        {/* The bill: the price, what it is made of, and the way to it. */}
         <div className={s.price}>
-          <div className={s.priceText}>
-            <span className={s.statLabel}>{C.price.label}</span>
-            {price === null ? (
-              <span className={s.priceNum}>{C.price.onRequest}</span>
-            ) : (
-              <span className={s.priceNum}>
-                {money.format(price)}
-                <small> / month</small>
-              </span>
-            )}
-            <span className={s.priceNote}>
-              {price === null
-                ? C.price.note
-                : `At ${rate.format(RATES.perVcpuMinute ?? 0)} per vCPU-minute and ${rate.format(RATES.perGbMinute ?? 0)} per GB-minute.`}
+          <div className={s.priceMain}>
+            <span className={s.priceLabel}>{C.price.label}</span>
+            <span className={s.priceNum}>
+              {price === null ? C.price.onRequest : money.format(price)}
+              {price !== null && <small> / run</small>}
             </span>
+            <span className={s.priceNote}>{price === null ? C.price.note : `At ${rate.format(RATES.perVcpuMinute ?? 0)} per vCPU-minute and ${rate.format(RATES.perGbMinute ?? 0)} per GB-minute.`}</span>
+          </div>
+          <div className={s.priceLines}>
+            <p className={s.priceLine}>
+              <span>{C.results.cpu}</span>
+              <b>{amount(cpuMin)} vCPU-min</b>
+              <em>× {priced ? `${rate.format(RATES.perVcpuMinute ?? 0)} / vCPU-min` : rateTerm}</em>
+              {cpuCost !== null && <strong>{money.format(cpuCost)}</strong>}
+            </p>
+            <p className={s.priceLine}>
+              <span>{C.results.ram}</span>
+              <b>{amount(ramMin)} GB-min</b>
+              <em>× {priced ? `${rate.format(RATES.perGbMinute ?? 0)} / GB-min` : rateTerm}</em>
+              {ramCost !== null && <strong>{money.format(ramCost)}</strong>}
+            </p>
           </div>
           <Button href="/request-demo/" cta={C.price.cta} ctaLocation="price-calculator">
             {C.price.cta}

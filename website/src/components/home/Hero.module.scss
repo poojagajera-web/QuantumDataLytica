@@ -344,71 +344,16 @@
   }
 }
 
-// One slim blue button, and a quiet link beside it.
+// The two actions, in the site's one button theme (user, 2026-12-14).
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   order: 2;
-  gap: 10px;
+  gap: 12px;
   margin-top: 6px;
   animation: fade-up 1s var(--ease-out) 0.7s both;
-
-  .go {
-    --btn-h: 50px;
-    --btn-fg: #ffffff;
-    --btn-hover-bg: none;
-
-    padding: 0 28px;
-    font-size: 15.5px;
-    background: linear-gradient(180deg, #2f6df2, #2059dc);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.28),
-      0 14px 34px -14px rgb(var(--rgb-rich) / 0.85);
-
-    &:hover {
-      background: linear-gradient(180deg, #3b77f7, #2661e6);
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.34),
-        0 18px 44px -12px rgb(var(--rgb-rich) / 1);
-    }
-  }
-}
-
-.how {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 50px;
-  padding: 0 20px;
-  font-size: 15.5px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-  color: #cdd5e4;
-  transition: color 0.4s var(--ease-out);
-
-  svg {
-    width: 15px;
-    height: 15px;
-    color: var(--c-rich-400);
-    transition: translate 0.5s var(--ease-out);
-  }
-
-  &:hover {
-    color: #ffffff;
-
-    svg {
-      translate: 4px 0;
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--c-rich-300);
-    outline-offset: 2px;
-    border-radius: 10px;
-  }
 }
 
 // ---------- The workflow under the call to action ----------
@@ -732,14 +677,6 @@
 
   .actions {
     margin-top: 4px;
-
-    .go {
-      --btn-h: 46px;
-    }
-  }
-
-  .how {
-    height: 46px;
   }
 }
 

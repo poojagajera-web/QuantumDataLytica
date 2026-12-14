@@ -74,7 +74,7 @@ export function Trust() {
               <i key={i} data-off={h === 0 || undefined} style={vars({ "--h": `${h || 5}%`, "--i": i })} />
             ))}
           </div>
-          <Button href={c.pricing.href} variant="dark" cta="See pricing" ctaLocation="platform-pricing" className={s.priceBtn}>
+          <Button href={c.pricing.href} cta="See pricing" ctaLocation="platform-pricing">
             {c.pricing.button}
           </Button>
         </div>

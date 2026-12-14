@@ -889,58 +889,66 @@ $red: #c0331f;
   border-top: 1px solid var(--line);
 }
 
+// The send button in the site's one button theme (ui/Button; user, 2026-12-14): a white pill
+// with a fine ring, dark words and a rich-blue arrow circle; pale blue with a blue glow on hover.
 .submit {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
-  height: 62px;
-  padding: 0 10px 0 30px;
+  gap: 18px;
+  height: 60px;
+  padding: 0 7px 0 28px;
   border-radius: 999px;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
-  color: #ffffff;
-  background: linear-gradient(180deg, rgb(var(--rgb-rich-400)) -40%, rgb(var(--rgb-rich-600)) 60%);
+  letter-spacing: -0.005em;
+  color: var(--c-black);
+  background: #ffffff;
   box-shadow:
-    0 20px 40px -16px rgb(var(--rgb-rich-600) / 0.85),
-    inset 0 1px 0 rgb(255 255 255 / 0.25);
+    inset 0 0 0 1px rgb(13 15 19 / 0.1),
+    0 10px 24px -16px rgb(13 25 60 / 0.55);
   transition:
-    transform 0.35s $ease,
-    box-shadow 0.35s $ease;
+    background-color 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out);
 
   &:hover {
-    transform: translateY(-2px);
+    background: #eaf5fd;
     box-shadow:
-      0 26px 46px -16px rgb(var(--rgb-rich-600) / 0.95),
-      inset 0 1px 0 rgb(255 255 255 / 0.25);
+      inset 0 0 0 1px rgb(var(--rgb-rich) / 0.22),
+      0 12px 40px -10px rgb(var(--rgb-rich) / 0.65);
   }
 
   &:disabled {
     cursor: progress;
-    transform: none;
   }
 
   &:focus-visible {
-    outline: 2px solid rgb(var(--rgb-rich-600));
-    outline-offset: 4px;
+    outline: 2px solid var(--c-rich-400);
+    outline-offset: 3px;
   }
 }
 
 .submitIcon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.16);
-  transition: transform 0.35s $ease;
+  color: #ffffff;
+  background: var(--c-rich-600);
+  transition: transform 0.6s var(--ease-out);
 
   svg {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
+    transition: translate 0.6s var(--ease-out);
   }
 
-  .submit:hover & {
-    transform: rotate(45deg);
+  .submit:hover:not(:disabled) & {
+    transform: scale(1.06);
+
+    svg {
+      translate: 2px -2px;
+    }
   }
 }
 

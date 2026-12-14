@@ -262,7 +262,7 @@ export function Cta({ className }: { className?: string } = {}) {
           <Button href={"primaryHref" in cta ? cta.primaryHref : "/request-demo/"} cta={cta.primary} ctaLocation={cta.location}>
             {cta.primary}
           </Button>
-          <Button href={cta.second.href} variant="dark" cta={cta.second.label} ctaLocation={cta.location}>
+          <Button href={cta.second.href} cta={cta.second.label} ctaLocation={cta.location}>
             {cta.second.label}
           </Button>
         </div>

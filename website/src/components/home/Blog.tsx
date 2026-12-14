@@ -8,7 +8,6 @@ import { Button, ArrowIcon } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { home } from "@/content/home";
-import { SITE } from "@/lib/site";
 import s from "./Blog.module.scss";
 
 type Post = (typeof home.blog.posts)[number];
@@ -110,7 +109,7 @@ export function Blog() {
             </Reveal>
           </div>
           <Reveal delay={0.2} className={s.all}>
-            <Button href={`${SITE.url}/blog/`} variant="outline" cta="All articles" ctaLocation="home-blog">
+            <Button href="/blog/" cta="All articles" ctaLocation="home-blog">
               All articles
             </Button>
           </Reveal>

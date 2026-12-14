@@ -32,7 +32,7 @@ export function DemoPage() {
               <Button href={`#${demo.form.id}`} cta={hero.primary} ctaLocation="request-demo-hero">
                 {hero.primary}
               </Button>
-              <Button href={hero.secondary.href} variant="dark" cta={hero.secondary.label} ctaLocation="request-demo-hero">
+              <Button href={hero.secondary.href} cta={hero.secondary.label} ctaLocation="request-demo-hero">
                 {hero.secondary.label}
               </Button>
             </div>

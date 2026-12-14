@@ -1,14 +1,12 @@
 @use "breakpoints" as *;
 
-// Pill buttons. Primary: white with a rich-blue arrow circle. Dark/outline: charcoal.
+// The site's one button (user, 2026-12-14: "keep same button theme in whole site"): a white pill,
+// dark words and a rich-blue arrow circle, on dark and light grounds alike. A fine ring and a soft
+// shadow keep it clear on a light ground. On hover the pill turns pale blue and glows blue, the
+// words roll up, the arrow flies out and back in, and the pill leans a little toward the pointer
+// (Button.tsx; a few pixels at most, so it never leaves its place).
 .btn {
   --btn-h: 60px;
-  --btn-bg: var(--c-white);
-  --btn-fg: var(--c-black);
-  --btn-icon-bg: var(--c-rich-600);
-  --btn-icon-fg: var(--c-white);
-  --btn-hover-bg: #eaf5fd;
-  --btn-ring: transparent;
 
   position: relative;
   display: inline-flex;
@@ -17,9 +15,11 @@
   height: var(--btn-h);
   padding: 0 7px 0 28px;
   border-radius: var(--radius-pill);
-  background: var(--btn-bg);
-  box-shadow: inset 0 0 0 1px var(--btn-ring);
-  color: var(--btn-fg);
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.1),
+    0 10px 24px -16px rgb(13 25 60 / 0.55);
+  color: var(--c-black);
   font-family: var(--font-body);
   font-size: 16px;
   font-weight: 500;
@@ -29,12 +29,18 @@
   overflow: hidden;
   transition:
     background-color 0.5s var(--ease-out),
-    color 0.5s var(--ease-out),
     box-shadow 0.5s var(--ease-out);
-  will-change: transform;
 
   &:hover {
-    background: var(--btn-hover-bg);
+    background: #eaf5fd;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich) / 0.22),
+      0 12px 40px -10px rgb(var(--rgb-rich) / 0.65);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-rich-400);
+    outline-offset: 3px;
   }
 
   @include mq(1439) {
@@ -42,12 +48,6 @@
     gap: 16px;
     padding-left: 24px;
   }
-}
-
-// Primary (and "light", same look) glows faintly in rich blue on hover.
-.primary:hover,
-.light:hover {
-  box-shadow: 0 12px 40px -10px rgb(var(--rgb-rich) / 0.65);
 }
 
 .sm {
@@ -62,26 +62,32 @@
   }
 }
 
+// The words: two copies, one rolls up and out as the other rolls in.
 .label {
   position: relative;
   display: grid;
   overflow: hidden;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .text {
   grid-area: 1 / 1;
-  transition: transform 0.6s var(--ease-out);
+  transition:
+    transform 0.6s var(--ease-out),
+    opacity 0.45s var(--ease-out);
 
   &:nth-child(2) {
+    opacity: 0;
     transform: translateY(110%);
   }
 }
 
 .btn:hover .text {
+  opacity: 0;
   transform: translateY(-110%);
 
   &:nth-child(2) {
+    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -93,8 +99,8 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: var(--btn-icon-bg);
-  color: var(--btn-icon-fg);
+  background: var(--c-rich-600);
+  color: #ffffff;
   overflow: hidden;
   flex: none;
   transition: transform 0.6s var(--ease-out);
@@ -133,20 +139,10 @@
   }
 }
 
-.dark {
-  --btn-bg: var(--c-night-4);
-  --btn-fg: var(--c-white);
-  --btn-icon-bg: #2a2a2a;
-  --btn-icon-fg: var(--c-white);
-  --btn-hover-bg: #242424;
-  --btn-ring: var(--line-night-strong);
-}
-
-.outline {
-  --btn-bg: transparent;
-  --btn-fg: var(--c-white);
-  --btn-icon-bg: var(--c-night-4);
-  --btn-icon-fg: var(--c-white);
-  --btn-hover-bg: var(--c-night-4);
-  --btn-ring: var(--line-night-strong);
+@media (prefers-reduced-motion: reduce) {
+  .text,
+  .icon,
+  .iconInner {
+    transition: none;
+  }
 }
