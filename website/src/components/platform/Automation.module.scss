@@ -1581,3 +1581,81 @@
     margin-top: 84px;
   }
 }
+
+// ---------- Tablets: the three panels stacked, each open ----------
+// Below 1200px the row has no room for an open panel beside two closed ones (scaled down, its
+// words fell under 8px), so each panel shows its words and, under them, its window: drawn at
+// its own size (660 × 560), wider where the panel is wider, scaled down only where it is
+// narrower. The open one still plays and steps on to the next.
+@include mq(1199) {
+  .deck {
+    display: grid;
+    gap: 16px;
+    width: auto;
+    height: auto;
+    margin: 0;
+    scale: none;
+  }
+
+  .panel {
+    container-type: inline-size;
+    border-radius: 28px;
+
+    &::before {
+      opacity: 1;
+    }
+  }
+
+  .closed {
+    display: none;
+  }
+
+  .open {
+    position: relative;
+    width: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 32px;
+    opacity: 1;
+    transition: none;
+  }
+
+  .copy {
+    gap: 20px;
+    padding: 0;
+  }
+
+  .text {
+    gap: 14px;
+    translate: none;
+  }
+
+  .title {
+    font-size: 30px;
+  }
+
+  .line {
+    max-width: 52ch;
+    font-size: 16px;
+  }
+
+  .cta {
+    margin-top: 6px;
+  }
+
+  .window {
+    --wf: min(1, tan(atan2(100cqw - 64px, 660px)));
+
+    width: max(100%, 660px);
+    height: 560px;
+    margin-bottom: calc(560px * (var(--wf) - 1));
+    scale: var(--wf);
+    transform-origin: 0 0;
+    translate: none;
+  }
+
+  .progress {
+    left: 32px;
+    right: 32px;
+  }
+}

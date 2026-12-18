@@ -1,0 +1,3290 @@
+{
+ "/privacy-policy/": {
+  "meta": {
+   "title": "Privacy Policy – QuantumDataLytica | Secure, Transparent Data Practices",
+   "description": "Understand how QuantumDataLytica collects, uses, and protects your data. Our transparent privacy policy ensures secure, compliant, and ethical data handling"
+  },
+  "title": "Privacy Policy",
+  "parts": [
+   {
+    "effective": "8th September 2025",
+    "blocks": [
+     {
+      "t": "p",
+      "c": [
+       "Quantum Datalytica LLC (“Quantum Datalytica,” “we,” “our,” “us”) respects your privacy and is committed to protecting it. This Privacy Policy explains how we collect, use, store, share, and safeguard your personal and non-personal information when you use the Quantum Datalytica Platform (the “Platform”), including our website, APIs, applications, and related services."
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "We want you to feel confident that your information is handled with care. Please read this Privacy Policy carefully to understand our practices. By accessing or using the Platform, you agree to the terms described below. If you do not agree, you should stop using the Platform immediately."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "1. Information We Collect"
+      ],
+      "id": "1-information-we-collect"
+     },
+     {
+      "t": "p",
+      "c": [
+       "We may collect different categories of information depending on how you interact with the Platform:"
+      ]
+     },
+     {
+      "t": "h3",
+      "c": [
+       "a) Personal Information"
+      ],
+      "id": "a-personal-information"
+     },
+     {
+      "t": "p",
+      "c": [
+       "Information that directly identifies you as an individual, such as:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "Name, email address, phone number, mailing/billing address."
+       ],
+       [
+        "Account login credentials (username, password)."
+       ],
+       [
+        "Company/organization information if you register as a business user."
+       ],
+       [
+        "Identity verification details if required by compliance or legal processes."
+       ]
+      ]
+     },
+     {
+      "t": "h3",
+      "c": [
+       "b) Usage Information"
+      ],
+      "id": "b-usage-information"
+     },
+     {
+      "t": "p",
+      "c": [
+       "Information collected automatically when you interact with the Platform, including:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "IP address, browser type, device type, operating system, and time zone."
+       ],
+       [
+        "Pages visited, time spent on the Platform, workflow execution logs, and error reports."
+       ],
+       [
+        "Clickstream data showing how you navigate our services."
+       ]
+      ]
+     },
+     {
+      "t": "h3",
+      "c": [
+       "c) Transaction & Payment Information"
+      ],
+      "id": "c-transaction-and-payment-information"
+     },
+     {
+      "t": "p",
+      "c": [
+       "If you purchase subscriptions, credits, or services:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "Payment card details (processed securely by third-party payment processors)."
+       ],
+       [
+        "Billing address and transaction history."
+       ],
+       [
+        "Records of invoices, receipts, and refunds."
+       ]
+      ]
+     },
+     {
+      "t": "h3",
+      "c": [
+       "d) Workflow & Project Data"
+      ],
+      "id": "d-workflow-and-project-data"
+     },
+     {
+      "t": "p",
+      "c": [
+       "As part of using our analytics and workflow services, you may upload, generate, or share content."
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "This can include:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "Workflow definitions, scripts, and configurations."
+       ],
+       [
+        "Input/output data from machines, workflows, or analytics modules."
+       ],
+       [
+        "Metadata describing your usage of Quantum Datalytica services."
+       ]
+      ]
+     },
+     {
+      "t": "h3",
+      "c": [
+       "e) Communication Data"
+      ],
+      "id": "e-communication-data"
+     },
+     {
+      "t": "p",
+      "c": [
+       "When you contact us (support requests, community forums, email, or chat):"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "The content of your communication."
+       ],
+       [
+        "Records of your interactions with our support team."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "2. How We Use Your Information"
+      ],
+      "id": "2-how-we-use-your-information"
+     },
+     {
+      "t": "p",
+      "c": [
+       "We process your data only for specific and legitimate purposes. These include:"
+      ]
+     },
+     {
+      "t": "ol",
+      "items": [
+       [
+        {
+         "b": [
+          "Service Delivery"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Account Management"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Improvement & Personalization"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Security & Compliance"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Communication & Support"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Payments & Billing"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "To provide, operate, and maintain the Platform."
+         ],
+         [
+          "To enable you to run workflows, access analytics, and manage your account."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "To create and manage user accounts."
+         ],
+         [
+          "To send important notices (e.g., password reset, security alerts, subscription renewals)."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "To analyze how the Platform is used, improve features, and fix bugs."
+         ],
+         [
+          "To personalize recommendations, dashboard views, and workflows based on your activity."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "To monitor for suspicious or unauthorized activity."
+         ],
+         [
+          "To comply with laws such as GDPR, CCPA, HIPAA (if applicable), and financial regulations."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "To respond to your requests and questions."
+         ],
+         [
+          "To send you updates, product announcements, and educational material (with opt-out options)."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "To process transactions securely."
+         ],
+         [
+          "To provide invoices and receipts."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "3. How We Share Information"
+      ],
+      "id": "3-how-we-share-information"
+     },
+     {
+      "t": "p",
+      "c": [
+       "We do ",
+       {
+        "b": [
+         "not"
+        ]
+       },
+       " sell or rent your personal information. We may share information only in the following cases:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Service Providers:"
+         ]
+        },
+        " Hosting, cloud infrastructure, customer support, email delivery, analytics, and payment processing providers."
+       ],
+       [
+        {
+         "b": [
+          "Business Partners:"
+         ]
+        },
+        " If you use third-party integrations within Quantum Datalytica, data may be shared to enable the service."
+       ],
+       [
+        {
+         "b": [
+          "Legal Obligations:"
+         ]
+        },
+        " If required by law, regulation, court order, or government request."
+       ],
+       [
+        {
+         "b": [
+          "Business Transactions:"
+         ]
+        },
+        " In mergers, acquisitions, or asset sales, your information may be transferred to the new entity."
+       ],
+       [
+        {
+         "b": [
+          "With Consent:"
+         ]
+        },
+        " If you explicitly authorize us to share information for specific purposes."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "We never sell your personal information to advertisers or data brokers."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "4. Data Retention"
+      ],
+      "id": "4-data-retention"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "We keep your personal information only as long as needed for the purposes described in this Privacy Policy."
+       ],
+       [
+        "Workflow and project data may be stored until you delete it or close your account."
+       ],
+       [
+        "Legal or regulatory obligations may require us to keep certain records for longer (e.g., tax, fraud prevention)."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "5. Data Security"
+      ],
+      "id": "5-data-security"
+     },
+     {
+      "t": "p",
+      "c": [
+       "We use industry-standard practices to protect your information, including:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "Encryption in transit (HTTPS/TLS) and at rest."
+       ],
+       [
+        "Access controls with authentication and authorization mechanisms."
+       ],
+       [
+        "Regular security audits and monitoring for vulnerabilities."
+       ],
+       [
+        "Backup and disaster recovery processes."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "However, no method of storage or transmission is completely secure. We encourage you to use strong passwords and safeguard your account credentials."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "6. Your Rights"
+      ],
+      "id": "6-your-rights"
+     },
+     {
+      "t": "p",
+      "c": [
+       "Depending on your location (e.g., EU/EEA, California, UK, Canada), you may have rights such as:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Right to Access:"
+         ]
+        },
+        " Request a copy of your personal data."
+       ],
+       [
+        {
+         "b": [
+          "Right to Rectify:"
+         ]
+        },
+        " Correct inaccurate or incomplete data."
+       ],
+       [
+        {
+         "b": [
+          "Right to Delete:"
+         ]
+        },
+        " Request deletion of your personal data (“right to be forgotten”)."
+       ],
+       [
+        {
+         "b": [
+          "Right to Restrict Processing:"
+         ]
+        },
+        " Limit how we use your data."
+       ],
+       [
+        {
+         "b": [
+          "Right to Data Portability:"
+         ]
+        },
+        " Receive your data in a structured, machine-readable format."
+       ],
+       [
+        {
+         "b": [
+          "Right to Withdraw Consent:"
+         ]
+        },
+        " Stop certain processing where consent was previously given."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "You can exercise these rights by contacting us at ",
+       {
+        "b": [
+         {
+          "a": "mailto:legal@quantumdatalytica.com",
+          "c": [
+           "legal@quantumdatalytica.com"
+          ]
+         }
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "7. Cookies & Tracking"
+      ],
+      "id": "7-cookies-and-tracking"
+     },
+     {
+      "t": "p",
+      "c": [
+       "We use cookies, pixels, and other tracking technologies to:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "Keep you logged in across sessions."
+       ],
+       [
+        "Measure performance and improve usability."
+       ],
+       [
+        "Deliver relevant notifications and content."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "You can disable cookies in your browser, but this may affect Platform functionality."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "8. Third-Party Links & Integrations"
+      ],
+      "id": "8-third-party-links-and-integrations"
+     },
+     {
+      "t": "p",
+      "c": [
+       "The Platform may provide access to third-party websites, services, or applications, such as cloud providers, data storage services, analytics tools, GitHub, Google Cloud, AWS, or other integrations you choose to enable."
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "When you click on a link or connect your account to a third-party service, please note the following:"
+      ]
+     },
+     {
+      "t": "table",
+      "head": [
+       [
+        "Integration Type"
+       ],
+       [
+        "Example of Data Accessed"
+       ],
+       [
+        "Example of Data ",
+        {
+         "i": [
+          "Not"
+         ]
+        },
+        " Accessed"
+       ]
+      ],
+      "rows": [
+       [
+        [
+         "GitHub"
+        ],
+        [
+         "Authorized repositories you select"
+        ],
+        [
+         "Your private repos you did not authorize"
+        ]
+       ],
+       [
+        [
+         "Google Drive"
+        ],
+        [
+         "Specific folders/files you grant access to"
+        ],
+        [
+         "Entire Drive contents without permission"
+        ]
+       ],
+       [
+        [
+         "AWS / Cloud Storage"
+        ],
+        [
+         "Buckets or resources you connect"
+        ],
+        [
+         "Unlinked buckets or unrelated services"
+        ]
+       ],
+       [
+        [
+         "Payment Provider"
+        ],
+        [
+         "Transaction IDs, billing info for purchases"
+        ],
+        [
+         "Your full bank account details"
+        ]
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "This table is provided to make it clear that ",
+       {
+        "b": [
+         "you stay in control of what information is shared"
+        ]
+       },
+       ", and we only access the scope you approve."
+      ]
+     },
+     {
+      "t": "ol",
+      "items": [
+       [
+        {
+         "b": [
+          "External Websites"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Third-Party Integrations"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Data Usage in Integrations"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Examples of Data We Access"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Revoking Access"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Disclaimer"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Third-party websites or applications are not operated or controlled by Quantum Datalytica."
+         ],
+         [
+          "We are not responsible for their content, privacy practices, or security policies."
+         ],
+         [
+          "We recommend reviewing their privacy policies before providing any information."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Some Platform features allow you to connect your account to third-party services."
+         ],
+         [
+          "We are ",
+          {
+           "b": [
+            "strictly restricted to capture only the profile information and data that you explicitly share or allow"
+           ]
+          },
+          " during the integration setup."
+         ],
+         [
+          "This means we will never collect unauthorized data from your connected accounts."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "The information we obtain from third parties is used ",
+          {
+           "b": [
+            "only"
+           ]
+          },
+          " for:"
+         ],
+         [
+          "We do ",
+          {
+           "b": [
+            "not"
+           ]
+          },
+          " sell, rent, or use integration data for advertising or unrelated purposes."
+         ]
+        ],
+        "nest": [
+         {
+          "t": "ul",
+          "items": [
+           [
+            "Enabling the integration you requested."
+           ],
+           [
+            "Synchronizing data you chose to share."
+           ],
+           [
+            "Delivering a seamless user experience inside the Platform."
+           ]
+          ]
+         },
+         null
+        ]
+       },
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You may revoke integration permissions at any time directly from the third-party service (e.g., GitHub or Google account settings)."
+         ],
+         [
+          "Once revoked, we immediately lose access to that information and will no longer process or store new data from that service."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "If you share sensitive data through third-party integrations, that data will also be subject to the privacy and security practices of the third party."
+         ],
+         [
+          "Quantum Datalytica cannot guarantee how external services handle your information, though we work only with trusted providers."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "9. International Data Transfers"
+      ],
+      "id": "9-international-data-transfers"
+     },
+     {
+      "t": "p",
+      "c": [
+       "If you access the Platform outside the United States, your data may be transferred and processed in the U.S. or other jurisdictions. We implement safeguards such as contractual clauses to protect international transfers."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "10. Children’s Privacy"
+      ],
+      "id": "10-children-s-privacy"
+     },
+     {
+      "t": "p",
+      "c": [
+       "The Platform is not designed for individuals under 18. We do not knowingly collect data from children. If we become aware of such data, we will delete it immediately."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "11. Updates to This Policy"
+      ],
+      "id": "11-updates-to-this-policy"
+     },
+     {
+      "t": "p",
+      "c": [
+       "We may update this Privacy Policy from time to time. If we make material changes, we will notify you by email or via the Platform before the changes take effect. The “Effective Date” will be updated at the top of this page."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "12. Contact Us"
+      ],
+      "id": "12-contact-us"
+     },
+     {
+      "t": "p",
+      "c": [
+       "If you have any questions, concerns, or complaints about this Privacy Policy, you can contact us at:"
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       {
+        "b": [
+         "Quantum Datalytica LLC"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "Email: ",
+       {
+        "a": "mailto:legal@quantumdatalytica.com",
+        "c": [
+         "legal@quantumdatalytica.com"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "Address: Grapevine, TX 76051"
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "Phone: ",
+       {
+        "a": "tel:+15127333085",
+        "c": [
+         "+1 (512) 733-3085"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "/terms-and-conditions/": {
+  "meta": {
+   "title": "Terms and Conditions – QuantumDataLytica | Clear & Transparent Policies",
+   "description": "Review QuantumDataLytica’s Terms and Conditions to understand licensing, payment policies, and user responsibilities. Ensure compliance before using the platform."
+  },
+  "title": "Terms & Conditions",
+  "parts": [
+   {
+    "title": "Clients Terms & Conditions",
+    "effective": "9th September 2025",
+    "blocks": [
+     {
+      "t": "p",
+      "c": [
+       "These Terms and Conditions (“Terms”) govern your access to and use of the Quantum Datalytica Platform (the “Platform”), owned and operated by ",
+       {
+        "b": [
+         "Quantum Datalytica Inc"
+        ]
+       },
+       " (“Quantum Datalytica,” “we,” “our,” “us”). By creating an account, accessing, or using the Platform, you agree to comply with these Terms. If you do not agree, you must not use the Platform."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "1. Eligibility & Account Registration"
+      ],
+      "id": "1-eligibility-and-account-registration"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Age Requirement:"
+         ]
+        },
+        " You must be at least ",
+        {
+         "b": [
+          "18 years of age"
+         ]
+        },
+        " to use the Platform. By registering, you represent that you meet this requirement."
+       ],
+       [
+        {
+         "b": [
+          "Accurate Information:"
+         ]
+        },
+        " You agree to provide truthful, complete, and up-to-date information during registration (e.g., name, email, organization)."
+       ],
+       [
+        {
+         "b": [
+          "Account Security:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Multiple Accounts:"
+         ]
+        },
+        " You may not create duplicate accounts to bypass usage limits, subscription restrictions, or access rules."
+       ]
+      ],
+      "nest": [
+       null,
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You are solely responsible for maintaining the confidentiality of your login credentials."
+         ],
+         [
+          "You are responsible for all activity occurring under your account, whether by you, your employees, or authorized representatives."
+         ],
+         [
+          "If you believe your account has been compromised, you must notify us immediately."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "2. Scope of Use"
+      ],
+      "id": "2-scope-of-use"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Permitted Use:"
+         ]
+        },
+        " You may use the Platform to design, execute, and manage workflows, access Quantum Machines developed by third parties, and perform related data analytics tasks."
+       ],
+       [
+        {
+         "b": [
+          "Prohibited Uses:"
+         ]
+        },
+        " You agree not to:"
+       ],
+       [
+        {
+         "b": [
+          "Monitoring:"
+         ]
+        },
+        " Quantum Datalytica reserves the right to monitor use of the Platform to ensure compliance and may suspend accounts for misuse."
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Use the Platform for any illegal or fraudulent purpose."
+         ],
+         [
+          "Upload viruses, malicious code, or disruptive content."
+         ],
+         [
+          "Attempt to reverse-engineer, hack, or bypass Platform security."
+         ],
+         [
+          "Exploit Platform features to avoid paying subscription or licensing fees."
+         ],
+         [
+          "Use the Platform in a way that harms other users, the infrastructure, or third parties."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "3. Subscriptions, Payments & Billing"
+      ],
+      "id": "3-subscriptions-payments-and-billing"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Subscription Requirement:"
+         ]
+        },
+        " Certain features are available only with a paid subscription. Plans and pricing are displayed at the time of purchase."
+       ],
+       [
+        {
+         "b": [
+          "Payment Processing:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Billing:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Failure to Pay:"
+         ]
+        },
+        " If payment fails or is overdue, your account may be suspended until full payment is received."
+       ],
+       [
+        {
+         "b": [
+          "Price Adjustments:"
+         ]
+        },
+        " We may update subscription fees. You will receive at least ",
+        {
+         "b": [
+          "30 days’ notice"
+         ]
+        },
+        " before changes take effect."
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Payments are securely processed through third-party providers."
+         ],
+         [
+          "We do not store your complete payment card details."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Subscriptions are billed in advance (monthly, yearly, or as otherwise agreed)."
+         ],
+         [
+          "Fees are non-refundable except as explicitly stated (e.g., in cases of service failure caused by us)."
+         ]
+        ]
+       },
+       null,
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "4. User Data & Workflow Content"
+      ],
+      "id": "4-user-data-and-workflow-content"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Ownership:"
+         ]
+        },
+        " You retain ownership of all workflows, scripts, input data, and output results you create."
+       ],
+       [
+        {
+         "b": [
+          "License to Operate:"
+         ]
+        },
+        " By uploading or generating data, you grant Quantum Datalytica a limited license to store, process, and display it solely for the purpose of providing services."
+       ],
+       [
+        {
+         "b": [
+          "Responsibility:"
+         ]
+        },
+        " You are responsible for:"
+       ],
+       [
+        {
+         "b": [
+          "Restricted Data:"
+         ]
+        },
+        " You may not upload data that contains sensitive personal information (e.g., social security numbers, medical records) unless explicitly permitted by applicable law and Platform guidelines."
+       ]
+      ],
+      "nest": [
+       null,
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Ensuring your data complies with applicable laws (e.g., data privacy, IP rights)."
+         ],
+         [
+          "Backing up your data. We are not liable for data loss except where caused by proven negligence on our part."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "5. Access to Quantum Machines"
+      ],
+      "id": "5-access-to-quantum-machines"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Third-Party Developers:"
+         ]
+        },
+        " Some Machines are created by independent developers, not by Quantum Datalytica."
+       ],
+       [
+        {
+         "b": [
+          "Disclaimer:"
+         ]
+        },
+        " We provide access to these Machines ",
+        {
+         "b": [
+          "“as is”"
+         ]
+        },
+        " and do not guarantee accuracy, reliability, or fitness for purpose."
+       ],
+       [
+        {
+         "b": [
+          "Support:"
+         ]
+        },
+        " Issues with Machines should be reported through our support channels. We may mediate between Workflow Users and Developers but are not liable for Developer-created Machines."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "6. Intellectual Property"
+      ],
+      "id": "6-intellectual-property"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Quantum Datalytica IP:"
+         ]
+        },
+        " The Platform, including its software, interface, design, and trademarks, remains the sole property of Quantum Datalytica."
+       ],
+       [
+        {
+         "b": [
+          "User Restrictions:"
+         ]
+        },
+        " You may not copy, modify, distribute, or create derivative works from the Platform."
+       ],
+       [
+        {
+         "b": [
+          "Quantum Machines:"
+         ]
+        },
+        " Machines may be subject to additional licensing terms defined by Developers. You must comply with such terms when using Machines."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "7. Confidentiality"
+      ],
+      "id": "7-confidentiality"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Definition:"
+         ]
+        },
+        " Confidential Information includes non-public data, workflow designs, technical specifications, business strategies, and communications between you and Quantum Datalytica."
+       ],
+       [
+        {
+         "b": [
+          "Obligations:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Exclusions:"
+         ]
+        },
+        " Information is not confidential if it is:"
+       ],
+       [
+        {
+         "b": [
+          "Legal Disclosure:"
+         ]
+        },
+        " If required by law (e.g., subpoena), disclosure is permitted, but the disclosing party must be notified if allowed."
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You agree to keep confidential information secure and not disclose it to unauthorized parties."
+         ],
+         [
+          "Confidential Information may only be used for the purposes of using the Platform."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Publicly available without breach."
+         ],
+         [
+          "Independently developed without reliance on confidential information."
+         ],
+         [
+          "Legally obtained from a third party without restrictions."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "8. Warranties & Disclaimers"
+      ],
+      "id": "8-warranties-and-disclaimers"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Platform Disclaimer:"
+         ]
+        },
+        " The Platform is provided ",
+        {
+         "b": [
+          "“as is”"
+         ]
+        },
+        " and ",
+        {
+         "b": [
+          "“as available”"
+         ]
+        },
+        " without warranties of any kind."
+       ],
+       [
+        {
+         "b": [
+          "No Guarantee:"
+         ]
+        },
+        " We do not guarantee uninterrupted access, error-free operation, or that workflows will meet your business objectives."
+       ],
+       [
+        {
+         "b": [
+          "User Warranty:"
+         ]
+        },
+        " You warrant that all information and data you submit is lawful, accurate, and free from harmful code."
+       ],
+       [
+        {
+         "b": [
+          "Third-Party Disclaimer:"
+         ]
+        },
+        " Quantum Machines developed by third parties are the responsibility of those developers. We do not endorse or guarantee them."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "9. Limitation of Liability"
+      ],
+      "id": "9-limitation-of-liability"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Cap on Liability:"
+         ]
+        },
+        " Our total liability to you for any claim shall not exceed the total subscription fees you paid in the ",
+        {
+         "b": [
+          "12 months before the claim"
+         ]
+        },
+        "."
+       ],
+       [
+        {
+         "b": [
+          "Exclusion of Damages:"
+         ]
+        },
+        " We are not liable for indirect, incidental, or consequential damages, such as:"
+       ],
+       [
+        {
+         "b": [
+          "Force Majeure:"
+         ]
+        },
+        " We are not responsible for failures caused by events outside our control, such as natural disasters, internet outages, cyberattacks, or government actions."
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Lost profits or business opportunities."
+         ],
+         [
+          "Loss of data."
+         ],
+         [
+          "Service interruptions or delays."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "10. Termination"
+      ],
+      "id": "10-termination"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "By You:"
+         ]
+        },
+        " You may terminate your account anytime through your dashboard or by contacting support."
+       ],
+       [
+        {
+         "b": [
+          "By Us:"
+         ]
+        },
+        " We may suspend or terminate your account if you:"
+       ],
+       [
+        {
+         "b": [
+          "Consequences:"
+         ]
+        },
+        " Upon termination:"
+       ],
+       [
+        {
+         "b": [
+          "Survival:"
+         ]
+        },
+        " Confidentiality, Intellectual Property, Limitation of Liability, and Governing Law will remain in effect after termination."
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Breach these Terms."
+         ],
+         [
+          "Fail to pay subscription fees."
+         ],
+         [
+          "Use the Platform unlawfully."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Your access will end immediately."
+         ],
+         [
+          "You may request an export of your workflow data within 30 days; after this period, it may be permanently deleted."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "11. Governing Law & Dispute Resolution"
+      ],
+      "id": "11-governing-law-and-dispute-resolution"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "These Terms are governed by the laws of Texas, USA."
+       ],
+       [
+        "Disputes will first be addressed through good-faith negotiation."
+       ],
+       [
+        "If unresolved, disputes shall be resolved by binding arbitration in Texas."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "12. Changes to Terms"
+      ],
+      "id": "12-changes-to-terms"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Right to Modify:"
+         ]
+        },
+        " We may update these Terms at any time."
+       ],
+       [
+        {
+         "b": [
+          "Notification:"
+         ]
+        },
+        " Material changes will be communicated via email or Platform notice at least 30 days in advance."
+       ],
+       [
+        {
+         "b": [
+          "Your Options:"
+         ]
+        },
+        " If you disagree, you may terminate your account before the changes take effect. Continued use of the Platform constitutes acceptance."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Developer Terms & Conditions",
+    "effective": "9th September 2025",
+    "blocks": [
+     {
+      "t": "p",
+      "c": [
+       "These Developer Terms and Conditions (“Developer Terms,” “Terms”) govern your participation as a ",
+       {
+        "b": [
+         "Quantum Machine Developer "
+        ]
+       },
+       "(“Developer,” “you,” “your”) on the Quantum Datalytica Platform (the “Platform”), owned and operated by ",
+       {
+        "b": [
+         "Quantum Datalytica Inc."
+        ]
+       },
+       " (“Quantum Datalytica,” “we,” “our,” “us”)."
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "By registering as a Developer, submitting, or distributing Quantum Machines (“Machines”) on the Platform, you agree to these Terms. If you do not agree, you must not participate as a Developer."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "1. Eligibility & Registration"
+      ],
+      "id": "1-eligibility-and-registration"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Minimum Age:"
+         ]
+        },
+        " You must be at least ",
+        {
+         "b": [
+          "18 years old"
+         ]
+        },
+        " and legally capable of entering into binding contracts."
+       ],
+       [
+        {
+         "b": [
+          "Accurate Details:"
+         ]
+        },
+        " You agree to provide truthful, accurate, and complete registration details (e.g., name, email, company, tax information)."
+       ],
+       [
+        {
+         "b": [
+          "Legal Compliance:"
+         ]
+        },
+        " You must comply with all applicable laws, including:"
+       ],
+       [
+        {
+         "b": [
+          "Account Security:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       null,
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Intellectual property (IP) rights."
+         ],
+         [
+          "Data protection laws (e.g., GDPR, CCPA if applicable)."
+         ],
+         [
+          "Export control and trade restrictions."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You are responsible for securing your account credentials."
+         ],
+         [
+          "Any actions taken through your account are considered your responsibility."
+         ],
+         [
+          "If you suspect unauthorized use, you must notify us immediately."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "2. Submission & Review of Machines"
+      ],
+      "id": "2-submission-and-review-of-machines"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Submission Process:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Review & Approval:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Developer Warranties:"
+         ]
+        },
+        " By submitting a Machine, you represent and warrant that it:"
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Machines must be submitted through the approved Platform channels (e.g., developer dashboard, API)."
+         ],
+         [
+          "Submissions must include full documentation, configuration files, and usage instructions."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "All Machines are subject to review by Quantum Datalytica."
+         ],
+         [
+          "We may test, validate, and assess Machines for security, performance, and compliance."
+         ],
+         [
+          "Approval does not remove your responsibility for your Machine’s quality and legality."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Is your original work or you have full legal rights to distribute it."
+         ],
+         [
+          "Does not contain viruses, malware, spyware, or other harmful code."
+         ],
+         [
+          "Does not infringe or misappropriate third-party IP rights."
+         ],
+         [
+          "Does not violate laws or regulations."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "3. Licensing of Machines"
+      ],
+      "id": "3-licensing-of-machines"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "License to Quantum Datalytica:"
+         ]
+        },
+        " By submitting a Machine, you grant Quantum Datalytica a ",
+        {
+         "b": [
+          "non-exclusive, worldwide, royalty-free license"
+         ]
+        },
+        " to:"
+       ],
+       [
+        {
+         "b": [
+          "Ownership:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "User Access:"
+         ]
+        },
+        " Workflow Users receive only the rights granted through the Platform. Unauthorized redistribution outside the Platform is prohibited."
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Host, store, and test your Machine."
+         ],
+         [
+          "Distribute your Machine to Workflow Users via the Platform."
+         ],
+         [
+          "Display your Machine’s descriptions, documentation, and branding."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You retain ownership of your Machine’s code and intellectual property."
+         ],
+         [
+          "Submission does not transfer your ownership rights."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "4. Revenue & Compensation"
+      ],
+      "id": "4-revenue-and-compensation"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Compensation Models:"
+         ]
+        },
+        " : Developers may be compensated through:"
+       ],
+       [
+        {
+         "b": [
+          "Payment Terms:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Adjustments:"
+         ]
+        },
+        " Quantum Datalytica reserves the right to adjust compensation structures with prior notice (e.g., percentage changes, payout thresholds)."
+       ],
+       [
+        {
+         "b": [
+          "Taxes:"
+         ]
+        },
+        " You are responsible for reporting and paying all taxes arising from compensation received."
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Revenue-sharing from client subscriptions."
+         ],
+         [
+          "Direct licensing fees."
+         ],
+         [
+          "Other models outlined in separate agreements."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Payments will be made according to the agreed schedule (e.g., monthly, quarterly)."
+         ],
+         [
+          "You are responsible for providing accurate billing and tax information."
+         ]
+        ]
+       },
+       null,
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "5. Developer Responsibilities"
+      ],
+      "id": "5-developer-responsibilities"
+     },
+     {
+      "t": "p",
+      "c": [
+       "As a Developer, you must:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Maintenance:"
+         ]
+        },
+        " Keep your Machines updated to remain compatible with new Platform releases."
+       ],
+       [
+        {
+         "b": [
+          "Documentation:"
+         ]
+        },
+        " Provide clear usage instructions, configuration guides, and examples."
+       ],
+       [
+        {
+         "b": [
+          "Support:"
+         ]
+        },
+        " Respond to bug reports, performance issues, and security vulnerabilities in a timely manner."
+       ],
+       [
+        {
+         "b": [
+          "Legal Compliance:"
+         ]
+        },
+        " Ensure your Machine does not process or store data unlawfully (e.g., personal data without consent)."
+       ],
+       [
+        {
+         "b": [
+          "Professional Conduct:"
+         ]
+        },
+        " Interact with Workflow Users respectfully and professionally when providing support."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "6. Intellectual Property Rights"
+      ],
+      "id": "6-intellectual-property-rights"
+     },
+     {
+      "t": "p",
+      "c": [
+       "As a Developer, you must:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Developer IP:"
+         ]
+        },
+        " You retain full ownership of your Machine’s source code, algorithms, and documentation."
+       ],
+       [
+        {
+         "b": [
+          "Assurance:"
+         ]
+        },
+        " You warrant that you have the rights to license your Machine to Quantum Datalytica."
+       ],
+       [
+        {
+         "b": [
+          "Quantum Datalytica IP:"
+         ]
+        },
+        " The Platform, infrastructure, trademarks, and branding remain the exclusive property of Quantum Datalytica."
+       ],
+       [
+        {
+         "b": [
+          "Restrictions:"
+         ]
+        },
+        " You may not use Quantum Datalytica’s branding without prior written approval."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "7. Confidentiality"
+      ],
+      "id": "7-confidentiality-2"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Definition:"
+         ]
+        },
+        " “Confidential Information” includes non-public technical, business, or financial information disclosed between Quantum Datalytica and Developers (e.g., workflow data, financial terms, upcoming product features)."
+       ],
+       [
+        {
+         "b": [
+          "Obligations:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Exclusions:"
+         ]
+        },
+        "Confidential Information does not include information that:"
+       ],
+       [
+        {
+         "b": [
+          "Compelled Disclosure:"
+         ]
+        },
+        "If required by law, you may disclose confidential information but must notify Quantum Datalytica promptly (if legally permitted)."
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You must keep confidential information secure and use it only for developing and maintaining Machines."
+         ],
+         [
+          "You may not disclose it to third parties without written consent."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Is publicly available without breach."
+         ],
+         [
+          "Was independently developed without access to confidential information."
+         ],
+         [
+          "Was legally obtained from a third party without restrictions."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "8. Warranties & Indemnification"
+      ],
+      "id": "8-warranties-and-indemnification"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Developer Warranties:"
+         ]
+        },
+        " You represent and warrant that:"
+       ],
+       [
+        {
+         "b": [
+          "Indemnification:"
+         ]
+        },
+        " You agree to defend, indemnify, and hold harmless Quantum Datalytica, its officers, employees, and affiliates from any claims, damages, or liabilities arising from:"
+       ],
+       [
+        {
+         "b": [
+          "Quantum Datalytica Disclaimer:"
+         ]
+        },
+        " The Platform is provided ",
+        {
+         "b": [
+          "“as is”"
+         ]
+        },
+        ", without warranties of uninterrupted operation, error-free performance, or profitability."
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Your Machine is lawful, original, and does not infringe IP rights."
+         ],
+         [
+          "Your Machine is free from malicious code."
+         ],
+         [
+          "Your Machine complies with all applicable laws."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "IP infringement caused by your Machine."
+         ],
+         [
+          "Security vulnerabilities, bugs, or harmful effects of your Machine."
+         ],
+         [
+          "Misuse of your Machine by Workflow Users."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "9. Limitation of Liability"
+      ],
+      "id": "9-limitation-of-liability-2"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Cap on Liability:"
+         ]
+        },
+        " Quantum Datalytica’s total liability to you shall not exceed the total compensation paid to you in the ",
+        {
+         "b": [
+          "12 months preceding the claim"
+         ]
+        },
+        "."
+       ],
+       [
+        {
+         "b": [
+          "Exclusions:"
+         ]
+        },
+        " We are not liable for:"
+       ],
+       [
+        {
+         "b": [
+          "Risk Assumption:"
+         ]
+        },
+        " You acknowledge that Workflow Users may implement or configure your Machine incorrectly. Quantum Datalytica is not responsible for damages arising from such misuse."
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Lost revenue, business opportunities, or profits."
+         ],
+         [
+          "Indirect or consequential damages."
+         ],
+         [
+          "Misuse of your Machine by third-party Workflow Users."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "10. Termination"
+      ],
+      "id": "10-termination-2"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "By Developer:"
+         ]
+        },
+        " You may withdraw your Machines or terminate your Developer account at any time with ",
+        {
+         "b": [
+          "60 days’ written notice"
+         ]
+        },
+        "."
+       ],
+       [
+        {
+         "b": [
+          "By Quantum Datalytica:"
+         ]
+        },
+        " We may suspend or remove your Machine(s) or account if:"
+       ],
+       [
+        {
+         "b": [
+          "Post-Termination Effects:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "They violate policies or laws."
+         ],
+         [
+          "They present security or compliance risks."
+         ],
+         [
+          "They generate excessive complaints from Workflow Users."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Workflow Users may lose access to affected Machines."
+         ],
+         [
+          "Pending payments owed to you will be settled within ",
+          {
+           "b": [
+            "60 days"
+           ]
+          },
+          "."
+         ],
+         [
+          "Confidentiality, Indemnification, and Intellectual Property obligations survive termination."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "11. Governing Law & Dispute Resolution"
+      ],
+      "id": "11-governing-law-and-dispute-resolution-2"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Governing Law:"
+         ]
+        },
+        " These Terms are governed by the laws of the State of Texas, USA."
+       ],
+       [
+        {
+         "b": [
+          "Negotiation First:"
+         ]
+        },
+        " Parties must attempt to resolve disputes informally and in good faith."
+       ],
+       [
+        {
+         "b": [
+          "Arbitration:"
+         ]
+        },
+        "If unresolved, disputes shall be referred to ",
+        {
+         "b": [
+          "binding arbitration"
+         ]
+        },
+        " in Texas. The arbitration decision will be final and binding."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "12. Changes to Developer Terms"
+      ],
+      "id": "12-changes-to-developer-terms"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Right to Amend:"
+         ]
+        },
+        " Quantum Datalytica may update these Terms to reflect changes in law, business practices, or Platform functionality."
+       ],
+       [
+        {
+         "b": [
+          "Notice:"
+         ]
+        },
+        " Material changes will be communicated at least ",
+        {
+         "b": [
+          "30 days before the effective date"
+         ]
+        },
+        ", via email or Platform announcement."
+       ],
+       [
+        {
+         "b": [
+          "Developer Choice:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       null,
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "If you disagree, you may remove your Machines and terminate your account before the changes take effect."
+         ],
+         [
+          "Continued submission or maintenance of Machines after the effective date constitutes acceptance."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "13. Machine Purchases & Licensing to Clients"
+      ],
+      "id": "13-machine-purchases-and-licensing-to-clients"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Binding to Purchase Terms"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Developer Acknowledgement"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Revenue Sharing"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Warranties to Clients"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Dispute Handling"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "License Enforcement"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "By submitting a Machine to the Platform, you agree that any sale, license, or distribution of that Machine to a Client through the Platform will be governed by the ",
+          {
+           "b": [
+            "Machine Purchase Terms & Conditions"
+           ]
+          },
+          " (“Purchase Terms”) in effect at the time of purchase."
+         ],
+         [
+          "Clients will be required to accept the Purchase Terms before gaining access to your Machine."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You acknowledge and agree that:"
+         ]
+        ],
+        "nest": [
+         {
+          "t": "ul",
+          "items": [
+           [
+            "Your Machines will be licensed to Clients under the Purchase Terms, and not under any separate agreement between you and the Client (unless otherwise approved in writing by Quantum Datalytica)."
+           ],
+           [
+            "You are bound to comply with obligations in the Purchase Terms that relate to Developers, including warranties (e.g., no malware, no IP infringement) and ongoing support commitments if specified."
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Compensation for Machine purchases, subscriptions, or usage will be handled by Quantum Datalytica in accordance with Section 4 of these Developer Terms."
+         ],
+         [
+          "You authorize Quantum Datalytica to collect payment from Clients and distribute your share to you."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You represent and warrant that:"
+         ],
+         [
+          "These warranties extend to Clients under the Purchase Terms."
+         ]
+        ],
+        "nest": [
+         {
+          "t": "ul",
+          "items": [
+           [
+            "Your Machine is safe, lawful, and free of malicious code."
+           ],
+           [
+            "You have full rights to license the Machine to Clients via the Platform."
+           ],
+           [
+            "The Machine does not infringe the intellectual property rights of third parties."
+           ]
+          ]
+         },
+         null
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Any disputes raised by Clients regarding Machine purchases (e.g., refunds, access issues, defects) will be handled first by Quantum Datalytica’s support team."
+         ],
+         [
+          "You agree to cooperate with us in resolving Client complaints or refund requests related to your Machine."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You authorize Quantum Datalytica to enforce the Purchase Terms against Clients on your behalf, including termination of licenses in cases of misuse or breach."
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "/purchase-terms-and-condition/": {
+  "meta": {
+   "title": "Purchase Terms & Conditions – QuantumDataLytica | Clear Licensing",
+   "description": "Review QuantumDataLytica’s Purchase Terms for licensing, pricing, payment methods, and access policies. Ensure clarity and compliance before purchasing."
+  },
+  "title": "Purchase Terms & Conditions",
+  "parts": [
+   {
+    "effective": "9th September 2025",
+    "blocks": [
+     {
+      "t": "p",
+      "c": [
+       "These Machine Purchase Terms and Conditions (“Purchase Terms,” “Terms”) govern all purchases and licenses of Quantum Machines (“Machines”) made through the ",
+       {
+        "b": [
+         "Quantum Datalytica Platform"
+        ]
+       },
+       " (the “Platform”), owned and operated by ",
+       {
+        "b": [
+         "Quantum Datalytica LLC"
+        ]
+       },
+       " (“Quantum Datalytica,” “we,” “our,” “us”)."
+      ]
+     },
+     {
+      "t": "p",
+      "c": [
+       "By purchasing or licensing a Machine, you (“Client,” “User,” “you,” “your”) agree to these Terms. If you do not agree, you must not purchase or use any Machines from the Platform."
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "1. Nature of Purchase & License Grant"
+      ],
+      "id": "1-nature-of-purchase-and-license-grant"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "License, Not Sale:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Permitted Use:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Prohibited Use:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "When you purchase a Machine, you are not buying ownership of the code or intellectual property."
+         ],
+         [
+          "Instead, you are granted a ",
+          {
+           "b": [
+            "non-exclusive, non-transferable, limited license"
+           ]
+          },
+          " to use the Machine within Quantum Datalytica Platform in your workflows."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Machines may only be used for your internal business or personal purposes."
+         ],
+         [
+          "You may integrate Machines into workflows, generate outputs, and use those outputs freely."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You may not attempt to reverse-engineer, decompile, or modify Machines unless explicitly allowed."
+         ],
+         [
+          "You may not resell, redistribute, or sublicense Machines outside of the Platform."
+         ],
+         [
+          "You may not use Machines for illegal, fraudulent, or harmful purposes."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "2. Pricing & Payment"
+      ],
+      "id": "2-pricing-and-payment"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Pricing Information:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Payment Methods:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Billing Models:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Refund Policy:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Machine prices are displayed on the Platform at the time of purchase."
+         ],
+         [
+          "Prices may vary by Machine type, functionality, or subscription plan."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Payments are processed securely via third-party payment processors (e.g., Stripe, PayPal)."
+         ],
+         [
+          "By completing a purchase, you authorize us and our payment providers to charge the specified amount."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          {
+           "b": [
+            "One-time purchase:"
+           ]
+          },
+          " Permanent license (subject to these Terms)."
+         ],
+         [
+          {
+           "b": [
+            "Subscription purchase:"
+           ]
+          },
+          " License continues while subscription fees are paid."
+         ],
+         [
+          {
+           "b": [
+            "Usage-based billing:"
+           ]
+          },
+          " Some Machines may have per-use or per-execution charges."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "All purchases are final unless explicitly stated otherwise."
+         ],
+         [
+          "Refunds may be considered only for technical failures that prevent proper use of a Machine, subject to review."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "3. Delivery & Access"
+      ],
+      "id": "3-delivery-and-access"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Access Grant:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Usage Limits:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Revocation of Access:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Once payment is confirmed, you will be granted access to the purchased Machine via your Platform account."
+         ],
+         [
+          "Access may be immediate or may require review/approval in some cases."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Access to Machines may be subject to limits, such as:"
+         ]
+        ],
+        "nest": [
+         {
+          "t": "ul",
+          "items": [
+           [
+            "Maximum workflow executions."
+           ],
+           [
+            "Data processing volume."
+           ],
+           [
+            "Subscription tier restrictions."
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "We may temporarily suspend access if payments fail, subscriptions lapse, or Terms are violated."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "4. Support & Updates"
+      ],
+      "id": "4-support-and-updates"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Developer Responsibility:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Quantum Datalytica’s Role:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "Support Levels:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Machine developers are primarily responsible for maintaining and updating their Machines."
+         ],
+         [
+          "Updates may include bug fixes, compatibility improvements, or security patches."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "We act as an intermediary between Clients and Developers."
+         ],
+         [
+          "We may facilitate communication, monitor quality, and enforce minimum standards."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Not all Machines include ongoing support or updates unless explicitly stated."
+         ],
+         [
+          "Premium support may be available for additional fees."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "5. Restrictions on Use"
+      ],
+      "id": "5-restrictions-on-use"
+     },
+     {
+      "t": "p",
+      "c": [
+       "You agree not to:"
+      ]
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "Reverse-engineer, decompile, or otherwise attempt to access source code."
+       ],
+       [
+        "Circumvent licensing mechanisms or billing systems."
+       ],
+       [
+        "Resell, sublicense, or make Machines available to third parties outside the Platform."
+       ],
+       [
+        "Upload or process unlawful data using a Machine (e.g., violating data protection laws)."
+       ],
+       [
+        "Use Machines in ways that could damage, overload, or impair the Platform."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "6. Intellectual Property Rights"
+      ],
+      "id": "6-intellectual-property-rights"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Developer IP:"
+         ]
+        },
+        " Machines are the intellectual property of their respective Developers."
+       ],
+       [
+        {
+         "b": [
+          "Client Rights:"
+         ]
+        },
+        " You receive only the limited license rights described in Section 1."
+       ],
+       [
+        {
+         "b": [
+          "Quantum Datalytica IP:"
+         ]
+        },
+        " The Platform, branding, and infrastructure remain the property of Quantum Datalytica."
+       ],
+       [
+        {
+         "b": [
+          "No Ownership Transfer:"
+         ]
+        },
+        " Purchasing a Machine does not give you rights to its source code or IP ownership."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "7. Warranties & Disclaimers"
+      ],
+      "id": "7-warranties-and-disclaimers"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Developer Warranties:"
+         ]
+        },
+        " Developers represent that Machines:"
+       ],
+       [
+        {
+         "b": [
+          "Quantum Datalytica Disclaimer:"
+         ]
+        }
+       ],
+       [
+        {
+         "b": [
+          "User Responsibility:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Are original or lawfully licensed."
+         ],
+         [
+          "Do not contain malware or malicious code."
+         ],
+         [
+          "Do not knowingly infringe third-party IP rights."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Machines are provided ",
+          {
+           "b": [
+            "“as is” and “as available”"
+           ]
+          },
+          "."
+         ],
+         [
+          "We make no guarantees that a Machine will be error-free, uninterrupted, or meet your business needs."
+         ],
+         [
+          "We do not guarantee compatibility with all systems, workflows, or third-party integrations."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "You are responsible for verifying that a Machine suits your requirements before purchase."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "8. Limitation of Liability"
+      ],
+      "id": "8-limitation-of-liability"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Cap on Liability:"
+         ]
+        },
+        " Quantum Datalytica’s liability for any claim related to a Machine purchase shall not exceed the amount you paid for that Machine."
+       ],
+       [
+        {
+         "b": [
+          "Exclusions:"
+         ]
+        },
+        " Neither Quantum Datalytica nor Developers are liable for:"
+       ],
+       [
+        {
+         "b": [
+          "Force Majeure:"
+         ]
+        },
+        " We are not liable for delays or failures caused by events outside our control (e.g., natural disasters, cyberattacks, internet outages)."
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Lost profits, business opportunities, or revenues."
+         ],
+         [
+          "Data corruption or loss."
+         ],
+         [
+          "Workflow failures caused by misconfiguration or misuse."
+         ]
+        ]
+       },
+       null
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "9. Termination of License"
+      ],
+      "id": "9-termination-of-license"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "By Client:"
+         ]
+        },
+        " You may stop using a Machine at any time. No refunds will be issued unless explicitly provided under Section 2."
+       ],
+       [
+        {
+         "b": [
+          "By Quantum Datalytica/Developer:"
+         ]
+        },
+        " Your license may be terminated if you:"
+       ],
+       [
+        {
+         "b": [
+          "Consequences:"
+         ]
+        },
+        " Upon termination:"
+       ]
+      ],
+      "nest": [
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Breach these Terms."
+         ],
+         [
+          "Misuse or redistribute the Machine."
+         ],
+         [
+          "Fail to maintain subscription payments."
+         ]
+        ]
+       },
+       {
+        "t": "ul",
+        "items": [
+         [
+          "Your license and access to the Machine will end immediately."
+         ],
+         [
+          "You must stop using the Machine and delete all copies within your control."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "10. Governing Law & Dispute Resolution"
+      ],
+      "id": "10-governing-law-and-dispute-resolution"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        "These Terms are governed by the laws of the State of ",
+        {
+         "b": [
+          "Texas, USA"
+         ]
+        },
+        "."
+       ],
+       [
+        {
+         "b": [
+          "Negotiation:"
+         ]
+        },
+        " Parties must first attempt to resolve disputes informally and in good faith."
+       ],
+       [
+        {
+         "b": [
+          "Arbitration:"
+         ]
+        },
+        " If unresolved, disputes will be submitted to ",
+        {
+         "b": [
+          "binding arbitration"
+         ]
+        },
+        " in Texas. The arbitrator’s decision will be final and enforceable."
+       ]
+      ]
+     },
+     {
+      "t": "h2",
+      "c": [
+       "11. Changes to Purchase Terms"
+      ],
+      "id": "11-changes-to-purchase-terms"
+     },
+     {
+      "t": "ul",
+      "items": [
+       [
+        {
+         "b": [
+          "Right to Modify:"
+         ]
+        },
+        " Quantum Datalytica may update these Purchase Terms at any time."
+       ],
+       [
+        {
+         "b": [
+          "Notice:"
+         ]
+        },
+        " Material changes will be announced at least ",
+        {
+         "b": [
+          "30 days before they take effect"
+         ]
+        },
+        "."
+       ],
+       [
+        {
+         "b": [
+          "Your Options:"
+         ]
+        }
+       ]
+      ],
+      "nest": [
+       null,
+       null,
+       {
+        "t": "ul",
+        "items": [
+         [
+          "If you disagree, you may stop using purchased Machines before changes take effect."
+         ],
+         [
+          "Continued use of purchased Machines after the effective date constitutes acceptance of the revised Terms."
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

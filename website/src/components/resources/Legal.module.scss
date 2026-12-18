@@ -1,0 +1,211 @@
+@use "breakpoints" as *;
+
+// The legal documents (Legal.tsx): a short black opening with a switch between the three, then
+// the blog's reading room (BlogPost.module.scss) with a few changes for long legal text.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ink: #0d0f13;
+$mute: #5b616d;
+$rule: rgb(13 15 19 / 0.1);
+
+// ---------- The opening, on black ----------
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--header-h) + 48px) 0 88px;
+}
+
+// A ruled page in faint white, lit cobalt from the top.
+.heroGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40% 70% at 50% 0%, rgb(var(--rgb-rich) / 0.2), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 35px, rgb(255 255 255 / 0.035) 35px 36px);
+  mask-image: linear-gradient(180deg, #000000 30%, transparent 95%);
+  pointer-events: none;
+}
+
+.heroInner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+
+  > * {
+    animation: rise 0.9s $ease both;
+  }
+
+  > :nth-child(n + 3) {
+    animation-delay: 0.08s;
+  }
+}
+
+.kicker {
+  justify-self: center;
+  margin-top: 40px;
+}
+
+.title {
+  margin-top: 22px;
+  font-size: var(--fs-hero);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.date {
+  margin-top: 20px;
+  font-size: 16px;
+  color: var(--c-text-2);
+
+  time {
+    color: #ffffff;
+  }
+}
+
+// The three documents, one pill each; the current one lit.
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 36px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+
+  &:hover {
+    color: #ffffff;
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  &[aria-current] {
+    color: $ink;
+    background: #ffffff;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroInner > * {
+    animation: none;
+  }
+}
+
+// ---------- The document ----------
+.stage {
+  padding-top: 88px;
+}
+
+// Legal text runs long: a little tighter than a post, and numbered headings get room above.
+.prose {
+  h2 {
+    margin-top: 56px;
+  }
+
+  h3 {
+    margin-top: 40px;
+  }
+}
+
+// Terms: each of its two documents opens with its own heading on a rule.
+.part + .part {
+  margin-top: 96px;
+  padding-top: 56px;
+  border-top: 1px solid $rule;
+}
+
+.partHead {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 28px;
+
+  h2 {
+    font-size: 44px;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: $ink;
+    scroll-margin-top: calc(var(--header-h) + 32px);
+  }
+
+  p {
+    font-size: 15px;
+    color: $mute;
+  }
+}
+
+.others {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid rgb(13 15 19 / 0.07);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: $ink;
+
+    &:hover svg {
+      translate: 3px 0;
+    }
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: var(--c-rich);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate 0.4s $ease;
+  }
+}
+
+// ---------- Narrower screens ----------
+@include mq(1199) {
+  .partHead h2 {
+    font-size: 38px;
+  }
+}
+
+@include mq(767) {
+  .switch {
+    border-radius: 24px;
+  }
+
+  .partHead h2 {
+    font-size: 32px;
+  }
+}

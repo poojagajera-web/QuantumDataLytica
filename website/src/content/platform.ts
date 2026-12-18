@@ -206,31 +206,29 @@ export const platform = {
     title: ["Connect the tools", "you already run on."],
     lead: "Keep the systems your teams rely on. QuantumDataLytica connects to them and moves the data where it’s needed.",
     items: [
-      { key: "db", title: "Databases", line: "Read from and write to the databases behind your operations.", href: "/integrations/databases/", machines: ["MySQL", "PostgreSQL", "MongoDB", "MySQL Backup"] },
-      { key: "saas", title: "SaaS tools", line: "CRM, marketing, finance and booking platforms your teams use every day.", href: "/integrations/saas-tools/", machines: ["HubSpot", "Salesforce", "Shopify", "Airtable", "Notion", "Slack", "Trello", "Zoom"] },
-      { key: "cloud", title: "Cloud storage", line: "Pick up and drop off files in the cloud automatically.", href: "/integrations/cloud-storage/", machines: ["AWS S3", "Google Drive", "Dropbox", "OneDrive", "SFTP"] },
-      { key: "api", title: "APIs & webhooks", line: "Connect any system with an API, and trigger pipelines from events.", href: "/integrations/apis-webhooks/", machines: ["API Integration", "Webhook", "OpenAI", "Weather API", "Global Exchange Rates"] },
+      { key: "db", title: "Databases", line: "Read from and write to the databases behind your operations.", href: "/platform/data-integration/", machines: ["MySQL", "PostgreSQL", "MongoDB", "MySQL Backup"] },
+      { key: "saas", title: "SaaS tools", line: "CRM, marketing, finance and booking platforms your teams use every day.", href: "/platform/data-integration/", machines: ["HubSpot", "Salesforce", "Shopify", "Airtable", "Notion", "Slack", "Trello", "Zoom"] },
+      { key: "cloud", title: "Cloud storage", line: "Pick up and drop off files in the cloud automatically.", href: "/platform/data-integration/", machines: ["AWS S3", "Google Drive", "Dropbox", "OneDrive", "SFTP"] },
+      { key: "api", title: "APIs & webhooks", line: "Connect any system with an API, and trigger pipelines from events.", href: "/platform/data-integration/", machines: ["API Integration", "Webhook", "OpenAI", "Weather API", "Global Exchange Rates"] },
       { key: "files", title: "Files & sheets", line: "Spreadsheets and exports come in and are cleaned automatically.", href: "/platform/data-integration/", machines: ["Google Sheet", "File To Data", "Data To File", "JSON To Excel"] },
     ],
     // Each box’s chips are machines on the marketplace today (content/catalog.ts, the old site’s
     // feed, read 2026-12-07): real names, no invented connectors.
     machinesTitle: "On the marketplace",
     hubLabel: "QuantumDataLytica",
-    link: "See all integrations",
-    href: "/integrations/",
+    // ("See all integrations" removed, user 2026-12-18.)
   },
   templates: {
     eyebrow: "Templates",
     title: ["Don’t start from a", "blank canvas."],
     lead: "The Templates Hub has ready-to-run pipelines for common jobs. Pick one, connect your systems and change whatever you need.",
     rows: [
-      { title: "Hotel Rate Intelligence", line: "Track competitor rates automatically, every day.", tag: "Hospitality", href: "/templates/hotel-rate-intelligence/" },
-      { title: "Hotel Sentiment Analysis", line: "Score guest reviews across sites and spot trends.", tag: "Hospitality", href: "/templates/hotel-sentiment-analysis/" },
-      { title: "Clinical Data Pipeline", line: "Bring trial data together, clean and ready to review.", tag: "Healthcare", href: "/templates/clinical-data-pipeline/" },
-      { title: "HubSpot → Airtable → Gmail Sync", line: "Keep CRM, tracker and inbox in step without copy-paste.", tag: "Sales & Ops", href: "/templates/hubspot-airtable-sync/" },
+      { title: "Hotel Rate Intelligence", line: "Track competitor rates automatically, every day.", tag: "Hospitality" },
+      { title: "Hotel Sentiment Analysis", line: "Score guest reviews across sites and spot trends.", tag: "Hospitality" },
+      { title: "Clinical Data Pipeline", line: "Bring trial data together, clean and ready to review.", tag: "Healthcare" },
+      { title: "HubSpot → Airtable → Gmail Sync", line: "Keep CRM, tracker and inbox in step without copy-paste.", tag: "Sales & Ops" },
     ],
-    button: "Browse all templates",
-    href: "/templates/",
+    // No links: there are no template pages yet (user, 2026-12-18).
   },
   proof: {
     eyebrow: "Proof",
@@ -239,14 +237,14 @@ export const platform = {
     label: "Hotel Switchboard · Hospitality",
     line: "Lower cloud costs across 160+ properties, after moving their data pipelines onto QuantumDataLytica.",
     link: "Read the case study",
-    href: "/case-studies/hotel-switchboard/",
+    href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
   },
   teams: {
     eyebrow: "Built for",
     title: ["One platform.", "Three ways to use it."],
     cards: [
       { key: "leaders", kind: "Leaders", title: "See the business clearly", line: "Get reports and alerts that build themselves, from every branch and system, without asking IT for another export.", link: "Solutions by industry", href: "/solutions/" },
-      { key: "ops", kind: "Data & ops teams", title: "Ship pipelines in days", line: "Build, schedule and monitor data pipelines visually, and spend your time on analysis instead of fixing broken scripts.", link: "Start from a template", href: "/templates/" },
+      { key: "ops", kind: "Data & ops teams", title: "Ship pipelines in days", line: "Build, schedule and monitor data pipelines visually, and spend your time on analysis instead of fixing broken scripts.", link: "Build in the Workflow Designer", href: "/platform/workflow-designer/" },
       { key: "devs", kind: "Developers", title: "Extend it in Python", line: "Build custom Quantum Machines with the CLI, Docker and Git, then publish them for your team or the community.", link: "Visit the Developer Hub", href: "/developer/" },
     ],
   },
@@ -266,7 +264,7 @@ export const platform = {
       title: ["Pay as you go.", "Only for what runs."],
       body: "No upfront licence and no minimum seat count. You pay for the compute your pipelines use, so cost grows only as your usage grows.",
       button: "See pricing",
-      href: "/pricing/",
+      href: "/price-calculator/",
     },
   },
   faq: {
@@ -286,18 +284,18 @@ export const platform = {
       {
         question: "What can QuantumDataLytica connect to?",
         answer: "QuantumDataLytica connects to databases, SaaS tools, cloud storage, files, and any system with an API or webhook. See the Integrations directory for the full list of supported connections.",
-        link: { label: "See the Integrations directory", href: "/integrations/" },
+        link: { label: "See the Integrations directory", href: "/platform/data-integration/" },
       },
       { question: "What are Quantum Machines?", answer: "Quantum Machines are reusable, self-contained data services. Each one does a single job, such as extracting, transforming, integrating, analysing or scoring data, and they snap together to form a pipeline. Developers can also build and publish their own." },
       {
         question: "How does QuantumDataLytica pricing work?",
         answer: "QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use, so it scales from a single workflow to thousands of runs without an upfront licence.",
-        link: { label: "See pricing", href: "/pricing/" },
+        link: { label: "See pricing", href: "/price-calculator/" },
       },
       {
         question: "Can data pipelines run automatically?",
         answer: "Yes. Data pipeline automation is built in. Schedule pipelines by time, trigger them from events, chain them after other workflows, and use QuantumLoop to repeat steps across large batches of records or files.",
-        link: { label: "Learn more in our data pipeline automation guide", href: "/blog/data-pipeline-automation-guide/" },
+        link: { label: "Learn more in our data pipeline automation guide", href: "/blog/build-efficient-data-engineering-pipeline/" },
       },
     ],
   },

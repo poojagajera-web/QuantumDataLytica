@@ -11,6 +11,7 @@ import { developer, COMMUNITY, DOCS } from "@/content/developer";
 import { FEATURE_CTA, FEATURE_PATHS } from "@/content/featureCta";
 import { SOLUTION_CTA } from "@/content/solutionCta";
 import { RESOURCE_CTA } from "@/content/resources";
+import { PAGE_CTA } from "@/content/pageCta";
 import { demo } from "@/content/requestDemo";
 import s from "./Cta.module.scss";
 
@@ -28,7 +29,8 @@ const DESIGNER = {
   ...wd.cta,
   location: "workflow-designer-final-cta",
   primary: "Request a demo",
-  second: { label: "Browse templates", href: "/templates/" },
+  // No second button: there is no templates page yet (user, 2026-12-18).
+  second: null,
 };
 
 // The seven platform feature pages share one close (their documents' [FINAL CTA]).
@@ -36,7 +38,8 @@ const FEATURE = {
   ...FEATURE_CTA,
   location: "feature-final-cta",
   primary: "Request a demo",
-  second: { label: "Browse templates", href: "/templates/" },
+  // No second button: there is no templates page yet (user, 2026-12-18).
+  second: null,
 };
 // The Solutions hub and the six industry pages share one close (their documents' [FINAL CTA]).
 const SOLUTION = {
@@ -48,7 +51,14 @@ const SOLUTION = {
 // The documentation: the Developer Hub's close, its second way on back to the hub.
 const DOCS_CLOSE = { ...DEVELOPER, location: "docs-final-cta", second: { label: "Developer Hub", href: "/developer/" } };
 // The Resources pages, each its own close (content/resources.ts).
-const resourceCta = (path: string) => Object.entries(RESOURCE_CTA).find(([p]) => path === p || path.startsWith(`${p}/`))?.[1];
+// (The one old use case filed under /use_cases/ closes like the others; the blog's topic and
+// author archives close like the blog.)
+const resourceCta = (path: string) => {
+  const p = path.replace(/^\/use_cases(?=\/)/, "/use-cases").replace(/^\/(category|author)(?=\/)/, "/blog");
+  return Object.entries(RESOURCE_CTA).find(([k]) => p === k || p.startsWith(`${k}/`))?.[1];
+};
+// The rebuilt inner pages that have their own close (content/pageCta.ts).
+const pageCta = (path: string) => PAGE_CTA[path.length > 1 ? path.replace(/\/$/, "") : path];
 const isFeature = (path: string) => FEATURE_PATHS.some((p) => path === p || path === p.slice(0, -1));
 
 // The data's voice: a waveform of fine bars on each side of the actions, on a 720 × 260
@@ -89,7 +99,8 @@ const PLATFORM = {
   ...platform.cta,
   location: "platform-final-cta",
   primary: "Request a demo",
-  second: { label: "Browse templates", href: "/templates/" },
+  // No second button: there is no templates page yet (user, 2026-12-18).
+  second: null,
 };
 
 // The Marketplace page: the homepage's words, with the platform (not the homepage's own
@@ -142,7 +153,7 @@ function Wave({ side, heights }: { side: "left" | "right"; heights: number[] }) 
 export function Cta({ className }: { className?: string } = {}) {
   const root = useRef<HTMLElement>(null);
   const path = usePathname();
-  const cta = path.startsWith("/developer/documentation")
+  const cta = pageCta(path) ?? (path.startsWith("/developer/documentation")
     ? DOCS_CLOSE
     : path.startsWith("/developer")
       ? DEVELOPER
@@ -158,7 +169,7 @@ export function Cta({ className }: { className?: string } = {}) {
                 ? demo.cta
                 : path.startsWith("/solutions")
                   ? { ...SOLUTION, location: `${path.split("/")[2] || "solutions"}-final-cta` }
-                  : (resourceCta(path) ?? HOME);
+                  : (resourceCta(path) ?? HOME));
 
   useGSAP(
     () => {
@@ -262,9 +273,11 @@ export function Cta({ className }: { className?: string } = {}) {
           <Button href={"primaryHref" in cta ? cta.primaryHref : "/request-demo/"} cta={cta.primary} ctaLocation={cta.location}>
             {cta.primary}
           </Button>
-          <Button href={cta.second.href} cta={cta.second.label} ctaLocation={cta.location}>
-            {cta.second.label}
-          </Button>
+          {cta.second && (
+            <Button href={cta.second.href} cta={cta.second.label} ctaLocation={cta.location}>
+              {cta.second.label}
+            </Button>
+          )}
         </div>
 
         <div className={`${s.side} ${s.right}`} data-wave="right" aria-hidden="true">

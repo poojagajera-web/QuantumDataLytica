@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import s from "./Docs.module.scss";
 
 // The documentation's two moving parts: the topic list, which follows the reader down the page,
@@ -30,8 +30,17 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
     };
   }, [ids.join(" ")]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // On tablets the topics are one row of chips that scrolls sideways: keep the current one in view.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = nav.current;
+    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    const link = row.querySelector<HTMLElement>("[aria-current]");
+    if (link) row.scrollTo({ left: link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2, behavior: "smooth" });
+  }, [active]);
+
   return (
-    <nav className={s.nav} aria-label="Documentation topics">
+    <nav ref={nav} className={s.nav} aria-label="Documentation topics">
       <p className={s.navTitle}>Documentation</p>
       {groups.map((g) => (
         <div key={g.group} className={s.navGroup}>

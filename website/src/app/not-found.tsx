@@ -37,11 +37,11 @@ export default function NotFound() {
 
         <div className={s.next}>
           <h2 className={s.nextTitle}>Find your next step</h2>
-          <p className={s.nextBody}>Browse the Templates Hub for a starting point, or contact the team about the data job you have in mind.</p>
+          <p className={s.nextBody}>Read how other teams automate their data, or contact the team about the data job you have in mind.</p>
           <ul className={s.links}>
             <li>
-              <Link href="/templates/">
-                Browse templates
+              <Link href="/use-cases/">
+                Read use cases
                 <ArrowIcon />
               </Link>
             </li>

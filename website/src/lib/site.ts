@@ -1,4 +1,5 @@
 import { BLOG_ROUTES } from "@/content/blog/routes";
+import { PAGE_ROUTES } from "@/content/pageRoutes";
 
 // Approved business facts (SEO/00 Reference/Fact Sheet.md). Keep these identical
 // everywhere they appear: footer, contact page and schema.
@@ -48,8 +49,10 @@ const BUILT_ROUTES = new Set([
   "/developer/documentation/",
   "/blog/",
   "/request-demo/",
+  "/contact-us/",
   "/price-calculator/",
   ...BLOG_ROUTES,
+  ...PAGE_ROUTES,
 ]);
 
 export const isBuilt = (path: string) => BUILT_ROUTES.has(path.split(/[?#]/)[0] || "/");
@@ -104,7 +107,7 @@ export const MAIN_NAV: NavItem[] = [
       eyebrow: "Hotel Switchboard",
       stat: "51%",
       label: "Lower cloud costs across 160+ properties.",
-      href: "/case-studies/hotel-switchboard/",
+      href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
     },
   },
   {
@@ -121,10 +124,13 @@ export const MAIN_NAV: NavItem[] = [
       { label: "Manufacturing", href: "/solutions/manufacturing/", description: "See how each part shapes the whole." },
       { label: "Education", href: "/solutions/education/", description: "Operational reports your team understands." },
     ],
+    // Was the Templates Hub; there are no template pages yet, and every case-study link goes to
+    // Hotel Switchboard (user, 2026-12-18).
     feature: {
-      eyebrow: "Templates Hub",
-      label: "Start from a ready-to-run pipeline instead of a blank canvas.",
-      href: "/templates/",
+      eyebrow: "Hospitality · Hotel Switchboard",
+      stat: "51%",
+      label: "Lower cloud costs across 160+ properties.",
+      href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
     },
   },
   { label: "Developer", href: "/developer/" },
@@ -219,9 +225,8 @@ export const FOOTER_NAV: { title: string; links: NavLink[] }[] = [
   {
     title: "Resources",
     links: [
-      { label: "Templates Hub", href: "/templates/" },
-      { label: "Integrations", href: "/integrations/" },
-      { label: "Case Studies", href: "/case-studies/" },
+      { label: "Integrations", href: "/platform/data-integration/" },
+      { label: "Case Studies", href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/" },
       { label: "Blog", href: "/blog/" },
       { label: "Developer Hub", href: "/developer/" },
     ],
@@ -229,8 +234,8 @@ export const FOOTER_NAV: { title: string; links: NavLink[] }[] = [
   {
     title: "Company",
     links: [
-      { label: "About", href: "/about/" },
-      { label: "Pricing", href: "/pricing/" },
+      { label: "About", href: "/about-us/" },
+      { label: "Pricing", href: "/price-calculator/" },
       { label: "Contact", href: "/contact-us/" },
       { label: "Request a demo", href: "/request-demo/" },
     ],
@@ -239,5 +244,5 @@ export const FOOTER_NAV: { title: string; links: NavLink[] }[] = [
 
 export const LEGAL_NAV: NavLink[] = [
   { label: "Privacy Policy", href: "/privacy-policy/" },
-  { label: "Terms & Conditions", href: "/terms-and-condition/" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions/" },
 ];

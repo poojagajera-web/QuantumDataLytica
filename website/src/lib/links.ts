@@ -10,9 +10,6 @@ const ON_PLATFORM: Record<string, string> = {
   "/platform/monitoring/": "#monitoring",
   "/platform/data-integration/": "#integrations",
   "/platform/security/": "#trust",
-  "/templates/": "#templates",
-  "/integrations/": "#integrations",
-  "/pricing/": "#trust",
 };
 
 /**

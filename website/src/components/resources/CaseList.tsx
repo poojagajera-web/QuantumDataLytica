@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 import Link from "@/components/ui/SiteLink";
 import type { UseCase } from "@/content/resourceLists";
-import { live } from "@/content/resources";
 import { formatDate } from "./parts";
 import s from "./UseCases.module.scss";
 
@@ -52,7 +51,7 @@ export function CaseList({ items }: { items: UseCase[] }) {
         <ul className={s.rows}>
           {shown.map(({ c, i }) => (
             <li key={c.href}>
-              <Link href={live(c.href)} className={s.row} onPointerEnter={() => setHover(i)} onFocus={() => setHover(null)}>
+              <Link href={c.href} className={s.row} onPointerEnter={() => setHover(i)} onFocus={() => setHover(null)}>
                 <span className={s.rowMeta}>
                   <time dateTime={c.date}>{formatDate(c.date)}</time>
                   <span className={s.tag}>{c.industry}</span>

@@ -100,6 +100,10 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   > p {
     justify-self: end;
     max-width: 50ch;
+
+    @include mq(991) {
+      justify-self: start;
+    }
   }
 
   @include mq(991) {
@@ -493,7 +497,7 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   align-items: center;
   gap: 96px;
 
-  @include mq(991) {
+  @include mq(1199) {
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
   }
@@ -1215,7 +1219,7 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   align-items: center;
   gap: 88px;
 
-  @include mq(991) {
+  @include mq(1199) {
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
   }
@@ -2004,6 +2008,10 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   font-size: calc(var(--fs-lead) * 0.82);
   line-height: 1.62;
   color: var(--c-text-2);
+
+  @include mq(991) {
+    justify-self: start;
+  }
 }
 
 .relTable {
@@ -2099,5 +2107,142 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   &:focus-visible {
     outline: 2px solid rgb(var(--violet));
     outline-offset: 2px;
+  }
+}
+
+// ---------- The week of runs, below 1500 ----------
+// Centred on their days, the two notes met (and the usual range's name ran into Monday's figure):
+// each note now sits to the outer side of its day, and the name stands over the missed day, where
+// no figure stands.
+@include mq(1499) {
+  .usual small {
+    left: calc(40% + 10px);
+  }
+
+  .dayCol[data-tone="miss"] .note {
+    right: calc(50% - 24px);
+    left: auto;
+    translate: none;
+  }
+
+  .dayCol[data-tone="odd"] .note {
+    left: calc(50% - 24px);
+    translate: none;
+
+    &::after {
+      left: 24px;
+    }
+  }
+}
+
+// ---------- Tablets ----------
+// Below 1200 the signal and the controls stack (the words first), and the five steps run down
+// the panel: a row each, the node and what it does on the left, what it contributes on the
+// right, a line from node to node (dashed amber on to Score). The chart's notes narrow a little.
+@include mq(1199) {
+  .signalCopy {
+    order: -1;
+  }
+
+  .termWrap {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 32px 18px;
+  }
+
+  .spine {
+    display: none;
+  }
+
+  .col {
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 250px);
+    align-items: start;
+    justify-items: start;
+    gap: 6px 24px;
+    padding: 24px 0;
+    text-align: left;
+
+    & + &::before {
+      content: none;
+    }
+
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 80px;
+      bottom: -24px;
+      left: 27px;
+      width: 2px;
+      background: rgb(var(--violet) / 0.45);
+    }
+
+    // Analyze, on to Score.
+    &:nth-child(5)::after {
+      background: repeating-linear-gradient(180deg, rgb(var(--amber) / 0.6) 0 6px, transparent 6px 12px);
+    }
+  }
+
+  .node {
+    grid-area: 1 / 1 / span 4;
+  }
+
+  .colName {
+    grid-area: 1 / 2;
+    line-height: 56px;
+  }
+
+  .contrib {
+    grid-area: 1 / 3 / span 4;
+    height: 128px;
+    margin-top: 0;
+  }
+
+  .purpose,
+  .colNote,
+  .claim {
+    grid-column: 2;
+  }
+
+  .purpose {
+    margin-top: 0;
+  }
+
+  .note {
+    width: 196px;
+  }
+}
+
+// Tablets in portrait: each related page is a block, its type over its name over what it
+// covers, the arrow beside.
+@include mq(991) {
+  .relCols {
+    display: none;
+  }
+
+  .relRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 24px;
+    padding: 24px 12px;
+
+    code {
+      grid-area: 1 / 1;
+    }
+
+    b {
+      grid-area: 2 / 1;
+      font-size: 26px;
+    }
+
+    > span {
+      grid-area: 3 / 1;
+    }
+
+    i {
+      grid-area: 1 / 2 / 4;
+    }
   }
 }

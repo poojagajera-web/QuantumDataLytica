@@ -1,0 +1,270 @@
+{
+ "path": "/services/proxy-as-a-service/",
+ "meta": {
+  "title": "Proxy as a Service (PaaS) | QuantumDataLytica",
+  "description": "Proxy as a Service built into Quantum DataFactory. Managed proxy for data extraction and automation workflows — no code changes, no infrastructure."
+ },
+ "hero": {
+  "eyebrow": "Platform Capability · Proxy as a Service",
+  "title": [
+   "Proxy as a Service, built into",
+   "Quantum DataFactory"
+  ],
+  "lead": "Managed, geo-distributed proxy for every Quantum Machine — provisioned at runtime, configured through the platform, and invisible to your existing code. Stop coupling proxy management to application logic.",
+  "buttons": [
+   {
+    "label": "Start Free — Try in Data Factory",
+    "href": "https://datafactory.quantumdatalytica.com/sign-up"
+   },
+   {
+    "label": "Talk to Us",
+    "href": "/request-demo/"
+   }
+  ],
+  "chips": [
+   "Machine config",
+   "Platform provisions proxy",
+   "Workflow runs unchanged"
+  ],
+  "stats": [
+   {
+    "value": "Zero",
+    "label": "code changes"
+   },
+   {
+    "value": "One setting",
+    "label": "machine level"
+   },
+   {
+    "value": "Centralized",
+    "label": "routing & audit"
+   },
+   {
+    "value": "Consistent",
+    "label": "every environment"
+   }
+  ],
+  "card": {
+   "title": "// how proxy is provisioned",
+   "steps": [
+    {
+     "name": "Configure at machine level",
+     "sub": "one setting, no code"
+    },
+    {
+     "name": "Platform provisions runtime",
+     "sub": "proxy attached transparently"
+    },
+    {
+     "name": "Machine runs as-is",
+     "sub": "standard HTTP libraries, existing logic"
+    },
+    {
+     "name": "Centralized control",
+     "sub": "rotate, audit, and route from one place"
+    }
+   ]
+  }
+ },
+ "sections": [
+  {
+   "eyebrow": "The problem",
+   "title": "The infrastructure work hiding inside every data pipeline",
+   "lead": [
+    "Modern data automation constantly talks to public websites, APIs, and external data sources. Many of those workloads need ",
+    {
+     "b": [
+      "geographically distributed IP addresses"
+     ]
+    },
+    ", managed outbound connectivity, or controlled network routing to run reliably at scale."
+   ],
+   "quote": "Every data-extraction script ends up carrying infrastructure code it shouldn't own.",
+   "body": [
+    [
+     "The traditional way to get there is painful. Developers have to select a proxy provider, wire up authentication, update application code with proxy-aware HTTP calls, rotate endpoints when they fail, and maintain the networking layer over time."
+    ],
+    [
+     "The result: proxy logic gets tightly coupled with business logic, every team reinvents the same plumbing, and long-term maintenance quietly consumes engineering capacity."
+    ]
+   ]
+  },
+  {
+   "eyebrow": "Our approach",
+   "title": "Proxy as a platform capability",
+   "paras": [
+    [
+     "Instead of asking developers to write proxy-specific code, we built ",
+     {
+      "b": [
+       "Proxy as a Service"
+      ]
+     },
+     " directly into the Quantum DataFactory platform."
+    ],
+    [
+     "With a simple machine-level configuration, Quantum DataFactory ",
+     {
+      "i": [
+       "automatically provisions the required proxy configuration at runtime"
+      ]
+     },
+     ". The platform manages the networking layer transparently, and existing Quantum Machines continue running without any modifications."
+    ],
+    [
+     "From a Machine Developer's perspective, nothing changes. Developers keep using standard HTTP libraries and the same business logic, while the platform handles proxy configuration seamlessly behind the scenes."
+    ]
+   ]
+  },
+  {
+   "eyebrow": "What changes",
+   "title": "What this means for our customers",
+   "sub": "Six operational changes teams feel the day they turn it on.",
+   "cards": [
+    {
+     "title": "No changes to existing code",
+     "body": "Every Quantum Machine you've already built keeps running. Standard HTTP libraries, unchanged business logic — the proxy layer is invisible to your application."
+    },
+    {
+     "title": "Enabled by platform config",
+     "body": "Turn on proxy support with a machine-level setting. No provider onboarding scripts, no auth wiring in application code, no proxy-rotation logic to maintain."
+    },
+    {
+     "title": "Centralized management",
+     "body": "One place to manage proxy configuration, credentials, and routing rules across every workflow — instead of scattered configs inside each machine."
+    },
+    {
+     "title": "Seamless workflow integration",
+     "body": "Proxy execution is part of the platform's runtime. Workflows, scheduling, retries, and monitoring behave the same whether proxy is on or off."
+    },
+    {
+     "title": "Simplified data-extraction deployment",
+     "body": "Public-web data collection, API integrations, and enterprise automation ship faster because the networking layer isn't a project."
+    },
+    {
+     "title": "Consistent across environments",
+     "body": "The same platform configuration governs proxy behavior in development, testing, and production — no environment-specific proxy code drift."
+    }
+   ]
+  },
+  {
+   "eyebrow": "The pipeline",
+   "title": "How it works",
+   "sub": "Machine config → platform provisions proxy → workflow runs unchanged.",
+   "stages": [
+    "Machine Config",
+    "Runtime Provisioning",
+    "Proxy Attached",
+    "Central Audit"
+   ],
+   "steps": [
+    {
+     "title": "Enable at the machine level",
+     "body": "Turn on proxy support in the machine's configuration. No HTTP client refactor, no environment variables to shuffle."
+    },
+    {
+     "title": "Platform provisions the proxy at runtime",
+     "body": "When the workflow executes, Quantum DataFactory attaches the required proxy configuration transparently — including endpoint selection and authentication."
+    },
+    {
+     "title": "Your machine runs unchanged",
+     "body": "The Quantum Machine executes exactly as it always has, using standard HTTP libraries. All proxy handling is abstracted away."
+    },
+    {
+     "title": "Centralize routing and audit",
+     "body": "Manage proxy credentials, routing rules, and usage centrally through the platform — with visibility into which workflows used which routes."
+    }
+   ]
+  },
+  {
+   "eyebrow": "Who it's for",
+   "title": "Who this is for",
+   "sub": "Especially valuable when outbound connectivity and network routing are critical.",
+   "cards": [
+    {
+     "title": "Data extraction teams",
+     "body": "Public-web data collection at scale — the proxy layer becomes a platform capability, not a per-script problem."
+    },
+    {
+     "title": "API integration owners",
+     "body": "Integrations that need controlled outbound connectivity or specific network routing work reliably without custom infrastructure."
+    },
+    {
+     "title": "Enterprise automation",
+     "body": "Workflows that touch external systems inherit consistent, audited outbound behavior across every environment."
+    },
+    {
+     "title": "Machine developers",
+     "body": "Ship business logic, not networking plumbing. Standard HTTP libraries, standard code, platform-managed connectivity."
+    }
+   ]
+  },
+  {
+   "eyebrow": "Why it matters",
+   "title": "Why this matters",
+   "paras": [
+    [
+     "Infrastructure capabilities should be delivered as platform services — not implemented repeatedly inside every application. Proxy as a Service is another step toward making Quantum DataFactory a comprehensive platform for building, deploying, and operating enterprise-grade data automation workflows."
+    ]
+   ],
+   "outcome": {
+    "title": "The outcome",
+    "body": "Proxy management moves out of your application code and into the platform. Engineering teams spend time on business solutions, not on maintaining proxy infrastructure."
+   }
+  },
+  {
+   "eyebrow": "FAQ",
+   "title": "Frequently asked questions",
+   "faq": [
+    {
+     "q": "What is Proxy as a Service (PaaS)?",
+     "a": "Proxy as a Service is a managed proxy capability delivered by the platform instead of implemented inside each application. In Quantum DataFactory, it means proxy configuration is provisioned at runtime by the platform — developers don't wire up proxy providers, authentication, or rotation in their code."
+    },
+    {
+     "q": "Do I need to change my existing Quantum Machine code?",
+     "a": "No. Existing machines keep running unchanged. Standard HTTP libraries and existing business logic continue to work — the platform attaches proxy configuration transparently at runtime."
+    },
+    {
+     "q": "How do I enable proxy for a machine?",
+     "a": "Turn it on with a machine-level configuration setting in Quantum DataFactory. The platform then provisions the required proxy configuration when the workflow runs."
+    },
+    {
+     "q": "Is Proxy as a Service the same as buying a proxy pool?",
+     "a": "No. A proxy pool gives you IP addresses; you still write and maintain the proxy code. Proxy as a Service delivers the whole capability — provisioning, authentication, rotation, and routing — as a platform service."
+    },
+    {
+     "q": "Which use cases benefit most?",
+     "a": "Data extraction, public-web data collection, API integrations, and enterprise automation workflows where outbound connectivity and network routing are critical."
+    },
+    {
+     "q": "Is the configuration the same across environments?",
+     "a": "Yes. The same platform configuration governs proxy behavior in development, testing, and production — so behavior stays consistent without environment-specific proxy code."
+    }
+   ]
+  },
+  {
+   "eyebrow": "",
+   "title": "Ship data workflows without owning the proxy layer",
+   "kind": "cta",
+   "body": "Try Proxy as a Service in Quantum DataFactory. No infrastructure to manage, no code changes to existing Quantum Machines."
+  },
+  {
+   "eyebrow": "Related workflows",
+   "title": "Workflows that use this capability",
+   "links": [
+    {
+     "label": "Scheduled API data collection to S3",
+     "href": "/workflows/crypto-data-collection-workflow/"
+    },
+    {
+     "label": "Sync CRM to Google Sheets",
+     "href": "/workflows/crm-data-sync-workflow/"
+    },
+    {
+     "label": "Automated hotel rate shopping",
+     "href": "/workflows/rateshop-automation-workflow/"
+    }
+   ]
+  }
+ ]
+}

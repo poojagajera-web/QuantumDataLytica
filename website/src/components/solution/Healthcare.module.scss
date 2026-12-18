@@ -767,3 +767,59 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
     animation: type 10s ease-out calc(var(--i) * 0.9s) infinite backwards;
   }
 }
+
+// ---------- The split on tablets ----------
+// Narrower sides keep the handoff's clearance; in portrait the two sides stack, the handoff on the seam.
+@include mq(1199) {
+  .dark {
+    padding: 56px 130px 56px 40px;
+  }
+
+  .light {
+    justify-items: stretch;
+    padding: 56px 40px 56px 130px;
+  }
+
+  .dark::before,
+  .light::before {
+    font-size: 110px;
+  }
+
+  .dark::before {
+    left: 32px;
+  }
+
+  .light::before {
+    right: 32px;
+  }
+
+  .decide {
+    min-width: 0;
+  }
+}
+
+@include mq(991) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    border-radius: 34px;
+  }
+
+  .dark,
+  .light {
+    justify-items: center;
+    padding: 56px 40px 76px;
+
+    &::before {
+      font-size: 130px;
+    }
+  }
+
+  .light {
+    padding: 76px 40px 56px;
+  }
+
+  .decide {
+    min-width: 340px;
+  }
+}

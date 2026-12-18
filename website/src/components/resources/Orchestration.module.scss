@@ -1,0 +1,475 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+// Master Your Data with Machine Orchestration (Orchestration.tsx). Black opening, centred, over
+// its contents; light paper with pictures beside words, five tiles, and a dark frame. Pictures
+// carry words, so they are shown whole.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ink: #0d0f13;
+$body: #30353f;
+$mute: #5b616d;
+
+// ---------- The opening, on black ----------
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--header-h) + 48px) 0 96px;
+}
+
+// Machines in orbit: faint rings round the title, lit cobalt.
+.heroGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(36% 50% at 50% 34%, rgb(var(--rgb-rich) / 0.22), transparent 70%),
+    repeating-radial-gradient(circle at 50% 34%, transparent 0 89px, rgb(255 255 255 / 0.045) 89px 90px);
+  mask-image: radial-gradient(70% 80% at 50% 34%, #000000 35%, transparent);
+  pointer-events: none;
+}
+
+.heroInner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+
+  > * {
+    animation: rise 0.9s $ease both;
+  }
+
+  > :nth-child(n + 3) {
+    animation-delay: 0.08s;
+  }
+
+  > :nth-child(n + 5) {
+    animation-delay: 0.16s;
+  }
+}
+
+.kicker {
+  justify-self: center;
+  margin-top: 44px;
+}
+
+.title {
+  margin-top: 26px;
+  font-size: var(--fs-hero);
+  line-height: 1;
+  letter-spacing: -0.05em;
+
+  em {
+    display: block;
+  }
+}
+
+.lead {
+  max-width: 62ch;
+  margin-top: 26px;
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.6;
+  color: var(--c-text-2);
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 34px;
+}
+
+// The old page's contents, as one line of links.
+.contents {
+  width: 100%;
+  margin-top: 72px;
+  padding-top: 26px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    height: 100%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: left;
+    color: #e3e6ed;
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
+
+    &:hover {
+      background: rgb(255 255 255 / 0.07);
+      box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45);
+    }
+  }
+}
+
+.contentsNum {
+  flex: none;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--c-rich-300);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroInner > * {
+    animation: none;
+  }
+}
+
+// ---------- The paper ----------
+.stageWrap {
+  padding: 0 12px var(--space-section);
+}
+
+.stage {
+  position: relative;
+  padding: 128px 0 136px;
+  @include porcelain(40px);
+  background:
+    radial-gradient(30% 18% at 50% 0%, rgb(var(--rgb-rich-400) / 0.1), transparent 70%),
+    linear-gradient(180deg, #fbfbfc 0%, #f1f3f7 100%);
+
+  h2,
+  h3 {
+    color: $ink;
+  }
+
+  section {
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+}
+
+.block {
+  margin-top: 150px;
+}
+
+.h2 {
+  font-size: var(--fs-title);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+// ---- A picture beside its words
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 96px;
+
+  & + & {
+    margin-top: 150px;
+  }
+}
+
+.pic {
+  margin: 0;
+  padding: 10px;
+  border-radius: 30px;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(13 15 19 / 0.06),
+    0 40px 70px -40px rgb(13 25 60 / 0.45);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 21px;
+  }
+}
+
+.text {
+  display: grid;
+  gap: 22px;
+}
+
+.body {
+  font-size: 18px;
+  line-height: 1.75;
+  color: $body;
+  text-wrap: pretty;
+}
+
+.listIntro {
+  font-size: 18px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: $ink;
+    @include porcelain-tile(16px);
+  }
+
+  svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+    border-radius: 50%;
+    color: #ffffff;
+    background: var(--c-rich);
+    stroke-width: 2.4;
+  }
+}
+
+// ---- Five reasons
+.whyTitle {
+  max-width: 20ch;
+  margin-bottom: 56px;
+
+  em {
+    display: block;
+    background-image: linear-gradient(100deg, var(--c-rich-700), var(--c-rich) 90%);
+  }
+}
+
+.why {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 30px 26px 32px;
+  @include porcelain-tile(24px);
+
+  h3 {
+    margin-top: 26px;
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    font-size: 16px;
+    line-height: 1.65;
+    color: $body;
+  }
+}
+
+.tileIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #ffffff;
+  background: linear-gradient(140deg, var(--c-rich-400), var(--c-rich-700));
+  box-shadow: 0 12px 24px -12px rgb(var(--rgb-rich) / 0.8);
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+// ---- The designer in a dark frame, beside what changes
+.how {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+  padding: 56px;
+  overflow: hidden;
+  @include graphite(36px);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(50% 70% at 0% 100%, rgb(var(--rgb-rich) / 0.3), transparent 70%);
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+  }
+}
+
+.shot {
+  margin: 0;
+  padding: 8px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 15px;
+  }
+}
+
+.howText {
+  display: grid;
+  gap: 30px;
+}
+
+.stage .howTitle {
+  font-size: calc(var(--fs-title) * 0.78);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.howList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 15px 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #d6d9e0;
+    border-top: 1px solid rgb(255 255 255 / 0.09);
+  }
+
+  svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    color: var(--c-rich-400);
+  }
+}
+
+// ---------- Narrower screens ----------
+@include mq(1599) {
+  .split {
+    gap: 64px;
+  }
+
+  .why {
+    gap: 16px;
+  }
+
+  .tile {
+    padding: 26px 22px 28px;
+  }
+
+  .how {
+    gap: 48px;
+    padding: 44px;
+  }
+}
+
+@include mq(1299) {
+  .why {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Tablets: pictures above their words, the frame stacked.
+@include mq(1199) {
+  .contents ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage {
+    padding: 96px 0 104px;
+  }
+
+  .block,
+  .split + .split {
+    margin-top: 112px;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .flip .pic {
+    order: -1;
+  }
+
+  .checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+@include mq(991) {
+  .why {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .how {
+    padding: 36px 32px;
+  }
+}
+
+@include mq(767) {
+  .contents ol,
+  .checks,
+  .why {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .how {
+    padding: 24px 20px 28px;
+  }
+}

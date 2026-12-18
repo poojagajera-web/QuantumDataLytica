@@ -66,7 +66,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
           "connection category."
         ],
         "body": [
-          "Explore [database connections](/integrations/databases/), [SaaS tools](/integrations/saas-tools/), [cloud storage](/integrations/cloud-storage/) and [supported APIs and webhooks](/integrations/apis-webhooks/). Start with the systems required for your process rather than a long list of possible connections. Discuss the exact source, destination and access requirements in a demo."
+          "Explore database connections, SaaS tools, cloud storage and supported APIs and webhooks. Start with the systems required for your process rather than a long list of possible connections. Discuss the exact source, destination and access requirements in a demo."
         ]
       },
       {

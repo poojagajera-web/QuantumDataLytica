@@ -852,6 +852,10 @@ $navy: #071328;
   font-size: calc(var(--fs-lead) * 0.82);
   line-height: 1.62;
   color: var(--c-text-2);
+
+  @include mq(991) {
+    justify-self: start;
+  }
 }
 
 .sheets {

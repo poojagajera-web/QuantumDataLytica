@@ -1,8 +1,6 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import Link from "@/components/ui/SiteLink";
-import { ArrowIcon, Button } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { platform } from "@/content/platform";
@@ -41,7 +39,8 @@ function Mini({ shape, i }: { shape: number[]; i: number }) {
 
 /**
  * 08 / Templates: four ready pipelines as large rows. Pointing at one floods it white from
- * the left, and its pipeline starts to run.
+ * the left, and its pipeline starts to run. No links and no button: there are no template pages
+ * yet (user, 2026-12-18).
  */
 export function Templates() {
   const root = useRef<HTMLElement>(null);
@@ -63,17 +62,12 @@ export function Templates() {
               <p className={s.lead}>{c.lead}</p>
             </Reveal>
           </div>
-          <Reveal delay={0.15} className={s.all}>
-            <Button href={c.href} cta="Browse templates" ctaLocation="platform-templates">
-              {c.button}
-            </Button>
-          </Reveal>
         </div>
 
         <ul className={s.rows}>
           {c.rows.map((row, i) => (
             <li key={row.title} className={s.item} data-io="top 92%" style={vars({ "--i": i })}>
-              <Link href={row.href} className={s.row} data-cta={row.title} data-cta-location="platform-templates">
+              <div className={s.row}>
                 <span className={s.no}>0{i + 1}</span>
                 <div className={s.words}>
                   <h3 className={s.title}>{row.title}</h3>
@@ -81,10 +75,7 @@ export function Templates() {
                 </div>
                 <Mini shape={SHAPE[i]} i={i} />
                 <span className={s.tag}>{row.tag}</span>
-                <span className={s.arrow} aria-hidden="true">
-                  <ArrowIcon />
-                </span>
-              </Link>
+              </div>
             </li>
           ))}
         </ul>

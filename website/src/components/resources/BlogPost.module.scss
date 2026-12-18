@@ -148,6 +148,20 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   }
 }
 
+// The topic and the author open their archive pages (Archive.tsx).
+.archLink {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.3s;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 .title {
   margin-top: 26px;
   font-size: 64px;
@@ -670,6 +684,31 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   &:focus-visible {
     outline: 2px solid var(--c-rich-400);
     outline-offset: 3px;
+  }
+}
+
+// A list inside a list item (the legal pages): hollow points, a little in.
+.prose li > :is(ul, ol) {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    position: relative;
+    padding-left: 24px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.72em;
+      left: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1.6px var(--c-rich);
+    }
   }
 }
 

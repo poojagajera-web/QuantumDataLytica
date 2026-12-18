@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
   sassOptions: {
     loadPaths: [path.join(process.cwd(), "src/styles")],
   },
+  // Old-site addresses with no page of their own (user approved, 2026-12-18): the marketplace
+  // app screens go to /marketplace/, and /blogs/ (the old blog's other address) to /blog/.
+  // The query comes along, so /blogs/?author=hari-patel opens the blog filtered to that author.
+  async redirects() {
+    return [
+      {
+        source: "/:page(market-detail|marketplace-detail-new|marketplace-listing-new|marketplace-developer|profile)",
+        destination: "/marketplace/",
+        permanent: true,
+      },
+      { source: "/blogs", destination: "/blog/", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

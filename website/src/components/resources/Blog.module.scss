@@ -472,3 +472,72 @@ $rule: rgb(13 15 19 / 0.12);
     }
   }
 }
+
+// ---------- Tablets in portrait ----------
+// The masthead, the latest post and the head of every post stack; the three columns become rows,
+// title on the left and the excerpt beside it, and every post shows two to a row.
+@include mq(991) {
+  .mastHead {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+
+  .mastSide {
+    max-width: 560px;
+    padding-bottom: 0;
+  }
+
+  .leadCard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    padding-bottom: 44px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+
+    li + li {
+      border-top: 1px solid $rule;
+      border-left: 0;
+    }
+  }
+
+  .column,
+  .columns li:first-child .column,
+  .columns li:last-child .column {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 36px;
+    padding: 30px 0;
+  }
+
+  .columnMeta {
+    grid-area: 1 / 1;
+  }
+
+  .columnTitle {
+    grid-area: 2 / 1;
+  }
+
+  .columnExcerpt {
+    grid-area: 1 / 2 / 3;
+    align-self: end;
+  }
+
+  .allHead {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    margin-bottom: 36px;
+
+    p {
+      max-width: 560px;
+    }
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 28px;
+  }
+}

@@ -10,11 +10,14 @@ import { POSTS, type Post } from "./resourceLists";
 /** Words in a block: text, bold, italic, a link (ext: opens elsewhere), code or a line break. */
 export type Inline = string | { b: Inline[] } | { i: Inline[] } | { a: string; ext?: 1; c: Inline[] } | { code: string } | { br: 1 };
 
+/** A list; `nest` holds the list inside each item, if it has one (the legal pages). */
+export type List = { t: "ul" | "ol"; items: Inline[][]; nest?: (List | null)[] };
+
 export type Block =
   | { t: "p"; c: Inline[] }
   | { t: "h2" | "h3"; c: Inline[]; id: string }
   | { t: "h4"; c: Inline[] }
-  | { t: "ul" | "ol"; items: Inline[][] }
+  | List
   | { t: "img"; src: string; alt: string; w: number; h: number; cap?: Inline[] }
   | { t: "table"; head?: Inline[][]; rows: Inline[][][] }
   | { t: "pre"; code: string }

@@ -979,3 +979,195 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
     zoom: 0.78;
   }
 }
+
+// ---------- Tablets ----------
+// Below 1200 the opening is one column (the title, then what it is for), and so is the panel: the
+// run's three choices side by side across the top, what the run uses beneath at full width, the
+// dial back at its full size. The stage head is one column too; its three sums stay in a row.
+@include mq(1199) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 26px;
+  }
+
+  .headSide {
+    max-width: 640px;
+    padding-bottom: 0;
+  }
+
+  .tool {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 32px;
+  }
+
+  .cfg {
+    padding: 28px 32px 22px;
+  }
+
+  .picks {
+    grid-template-rows: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 14px;
+  }
+
+  .pick {
+    align-content: start;
+    padding: 12px 28px 6px;
+
+    &:first-child {
+      padding-left: 0;
+    }
+
+    &:last-child {
+      padding-right: 0;
+    }
+
+    & + & {
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  .pickVal {
+    font-size: 40px;
+  }
+
+  .outBody {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 48px;
+    margin-top: 30px;
+  }
+
+  .ring {
+    zoom: 1;
+  }
+
+  .stage {
+    padding: 56px 48px 52px;
+    border-radius: 34px;
+  }
+
+  .stageHead {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-items: start;
+  }
+
+  .stageIntro {
+    max-width: 640px;
+    padding-bottom: 0;
+  }
+
+  .steps {
+    margin-top: 44px;
+  }
+
+  .faqCols {
+    gap: 56px;
+  }
+}
+
+// Tablets in portrait: the choices go back to rows; the dial steps down a little and each figure
+// sits under its name, so a long run still fits; the bill's lines run one under the other. Each
+// sum is a row of its own (the sum, then what it means), the cobalt bridge running down between
+// them; the questions follow their head.
+@include mq(991) {
+  .cfg {
+    padding: 26px 28px 14px;
+  }
+
+  .picks {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 6px;
+  }
+
+  .pick {
+    padding: 18px 0;
+
+    & + & {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+  }
+
+  .out {
+    padding: 26px 28px 28px;
+  }
+
+  .outBody {
+    gap: 36px;
+  }
+
+  .ring {
+    zoom: 0.85;
+  }
+
+  .metric {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+  }
+
+  .price {
+    padding: 22px 20px 22px 24px;
+  }
+
+  .priceLines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    padding: 48px 32px 40px;
+    border-radius: 30px;
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 28px;
+    padding: 14px 24px 14px 14px;
+
+    // Down from this sum to the next, under the middle of the sum.
+    &:not([data-last])::after {
+      top: 100%;
+      right: auto;
+      left: calc(14px + (100% - 66px) * 0.9 / 3.8 - 1px);
+      width: 2px;
+      height: 24px;
+      background: linear-gradient(180deg, rgb(var(--rgb-rich) / 0.3), var(--c-rich-400));
+    }
+  }
+
+  .sumArt {
+    grid-row: 1 / -1;
+  }
+
+  .stepTitle {
+    align-self: end;
+    margin: 0;
+  }
+
+  .stepBody {
+    align-self: start;
+    margin: 10px 0 0;
+  }
+
+  .faqCols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .faqHead {
+    position: static;
+  }
+}

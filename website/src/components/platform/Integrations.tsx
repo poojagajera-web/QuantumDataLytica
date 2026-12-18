@@ -5,7 +5,6 @@ import Link from "@/components/ui/SiteLink";
 import { ArrowIcon } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
-import { More } from "@/components/ui/More";
 import { platform } from "@/content/platform";
 import { useLive } from "./useLive";
 import s from "./Integrations.module.scss";
@@ -167,11 +166,6 @@ export function Integrations() {
             </div>
           </div>
         </Reveal>
-        <div className={s.more}>
-          <More href={c.href} location="platform-integrations">
-            {c.link}
-          </More>
-        </div>
       </div>
     </section>
   );

@@ -77,7 +77,8 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
 
-    > * {
+    // (As specific as the laptop placements above, which would otherwise still hold.)
+    > :nth-child(n) {
       grid-area: auto;
     }
   }
@@ -85,6 +86,12 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   .title,
   .links {
     grid-area: auto;
+  }
+
+  // Tablets in portrait: the code card (kept at 80% of its size) would end past the screen's
+  // edge; up and in a little, it stays inside the drawing, clear of the machines.
+  .code {
+    translate: -44px -28px;
   }
 }
 

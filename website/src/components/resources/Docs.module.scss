@@ -881,3 +881,133 @@ p.lifeLabel {
   text-transform: uppercase;
   color: #8a909b;
 }
+
+// ---------- Tablets ----------
+// Landscape (and below 1200): the topics and the text, with the help cards under the text.
+// Portrait: one column; the topics become a row of chips that stays under the header and
+// scrolls sideways (DocsNav keeps the current topic in view).
+@include mq(1199) {
+  .heroCols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 48px;
+  }
+
+  .layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 48px;
+    padding: 56px 40px var(--space-section);
+  }
+
+  .right {
+    position: static;
+    grid-column: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include mq(991) {
+  .heroCols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  // Block flow, not a grid: a grid item can only stick within its own row.
+  .layout {
+    display: block;
+    padding: 0 32px var(--space-section);
+  }
+
+  .right {
+    margin-top: 8px;
+  }
+
+  // The topics' column sticks (the list inside it is only as tall as itself).
+  .left {
+    position: sticky;
+    z-index: 5;
+    top: var(--header-h);
+    margin: 0 -32px 40px;
+    transition: top 0.5s $ease;
+  }
+
+  :global(html:has(header[data-hidden])) .left {
+    top: 0;
+  }
+
+  .nav {
+    position: static;
+    display: flex;
+    gap: 8px;
+    max-height: none;
+    padding: 14px 32px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 rgb(13 15 19 / 0.08);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .navTitle {
+    display: none;
+  }
+
+  // Each group's name heads its chips, so the three Overviews tell apart.
+  .navGroupName {
+    flex: none;
+    align-self: center;
+    padding: 0 2px 0 14px;
+    font-size: 11px;
+    white-space: nowrap;
+    box-shadow: inset 1px 0 0 rgb(13 15 19 / 0.12);
+
+    .navGroup:first-of-type > & {
+      padding-left: 0;
+      box-shadow: none;
+    }
+  }
+
+  .navGroup {
+    display: contents;
+
+    ul {
+      display: contents;
+    }
+
+    li {
+      flex: none;
+    }
+
+    a {
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      white-space: nowrap;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.1);
+
+      &::before {
+        display: none;
+      }
+
+      &[aria-current] {
+        color: #ffffff;
+        background: var(--c-rich-600);
+        box-shadow: none;
+      }
+    }
+  }
+
+  .topic {
+    scroll-margin-top: calc(var(--header-h) + 90px);
+  }
+}

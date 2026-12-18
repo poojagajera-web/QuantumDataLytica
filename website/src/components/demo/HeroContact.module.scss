@@ -1,3 +1,4 @@
+@use "breakpoints" as *;
 @use "glass" as *;
 
 // The opening's contact card, 640 wide and made like a fine watch: a steel dial keeping Grapevine's
@@ -707,5 +708,12 @@ $roll: 14px;
     background: var(--c-rich-600);
     box-shadow: 0 12px 26px -10px rgb(var(--rgb-rich-600) / 0.85);
     transform: rotate(45deg);
+  }
+}
+
+// ---------- Tablets ----------
+@include mq(1199) {
+  .wrap {
+    justify-self: center;
   }
 }

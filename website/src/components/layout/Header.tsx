@@ -924,6 +924,8 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
       const mm = gsap.matchMedia();
       mm.add({ motion: MQ.motion, reduce: MQ.reduce }, (ctx) => {
         const reduce = ctx.conditions?.reduce;
+        // A close still running (the one on load too) would hide the menu just as it opens.
+        gsap.killTweensOf(el);
         if (open) {
           gsap.set(el, { visibility: "visible" });
           gsap.fromTo(

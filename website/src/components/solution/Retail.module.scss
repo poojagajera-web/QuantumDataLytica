@@ -1914,6 +1914,10 @@ $roll-slot: 1.2s;
   font-size: calc(var(--fs-lead) * 0.82);
   line-height: 1.62;
   color: var(--c-text-2);
+
+  @include mq(991) {
+    justify-self: start;
+  }
 }
 
 .shelf {
@@ -2002,5 +2006,102 @@ $roll-slot: 1.2s;
     color: #04201c;
     background: rgb(var(--mint));
     rotate: -45deg;
+  }
+}
+
+// ---------- Tablets ----------
+// The join, below 1200: in a row of five, its rules and its result were squeezed to a word a
+// line. It runs down the panel instead: the three sources, one under the other, then the rules
+// side by side, then the one row out, a dashed mint drop between each.
+@keyframes join-drop {
+  to {
+    background-position: 0 12px;
+  }
+}
+
+@include mq(1199) {
+  .join {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    padding: 40px;
+  }
+
+  .joinLines,
+  .joinOut {
+    display: none;
+  }
+
+  .sources,
+  .rules {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      width: 2px;
+      height: 48px;
+      translate: -1px 0;
+      background: repeating-linear-gradient(180deg, rgb(var(--mint) / 0.6) 0 6px, transparent 6px 12px);
+
+      @include motion {
+        animation: join-drop 1.2s linear infinite;
+      }
+    }
+  }
+
+  .sources {
+    grid-auto-rows: auto;
+    gap: 12px;
+  }
+
+  .src {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 14px 18px;
+  }
+
+  .rules {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rulesHead,
+  .checks {
+    grid-column: 1 / -1;
+  }
+
+  .rule {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+  }
+
+  // The cadence: a run's name sat beside its marker, over the next run. It sits above the
+  // marker in the first lane, below it in the other two (clear of the lines coming down to the
+  // middle lane, and of each other).
+  .run small {
+    top: auto;
+    bottom: calc(100% + 7px);
+    left: 0;
+  }
+
+  .lane:not([data-k="time"]) .run small {
+    top: calc(100% + 7px);
+    bottom: auto;
+  }
+}
+
+// Tablets in portrait: the rollout's tally goes under its title.
+@include mq(991) {
+  .rollHead {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .rollTally {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: 58px;
   }
 }

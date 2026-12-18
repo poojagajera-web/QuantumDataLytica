@@ -3,15 +3,15 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { USE_CASES } from "@/content/resourceLists";
-import { useCases, live } from "@/content/resources";
+import { useCases } from "@/content/resources";
 import { CaseList } from "./CaseList";
 import { Crumbs, formatDate } from "./parts";
 import s from "./UseCases.module.scss";
 
 // Use Cases (the old site's /use-cases/, its words and order): case files. The opening fans
 // three of them out; the latest case is laid open full width; then every case, one row each,
-// filtered by industry. The cases are not rebuilt here: each links to its live page on the old
-// site. Covers are the cases' own images, never cropped.
+// filtered by industry. Each links to its own page here (UseCaseDetail.tsx, at the old address).
+// Covers are the cases' own images, never cropped.
 
 const FAN = [1, 3, 6].map((i) => USE_CASES[i]);
 
@@ -68,7 +68,7 @@ export function UseCasesPage() {
                 </p>
                 <h3 className={s.featureTitle}>{featured.title}</h3>
                 <p className={s.featureLine}>{featured.line}</p>
-                <Button href={live(featured.href)} cta="Read the use case" ctaLocation="use-cases-featured">
+                <Button href={featured.href} cta="Read the use case" ctaLocation="use-cases-featured">
                   Read the use case
                 </Button>
               </div>

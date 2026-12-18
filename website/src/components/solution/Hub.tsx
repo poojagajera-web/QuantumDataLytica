@@ -199,7 +199,7 @@ export function HubPage() {
                   <b>51%</b> lower cloud costs
                 </li>
                 <li>
-                  <b>500+</b> properties
+                  <b>160+</b> properties
                 </li>
               </ul>
             </div>

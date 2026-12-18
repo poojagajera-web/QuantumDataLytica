@@ -18,7 +18,6 @@ export const wd = {
     em: "for the work you repeat.",
     intro:
       "Build the steps behind your reports on a canvas you can follow. QuantumDataLytica’s Workflow Designer lets you connect ready-made Quantum Machines into a data pipeline without writing code.",
-    second: { label: "Browse templates", href: "/templates/" },
     highlights: ["Visual canvas", "Ready-made Quantum Machines", "No code", "Templates to start from"],
     location: "workflow-designer-hero",
   },
@@ -91,7 +90,7 @@ export const wd = {
       ],
       links: [
         { label: "See the no-code data pipeline platform", href: "/platform/" },
-        { label: "See compute-based pricing", href: "/pricing/" },
+        { label: "See compute-based pricing", href: "/price-calculator/" },
       ],
     },
   ],

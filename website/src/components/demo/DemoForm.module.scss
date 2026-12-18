@@ -1108,3 +1108,61 @@ $red: #c0331f;
     top: calc(var(--header-h) + 24px);
   }
 }
+
+// ---------- Tablets ----------
+// One column: the words and the live brief side by side above the form, which gets the full
+// width (beside the words its two-column rows were too narrow to type in).
+@include mq(1199) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+
+  .side {
+    position: static;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "title brief"
+      "body brief"
+      "caution brief";
+    align-items: start;
+    gap: 20px 40px;
+  }
+
+  .title {
+    grid-area: title;
+  }
+
+  .body {
+    grid-area: body;
+  }
+
+  .caution {
+    grid-area: caution;
+  }
+
+  .brief {
+    position: relative;
+    top: auto;
+    grid-area: brief;
+    margin-top: 0;
+  }
+}
+
+@include mq(991) {
+  .frame {
+    padding: 48px 32px;
+  }
+
+  .side {
+    grid-template-areas:
+      "title title"
+      "body caution"
+      "brief brief";
+    gap: 24px 28px;
+  }
+
+  .card {
+    padding: 40px 32px 36px;
+  }
+}

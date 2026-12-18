@@ -279,18 +279,8 @@ export const SOLUTIONS: Record<SolutionSlug, Solution> = {
       "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
       "links": [
         {
-          "label": "Hotel Rate Intelligence",
-          "href": "/templates/hotel-rate-intelligence/",
-          "kind": "Template"
-        },
-        {
-          "label": "Hotel Sentiment Analysis",
-          "href": "/templates/hotel-sentiment-analysis/",
-          "kind": "Template"
-        },
-        {
           "label": "Hotel Switchboard",
-          "href": "/case-studies/hotel-switchboard/",
+          "href": "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
           "kind": "Case study"
         },
         {
@@ -461,11 +451,6 @@ export const SOLUTIONS: Record<SolutionSlug, Solution> = {
       ],
       "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
       "links": [
-        {
-          "label": "Clinical Data Pipeline",
-          "href": "/templates/clinical-data-pipeline/",
-          "kind": "Template"
-        },
         {
           "label": "Security & Compliance",
           "href": "/platform/security/",
@@ -639,11 +624,6 @@ export const SOLUTIONS: Record<SolutionSlug, Solution> = {
       "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
       "links": [
         {
-          "label": "Retail Inventory Sync",
-          "href": "/templates/retail-inventory-sync/",
-          "kind": "Template"
-        },
-        {
           "label": "Data Integration",
           "href": "/platform/data-integration/",
           "kind": "Platform"
@@ -815,11 +795,6 @@ export const SOLUTIONS: Record<SolutionSlug, Solution> = {
       ],
       "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
       "links": [
-        {
-          "label": "Financial Risk Monitoring",
-          "href": "/templates/financial-risk-monitoring/",
-          "kind": "Template"
-        },
         {
           "label": "Security & Compliance",
           "href": "/platform/security/",

@@ -130,3 +130,12 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: 0 0 14px rgb(var(--rgb-rich) / 0.6);
   }
 }
+
+// ---------- Tablets ----------
+// The 640px contact card left the words too narrow beside it: it goes under them.
+@include mq(1199) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+  }
+}

@@ -9,7 +9,7 @@ import s from "./BlogPost.module.scss";
 
 export type TocItem = { id: string; label: string };
 
-export function Toc({ items, articleId }: { items: TocItem[]; articleId: string }) {
+export function Toc({ items, articleId, label = "In this article" }: { items: TocItem[]; articleId: string; label?: string }) {
   const [active, setActive] = useState(items[0]?.id);
   const [read, setRead] = useState(0);
   const lenis = useLenis();
@@ -61,8 +61,8 @@ export function Toc({ items, articleId }: { items: TocItem[]; articleId: string 
   };
 
   return (
-    <nav className={s.toc} aria-label="In this article">
-      <p className={s.railLabel}>In this article</p>
+    <nav className={s.toc} aria-label={label}>
+      <p className={s.railLabel}>{label}</p>
       <div className={s.tocBody}>
         <span className={s.tocTrack} aria-hidden="true">
           <span style={{ transform: `scaleY(${read})` }} />

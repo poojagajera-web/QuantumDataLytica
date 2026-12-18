@@ -1826,3 +1826,111 @@
     gap: 8px;
   }
 }
+
+// ---------- Tablets ----------
+// The map goes under the words; the categories become a row of chips above the cards (the
+// band below the catalog does the "build your own" card's job), so the cards get the width.
+@include mq(1199) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .map {
+    justify-self: center;
+    width: 820px;
+    zoom: min(1, tan(atan2(100cqw, 820px)));
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 36px 32px;
+  }
+
+  .side {
+    position: static;
+    min-width: 0;
+  }
+
+  .sideBuild {
+    display: none;
+  }
+
+  .cats {
+    display: flex;
+    gap: 8px;
+    margin: 0 -32px;
+    padding: 4px 32px 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    li {
+      flex: none;
+    }
+
+    button {
+      grid-template-columns: 18px auto auto;
+      gap: 10px;
+      width: auto;
+      height: 44px;
+      padding: 0 8px 0 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.1);
+
+      &:hover {
+        background: #ffffff;
+      }
+
+      &[data-on] {
+        box-shadow: none;
+      }
+    }
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    padding-inline: 16px;
+  }
+
+  .cardFoot {
+    gap: 6px;
+    font-size: 12.5px;
+  }
+
+  .sort {
+    flex: none;
+
+    button {
+      white-space: nowrap;
+    }
+  }
+}
+
+@include mq(991) {
+  .stage {
+    padding: 32px 28px;
+  }
+
+  .cats {
+    margin: 0 -28px;
+    padding-inline: 28px;
+  }
+}
+
+// Below 1024 three cards a row would cut the maker's name.
+@include mq(1023) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

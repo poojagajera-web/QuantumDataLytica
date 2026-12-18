@@ -1,4 +1,3 @@
-import Link from "@/components/ui/SiteLink";
 import { Reveal } from "@/components/ui/Reveal";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
@@ -221,7 +220,8 @@ export function HospitalityPage() {
       />
 
       {/* Start with rates or guest feedback: each template as a live product window, its example
-          sources feeding its output (the copy: check source coverage and output with your team). */}
+          sources feeding its output (the copy: check source coverage and output with your team).
+          Not links: there are no template pages yet (user, 2026-12-18). */}
       <section className={s.tplSec} data-header="dark">
         <div className="container">
           <div className={s.tplHead}>
@@ -229,7 +229,7 @@ export function HospitalityPage() {
             <Body body={s1.body} />
           </div>
           <Reveal className={s.tpls} stagger={0.12} y={48} rotateX={0}>
-            <Link href="/templates/hotel-rate-intelligence/" className={s.tpl}>
+            <div className={s.tpl}>
               <span className={s.tplTop}>
                 <span className={s.tplKind}>Template</span>
                 <span className={s.tplRun}>
@@ -318,12 +318,9 @@ export function HospitalityPage() {
                 </span>
               </span>
 
-              <span className={s.tplGo}>
-                View the template <Icon name="arrow" />
-              </span>
-            </Link>
+            </div>
 
-            <Link href="/templates/hotel-sentiment-analysis/" className={s.tpl}>
+            <div className={s.tpl}>
               <span className={s.tplTop}>
                 <span className={s.tplKind}>Template</span>
                 <span className={s.tplRun}>
@@ -410,10 +407,7 @@ export function HospitalityPage() {
                 </span>
               </span>
 
-              <span className={s.tplGo}>
-                View the template <Icon name="arrow" />
-              </span>
-            </Link>
+            </div>
           </Reveal>
           <p className={s.tplNote}>Illustration: example rates, reviews and sources</p>
         </div>

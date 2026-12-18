@@ -85,7 +85,7 @@ export function Related({
             <p className={s.intro}>{intro}</p>
           </Reveal>
         </div>
-        <div style={v({ "--cols": cards.length === 4 ? 4 : 3 })}>
+        <div style={v({ "--cols": cards.length === 4 ? 4 : cards.length === 2 ? 2 : 3 })}>
           <Reveal className={s.grid} stagger={0.07} y={40} rotateX={0}>
             {cards.map((c) => (
               <div key={c.href}>

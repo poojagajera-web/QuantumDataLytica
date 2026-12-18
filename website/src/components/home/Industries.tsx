@@ -293,6 +293,16 @@ export function Industries() {
     return () => ro.disconnect();
   }, []);
 
+  // Where the tabs run in one row wider than the stage (tablets), the chosen one glides into
+  // view (only the row scrolls, never the page).
+  useEffect(() => {
+    const t = tabRefs.current[active];
+    const row = t?.parentElement;
+    if (!t || !row || row.scrollWidth <= row.clientWidth + 1) return;
+    const left = row.scrollLeft + t.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - t.offsetWidth) / 2;
+    row.scrollTo({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [active]);
+
   const pick = (i: number) => {
     setAuto(false);
     setActive(i);

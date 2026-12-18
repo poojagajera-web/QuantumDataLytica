@@ -1,0 +1,33 @@
+// The old site's inner pages rebuilt on 2026-12-18 (content/pages.ts and their routes), by
+// address, for BUILT_ROUTES in lib/site.ts. A list of strings only, so the browser bundle stays small.
+export const PAGE_ROUTES = [
+  "/workflows/crm-data-sync-workflow/",
+  "/workflows/crypto-data-collection-workflow/",
+  "/workflows/email-to-drive-import-workflow/",
+  "/workflows/news-digest-automation-workflow/",
+  "/workflows/rateshop-automation-workflow/",
+  "/workflows/clinical-data-pipeline-workflow/",
+  "/use_cases/a-no-code-data-engineering-platform-proven-in-production/",
+  "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
+  "/use-cases/how-we-helped-a-healthcare-digital-marketing-firm-automate-10k-social-posts-with-99-99-success-75-cost-reduction/",
+  "/use-cases/exitofresh-supermarket-success-story/",
+  "/use-cases/hotel-rate-shopping-automation/",
+  "/use-cases/hotel-review-sentiment-analysis/",
+  "/use-cases/ivd-clinical-trial-data-automation/",
+  "/services/proxy-as-a-service/",
+  "/privacy-policy/",
+  "/terms-and-conditions/",
+  "/purchase-terms-and-condition/",
+  "/thank-you/",
+  "/master-your-data-with-machine-orchestration/",
+  "/solution/",
+  // The blog's archives (content/archives.ts).
+  "/category/data-management-innovations/",
+  "/category/data-marketplace-innovation/",
+  "/category/efficient-data-management-solutions/",
+  "/category/expert-insights-solutions/",
+  "/category/personalized-learning/",
+  "/category/workflow-automation/",
+  "/author/nitin-suvagiya/",
+  "/author/hari-patel/",
+] as const;

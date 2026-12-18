@@ -230,6 +230,11 @@
   top: calc(var(--header-h) + 40px);
   display: grid;
   gap: 24px;
+
+  // One column: above the list, it no longer sticks (the rows ran over it).
+  @include mq(1199) {
+    position: static;
+  }
 }
 
 .listIntro {

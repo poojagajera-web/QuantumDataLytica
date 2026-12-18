@@ -1,0 +1,1434 @@
+[
+ {
+  "id": "crm-data-sync-workflow",
+  "path": "/workflows/crm-data-sync-workflow/",
+  "meta": {
+   "title": "CRM Data Sync Workflow | API to Google Sheets Automation",
+   "description": "Automate CRM data syncing from API to Google Sheets. Eliminate manual exports with real-time updates, deduplication, and reliable data pipelines."
+  },
+  "hero": {
+   "eyebrow": "No-Code Workflow Template",
+   "title": [
+    "Sync your CRM to",
+    "Google Drive"
+   ],
+   "lead": "Automatically export your CRM data as CSV files to Google Drive—no manual exports, no copy-paste. This no-code workflow pulls records from any REST API, generates a CSV file, and uploads it to your chosen Google Drive folder on the schedule you set.",
+   "buttons": [
+    {
+     "label": "Start Free - Build This Workflow",
+     "href": "https://datafactory.quantumdatalytica.com/sign-up"
+    },
+    {
+     "label": "Request a Demo",
+     "href": "/request-demo/"
+    }
+   ],
+   "chips": [
+    "Hourly / Daily (cron)",
+    "API → Google Drive",
+    "~10 min setup, no code"
+   ],
+   "stats": [
+    {
+     "value": "Zero",
+     "label": "manual exports"
+    },
+    {
+     "value": "100%",
+     "label": "deduplicated rows"
+    },
+    {
+     "value": "10 min",
+     "label": "to first sync"
+    },
+    {
+     "value": "No-code",
+     "label": "visual designer"
+    }
+   ],
+   "image": {
+    "src": "/images/workflows/crm-data-sync-workflow.png",
+    "alt": "Workflow pipeline diagram",
+    "w": 1694,
+    "h": 929
+   }
+  },
+  "sections": [
+   {
+    "eyebrow": "Overview",
+    "title": "From manual exports to automated CSV backups",
+    "lead": [
+     "If your team still exports CRM data to CSV and pastes it into Google Drive every morning, you already know the cost: stale numbers, human error, and hours lost to a task a machine should own. A ",
+     {
+      "b": [
+       "CRM to CSV files stored in Google Drive"
+      ]
+     },
+     " removes that manual step entirely by connecting your CRM's REST API directly to a live spreadsheet."
+    ],
+    "quote": "Stop pasting CSVs every morning. Connect your CRM's API straight to a sheet that keeps itself current.",
+    "body": [
+     [
+      "This guide walks through what an automated CRM sync does, how the pipeline works step by step, and how to build it in minutes on QuantumDataLytica - our no-code data automation platform. Because it runs on reusable ",
+      {
+       "b": [
+        "Quantum Machines"
+       ]
+      },
+      " assembled in a visual Workflow Designer, you can connect an ",
+      {
+       "b": [
+        "API to Google Drive"
+       ]
+      },
+      " without writing a single line of code or standing up any infrastructure."
+     ],
+     [
+      "The result is a spreadsheet that refreshes itself on the schedule you choose - hourly, nightly, or on demand - so sales, ops, and leadership are always looking at the same current numbers."
+     ]
+    ]
+   },
+   {
+    "eyebrow": "Why it matters",
+    "title": "Why automate this workflow",
+    "sub": "What you gain when sync CRM to Google Drive runs on autopilot instead of by hand.",
+    "cards": [
+     {
+      "title": "Zero manual exports",
+      "body": "Records flow from your CRM API straight into the sheet. No downloads, no re-imports, no stale copies floating around in email."
+     },
+     {
+      "title": "Deduplicated & timestamped",
+      "body": "Built-in dedupe logic on a unique key (e.g. user ID) prevents duplicate rows, and every sync writes a timestamp for clean auditing."
+     },
+     {
+      "title": "Set the cadence you need",
+      "body": "Run hourly for live dashboards or nightly for daily reporting. Change the schedule any time from the Workflow Designer - no redeploy."
+     }
+    ]
+   },
+   {
+    "eyebrow": "The pipeline",
+    "title": "How it works, step by step",
+    "stages": [
+     "Cron Scheduler",
+     "API Integration",
+     "Deduplicate",
+     "Google Drive"
+    ],
+    "steps": [
+     {
+      "title": "Trigger the scheduler",
+      "body": "A cron job fires on your configured hourly or daily schedule to start the sync run."
+     },
+     {
+      "title": "Fetch data from the API",
+      "body": "The API Integration machine calls your CRM or REST endpoint and retrieves all current user or entity records, handling authentication and pagination."
+     },
+     {
+      "title": "Deduplicate against the sheet",
+      "body": "Existing rows are checked against a unique identifier so only genuinely new or changed records move forward."
+     },
+     {
+      "title": "Upload CSV to Google Drive",
+      "body": "New records are appended to the designated sheet tab, each stamped with a sync timestamp for monitoring and audit."
+     }
+    ]
+   },
+   {
+    "eyebrow": "Specification",
+    "title": "Inputs & outputs",
+    "spec": [
+     {
+      "label": "Inputs",
+      "value": "REST API JSON response - user/entity records from your CRM or a public API endpoint"
+     },
+     {
+      "label": "Outputs",
+      "value": "Appended rows in the designated Google Drive tab, with a timestamp log on every run"
+     },
+     {
+      "label": "Trigger",
+      "value": "Scheduled (hourly or daily cron)"
+     },
+     {
+      "label": "Auth",
+      "value": "API key or OAuth token as required by the source API"
+     }
+    ]
+   },
+   {
+    "eyebrow": "Production ready",
+    "title": "Best practices",
+    "sub": "Field-tested guidance for running this pipeline reliably in production.",
+    "checklist": [
+     "Use a unique identifier field (e.g. user ID) for deduplication so repeated syncs never create duplicate rows.",
+     "Store the API base URL and credentials as environment variables - never hard-code secrets in the workflow.",
+     "Add an error-handling branch that sends an alert if the API returns a non-2xx status code.",
+     "Log the row count and sync timestamp on every successful run to support monitoring and audit.",
+     "Test your field mapping thoroughly before production, especially if the source API schema can change."
+    ]
+   },
+   {
+    "eyebrow": "Case study",
+    "title": "From CRM chaos to a single source of truth",
+    "paras": [
+     [
+      "A revenue team running weekly pipeline reviews replaced their Monday-morning CSV export ritual with this template. The CRM now syncs to Google Drive every hour, feeding a live dashboard the whole team trusts. Because QuantumDataLytica bills pay-as-you-go and needs no infrastructure, the automation paid for itself in the first week of reclaimed analyst time."
+     ]
+    ],
+    "outcome": {
+     "title": "Expected outcome",
+     "body": "Your CRM and customer data stays continuously up to date in Google Drive - with zero manual export or data entry."
+    }
+   },
+   {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "faq": [
+     {
+      "q": "Can you automate Google Drive from an API?",
+      "a": "Yes. QuantumDataLytica connects any REST API to Google Drive with a no-code pipeline. The API Integration machine fetches records and the Google Drive machine appends them on your schedule - no scripts, no add-ons."
+     },
+     {
+      "q": "How do I sync my CRM to Google Drive automatically?",
+      "a": "Point the template at your CRM's API endpoint, map the fields you want, choose a schedule (hourly or daily), and connect your Google account. The pipeline then keeps the sheet current automatically."
+     },
+     {
+      "q": "Will it create duplicate rows every time it runs?",
+      "a": "No. The template deduplicates against a unique key such as user ID, so each run only appends new or changed records."
+     },
+     {
+      "q": "Do I need to write code or install anything?",
+      "a": "No. Everything is built visually in the Workflow Designer. There is nothing to host or maintain, and no browser add-on required."
+     },
+     {
+      "q": "How often can the sync run?",
+      "a": "As often as you need - from every few minutes to once a day - using a standard cron schedule you set in the Workflow Designer."
+     }
+    ]
+   },
+   {
+    "eyebrow": "",
+    "title": "Build sync CRM to Google Drive in minutes - no code",
+    "kind": "cta",
+    "body": "Assemble this workflow from reusable Quantum Machines in the visual Workflow Designer. Pay-as-you-go, no infrastructure to manage."
+   },
+   {
+    "eyebrow": "",
+    "title": "Explore more templates",
+    "links": [
+     {
+      "label": "Collect API data to AWS S3",
+      "href": "/workflows/crypto-data-collection-workflow/"
+     },
+     {
+      "label": "Save email attachments to Google Drive",
+      "href": "/workflows/email-to-drive-import-workflow/"
+     },
+     {
+      "label": "Daily news digest by email",
+      "href": "/workflows/news-digest-automation-workflow/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "crypto-data-collection-workflow",
+  "path": "/workflows/crypto-data-collection-workflow/",
+  "meta": {
+   "title": "Crypto Data Collection Workflow | API to AWS S3 Automation",
+   "description": "Collect real-time cryptocurrency data from APIs and store it in AWS S3. Build scalable, automated pipelines for analytics and historical tracking."
+  },
+  "hero": {
+   "eyebrow": "No-Code Workflow Template",
+   "title": [
+    "Scheduled API data collection to",
+    "AWS S3"
+   ],
+   "lead": "Continuously poll any live API and store timestamped records in AWS S3 - automatically building a growing historical dataset for analytics and machine learning. This no-code template runs on the schedule you set, using the CoinGecko crypto API as a ready-made example.",
+   "buttons": [
+    {
+     "label": "Start Free - Build This Workflow",
+     "href": "https://datafactory.quantumdatalytica.com/sign-up"
+    },
+    {
+     "label": "Request a Demo",
+     "href": "/request-demo/"
+    }
+   ],
+   "chips": [
+    "Every 15 min / Hourly",
+    "API → File → AWS S3",
+    "No code, no servers"
+   ],
+   "stats": [
+    {
+     "value": "15 min",
+     "label": "collection cadence"
+    },
+    {
+     "value": "Query-ready",
+     "label": "partitioned S3 keys"
+    },
+    {
+     "value": "429-aware",
+     "label": "backoff on rate limits"
+    },
+    {
+     "value": "No-code",
+     "label": "visual designer"
+    }
+   ],
+   "image": {
+    "src": "/images/workflows/crypto-data-collection-workflow.png",
+    "alt": "Workflow pipeline diagram",
+    "w": 1619,
+    "h": 972
+   }
+  },
+  "sections": [
+   {
+    "eyebrow": "Overview",
+    "title": "Capture data you can't back-fill later",
+    "lead": [
+     "Some of the most valuable datasets don't exist yet - you have to ",
+     {
+      "i": [
+       "capture"
+      ]
+     },
+     " them over time. Live prices, sensor readings, exchange rates, inventory levels: none of it can be back-filled later. If you're not collecting it now, that history is gone. ",
+     {
+      "b": [
+       "Scheduled API data collection"
+      ]
+     },
+     " solves this by polling an API at a fixed interval and durably storing each snapshot."
+    ],
+    "quote": "Poll any API on a schedule and build a growing, query-ready archive in S3 - automatically.",
+    "body": [
+     [
+      "This guide explains how automated API-to-S3 collection works and how to build it without code on QuantumDataLytica. The example uses the ",
+      {
+       "b": [
+        "CoinGecko API"
+       ]
+      },
+      " to capture cryptocurrency prices, but the same pipeline works for any REST endpoint - weather, stock quotes, IoT telemetry, or your own internal services. Each run appends a timestamped record and pushes it to ",
+      {
+       "b": [
+        "AWS S3"
+       ]
+      },
+      ", giving you a clean, query-ready historical archive."
+     ],
+     [
+      "Because the whole flow is assembled from reusable Quantum Machines in a visual designer, you get a production-grade collection pipeline - scheduling, file handling, and cloud upload - without provisioning a single server."
+     ]
+    ]
+   },
+   {
+    "eyebrow": "Why it matters",
+    "title": "Why automate this workflow",
+    "sub": "What you gain when scheduled API data collection runs on autopilot instead of by hand.",
+    "cards": [
+     {
+      "title": "Build history you can't buy",
+      "body": "Every run captures a point-in-time snapshot. Over days and weeks you accumulate a proprietary dataset ready for analytics or model training."
+     },
+     {
+      "title": "Durable, query-ready storage",
+      "body": "Records land in AWS S3 with a consistent key naming convention (year/month/day/timestamp) so they partition cleanly for Athena and downstream pipelines."
+     },
+     {
+      "title": "Rate-limit aware",
+      "body": "The template respects API rate limits and adds exponential backoff on HTTP 429, so collection keeps running reliably on the free or paid tier."
+     }
+    ]
+   },
+   {
+    "eyebrow": "The pipeline",
+    "title": "How it works, step by step",
+    "stages": [
+     "Cron Scheduler",
+     "API Integration",
+     "Data To File",
+     "AWS S3"
+    ],
+    "steps": [
+     {
+      "title": "Trigger the scheduler",
+      "body": "A cron job fires every 15 minutes or hourly, as configured, to start the collection cycle."
+     },
+     {
+      "title": "Call the external API",
+      "body": "The API Integration machine fetches real-time data (e.g. crypto prices for your chosen coins) from the source endpoint."
+     },
+     {
+      "title": "Validate the payload",
+      "body": "An empty or error response is caught before it can produce a bad file - no junk data reaches storage."
+     },
+     {
+      "title": "Write to a timestamped file",
+      "body": "The Data To File machine appends the record to a CSV or JSON buffer for the current batch, adding a collection timestamp."
+     },
+     {
+      "title": "Upload to AWS S3",
+      "body": "The file is pushed to your designated S3 bucket and prefix path for durable, scalable cloud storage."
+     }
+    ]
+   },
+   {
+    "eyebrow": "Specification",
+    "title": "Inputs & outputs",
+    "spec": [
+     {
+      "label": "Inputs",
+      "value": "API JSON response - e.g. CoinGecko real-time prices for configured coin identifiers"
+     },
+     {
+      "label": "Outputs",
+      "value": "Timestamped CSV or JSON files stored in your designated AWS S3 bucket"
+     },
+     {
+      "label": "Trigger",
+      "value": "Scheduled (every 15 minutes or hourly cron)"
+     },
+     {
+      "label": "Auth",
+      "value": "AWS IAM role or access key/secret for S3; API key for the source (if required)"
+     }
+    ]
+   },
+   {
+    "eyebrow": "Production ready",
+    "title": "Best practices",
+    "sub": "Field-tested guidance for running this pipeline reliably in production.",
+    "checklist": [
+     "Respect the source API's rate limits (CoinGecko free tier is ~10-50 calls/min) and add exponential backoff retry logic for HTTP 429 responses.",
+     "Use a consistent S3 key naming convention such as year/month/day/timestamp.csv to enable efficient partitioning and Athena querying.",
+     "Apply S3 Lifecycle Policies to archive or expire older files and keep storage costs under control.",
+     "Validate the response payload before writing - an empty or error response should never produce a file or trigger an upload.",
+     "Monitor S3 storage consumption and set CloudWatch alarms to detect unexpected upload failures."
+    ]
+   },
+   {
+    "eyebrow": "Case study",
+    "title": "A self-building dataset for analytics and ML",
+    "paras": [
+     [
+      "Data and analytics teams use this template to stand up historical datasets fast. Instead of a one-off engineering project, they point the pipeline at an API, set a 15-minute cadence, and let it accumulate a partitioned S3 archive that feeds BI dashboards and model training. With QuantumDataLytica's pay-as-you-go pricing, collection scales with data volume - no fixed infrastructure to maintain."
+     ]
+    ],
+    "outcome": {
+     "title": "Expected outcome",
+     "body": "A continuously growing historical dataset lands in AWS S3 automatically - ready for analytics pipelines or machine learning workloads."
+    }
+   },
+   {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "faq": [
+     {
+      "q": "What is a data pipeline?",
+      "a": "A data pipeline is an automated sequence of steps that moves data from a source to a destination, often transforming it along the way. This template is a collection pipeline: it fetches from an API, writes a file, and stores it in S3 on a schedule."
+     },
+     {
+      "q": "Can I collect data from an API other than CoinGecko?",
+      "a": "Yes. CoinGecko is just the example. Point the API Integration machine at any REST endpoint - weather, finance, IoT, or your own service - and the same file-and-store flow applies."
+     },
+     {
+      "q": "How do I store API data in S3 without code?",
+      "a": "Use this no-code template: it fetches the API response, converts it to a timestamped file, and uploads to your S3 bucket. You only provide the endpoint, schedule, and AWS credentials."
+     },
+     {
+      "q": "How often should the collection run?",
+      "a": "Match the cadence to how fast your data changes. Volatile data like prices suits a 15-minute interval; slower sources can run hourly or daily."
+     },
+     {
+      "q": "Will an API error corrupt my dataset?",
+      "a": "No. The pipeline validates each response and skips writing a file when the payload is empty or errored, so bad responses never pollute your S3 archive."
+     }
+    ]
+   },
+   {
+    "eyebrow": "",
+    "title": "Build scheduled API data collection in minutes - no code",
+    "kind": "cta",
+    "body": "Assemble this workflow from reusable Quantum Machines in the visual Workflow Designer. Pay-as-you-go, no infrastructure to manage."
+   },
+   {
+    "eyebrow": "More templates",
+    "title": "Explore more templates",
+    "links": [
+     {
+      "label": "Sync CRM to Google Sheets",
+      "href": "/workflows/crm-data-sync-workflow/"
+     },
+     {
+      "label": "Clinical data processing pipeline",
+      "href": "/workflows/clinical-data-pipeline-workflow/"
+     },
+     {
+      "label": "Daily news digest by email",
+      "href": "/workflows/news-digest-automation-workflow/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "email-to-drive-import-workflow",
+  "path": "/workflows/email-to-drive-import-workflow/",
+  "meta": {
+   "title": "Email to Google Drive Import Workflow | CSV Automation",
+   "description": "Automatically import CSV and Excel files from email to Google Drive. Streamline daily data handling without manual downloads or uploads."
+  },
+  "hero": {
+   "eyebrow": "No-Code Workflow Template",
+   "title": [
+    "Save email attachments to",
+    "Google Drive"
+   ],
+   "lead": "Every morning, incoming reports arrive as CSV or Excel attachments - and someone has to download and re-upload them by hand. This no-code template does it for you: it reads qualifying emails, validates the attachment, and files it in Google Drive with a clean date-stamped name.",
+   "buttons": [
+    {
+     "label": "Start Free - Build This Workflow",
+     "href": "https://datafactory.quantumdatalytica.com/sign-up"
+    },
+    {
+     "label": "Request a Demo",
+     "href": "/request-demo/"
+    }
+   ],
+   "chips": [
+    "Daily morning (07:00)",
+    "Email → Google Drive",
+    "No code, no servers"
+   ],
+   "stats": [
+    {
+     "value": "Zero",
+     "label": "manual downloads"
+    },
+    {
+     "value": "Validated",
+     "label": "before it lands"
+    },
+    {
+     "value": "Date-stamped",
+     "label": "tidy filenames"
+    },
+    {
+     "value": "No-code",
+     "label": "visual designer"
+    }
+   ],
+   "image": {
+    "src": "/images/workflows/email-to-drive-import-workflow.png",
+    "alt": "Workflow pipeline diagram",
+    "w": 1825,
+    "h": 862
+   }
+  },
+  "sections": [
+   {
+    "eyebrow": "Overview",
+    "title": "End the morning download chore",
+    "lead": [
+     "Recurring reports have a way of arriving as email attachments - a daily sales CSV from a partner, an overnight export from a vendor system, a spreadsheet from a field team. Individually each one takes a minute to download and re-file. Multiplied across senders and days, it becomes a standing chore that's easy to forget and easy to get wrong."
+    ],
+    "quote": "Attachments move from inbox to Drive on their own - validated, date-stamped, and confirmed.",
+    "body": [
+     [
+      "This guide shows how to ",
+      {
+       "b": [
+        "save email attachments to Google Drive"
+       ]
+      },
+      " automatically with a no-code pipeline on QuantumDataLytica. The workflow polls your inbox on a morning schedule, extracts the CSV or Excel file from any email that matches your subject filter, validates it, and drops it into a designated Drive folder with a consistent date-stamped filename - then sends a confirmation with the file link."
+     ],
+     [
+      "It's the kind of small, reliable automation that quietly removes an entire category of manual file management - and because it's built from reusable Quantum Machines, there's nothing to host or maintain."
+     ]
+    ]
+   },
+   {
+    "eyebrow": "Why it matters",
+    "title": "Why automate this workflow",
+    "sub": "What you gain when save email attachments to Google Drive runs on autopilot instead of by hand.",
+    "cards": [
+     {
+      "title": "No more manual downloads",
+      "body": "Attachments move from inbox to Drive on their own. Nobody has to remember to save the daily file, and nothing gets missed on busy mornings."
+     },
+     {
+      "title": "Validated before it lands",
+      "body": "Each attachment's headers, row count, and data types are checked first, so malformed files are rejected and logged instead of quietly corrupting your folder."
+     },
+     {
+      "title": "Organized and searchable",
+      "body": "Consistent YYYY-MM-DD filenames keep the Drive folder tidy and easy to search, and a confirmation email gives you the file link every time."
+     }
+    ]
+   },
+   {
+    "eyebrow": "The pipeline",
+    "title": "How it works, step by step",
+    "stages": [
+     "Cron Scheduler",
+     "Email",
+     "Validate File",
+     "Google Drive"
+    ],
+    "steps": [
+     {
+      "title": "Trigger the scheduler",
+      "body": "A morning cron job fires and starts the email polling routine to check for new inbound messages."
+     },
+     {
+      "title": "Fetch email & attachment",
+      "body": "The Email machine reads the latest email matching your subject filter and extracts the CSV or Excel attachment."
+     },
+     {
+      "title": "Parse & validate the file",
+      "body": "Headers, row count, and data types are validated to confirm the file is well-formed before it's uploaded."
+     },
+     {
+      "title": "Upload to Google Drive",
+      "body": "The validated file is saved to your designated Drive folder using a date-stamped filename for traceability."
+     },
+     {
+      "title": "Send confirmation",
+      "body": "A notification email confirms the successful upload and includes the Drive file link."
+     }
+    ]
+   },
+   {
+    "eyebrow": "Specification",
+    "title": "Inputs & outputs",
+    "spec": [
+     {
+      "label": "Inputs",
+      "value": "Inbound email with a CSV or Excel attachment matching your configured subject filter"
+     },
+     {
+      "label": "Outputs",
+      "value": "Date-stamped file saved in the designated Google Drive folder; confirmation email sent"
+     },
+     {
+      "label": "Trigger",
+      "value": "Scheduled (daily morning cron)"
+     },
+     {
+      "label": "Auth",
+      "value": "Gmail OAuth credentials; Google Drive API access for the target folder"
+     }
+    ]
+   },
+   {
+    "eyebrow": "Production ready",
+    "title": "Best practices",
+    "sub": "Field-tested guidance for running this pipeline reliably in production.",
+    "checklist": [
+     "Define a specific subject filter (e.g. \"Daily Report\") so the workflow ignores irrelevant or spam messages.",
+     "Include a validation step that rejects malformed attachments before they reach Drive, and log each rejection with its reason.",
+     "Apply a consistent date-stamped filename format (e.g. YYYY-MM-DD_ReportName.csv) to keep the folder organized and searchable.",
+     "Handle the no-email case gracefully - log the miss and exit cleanly rather than erroring when nothing qualifies.",
+     "Send a failure notification if the upload step fails, so the source team knows to resend."
+    ]
+   },
+   {
+    "eyebrow": "Case study",
+    "title": "The end of the morning download ritual",
+    "paras": [
+     [
+      "Operations teams that receive daily data feeds by email use this template to eliminate the download-and-upload routine entirely. Files land in Drive validated and named consistently, ready for the next workflow to pick up. Paired with QuantumDataLytica's other templates, the saved file can trigger a downstream sync - turning a manual chore into the first step of a fully automated pipeline."
+     ]
+    ],
+    "outcome": {
+     "title": "Expected outcome",
+     "body": "Daily reports and data feeds received by email land in Google Drive automatically - zero manual download, upload, or file management required."
+    }
+   },
+   {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "faq": [
+     {
+      "q": "How do I automatically save email attachments to Google Drive?",
+      "a": "Use this no-code template. It polls your inbox on a schedule, matches emails by subject, validates the CSV or Excel attachment, and saves it to a Drive folder with a date-stamped name - no manual steps."
+     },
+     {
+      "q": "Can it filter which emails to process?",
+      "a": "Yes. You set a subject filter (for example \"Daily Report\") so only qualifying messages are processed and spam or unrelated mail is ignored."
+     },
+     {
+      "q": "What happens if the attachment is malformed?",
+      "a": "The validation step checks headers, row count, and data types. Malformed files are rejected and logged with the reason instead of being uploaded."
+     },
+     {
+      "q": "Does it work with Excel files as well as CSV?",
+      "a": "Yes. The template handles both CSV and Excel (.xlsx) attachments and saves them to Drive with a consistent filename."
+     },
+     {
+      "q": "What if no qualifying email arrives one day?",
+      "a": "The workflow logs the miss and exits cleanly without raising an error, so a quiet day never breaks the automation."
+     }
+    ]
+   },
+   {
+    "eyebrow": "",
+    "title": "Build save email attachments to Google Drive in minutes - no code",
+    "kind": "cta",
+    "body": "Assemble this workflow from reusable Quantum Machines in the visual Workflow Designer. Pay-as-you-go, no infrastructure to manage."
+   },
+   {
+    "eyebrow": "More templates",
+    "title": "Explore more templates",
+    "links": [
+     {
+      "label": "Sync CRM to Google Sheets",
+      "href": "/workflows/crm-data-sync-workflow/"
+     },
+     {
+      "label": "Scheduled API data collection to S3",
+      "href": "/workflows/crypto-data-collection-workflow/"
+     },
+     {
+      "label": "Hotel rate intelligence",
+      "href": "/workflows/rateshop-automation-workflow/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "news-digest-automation-workflow",
+  "path": "/workflows/news-digest-automation-workflow/",
+  "meta": {
+   "title": "Daily News Digest Automation | News API to Email",
+   "description": "Get automated daily news digests via email. Fetch, filter, and deliver relevant news using API-based workflows and smart scheduling."
+  },
+  "hero": {
+   "eyebrow": "No-Code Workflow Template",
+   "title": [
+    "Automated daily",
+    "news digest"
+   ],
+   "lead": "Stop starting your day with twenty browser tabs. This no-code template fetches the latest headlines matching your keywords, curates them into a clean CSV, and emails the digest to your team every morning - automatically.",
+   "buttons": [
+    {
+     "label": "Start Free - Build This Workflow",
+     "href": "https://datafactory.quantumdatalytica.com/sign-up"
+    },
+    {
+     "label": "Request a Demo",
+     "href": "/request-demo/"
+    }
+   ],
+   "chips": [
+    "Daily morning (06:30)",
+    "NewsAPI → File → Gmail",
+    "No code, no servers"
+   ],
+   "stats": [
+    {
+     "value": "Curated",
+     "label": "keyword-filtered"
+    },
+    {
+     "value": "Deduped",
+     "label": "across sources"
+    },
+    {
+     "value": "06:30",
+     "label": "in your inbox"
+    },
+    {
+     "value": "No-code",
+     "label": "visual designer"
+    }
+   ],
+   "image": {
+    "src": "/images/workflows/news-digest-automation-workflow.png",
+    "alt": "Workflow pipeline diagram",
+    "w": 1842,
+    "h": 854
+   }
+  },
+  "sections": [
+   {
+    "eyebrow": "Overview",
+    "title": "One curated email, not twenty tabs",
+    "lead": [
+     "Staying on top of the news that matters - competitors, your industry, a client's market, a regulatory beat - usually means manual browsing across a dozen sources every morning. It's time-consuming, inconsistent, and the first thing to get dropped on a busy day. An ",
+     {
+      "b": [
+       "automated daily news digest"
+      ]
+     },
+     " replaces that ritual with a single curated email."
+    ],
+    "quote": "The headlines that matter, filtered and deduplicated, waiting in the inbox before your first meeting.",
+    "body": [
+     [
+      "This guide explains how the digest works and how to build it without code on QuantumDataLytica. The workflow calls the ",
+      {
+       "b": [
+        "NewsAPI"
+       ]
+      },
+      " with your chosen keywords, categories, and language, extracts the key fields from each article, writes them to a formatted CSV, and delivers it to your recipient list through Gmail - every morning, on schedule."
+     ],
+     [
+      "Because it runs on reusable Quantum Machines, you get reliable news intelligence delivered to the inbox without any manual research, browsing, or curation."
+     ]
+    ]
+   },
+   {
+    "eyebrow": "Why it matters",
+    "title": "Why automate this workflow",
+    "sub": "What you gain when daily news digest email runs on autopilot instead of by hand.",
+    "cards": [
+     {
+      "title": "Curated, not overwhelming",
+      "body": "Targeted keyword and category filters keep the digest relevant, and a daily article cap keeps it readable instead of a firehose of headlines."
+     },
+     {
+      "title": "Deduplicated across sources",
+      "body": "Article URLs are deduplicated before delivery, so the same story doesn't appear three times because three outlets covered it."
+     },
+     {
+      "title": "Delivered on autopilot",
+      "body": "A morning cron sends the digest as a clean CSV attachment via Gmail, with every send logged for monitoring - no one has to press a button."
+     }
+    ]
+   },
+   {
+    "eyebrow": "The pipeline",
+    "title": "How it works, step by step",
+    "stages": [
+     "Cron Scheduler",
+     "NewsAPI",
+     "Data To File",
+     "Gmail"
+    ],
+    "steps": [
+     {
+      "title": "Trigger the scheduler",
+      "body": "A morning cron job fires and starts the news-fetch pipeline for the day."
+     },
+     {
+      "title": "Fetch news from the API",
+      "body": "The API Integration machine calls NewsAPI with your keyword, category, and language filters to retrieve the latest headlines."
+     },
+     {
+      "title": "Parse the articles",
+      "body": "Structured fields are extracted from each article: title, source, URL, publication date, and description."
+     },
+     {
+      "title": "Convert to a CSV file",
+      "body": "The Data To File machine writes the curated articles into a formatted CSV buffer, deduplicated and capped."
+     },
+     {
+      "title": "Send via Gmail & log",
+      "body": "The CSV is attached to an email and delivered to your recipient list, with the send timestamp, article count, and status logged."
+     }
+    ]
+   },
+   {
+    "eyebrow": "Specification",
+    "title": "Inputs & outputs",
+    "spec": [
+     {
+      "label": "Inputs",
+      "value": "NewsAPI response - articles matching your keyword, category, and language filters"
+     },
+     {
+      "label": "Outputs",
+      "value": "A curated CSV delivered as an email attachment to your recipients via Gmail"
+     },
+     {
+      "label": "Trigger",
+      "value": "Scheduled (daily morning cron)"
+     },
+     {
+      "label": "Auth",
+      "value": "NewsAPI key; Gmail OAuth credentials for the sending account"
+     }
+    ]
+   },
+   {
+    "eyebrow": "Production ready",
+    "title": "Best practices",
+    "sub": "Field-tested guidance for running this pipeline reliably in production.",
+    "checklist": [
+     "Use specific, targeted keywords so irrelevant articles don't dilute the digest - review and refine filters periodically.",
+     "Deduplicate article URLs before writing the CSV so the same story doesn't appear multiple times across sources.",
+     "Set a maximum article count (e.g. 50/day) to keep the digest readable and the file size manageable.",
+     "Add fallback behavior for days with zero matches - send a short notification rather than an empty file.",
+     "Rotate the NewsAPI key and monitor usage limits to avoid interruptions from quota exhaustion."
+    ]
+   },
+   {
+    "eyebrow": "Case study",
+    "title": "Market intelligence without the manual scan",
+    "paras": [
+     [
+      "Marketing, PR, and competitive-intelligence teams use this template to replace daily manual news scans with a curated digest that's waiting in the inbox before the first meeting. Analysts spend their time acting on the news instead of hunting for it - and because QuantumDataLytica is pay-as-you-go with no infrastructure, the whole digest runs at negligible cost."
+     ]
+    ],
+    "outcome": {
+     "title": "Expected outcome",
+     "body": "A curated, formatted news digest CSV arrives in the configured inbox every morning - no manual research or curation required."
+    }
+   },
+   {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "faq": [
+     {
+      "q": "How do I set up an automated daily news digest?",
+      "a": "Configure your keywords, categories, and language in the template, connect a NewsAPI key and your Gmail account, and set a morning schedule. The pipeline then fetches, curates, and emails the digest automatically each day."
+     },
+     {
+      "q": "What is the NewsAPI and do I need my own key?",
+      "a": "NewsAPI is a service that returns news headlines filtered by keyword, category, and language. Yes - you supply your own API key, which the template stores securely as a credential."
+     },
+     {
+      "q": "Can multiple people receive the digest?",
+      "a": "Yes. Set a recipient list and the Gmail machine delivers the same curated CSV to everyone on it each morning."
+     },
+     {
+      "q": "How do I stop the same story appearing multiple times?",
+      "a": "The template deduplicates article URLs before building the CSV, so a story covered by several outlets appears only once."
+     },
+     {
+      "q": "What happens on a day with no matching news?",
+      "a": "Instead of sending an empty file, the workflow sends a short notification so recipients know the digest ran and simply found nothing that matched."
+     }
+    ]
+   },
+   {
+    "eyebrow": "",
+    "title": "Build daily news digest email in minutes - no code",
+    "kind": "cta",
+    "body": "Assemble this workflow from reusable Quantum Machines in the visual Workflow Designer. Pay-as-you-go, no infrastructure to manage."
+   },
+   {
+    "eyebrow": "More templates",
+    "title": "Explore more templates",
+    "links": [
+     {
+      "label": "Scheduled API data collection to S3",
+      "href": "/workflows/crypto-data-collection-workflow/"
+     },
+     {
+      "label": "Sync CRM to Google Sheets",
+      "href": "/workflows/crm-data-sync-workflow/"
+     },
+     {
+      "label": "Hotel rate intelligence",
+      "href": "/workflows/rateshop-automation-workflow/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rateshop-automation-workflow",
+  "path": "/workflows/rateshop-automation-workflow/",
+  "meta": {
+   "title": "RateShop Automation Workflow | Booking.com to Sheets",
+   "description": "Track competitor hotel pricing with automated RateShop workflows. Fetch Booking.com data and store it in Google Sheets for analysis."
+  },
+  "hero": {
+   "eyebrow": "No-Code Workflow Template",
+   "title": [
+    "Automated hotel",
+    "rate shopping"
+   ],
+   "lead": "Revenue managers shouldn't spend their mornings checking competitor prices by hand. This on-demand template pulls hotel rates from Booking.com, normalizes them into a clean schema, and appends them to a Google Sheets tracker - giving your team competitive rate intelligence without the manual lookups.",
+   "buttons": [
+    {
+     "label": "Start Free - Build This Workflow",
+     "href": "https://datafactory.quantumdatalytica.com/sign-up"
+    },
+    {
+     "label": "Request a Demo",
+     "href": "/request-demo/"
+    }
+   ],
+   "chips": [
+    "On demand (manual or webhook)",
+    "Booking.com → Sheets",
+    "No code, no servers"
+   ],
+   "stats": [
+    {
+     "value": "Whole comp set",
+     "label": "one trigger"
+    },
+    {
+     "value": "Normalized",
+     "label": "one clean schema"
+    },
+    {
+     "value": "Full history",
+     "label": "append, never overwrite"
+    },
+    {
+     "value": "No-code",
+     "label": "visual designer"
+    }
+   ],
+   "image": {
+    "src": "/images/workflows/rateshop-automation-workflow.png",
+    "alt": "Hotel rate workflow diagram",
+    "w": 1630,
+    "h": 965
+   }
+  },
+  "sections": [
+   {
+    "eyebrow": "Overview",
+    "title": "See the whole market, clearly",
+    "lead": [
+     "In hospitality, price is the lever that moves occupancy and RevPAR - but only if you can see the market clearly. Manually checking a competitive set on Booking.com across multiple dates is slow, error-prone, and out of date the moment you finish. ",
+     {
+      "b": [
+       "Hotel rate intelligence"
+      ]
+     },
+     " automates that lookup so revenue managers always have current competitor pricing at hand."
+    ],
+    "quote": "Pull the comp set on demand, normalize it, and build a pricing history revenue managers can trust.",
+    "body": [
+     [
+      "This guide covers how automated ",
+      {
+       "b": [
+        "rate shopping"
+       ]
+      },
+      " works and how to run it on QuantumDataLytica without code. On demand - triggered manually or by a webhook from your platform - the workflow calls the Booking.com RateShop integration for your defined properties and date range, normalizes property names, currencies, room types, and dates into a consistent schema, and appends every rate to a Google Sheets tracker with a timestamp, preserving a full history for trend analysis."
+     ],
+     [
+      "Hospitality is where QuantumDataLytica runs deepest - powering rate shopping, PMS data standardization, and occupancy forecasting for properties at scale. This template is the entry point to that stack: competitive pricing intelligence, automated and always current."
+     ]
+    ]
+   },
+   {
+    "eyebrow": "Why it matters",
+    "title": "Why automate this workflow",
+    "sub": "What you gain when hotel rate intelligence runs on autopilot instead of by hand.",
+    "cards": [
+     {
+      "title": "No more manual rate checks",
+      "body": "One trigger pulls competitor rates for every property and date you care about - replacing hours of tab-by-tab checking on Booking.com."
+     },
+     {
+      "title": "Normalized and comparable",
+      "body": "Currencies, room types, property names, and date formats are standardized into one schema, so you're comparing like with like across your whole comp set."
+     },
+     {
+      "title": "A full pricing history",
+      "body": "Rates are appended - never overwritten - so your tracker builds a time series revenue managers can use to spot trends and defend pricing decisions."
+     }
+    ]
+   },
+   {
+    "eyebrow": "The pipeline",
+    "title": "How it works, step by step",
+    "stages": [
+     "Trigger",
+     "Booking.com RateShop",
+     "Normalize",
+     "Google Sheets",
+     "Email Alert"
+    ],
+    "steps": [
+     {
+      "title": "Trigger on demand",
+      "body": "A user runs the workflow manually, or a webhook fires it automatically from a configured platform event."
+     },
+     {
+      "title": "Fetch hotel rate data",
+      "body": "The Booking.com RateShop machine retrieves pricing for the specified properties and date range."
+     },
+     {
+      "title": "Normalize the records",
+      "body": "Property names, currencies, room types, and date formats are standardized into a single consistent schema across all sources."
+     },
+     {
+      "title": "Convert to a CSV file",
+      "body": "The normalized rate records are serialized to a structured CSV, with a timestamp column added to every row."
+     },
+     {
+      "title": "Append to Google Sheets & notify",
+      "body": "Rows are appended to your tracking sheet, preserving history, and a success or failure alert is emailed to the revenue team."
+     }
+    ]
+   },
+   {
+    "eyebrow": "Specification",
+    "title": "Inputs & outputs",
+    "spec": [
+     {
+      "label": "Inputs",
+      "value": "Your configured property list and target date range; Booking.com RateShop access"
+     },
+     {
+      "label": "Outputs",
+      "value": "Normalized competitor rate rows appended to the Google Sheets tracker; email notification sent"
+     },
+     {
+      "label": "Trigger",
+      "value": "On demand (manual trigger or webhook event from a connected platform)"
+     },
+     {
+      "label": "Auth",
+      "value": "Booking.com RateShop credentials; Google Sheets API access; Gmail for notifications"
+     }
+    ]
+   },
+   {
+    "eyebrow": "Production ready",
+    "title": "Best practices",
+    "sub": "Field-tested guidance for running this pipeline reliably in production.",
+    "checklist": [
+     "Validate the date-range parameter before calling the RateShop API - reject empty or invalid ranges before incurring API cost.",
+     "Apply currency normalization when properties span markets, converting all rates to a standard base currency.",
+     "Always append to Google Sheets - never overwrite existing rows - so the full historical record is preserved for trend analysis.",
+     "Send both a success notification (with record count) and a failure alert (with error detail) to keep the revenue team informed.",
+     "For high-frequency demand, schedule automatic triggers during off-peak hours to reduce manual effort."
+    ]
+   },
+   {
+    "eyebrow": "Case study",
+    "title": "Purpose-built for hospitality revenue teams",
+    "paras": [
+     [
+      "Hospitality is QuantumDataLytica's strongest vertical, with production automations spanning rate shopping, PMS data standardization, sentiment analysis, and occupancy forecasting across hundreds of properties. Revenue managers use this rate intelligence template as the first building block: pull the comp set, drop it in Sheets, and feed it into forecasting and pricing models - all without a data engineering team."
+     ]
+    ],
+    "outcome": {
+     "title": "Expected outcome",
+     "body": "Competitor hotel rates are captured on demand and appended to your tracking sheet - no manual price checking or data entry required."
+    }
+   },
+   {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "faq": [
+     {
+      "q": "What is hotel rate shopping?",
+      "a": "Rate shopping is the practice of monitoring competitor hotel prices for the same dates and room types to inform your own pricing. Automating it means those competitor rates are pulled and recorded for you instead of checked by hand."
+     },
+     {
+      "q": "How does automated rate intelligence work?",
+      "a": "The template calls the Booking.com RateShop integration for your properties and dates, normalizes the results into one schema, and appends them to Google Sheets with a timestamp - on demand or triggered by a webhook."
+     },
+     {
+      "q": "Can I trigger it automatically instead of manually?",
+      "a": "Yes. Alongside manual runs, a webhook from your platform can fire the workflow automatically in response to an event, or you can schedule it during off-peak hours."
+     },
+     {
+      "q": "Does it keep a history of rates over time?",
+      "a": "Yes. Rates are always appended, never overwritten, so your tracker becomes a time series you can use for trend analysis and forecasting."
+     },
+     {
+      "q": "Do I need engineers to set this up?",
+      "a": "No. It's built visually on QuantumDataLytica's no-code platform. Revenue and operations teams can configure and run it without writing code."
+     }
+    ]
+   },
+   {
+    "eyebrow": "",
+    "title": "Build hotel rate intelligence in minutes - no code",
+    "kind": "cta",
+    "body": "Assemble this workflow from reusable Quantum Machines in the visual Workflow Designer. Pay-as-you-go, no infrastructure to manage."
+   },
+   {
+    "eyebrow": "More templates",
+    "title": "Explore more templates",
+    "links": [
+     {
+      "label": "Sync CRM to Google Sheets",
+      "href": "/workflows/crm-data-sync-workflow/"
+     },
+     {
+      "label": "Save email attachments to Google Drive",
+      "href": "/workflows/email-to-drive-import-workflow/"
+     },
+     {
+      "label": "Scheduled API data collection to S3",
+      "href": "/workflows/crypto-data-collection-workflow/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "clinical-data-pipeline-workflow",
+  "path": "/workflows/clinical-data-pipeline-workflow/",
+  "meta": {
+   "title": "Clinical Data Pipeline Workflow | S3 to Google Sheets",
+   "description": "Process clinical data securely from AWS S3 to Google Sheets. Includes data classification, masking, and compliance-ready automation pipelines."
+  },
+  "hero": {
+   "eyebrow": "No-Code Workflow Template",
+   "title": [
+    "Compliant clinical data pipeline with",
+    "PII masking"
+   ],
+   "lead": "Clinical data is only useful when it's both accessible and protected. This compliance-grade template ingests raw clinical data from AWS S3, classifies and tags PII, enforces role-based access with an ABAC policy engine, masks sensitive fields per role, and delivers a clean, analysis-ready dataset to Google Sheets.",
+   "buttons": [
+    {
+     "label": "Start Free - Build This Workflow",
+     "href": "https://datafactory.quantumdatalytica.com/sign-up"
+    },
+    {
+     "label": "Request a Demo",
+     "href": "/request-demo/"
+    }
+   ],
+   "chips": [
+    "Daily / Hourly",
+    "S3 → Classify → Mask → Sheets",
+    "Compliance-grade"
+   ],
+   "stats": [
+    {
+     "value": "PII-masked",
+     "label": "field-level redaction"
+    },
+    {
+     "value": "ABAC",
+     "label": "role-based access"
+    },
+    {
+     "value": "Audit-ready",
+     "label": "full access logging"
+    },
+    {
+     "value": "No-code",
+     "label": "visual designer"
+    }
+   ],
+   "image": {
+    "src": "/images/workflows/clinical-data-pipeline-workflow.png",
+    "alt": "Workflow pipeline diagram",
+    "w": 1882,
+    "h": 885
+   }
+  },
+  "sections": [
+   {
+    "eyebrow": "Overview",
+    "title": "Make clinical data usable - and compliant",
+    "lead": [
+     "Healthcare and life-sciences teams sit on some of the most valuable - and most sensitive - data there is. The challenge is never just moving it; it's moving it ",
+     {
+      "i": [
+       "compliantly"
+      ]
+     },
+     ". A doctor, an analyst, and an external partner should each see a different, role-appropriate view of the same clinical dataset, and every access has to be auditable. A general-purpose data pipeline can't do that safely. A ",
+     {
+      "b": [
+       "clinical data pipeline"
+      ]
+     },
+     " built for compliance can."
+    ],
+    "quote": "Classify PII, enforce role-based access, mask sensitive fields, and log every access - automatically.",
+    "body": [
+     [
+      "This guide walks through a multi-stage, compliance-grade pipeline you can build on QuantumDataLytica without code. It ingests raw clinical data from ",
+      {
+       "b": [
+        "AWS S3"
+       ]
+      },
+      ", profiles it for quality, classifies and tags PII fields like patient name, patient ID, and diagnosis codes, then runs an ",
+      {
+       "b": [
+        "ABAC policy engine"
+       ]
+      },
+      " to filter records by authorized role. Sensitive fields are masked for unauthorized roles, the dataset is transformed to each role's needs, and a clean, compliant result is written to Google Sheets."
+     ],
+     [
+      "It's the same secure-integration and compliance capability QuantumDataLytica brings to healthcare - encryption in transit and at rest, field-level masking, and full audit logging - packaged as a template your team can run on a schedule."
+     ]
+    ]
+   },
+   {
+    "eyebrow": "Why it matters",
+    "title": "Why automate this workflow",
+    "sub": "What you gain when clinical data pipeline runs on autopilot instead of by hand.",
+    "cards": [
+     {
+      "title": "PII classified and masked automatically",
+      "body": "A data classifier identifies fields like patient ID and diagnosis codes, and masking redacts them for unauthorized roles - protecting privacy while preserving aggregate analytics."
+     },
+     {
+      "title": "Role-based access via ABAC",
+      "body": "An attribute-based access control engine filters every record to what each role (Doctor, Analyst, and so on) is authorized to see, enforced consistently on every run."
+     },
+     {
+      "title": "Audit-ready by design",
+      "body": "Every access and transformation is logged with role, timestamp, and fields touched, and data is encrypted in transit and at rest to support regulatory audit requirements."
+     }
+    ]
+   },
+   {
+    "eyebrow": "The pipeline",
+    "title": "How it works, step by step",
+    "stages": [
+     "S3",
+     "Profiler",
+     "Classifier",
+     "Tagging",
+     "ABAC",
+     "Masking",
+     "Transform",
+     "Sheets"
+    ],
+    "steps": [
+     {
+      "title": "Trigger the scheduler",
+      "body": "A daily or hourly cron fires and begins the clinical data ingestion pipeline for the configured cycle."
+     },
+     {
+      "title": "Fetch raw data from S3",
+      "body": "The AWS S3 machine downloads the latest raw clinical files (JSON or CSV) from your designated bucket and prefix."
+     },
+     {
+      "title": "Profile and structure the data",
+      "body": "Files are parsed into normalized records, and the Data Profiler analyzes schema, null rates, and anomalies to produce a quality report."
+     },
+     {
+      "title": "Classify and tag PII",
+      "body": "The Data Classifier labels PII fields (patient name, patient ID, diagnosis codes, phone numbers) and tagging marks each field's sensitivity and category."
+     },
+     {
+      "title": "Enforce ABAC and mask",
+      "body": "The ABAC Policy Engine filters records by authorized role, and masking redacts sensitive fields for records accessed by unauthorized roles."
+     },
+     {
+      "title": "Transform and deliver",
+      "body": "The dataset is reshaped to the requesting role's requirements and the final compliant, role-filtered result is written to Google Sheets."
+     }
+    ]
+   },
+   {
+    "eyebrow": "Specification",
+    "title": "Inputs & outputs",
+    "spec": [
+     {
+      "label": "Inputs",
+      "value": "Raw clinical data files (JSON / CSV) stored in your configured AWS S3 bucket"
+     },
+     {
+      "label": "Outputs",
+      "value": "A compliant, masked, role-filtered dataset delivered to Google Sheets"
+     },
+     {
+      "label": "Trigger",
+      "value": "Scheduled (daily or hourly cron, configurable)"
+     },
+     {
+      "label": "Compliance",
+      "value": "PII classification, data tagging, ABAC policy enforcement, and field-level masking"
+     },
+     {
+      "label": "Auth",
+      "value": "AWS IAM role for S3; Google Sheets API; ABAC role definitions in the policy engine"
+     }
+    ]
+   },
+   {
+    "eyebrow": "Production ready",
+    "title": "Best practices",
+    "sub": "Field-tested guidance for running this pipeline reliably in production.",
+    "checklist": [
+     "Keep the ABAC role configuration current - review and audit role definitions and field-level permissions at least quarterly.",
+     "Log every data access and transformation event, including role, timestamp, and fields accessed, to support regulatory audit.",
+     "Apply masking at the field level rather than the record level where possible, so aggregate analytics survive while individual privacy is protected.",
+     "Validate the Data Profiler output - if null rates or anomalies exceed thresholds, halt the pipeline and raise an alert.",
+     "Ensure the S3 bucket enforces encryption at rest (AES-256) and in transit (TLS) for all clinical data files.",
+     "Run periodic end-to-end tests in staging to verify PII fields are correctly classified and masked for each role."
+    ]
+   },
+   {
+    "eyebrow": "Case study",
+    "title": "Secure clinical data, without a data-engineering build",
+    "paras": [
+     [
+      "Healthcare providers and research teams use this template to make clinical data usable for analytics without exposing PII or failing an audit. The same dataset serves clinicians and analysts through role-appropriate, masked views - and because QuantumDataLytica handles classification, ABAC, masking, and logging as reusable machines, teams get a compliance-grade pipeline without building one from scratch."
+     ]
+    ],
+    "outcome": {
+     "title": "Expected outcome",
+     "body": "Clinical data is automatically classified, masked per role, and access-controlled - a compliant, analysis-ready dataset lands in Google Sheets every cycle, ready for authorized users."
+    }
+   },
+   {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "faq": [
+     {
+      "q": "What is a clinical data pipeline?",
+      "a": "A clinical data pipeline is an automated flow that ingests healthcare data, applies compliance controls like PII classification and masking, and delivers a clean dataset to a destination. This template does exactly that from S3 to Google Sheets."
+     },
+     {
+      "q": "How does PII data masking work here?",
+      "a": "A classifier identifies sensitive fields (patient ID, diagnosis codes, phone numbers), and the masking machine redacts them for roles not authorized to see them - while leaving authorized, aggregate use intact."
+     },
+     {
+      "q": "What is ABAC and why does it matter for healthcare?",
+      "a": "ABAC (attribute-based access control) filters data by role attributes, so a Doctor and an Analyst each receive only the records and fields they're authorized to access - enforced automatically on every run."
+     },
+     {
+      "q": "Is the pipeline suitable for compliance and audit requirements?",
+      "a": "It's designed for it: field-level masking, ABAC enforcement, encryption in transit and at rest, and full logging of every access and transformation to support regulatory audit."
+     },
+     {
+      "q": "Can I control how often it runs?",
+      "a": "Yes. Run it hourly for near-real-time freshness or daily for batch delivery, using a cron schedule you configure in the Workflow Designer."
+     }
+    ]
+   },
+   {
+    "eyebrow": "",
+    "title": "Build clinical data pipeline in minutes - no code",
+    "kind": "cta",
+    "body": "Assemble this workflow from reusable Quantum Machines in the visual Workflow Designer. Pay-as-you-go, no infrastructure to manage."
+   },
+   {
+    "eyebrow": "More templates",
+    "title": "Explore more templates",
+    "links": [
+     {
+      "label": "Scheduled API data collection to S3",
+      "href": "/workflows/crypto-data-collection-workflow/"
+     },
+     {
+      "label": "Sync CRM to Google Sheets",
+      "href": "/workflows/crm-data-sync-workflow/"
+     },
+     {
+      "label": "Save email attachments to Google Drive",
+      "href": "/workflows/email-to-drive-import-workflow/"
+     }
+    ]
+   }
+  ]
+ }
+]

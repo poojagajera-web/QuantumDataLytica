@@ -243,7 +243,7 @@ export function ServicesPage() {
           <Reveal as="ul" className={s.tplList} stagger={0.1} y={40} rotateX={-10}>
             {templates.items.map((t) => (
               <li key={t.id}>
-                <Link href={`/workflows/#${t.id}`} className={s.tpl}>
+                <Link href={`/workflows/${t.id}/`} className={s.tpl}>
                   <span className={s.tplLine} aria-hidden="true">
                     <i />
                     <i />

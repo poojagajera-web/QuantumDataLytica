@@ -1,3 +1,4 @@
+@use "breakpoints" as *;
 @use "./fig" as *;
 
 // Shared by the feature pages' own-design sections (StoryKit.tsx).
@@ -95,5 +96,31 @@
   svg {
     width: 14px;
     height: 14px;
+  }
+}
+
+// ---------- Tablets in portrait ----------
+// Beside a drawing the words were a narrow column and the drawing small; here the words sit
+// above it (whichever side they were on), and the drawing takes the full width.
+@include mq(991) {
+  .split,
+  .flip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+
+    > .words {
+      order: -1;
+    }
+  }
+
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .headBody {
+    justify-self: start;
   }
 }

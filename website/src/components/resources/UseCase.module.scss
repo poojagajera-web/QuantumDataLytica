@@ -1,0 +1,152 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+// A use case (UseCaseDetail.tsx). The hero, reading room and rail are the blog post's
+// (BlogPost.module.scss); these are the case's own parts: its mark, the cover, the client's
+// words as a dark card on the paper, and the closing note.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ink: #0d0f13;
+$mute: #5b616d;
+
+// The byline's mark: a case file, not a writer's initials.
+.mark svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+// Covers carry words: shown whole over a soft, blurred fill of themselves.
+.cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1200 / 630;
+  border-radius: 18px;
+  background: #e8ebf0;
+}
+
+.coverBlur {
+  object-fit: cover;
+  filter: blur(26px) saturate(1.2);
+  scale: 1.25;
+  opacity: 0.7;
+}
+
+.coverImg {
+  object-fit: contain;
+  transition: scale 0.9s $ease;
+}
+
+// A long fact (the challenge line) reads as a paragraph, under its label.
+.fact {
+  flex-wrap: wrap;
+
+  dd {
+    flex: 1 1 60%;
+  }
+}
+
+// ---------- In their words ----------
+.words {
+  position: relative;
+  overflow: hidden;
+  margin: 72px 0 0;
+  padding: 44px 52px 46px;
+  @include graphite(26px);
+  color: #ffffff;
+
+  // A cobalt light from the top right corner.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 80% at 100% 0%, rgb(var(--rgb-rich) / 0.28), transparent 70%);
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+  }
+}
+
+.wordsLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-rich-300);
+}
+
+.quoteMark {
+  display: block;
+  width: 40px;
+  height: 30px;
+  margin-top: 26px;
+  fill: var(--c-rich-400);
+  filter: drop-shadow(0 0 14px rgb(var(--rgb-rich-400) / 0.55));
+}
+
+.quote {
+  margin: 18px 0 0;
+
+  p {
+    font-family: var(--font-display);
+    font-size: 25px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+}
+
+.by {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--c-text-2);
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 28px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--c-rich-400);
+  }
+}
+
+// ---------- The closing note ----------
+.close {
+  margin-top: 64px;
+
+  h2 {
+    margin-top: 0;
+  }
+}
+
+@include mq(1439) {
+  .words {
+    padding: 38px 40px 40px;
+  }
+
+  .quote p {
+    font-size: 22px;
+  }
+}
+
+@include mq(767) {
+  .words {
+    margin-top: 56px;
+    padding: 30px 26px 32px;
+  }
+
+  .quote p {
+    font-size: 19px;
+  }
+}

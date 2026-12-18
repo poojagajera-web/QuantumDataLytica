@@ -36,6 +36,12 @@
   align-items: center;
   gap: 56px;
 
+  // Tablets in landscape: the link moves under the words, so the words keep their width.
+  @include mq(1199) {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 22px 48px;
+  }
+
   @include mq(991) {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
@@ -51,6 +57,15 @@
 
   @include mq(1399) {
     font-size: 136px;
+  }
+
+  @include mq(1199) {
+    grid-row: span 2;
+    font-size: 124px;
+  }
+
+  @include mq(991) {
+    grid-row: auto;
   }
 }
 
@@ -124,6 +139,17 @@
 
 .link {
   white-space: nowrap;
+
+  @include mq(1199) {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 48px;
+  }
+
+  @include mq(991) {
+    grid-column: auto;
+    margin-left: 0;
+  }
 }
 
 // The properties, one small square each.

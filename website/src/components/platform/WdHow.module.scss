@@ -1480,3 +1480,52 @@ $on: ".section[data-live] .card[data-on]";
     background: $green;
   }
 }
+
+// ---------- Tablets ----------
+// Landscape: a narrower column of words, so the drawing shows more of its board.
+@include mq(1199) {
+  .inner {
+    grid-template-columns: 420px minmax(0, 1fr);
+  }
+}
+
+// Portrait: beside the words the drawing was a sliver. Each card is taller (800px, still
+// scaled to the screen's height) with its words above and the drawing below at full width.
+@include mq(991) {
+  .stack {
+    --fit: min(1, tan(atan2(calc(100svh - 214px), 800px)));
+  }
+
+  .card {
+    height: calc(800px * var(--fit));
+  }
+
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 800px;
+  }
+
+  .copy {
+    padding: 10px 8px 0 12px;
+  }
+
+  .num {
+    margin-top: 18px;
+    font-size: 104px;
+  }
+
+  .title {
+    margin-top: 18px;
+    font-size: 32px;
+  }
+
+  .line {
+    max-width: 60ch;
+    margin-top: 12px;
+  }
+
+  .dots {
+    margin-top: 22px;
+  }
+}

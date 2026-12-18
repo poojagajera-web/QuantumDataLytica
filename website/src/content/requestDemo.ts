@@ -42,7 +42,7 @@ export const demo = {
     body: "Use the form to share your name, work email, company and use case. Mention the tools involved if you know them.",
     // "You can review [pricing](/pricing/) before the conversation."
     caution: "Avoid sending credentials, private customer records or production data through the form.",
-    pricing: { before: "You can review ", label: "pricing", href: "/pricing/", after: " before the conversation." },
+    pricing: { before: "You can review ", label: "pricing", href: "/price-calculator/", after: " before the conversation." },
   },
   form: {
     id: "request-demo-form",

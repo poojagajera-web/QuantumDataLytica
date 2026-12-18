@@ -3,15 +3,14 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
-import { workflows, SIGN_UP, live } from "@/content/resources";
+import { workflows, SIGN_UP } from "@/content/resources";
 import { Crumbs } from "./parts";
 import s from "./Workflows.module.scss";
 
 // Workflows (the old site's /workflows/, its words and order). The opening is on black (every
 // hero is black, user 2026-12-11) and runs the lead's own four steps along one line; below it a
 // light page, like a canvas, where each template is a card with its pipeline sketched from its
-// own description, in its own colour. Templates are not rebuilt here: each card links to its live
-// page on the old site.
+// own description, in its own colour. Each card links to its template page (WorkflowTemplate.tsx).
 
 const STEP_ICONS: IconName[] = ["template", "link", "clock", "check"];
 
@@ -92,7 +91,7 @@ export function WorkflowsPage() {
                     <div className={s.cardText}>
                       <h3 className={s.cardTitle}>{t.title}</h3>
                       <p>{t.body}</p>
-                      <Button href={live(`/workflows/${t.id}/`)} size="sm" cta="View template" ctaLocation="workflows-card" className={s.view}>
+                      <Button href={`/workflows/${t.id}/`} size="sm" cta="View template" ctaLocation="workflows-card" className={s.view}>
                         View template
                       </Button>
                     </div>

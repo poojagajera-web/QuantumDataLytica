@@ -2,8 +2,9 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import Link from "@/components/ui/SiteLink";
 import { Button } from "@/components/ui/Button";
-import { plain, related, neighbours, type Article, type Block, type Inline } from "@/content/blogPosts";
+import { plain, related, neighbours, type Article, type Block, type Inline, type List } from "@/content/blogPosts";
 import type { Post } from "@/content/resourceLists";
+import { authorHref, categoryHref } from "@/content/archives";
 import { SITE } from "@/lib/site";
 import { PostCover } from "./BlogGrid";
 import { Toc, Share, type TocItem } from "./BlogPostClient";
@@ -25,7 +26,7 @@ const initials = (name: string) =>
     .toUpperCase();
 
 /** A run of words: bold, italic, code, line breaks and links (to this site, or elsewhere). */
-function Words({ run }: { run: Inline[] }): ReactNode {
+export function Words({ run }: { run: Inline[] }): ReactNode {
   return run.map((x, i) => {
     if (typeof x === "string") return x;
     if ("b" in x)
@@ -70,7 +71,26 @@ type Heading = { t: "h2" | "h3"; c: Inline[]; id: string };
 const isTakeaways = (b: Block) => b.t === "h2" && /^key takeaways/i.test(plain(b.c));
 const isTldr = (b: Block) => b.t === "p" && /^(tl;dr|in short)\b/i.test(plain(b.c));
 
-function Body({ blocks, title }: { blocks: Block[]; title: string }) {
+/** A list, with any list inside an item (the legal pages nest them). */
+function ListBlock({ list }: { list: List }) {
+  const L = list.t;
+  return (
+    <L>
+      {list.items.map((it, j) => {
+        const sub = list.nest?.[j];
+        return (
+          <li key={j}>
+            <Words run={it} />
+            {sub && <ListBlock list={sub} />}
+          </li>
+        );
+      })}
+    </L>
+  );
+}
+
+/** An article's blocks (blog posts, use cases and the legal pages share it). */
+export function Body({ blocks, title }: { blocks: Block[]; title: string }) {
   const out: ReactNode[] = [];
   let first = true;
   // (Images the old post left without a description are named after the section they sit in.)
@@ -161,19 +181,9 @@ function Body({ blocks, title }: { blocks: Block[]; title: string }) {
         );
         break;
       case "ul":
-      case "ol": {
-        const L = b.t;
-        out.push(
-          <L key={i}>
-            {b.items.map((it, j) => (
-              <li key={j}>
-                <Words run={it} />
-              </li>
-            ))}
-          </L>,
-        );
+      case "ol":
+        out.push(<ListBlock key={i} list={b} />);
         break;
-      }
       case "img":
         out.push(
           <figure key={i} className={s.figure} data-small={b.w < 560 ? "" : undefined}>
@@ -258,6 +268,9 @@ export function BlogPostPage({ article: a }: { article: Article }) {
   const url = `${SITE.url}${a.href}`;
   const titleSize = a.title.length > 88 ? s.long : a.title.length > 62 ? s.mid : undefined;
   const updated = a.modified > a.date ? a.modified : null;
+  // The topic and author open their archive pages (content/archives.ts).
+  const topicPath = categoryHref(a.category);
+  const authorPath = authorHref(a.author);
 
   return (
     <>
@@ -276,7 +289,7 @@ export function BlogPostPage({ article: a }: { article: Article }) {
 
           <div className={s.heroGrid}>
             <div className={s.heroText}>
-              <p className={s.topic}>{a.category}</p>
+              <p className={s.topic}>{topicPath ? <Link href={topicPath} className={s.archLink}>{a.category}</Link> : a.category}</p>
               <h1 id="post-title" className={[s.title, titleSize].filter(Boolean).join(" ")}>
                 {a.title}
               </h1>
@@ -285,7 +298,7 @@ export function BlogPostPage({ article: a }: { article: Article }) {
                   {initials(a.author)}
                 </span>
                 <span className={s.byWho}>
-                  <span className={s.byName}>{a.author}</span>
+                  <span className={s.byName}>{authorPath ? <Link href={authorPath} className={s.archLink}>{a.author}</Link> : a.author}</span>
                   <span className={s.byWhen}>
                     <time dateTime={a.date}>{formatDate(a.date)}</time>
                     <span aria-hidden="true">·</span>
@@ -318,7 +331,7 @@ export function BlogPostPage({ article: a }: { article: Article }) {
                   </span>
                   <span>
                     <span className={s.endLabel}>Written by</span>
-                    <span className={s.endName}>{a.author}</span>
+                    <span className={s.endName}>{authorPath ? <Link href={authorPath} className={s.archLink}>{a.author}</Link> : a.author}</span>
                   </span>
                 </div>
               </footer>
@@ -337,7 +350,7 @@ export function BlogPostPage({ article: a }: { article: Article }) {
                 <dl>
                   <div>
                     <dt>Topic</dt>
-                    <dd>{a.category}</dd>
+                    <dd>{topicPath ? <Link href={topicPath} className={s.archLink}>{a.category}</Link> : a.category}</dd>
                   </div>
                   <div>
                     <dt>Published</dt>

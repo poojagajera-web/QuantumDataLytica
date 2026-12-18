@@ -1,9 +1,9 @@
 // Generated from the old site's WordPress feed (read 2026-12-09) by scratchpad gen/resdata.js:
 // every published post and use case, newest first, with its own title, date, author, category and
 // cover (downloaded to public/images). Each post has its own page (content/blogPosts.ts, built
-// 2026-12-14); use cases are not rebuilt (main page only), so each links to its live address on
-// the old site. Left out: the one post whose title names a competitor. Use-case titles are kept as published; their figures other than Hotel Switchboard's
-// 51% / 500+ are not approved (flagged to the user).
+// 2026-12-14), and so does each use case (content/pages.ts, 2026-12-18), at the old addresses.
+// Use-case titles are kept as published; their figures other than Hotel Switchboard's 51% / 160+
+// are not approved (flagged to the user).
 
 export type Post = { title: string; href: string; date: string; author: string; category: string; excerpt: string; image: string; w: number; h: number };
 export type UseCase = { title: string; href: string; date: string; industry: string; line: string; image: string; w: number; h: number };
@@ -213,6 +213,19 @@ export const POSTS: Post[] = [
     image: "/images/posts/how-to-optimize-data-storage-for-big-data-best-practices-2025.jpg",
     w: 1024,
     h: 387,
+  },
+  // Left out until 2026-12-18 (its title names a competitor); the user then asked for every page
+  // the old site has.
+  {
+    title: "Why QuantumDataLytica Isn’t Just Another Automation Tool Like n8n",
+    href: "/blog/why-quantumdatalytica-is-not-like-n8n/",
+    date: "2025-10-10",
+    author: "Nitin Suvagiya",
+    category: "Workflow Automation",
+    excerpt: "In today’s fast-paced data economy, automation tools are everywhere – helping businesses save time, reduce manual errors, and streamline operations.",
+    image: "/images/posts/why-quantumdatalytica-is-not-like-n8n.jpg",
+    w: 1024,
+    h: 714,
   },
   {
     title: "Data Engineering & Data Quality: A Comprehensive Guide for Data Engineers",
@@ -463,7 +476,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     title: "How Hotel Switchboard Cut Cloud Costs by 51% and Scaled to 160+ Properties Using QuantumDataLytica",
-    href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study",
+    href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
     date: "2025-12-01",
     industry: "Hospitality",
     line: "Hotel Switchboard is a hospitality analytics and revenue intelligence platform that supports multi-property hotel groups across the United States. As their customer base grew, so did the complexity of their data automation.",
@@ -495,7 +508,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     title: "Automating Hotel Rate Shopping with QuantumDataLytica",
-    href: "/use-cases/hotel-rate-shopping-automation",
+    href: "/use-cases/hotel-rate-shopping-automation/",
     date: "2025-02-09",
     industry: "Hospitality",
     line: "Hotels need to keep track of competitor pricing to adjust their rates dynamically and stay competitive. However, manually checking prices across multiple platforms like Hotels.com is time-consuming and inefficient.",
@@ -505,7 +518,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     title: "Automating Sentiment Analysis for US based hotel with QuantumDataLytica",
-    href: "/use-cases/hotel-review-sentiment-analysis",
+    href: "/use-cases/hotel-review-sentiment-analysis/",
     date: "2025-02-05",
     industry: "Hospitality",
     line: "Google My Business (GMB) reviews offer direct customer feedback, but manually analyzing thousands of reviews across multiple locations is time-consuming and inefficient.",
@@ -515,7 +528,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     title: "Transforming Data Management for IVD Clinical Trials with QuantumDataLytica",
-    href: "/use-cases/ivd-clinical-trial-data-automation",
+    href: "/use-cases/ivd-clinical-trial-data-automation/",
     date: "2025-02-04",
     industry: "Pharma & IVD",
     line: "The client is a prominent pharmaceutical company specializing in In Vitro Diagnostics (IVD) clinical trials. Their trials involve collecting vast amounts of patient data from multiple sources.",

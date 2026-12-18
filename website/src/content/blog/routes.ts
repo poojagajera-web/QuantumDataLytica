@@ -38,5 +38,6 @@ export const BLOG_ROUTES: string[] = [
   "/blogs/maximizing-value-with-quantumdatalytica-the-benefits-of-a-pay-as-you-go-data-management-model/",
   "/blogs/building-custom-data-centric-workflows-on-quantumdatalytica-a-step-by-step-guide/",
   "/blogs/harnessing-the-power-of-a-data-marketplace-benefits-for-your-business/",
-  "/blogs/the-future-of-data-management-how-quantumdatalytica-is-leading-the-way/"
+  "/blogs/the-future-of-data-management-how-quantumdatalytica-is-leading-the-way/",
+  "/blog/why-quantumdatalytica-is-not-like-n8n/"
 ];

@@ -735,10 +735,6 @@ $brief-cycle: $brief-row * 6;
         inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.3),
         0 30px 60px -30px rgb(var(--rgb-rich) / 0.55);
     }
-
-    .tplGo svg {
-      translate: 4px 0;
-    }
   }
 
   &:focus-visible {
@@ -1343,25 +1339,6 @@ $days: 7;
   }
 }
 
-.tplGo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 22px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--c-rich-300);
-
-  svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    transition: translate 0.4s $ease;
-  }
-}
 
 .tplNote {
   margin-top: 18px;
@@ -2239,5 +2216,102 @@ $match-row: 1.5s;
 
   .gateBadge {
     animation: plan-ring 3.4s ease-out infinite;
+  }
+}
+
+// ---------- The first workflow, narrower than its design ----------
+// The board is drawn for the full 1920 stage; any narrower and the agreement had no room (it
+// spilled over the review side). Its width decides, not the screen's: below 1680px of stage the
+// review side goes under the frame (the shield between them, the wire now running down from the
+// agreement), its three items side by side; below 1020px the frame stacks too, bring over agree,
+// and the review items run one under the other.
+.planStage > :global(.container) {
+  container: plan / inline-size;
+}
+
+@container plan (max-width: 1679px) {
+  .scope {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bound {
+    grid-template-columns: minmax(0, 340px) 84px minmax(580px, 1fr);
+  }
+
+  .gate {
+    height: 92px;
+  }
+
+  .gateWire {
+    top: -$plan-pad - 2px;
+    left: 50%;
+    transform-origin: 0 0;
+    rotate: 90deg;
+  }
+
+  .gateBadge {
+    top: 50%;
+  }
+
+  .reviewSide .colList {
+    grid-template-rows: 76px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .reviewItem {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    gap: 5px 14px;
+
+    .planIcon {
+      grid-row: 1 / span 2;
+    }
+  }
+
+  .reviewPill {
+    justify-self: start;
+    margin-left: 0;
+  }
+}
+
+@container plan (max-width: 1019px) {
+  .bound {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Bring to agree: one short wire down between them.
+  .bringWires {
+    height: 56px;
+    margin: 0;
+
+    svg,
+    i {
+      display: none;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.5px;
+      translate: -50% 0;
+      background: rgb(var(--rgb-rich-600) / 0.45);
+    }
+  }
+
+  .reviewSide .colList {
+    grid-template-rows: repeat(3, 76px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reviewItem {
+    display: flex;
+  }
+
+  .reviewPill {
+    margin-left: auto;
   }
 }

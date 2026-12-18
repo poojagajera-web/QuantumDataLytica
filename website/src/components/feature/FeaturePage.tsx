@@ -22,7 +22,6 @@ export function FeaturePage({ slug, scene, figs, own }: { slug: FeatureSlug; sce
           title: f.hero.title,
           em: f.hero.em,
           intro: f.hero.intro,
-          second: { label: "Browse templates", href: "/templates/" },
           highlights: f.hero.highlights,
           location: `${slug}-hero`,
         }}

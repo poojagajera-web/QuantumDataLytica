@@ -1,0 +1,465 @@
+@use "breakpoints" as *;
+
+// The Blog's search, filters and tags (BlogExplorer.tsx) and the tag on each post card
+// (BlogGrid.tsx). The masthead's pieces are on black; the filters and cards on the light paper.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ink: #0d0f13;
+$mute: #555b66;
+
+// ---------- In the masthead, on black ----------
+.find {
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+  align-items: center;
+  gap: 22px 40px;
+  padding-top: 30px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 60px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+
+  &:focus-within {
+    background: rgb(255 255 255 / 0.09);
+    box-shadow:
+      inset 0 0 0 1.5px var(--c-rich-400),
+      0 0 0 6px rgb(var(--rgb-rich) / 0.2);
+  }
+
+  > svg {
+    position: absolute;
+    left: 22px;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: #aab0bc;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    height: 100%;
+    padding: 0 64px 0 56px;
+    border: 0;
+    border-radius: inherit;
+    font: inherit;
+    font-size: 17px;
+    color: #ffffff;
+    background: transparent;
+    outline: none;
+    appearance: none;
+
+    &::placeholder {
+      color: #8a909b;
+    }
+
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+      appearance: none;
+    }
+  }
+}
+
+.clear {
+  position: absolute;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
+  cursor: pointer;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+.kbd {
+  position: absolute;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: #8a909b;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  pointer-events: none;
+}
+
+.popular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.popLabel {
+  margin-right: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a909b;
+}
+
+.pop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  color: #d6d9e0;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+
+  span {
+    font-size: 12px;
+    color: #8a909b;
+  }
+
+  &:hover {
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.5);
+  }
+
+  &[aria-pressed="true"] {
+    color: $ink;
+    background: #ffffff;
+    box-shadow: none;
+
+    span {
+      color: #6b717d;
+    }
+  }
+}
+
+// ---------- On the paper ----------
+// While searching, the results come straight under the masthead.
+section.searching {
+  padding-top: 8px;
+}
+
+// The words searched, on one line, cut short if long.
+.query {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.filters {
+  display: grid;
+  gap: 18px;
+}
+
+// Topic buttons (the blog's own style, Blog.module.scss .topics) and the two menus beside them.
+.toolbar {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.08);
+  }
+}
+
+.chips {
+  display: flex;
+  flex: 1 1 640px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.selects {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+
+.select {
+  position: relative;
+  display: inline-flex;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 17px;
+    width: 7px;
+    height: 7px;
+    border-right: 1.6px solid $mute;
+    border-bottom: 1.6px solid $mute;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  select {
+    height: 42px;
+    padding: 0 42px 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 15px;
+    color: #2b2f37;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.1);
+    appearance: none;
+    cursor: pointer;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.3);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c-rich);
+      outline-offset: 2px;
+    }
+  }
+}
+
+// The filters in use, each a tag that removes itself.
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.activeLabel {
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a808b;
+}
+
+.on {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-rich-700);
+  background: rgb(var(--rgb-rich) / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich) / 0.2);
+  cursor: pointer;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background: rgb(var(--rgb-rich) / 0.15);
+  }
+
+  svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+.clearAll {
+  padding: 0 6px;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  color: $mute;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 56px 24px 8px;
+  text-align: center;
+}
+
+.emptyTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  letter-spacing: -0.02em;
+  color: $ink;
+}
+
+.emptyText {
+  font-size: 17px;
+  color: $mute;
+}
+
+.emptyTags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 18px;
+}
+
+// ---------- The post card ----------
+// The title is the card's link and covers the whole card; the topic tag sits above it.
+.card {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr); // the card keeps its column width whatever the tag length
+
+  // The date keeps one line; a long topic tag shortens instead.
+  time {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+.stretch {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 18px;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--c-rich);
+      outline-offset: 6px;
+    }
+  }
+
+  mark {
+    margin: 0 -2px;
+    padding: 0 2px;
+    border-radius: 4px;
+    color: inherit;
+    background: rgb(var(--rgb-rich) / 0.14);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+
+.tag {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  max-width: 72%;
+  height: 28px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 28px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-rich-600);
+  background: rgb(var(--rgb-rich) / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich) / 0.16);
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+
+  &:hover {
+    color: var(--c-rich-700);
+    background: rgb(var(--rgb-rich) / 0.14);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-rich);
+    outline-offset: 2px;
+  }
+}
+
+.note {
+  margin-top: -6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-rich-600);
+}
+
+// ---------- Narrower screens ----------
+@include mq(1199) {
+  .find {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field {
+    max-width: 640px;
+  }
+}
+
+@include mq(767) {
+  .field {
+    height: 54px;
+  }
+
+  .selects {
+    flex: 1 1 100%;
+  }
+
+  .select {
+    flex: 1;
+
+    select {
+      width: 100%;
+    }
+  }
+}

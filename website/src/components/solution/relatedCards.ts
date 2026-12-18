@@ -14,16 +14,11 @@ export const INDUSTRY_ICON: Record<Exclude<SolutionSlug, "hub">, IconName> = {
 };
 
 // What each related link says under its name: the platform pages' menu lines, the industry
-// pages' own highlights, and for the templates and the case study the words their pages (or the
-// Solutions pages) already use.
+// pages' own highlights, and for the case study the words the Solutions pages already use.
+// (The template cards were removed: there are no template pages yet, user 2026-12-18.)
 const NAV_TEXT = new Map(MAIN_NAV.flatMap((i) => (isGroup(i) ? i.links : [])).map((l) => [l.href, l.description ?? ""]));
 const OTHER_TEXT: Record<string, string> = {
-  "/templates/hotel-rate-intelligence/": "Tracks competitor rates.",
-  "/templates/hotel-sentiment-analysis/": "Scores guest reviews and helps identify trends.",
-  "/templates/clinical-data-pipeline/": "Brings trial data together and prepares it for review.",
-  "/templates/retail-inventory-sync/": "Explore retail inventory automation.",
-  "/templates/financial-risk-monitoring/": "Explore a financial risk data pipeline.",
-  "/case-studies/hotel-switchboard/": "51% lower cloud costs across 160+ properties.",
+  "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/": "51% lower cloud costs across 160+ properties.",
 };
 const KIND_ICON: Record<string, IconName> = { Template: "template", "Case study": "report", Platform: "machine" };
 const PLATFORM_ICON: Record<string, IconName> = {

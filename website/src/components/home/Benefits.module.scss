@@ -763,3 +763,16 @@
     display: none;
   }
 }
+
+// Tablets: in the row of what changes, each face shows one of each pair; the other (invisible)
+// no longer takes room, and the label may wrap, so the row fits the narrower cards.
+@include mq(1199) {
+  .face[data-face="now"] .change [data-was],
+  .face[data-face="was"] .change [data-now] {
+    display: none;
+  }
+
+  .without {
+    white-space: normal;
+  }
+}

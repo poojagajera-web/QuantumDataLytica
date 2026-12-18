@@ -3,14 +3,14 @@
 // Edits from the old pages, each flagged to the user:
 // - "QuantumDatalytica" spelled as the brand is now spelled (QuantumDataLytica).
 // - About: the claim "recognized with several industry awards" is left out (no source for it).
-// - Inner pages (workflow templates, use cases, posts, the proxy service) are not rebuilt; their
-//   links go to the old site's live addresses (absolute), to be redirected or rebuilt at launch.
+// - Inner pages (workflow templates, use cases, posts, the proxy service) were rebuilt on
+//   2026-12-18 at their old addresses (content/pages.ts); links point at them.
 
 import { SITE } from "@/lib/site";
 
 export const SIGN_UP = "https://datafactory.quantumdatalytica.com/sign-up";
 export const CONTACT = "/contact-us/";
-/** An inner page that is not rebuilt: its live address on the old site. */
+/** An address on the site, absolute (for schema). */
 export const live = (path: string) => `${SITE.url}${path}`;
 
 export const about = {
@@ -79,7 +79,7 @@ export const services = {
     service: {
       name: "Proxy as a Service",
       body: "Managed, geo-distributed proxy for every Quantum Machine — provisioned at runtime, configured through the platform, and invisible to your existing code.",
-      href: live("/services/proxy-as-a-service/"),
+      href: "/services/proxy-as-a-service/",
     },
   },
   why: {
@@ -261,6 +261,16 @@ export const RESOURCE_CTA = {
     line2: "to work.",
     body: "See how a no-code data pipeline could take one routine job off your team’s hands.",
     location: "blog-final-cta",
+    primary: "Request a demo",
+    second: { label: "Explore the platform", href: "/platform/" },
+  },
+  // Contact Us: its close points on to a demo (draft words, not from the old page).
+  "/contact-us": {
+    eyebrow: "See it in action",
+    line1: "Want to see the platform",
+    line2: "with your own data?",
+    body: "Request a demo and bring one process you would like to automate.",
+    location: "contact-final-cta",
     primary: "Request a demo",
     second: { label: "Explore the platform", href: "/platform/" },
   },

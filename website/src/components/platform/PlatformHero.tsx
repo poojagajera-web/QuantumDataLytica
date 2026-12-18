@@ -75,7 +75,8 @@ type HeroCopy = {
   intro: string;
   /** The first button (default: Request a demo). */
   primary?: { label: string; href: string };
-  second: { label: string; href: string };
+  /** The second button, if any. */
+  second?: { label: string; href: string };
   highlights: readonly string[];
   location: string;
 };
@@ -157,9 +158,11 @@ export function PlatformHero({ copy, visual }: { copy?: HeroCopy; visual?: React
             <Button href={h.primary?.href ?? "/request-demo/"} cta={h.primary?.label ?? "Request a demo"} ctaLocation={h.location}>
               {h.primary?.label ?? "Request a demo"}
             </Button>
-            <Button href={h.second.href} cta={h.second.label} ctaLocation={h.location}>
-              {h.second.label}
-            </Button>
+            {h.second && (
+              <Button href={h.second.href} cta={h.second.label} ctaLocation={h.location}>
+                {h.second.label}
+              </Button>
+            )}
           </div>
           <ul className={s.highlights} aria-label="Highlights">
             {h.highlights.map((x) => (

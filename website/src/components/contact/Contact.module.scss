@@ -1,0 +1,422 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+@use "glass" as *;
+
+// Contact Us: the opening and its three tiles (ContactPage.tsx, Channels.tsx). The form's stage:
+// ContactForm.module.scss.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+// ---------- The opening ----------
+.hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: calc(var(--header-h) + 20px) 0 72px;
+  overflow: hidden;
+}
+
+.heroGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34% 42% at 50% 40%, rgb(var(--rgb-rich) / 0.2), transparent 72%),
+    radial-gradient(56% 40% at 50% 112%, rgb(var(--rgb-rich-900) / 0.5), transparent 72%),
+    radial-gradient(30% 40% at 0% 0%, rgb(255 255 255 / 0.04), transparent 70%);
+  pointer-events: none;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  @include grain;
+}
+
+// Rings spreading out from behind the title, like a signal going out.
+.signal {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    top: -380px;
+    left: -380px;
+    width: 760px;
+    height: 760px;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-300) / 0.22),
+      0 0 40px -18px rgb(var(--rgb-rich) / 0.5);
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+
+@keyframes spread {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+
+  18% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@include motion {
+  .signal i {
+    animation: spread 9s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+
+    @for $i from 2 through 4 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{($i - 1) * 2.25}s;
+      }
+    }
+  }
+}
+
+// Without motion the rings simply stand, one inside the other.
+@media (prefers-reduced-motion: reduce) {
+  .signal i {
+    opacity: 0.5;
+
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i}) {
+        transform: scale(#{0.4 + $i * 0.22});
+      }
+    }
+  }
+}
+
+.heroInner {
+  position: relative;
+  display: grid;
+  gap: 56px;
+}
+
+.crumbs {
+  justify-self: start;
+}
+
+.head {
+  @include centred-head(26px);
+
+  @include motion {
+    > * {
+      animation: rise 1.1s $ease both;
+    }
+
+    @for $i from 1 through 3 {
+      > :nth-child(#{$i}) {
+        animation-delay: #{0.06 + ($i - 1) * 0.1}s;
+      }
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px 10px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  color: #c9ccd3;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-rich-400);
+    box-shadow: 0 0 12px rgb(var(--rgb-rich-400) / 0.9);
+  }
+}
+
+.title {
+  font-size: calc(var(--fs-hero) * 1.32);
+  line-height: 0.94;
+  letter-spacing: -0.058em;
+}
+
+.intro {
+  max-width: 54ch;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+}
+
+// ---------- The three ways to reach the team ----------
+.channels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.channel {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 22px;
+  padding: 26px 28px 22px;
+  @include glass(26px, 0.42);
+  transition:
+    transform 0.6s $ease,
+    box-shadow 0.6s $ease;
+
+  &::before {
+    @include glass-edge(1);
+  }
+
+  // A cobalt light under the tile, on hover.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(70% 90% at 50% 100%, rgb(var(--rgb-rich) / 0.22), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.6s $ease;
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 40px 80px -36px rgb(var(--rgb-rich) / 0.55);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &:focus-within {
+    box-shadow:
+      inset 0 0 0 1.5px var(--c-rich-400),
+      0 40px 80px -36px rgb(var(--rgb-rich) / 0.55);
+  }
+
+  @include motion {
+    animation: rise 1.1s $ease both;
+    animation-delay: calc(0.36s + var(--i) * 0.1s);
+  }
+}
+
+.channelHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.channelIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: #ffffff;
+  background: linear-gradient(150deg, var(--c-rich-400), var(--c-rich-700));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 10px 24px -8px rgb(var(--rgb-rich) / 0.8);
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+.channelTitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-rich-300);
+}
+
+.channelValue {
+  display: grid;
+  align-content: end;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.channelFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(255 255 255 / 0.09);
+}
+
+// The tile is its link: the link's box covers the whole tile, under the copy button.
+.channelLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #e4e7ee;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  svg {
+    width: 13px;
+    height: 13px;
+    color: var(--c-rich-300);
+    transition: translate 0.5s $ease;
+  }
+
+  .channel:hover & svg {
+    translate: 2px -2px;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.copy {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px 0 11px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: #c9ccd3;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    color: #ffffff;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  &[data-done] {
+    color: #ffffff;
+    background: rgb(var(--rgb-rich-600) / 0.8);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-rich-400);
+    outline-offset: 2px;
+  }
+}
+
+// ---------- Laptops ----------
+@include mq(1439) {
+  .heroInner {
+    gap: 48px;
+  }
+
+  .channelValue {
+    font-size: 22px;
+  }
+}
+
+// ---------- Tablets ----------
+@include mq(1199) {
+  .hero {
+    min-height: 0;
+    padding-bottom: 88px;
+  }
+
+  .channel {
+    padding: 24px 22px 20px;
+  }
+
+  .channelValue {
+    font-size: 20px;
+  }
+}
+
+// In portrait each tile becomes a row: the icon and heading, the value, then the actions.
+@include mq(991) {
+  .heroInner {
+    gap: 44px;
+  }
+
+  .channels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .channel {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 14px 24px;
+    padding: 20px 22px;
+  }
+
+  .channelHead {
+    grid-area: 1 / 1;
+  }
+
+  .channelValue {
+    grid-area: 1 / 2;
+    font-size: 19px;
+  }
+
+  .channelFoot {
+    grid-area: 2 / 1 / 3 / 3;
+    padding-top: 14px;
+  }
+}

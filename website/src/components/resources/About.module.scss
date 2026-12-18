@@ -196,6 +196,11 @@ $amber-deep: #f0a033;
   justify-items: start;
   gap: 28px;
   padding-top: 14px;
+
+  // One column: above the rest, it no longer sticks (the rest ran over it).
+  @include mq(1199) {
+    position: static;
+  }
 }
 
 .whoLabel {
@@ -307,6 +312,11 @@ $amber-deep: #f0a033;
     font-size: calc(var(--fs-lead) * 0.82);
     line-height: 1.62;
     color: #5d5a54;
+  }
+
+  // One column: above the values, it no longer sticks (they ran over it).
+  @include mq(1199) {
+    position: static;
   }
 }
 
