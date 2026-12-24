@@ -101,19 +101,67 @@ export const home = {
   // What you can solve (user, 2026-12-24: the website review's "Section 2 — Replace", in the place
   // of "The reality": "Your data is already there. / The insight isn’t."). The words are the
   // review's own, the title in the page's sentence case. The button goes to the Solutions hub.
+  // Each card's `example` (user, 2026-12-24: "concrete examples on the cards") is one real job, as
+  // its scene shows it: a customer's own use (Hotel Switchboard, named only where its case study is
+  // public) or what machines in the marketplace do (content/marketplace.ts): Salesforce and
+  // HubSpot; BookingCom Reservation Scraper (scrapes, deduplicates, standardizes); TOS POS Connect
+  // Daily Sales and Daily Closing with Email Sender; Hotelkey Invoice Report; the hero's review
+  // workflow (OpenAI, Gmail); MySQL Backup (streams to AWS S3, no local file); the dental insurance
+  // scrapers (Delta Dental, Cigna, MetLife and more). Draft words.
   solve: {
     eyebrow: "What you can solve",
     title: ["From everyday data tasks", "to complex data operations."],
     body: "One platform to connect, transform, process, and automate your data — whatever your business needs.",
+    exampleLabel: "Example",
     cards: [
-      { key: "etl", title: "ETL & ELT Pipelines", line: "Move and transform data between databases, applications, APIs, and storage systems." },
-      { key: "integration", title: "Data Integration", line: "Connect disconnected systems and synchronize information automatically." },
-      { key: "quality", title: "Data Transformation & Quality", line: "Clean, normalize, validate, classify, and enrich your data." },
-      { key: "reporting", title: "Reporting Automation", line: "Generate, distribute, and schedule business reports without repetitive manual work." },
-      { key: "documents", title: "Document & File Processing", line: "Extract, convert, and process information from documents and files." },
-      { key: "ai", title: "AI-Powered Workflows", line: "Integrate AI models into data processing, classification, and analysis workflows." },
-      { key: "ops", title: "Data Operations & Maintenance", line: "Automate database backups, file transfers, and recurring maintenance tasks." },
-      { key: "custom", title: "Custom Workflow Automation", line: "Build automated solutions for business-specific requirements." },
+      {
+        key: "etl",
+        title: "ETL & ELT Pipelines",
+        line: "Move and transform data between databases, applications, APIs, and storage systems.",
+        example: "Hotel Switchboard loads data for its 160+ properties, many at once.",
+      },
+      {
+        key: "integration",
+        title: "Data Integration",
+        line: "Connect disconnected systems and synchronize information automatically.",
+        example: "Salesforce records sent on to HubSpot on schedule, with no copying by hand.",
+      },
+      {
+        key: "quality",
+        title: "Data Transformation & Quality",
+        line: "Clean, normalize, validate, classify, and enrich your data.",
+        example: "Booking.com reservations deduplicated and standardized before they are stored.",
+      },
+      {
+        key: "reporting",
+        title: "Reporting Automation",
+        line: "Generate, distribute, and schedule business reports without repetitive manual work.",
+        example: "Daily sales and closing reports from the point of sale, emailed to the team.",
+      },
+      {
+        key: "documents",
+        title: "Document & File Processing",
+        line: "Extract, convert, and process information from documents and files.",
+        example: "Invoices looked up in a hotel’s PMS and exported as one structured report.",
+      },
+      {
+        key: "ai",
+        title: "AI-Powered Workflows",
+        line: "Integrate AI models into data processing, classification, and analysis workflows.",
+        example: "OpenAI reads every new review and emails you when bad ones pile up.",
+      },
+      {
+        key: "ops",
+        title: "Data Operations & Maintenance",
+        line: "Automate database backups, file transfers, and recurring maintenance tasks.",
+        example: "MySQL backups streamed straight to AWS S3 on schedule, with no local file.",
+      },
+      {
+        key: "custom",
+        title: "Custom Workflow Automation",
+        line: "Build automated solutions for business-specific requirements.",
+        example: "Patients’ dental insurance verified across Delta Dental, Cigna, MetLife and more.",
+      },
     ],
     cta: { label: "Explore all solutions", href: "/solutions/" },
   },
@@ -281,7 +329,10 @@ export const home = {
   // and Impact, both removed as the website review asks). The nine capabilities and what each is
   // for are the review's "C. Platform capabilities", word for word; their grouping into three
   // lanes is ours (draft). The line is the Platform page's own ("where every pipeline is built,
-  // run and watched in the same place"). Each row opens the page about it.
+  // run and watched in the same place"). Each row opens the page about it. Each row's line (user,
+  // 2026-12-24: "clearer Capabilities lines"; the review's two or three words before, e.g.
+  // "Automate execution") says what it does for you, from the site's own words: the Platform
+  // menu's descriptions, the marketplace's 219 machines and the FAQ. Draft words.
   capabilities: {
     eyebrow: "Platform capabilities",
     title: ["Everything you need to", "build powerful workflows."],
@@ -291,26 +342,26 @@ export const home = {
       {
         name: "Build",
         items: [
-          { key: "designer", title: "Visual Workflow Designer", line: "Build pipelines visually", href: "/platform/workflow-designer/" },
-          { key: "machines", title: "Quantum Machines", line: "Reuse processing components", href: "/platform/quantum-machines/" },
-          { key: "nested", title: "Nested Workflows", line: "Reuse workflow logic", href: "/platform/nested-workflows/" },
+          { key: "designer", title: "Visual Workflow Designer", line: "Connect ready-made steps on a canvas, with no code.", href: "/platform/workflow-designer/" },
+          { key: "machines", title: "Quantum Machines", line: "219 reusable steps in the marketplace, from databases to AI.", href: "/platform/quantum-machines/" },
+          { key: "nested", title: "Nested Workflows", line: "Run a proven workflow as one step inside another.", href: "/platform/nested-workflows/" },
         ],
       },
       {
         name: "Automate",
         items: [
-          { key: "schedule", title: "Scheduling & Triggers", line: "Automate execution", href: "/platform/scheduling/" },
-          { key: "loop", title: "QuantumLoop", line: "Process repetitive workloads", href: "/platform/quantumloop/" },
+          { key: "schedule", title: "Scheduling & Triggers", line: "Run on a timetable, an event, an API call or another workflow.", href: "/platform/scheduling/" },
+          { key: "loop", title: "QuantumLoop", line: "Repeat the same steps across thousands of records or files.", href: "/platform/quantumloop/" },
           // (The calculator is where a run's CPU and RAM are chosen.)
-          { key: "resources", title: "Configurable Resources", line: "Optimize execution workloads", href: "/price-calculator/" },
+          { key: "resources", title: "Configurable Resources", line: "Set the CPU and memory for each run; pay only while it runs.", href: "/price-calculator/" },
         ],
       },
       {
         name: "Manage & extend",
         items: [
-          { key: "monitor", title: "Real-Time Monitoring", line: "Track execution and failures", href: "/platform/monitoring/" },
-          { key: "versions", title: "Machine Versioning", line: "Manage component versions", href: "/developer/" },
-          { key: "custom", title: "Custom Machine Development", line: "Extend platform capabilities", href: "/developer/" },
+          { key: "monitor", title: "Real-Time Monitoring", line: "Every run’s status and history, with alerts when one fails.", href: "/platform/monitoring/" },
+          { key: "versions", title: "Machine Versioning", line: "New versions that don’t break the workflows using them.", href: "/developer/" },
+          { key: "custom", title: "Custom Machine Development", line: "Write your own machines in Python and publish them.", href: "/developer/" },
         ],
       },
     ],

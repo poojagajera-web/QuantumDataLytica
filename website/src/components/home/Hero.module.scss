@@ -651,6 +651,28 @@
   color: var(--c-text-2);
 }
 
+// One real example of the job (user, 2026-12-24), under a hairline: its label in small cobalt
+// capitals, then the example, a little brighter than the line above it.
+.sexample {
+  grid-column: 1 / -1;
+  margin-top: calc(10 * var(--su));
+  padding-top: calc(10 * var(--su));
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  font-size: max(12px, calc(13.5 * var(--su)));
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.84);
+  text-wrap: pretty;
+}
+
+.sexLabel {
+  margin-right: calc(8 * var(--su));
+  font-size: max(9.5px, calc(10.5 * var(--su)));
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-rich-300);
+}
+
 // ---------- Live: the sticky stage ----------
 .story[data-live] {
   // Long enough that the headline reads, the dashboard forms, the bill opens full screen and
@@ -757,6 +779,27 @@
   .sgrid {
     grid-area: grid;
     width: 100%;
+    margin-top: calc(44 * var(--su));
+  }
+
+  // Shorter windows than the static cards' 5 / 2, and the text a touch tighter, to make room for
+  // each card's example (user, 2026-12-24) with the block at its full size at 1920 × 945. The
+  // picture is enlarged 1.22× so it still fills the window: it shows 120 / 1.22 of its 120 units,
+  // y 10.8 to 109.2, and every scene keeps its content between y 14 and 106 (SolveScenes.tsx).
+  .scene {
+    aspect-ratio: 16 / 5;
+  }
+
+  .sceneIn {
+    padding: 0;
+
+    > svg {
+      scale: 1.22;
+    }
+  }
+
+  .stext {
+    padding: calc(16 * var(--su)) calc(10 * var(--su)) calc(15 * var(--su));
   }
 
   // Only the cards and the button take the pointer (the grid too, so the light carries over the
@@ -927,6 +970,18 @@
     .stext {
       padding: calc(13 * var(--su)) calc(6 * var(--su)) calc(15 * var(--su));
     }
+
+    // Room for one of each card's two lines: the example (user, 2026-12-24) stays, the general
+    // line steps aside (the example says the same with a real job).
+    .sline {
+      display: none;
+    }
+
+    .sexample {
+      margin-top: calc(8 * var(--su));
+      padding-top: 0;
+      border-top: 0;
+    }
   }
 }
 
@@ -955,6 +1010,18 @@
 
     .sgrid {
       margin-top: calc(40 * var(--su));
+    }
+
+    // Room for one of each card's two lines: the example (user, 2026-12-24) stays, the general
+    // line steps aside (the example says the same with a real job).
+    .sline {
+      display: none;
+    }
+
+    .sexample {
+      margin-top: calc(8 * var(--su));
+      padding-top: 0;
+      border-top: 0;
     }
   }
 }

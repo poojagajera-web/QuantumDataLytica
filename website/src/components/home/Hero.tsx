@@ -801,7 +801,8 @@ export function Hero() {
                 </div>
               </div>
 
-              {/* Each card: the job shown at work in a small live scene, then its name and line. */}
+              {/* Each card: the job shown at work in a small live scene, then its name and line, and one
+                  real example of it (user, 2026-12-24). */}
               <ul className={s.sgrid} onPointerMove={glowCards}>
                 {solve.cards.map((card, i) => (
                   <li key={card.key} className={s.scard} data-scard>
@@ -817,6 +818,13 @@ export function Hero() {
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <p className={s.sline}>{card.line}</p>
+                      <p className={s.sexample}>
+                        <span className={s.sexLabel}>
+                          {solve.exampleLabel}
+                          <span className="sr-only">: </span>
+                        </span>
+                        {card.example}
+                      </p>
                     </div>
                   </li>
                 ))}

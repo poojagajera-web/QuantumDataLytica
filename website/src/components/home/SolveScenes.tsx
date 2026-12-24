@@ -159,7 +159,8 @@ function Quality() {
   );
 }
 
-/** Reporting automation: the week's chart builds, then goes out on schedule. */
+/** Reporting automation: the day's sales chart builds, then goes out on schedule (the card's example:
+ * point-of-sale reports, emailed). */
 function Reporting() {
   const bars = [
     { x: 28, h: 20 },
@@ -172,7 +173,7 @@ function Reporting() {
     <>
       <rect className={c.panel} x="12" y="14" width="132" height="92" rx="10" />
       <text className={c.lbl} x="24" y="31">
-        Weekly report
+        Daily sales
       </text>
       <path className={c.rule} d="M24 52H132M24 73H132" />
       <path className={c.wire} d="M24 94.5H132" />
@@ -189,16 +190,16 @@ function Reporting() {
         />
       ))}
 
-      <rect className={c.chip} x="158" y="18" width="72" height="22" rx="11" />
+      <rect className={c.chip} x="158" y="18" width="80" height="22" rx="11" />
       <circle className={c.glyph} cx="170" cy="29" r="5" />
       <path className={c.glyph} d="M170 26.4V29l1.8 1.2" />
       <text className={c.small} x="179" y="32.2">
-        Mon 9:00
+        Daily 9:00
       </text>
       <g className={c.sent}>
-        <rect className={c.okPill} x="236" y="18" width="52" height="22" rx="11" />
-        <path className={c.okLine} d={tick(246, 29.2)} />
-        <text className={`${c.small} ${c.okText}`} x="256" y="32.2">
+        <rect className={c.okPill} x="242" y="18" width="52" height="22" rx="11" />
+        <path className={c.okLine} d={tick(252, 29.2)} />
+        <text className={`${c.small} ${c.okText}`} x="262" y="32.2">
           Sent
         </text>
       </g>
@@ -318,7 +319,8 @@ function Ai() {
   );
 }
 
-/** Data operations & maintenance: the nightly backup runs and reports back. */
+/** Data operations & maintenance: the nightly backup runs and reports back (MySQL, as the card's
+ * example and the marketplace's MySQL Backup machine). */
 function Ops() {
   return (
     <g transform="translate(0 4)">
@@ -332,7 +334,7 @@ function Ops() {
       <rect className={c.chip} x="10" y="38" width="84" height="36" rx="9" />
       <path className={c.glyph} d={db(26, 56)} />
       <text className={c.lbl} x="38" y="59.4">
-        MongoDB
+        MySQL
       </text>
       <rect className={c.chip} x="206" y="38" width="84" height="36" rx="9" />
       <path className={c.glyph} d={bucket(222, 56)} />

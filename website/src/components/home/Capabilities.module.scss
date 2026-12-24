@@ -258,6 +258,8 @@ $gap: 20px;
   font-size: 14.5px;
   line-height: 1.45;
   color: var(--c-text-2);
+  // (No single word left on a line of its own.)
+  text-wrap: pretty;
 }
 
 .go {
