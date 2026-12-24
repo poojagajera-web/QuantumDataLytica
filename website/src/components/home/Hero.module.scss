@@ -1,7 +1,8 @@
 @use "breakpoints" as *;
+@use "surfaces" as *;
 
-// Hero, "The reality", 02's dashboard and "Your business" share one stage. Without JS or
-// motion they simply stack: the framed hero, then the heap of pills, then the rest. With
+// Hero, "What you can solve", 02's dashboard and "Your business" share one stage. Without JS or
+// motion they simply stack: the framed hero, then the solution cards, then the rest. With
 // motion (`data-live`, set by JS on desktop) the stage sticks and the scroll tells the story.
 //
 // GSAP moves outer layers; CSS animates only inner ones. (GSAP folds any CSS
@@ -379,44 +380,17 @@
   min-width: 0;
 }
 
-// ---------- Capsules ----------
-@mixin pill-type {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 13px 11px 22px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  white-space: nowrap;
-
-  @include mq(1599) {
-    font-size: 20px;
-  }
-}
-
-.tag {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--c-black);
-  color: var(--c-white);
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-// ---------- The reality ----------
+// ---------- What you can solve ----------
+// (User, 2026-12-24, from the website review: in the place of "The reality"; "best of the best…
+// in premium way" the same day.) Without JS or motion, a section of its own, centred: the title,
+// the line and the button, then eight cards, each with a small live scene of the job. Its sizes
+// are in --su, 1px here; live, --su shrinks on shorter screens so the block fits the stage.
 .reality {
   position: relative;
   padding-block: var(--space-section);
 }
 
-// Neutral light left on the floor where the hero's haze set (under the heap).
+// Neutral light left on the floor where the hero's haze set (under the cards).
 .floor {
   position: absolute;
   left: 4%;
@@ -438,10 +412,17 @@
   will-change: transform, opacity;
 }
 
+.solve {
+  --su: 1px;
+
+  display: grid;
+  justify-items: center;
+}
+
 .rhead {
   display: grid;
   justify-items: center;
-  gap: 24px;
+  gap: calc(20 * var(--su));
   text-align: center;
 
   :global(.kicker) {
@@ -484,52 +465,190 @@
 }
 
 .rbody {
-  max-width: 40ch;
+  max-width: 66ch;
   font-size: var(--fs-lead);
   color: var(--c-text-2);
+  text-wrap: balance;
 }
 
-// The heap of pills (without JS or motion): a loose, centred wrap of capsules, each a
-// few degrees off true. Live, the same slots become the points the widgets land on.
-.pile {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 22px 18px;
-  width: min(1180px, 100%);
-  margin: 56px auto 0;
+// The line and the button: under the title here, centred; beside it on the live stage.
+.rside {
+  display: grid;
+  justify-items: center;
+  gap: calc(28 * var(--su));
+  margin-top: calc(20 * var(--su));
+  text-align: center;
+}
+
+// The eight cards: four across, two rows. Each is a graphite card holding a small live scene of
+// the job (SolveScenes) over its name, number and line; a cobalt light follows the pointer
+// across the cards and lights their nearest edges.
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(16 * var(--su));
+  width: min(calc(1600 * var(--su)), 100%);
+  margin: calc(56 * var(--su)) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.slot {
-  display: block;
-  rotate: var(--r);
-  transition: scale 0.5s var(--ease-out);
+.scard {
+  @include graphite(calc(22 * var(--su)));
 
-  &:hover {
-    scale: 1.04;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  padding: calc(10 * var(--su)) calc(10 * var(--su)) 0;
+  text-align: left;
+
+  // The pointer's light (Hero.tsx keeps --mx/--my at the pointer): a soft wash on the card, and
+  // its rim lit near the pointer.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out);
+    pointer-events: none;
+  }
+
+  &::before {
+    z-index: -1;
+    background: radial-gradient(
+      calc(340 * var(--su)) circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-rich) / 0.11),
+      transparent 70%
+    );
+  }
+
+  &::after {
+    z-index: 2;
+    padding: 1px;
+    background: radial-gradient(
+      calc(260 * var(--su)) circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-rich-300) / 0.85),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
   }
 }
 
-.pill {
-  @include pill-type;
-
-  border-radius: 999px;
-  background: var(--c-white);
-  color: var(--c-black);
-  box-shadow: 0 24px 50px -18px rgb(0 0 0 / 0.95);
+@media (hover: hover) and (pointer: fine) {
+  .sgrid:hover .scard::before,
+  .sgrid:hover .scard::after {
+    opacity: 1;
+  }
 }
 
-.closingWrap {
-  margin-top: 80px;
+// The scene's window: near-black glass with a fine dot grid and cobalt light from the top, a
+// hairline of light on its top edge that widens on hover.
+.scene {
+  --boot: 1;
+
+  position: relative;
+  aspect-ratio: 5 / 2;
+  overflow: hidden;
+  border-radius: calc(14 * var(--su));
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgb(var(--rgb-rich) / 0.13), transparent 62%),
+    radial-gradient(circle, rgb(255 255 255 / 0.07) 0.7px, transparent 1.2px) 0 0 / calc(14 * var(--su))
+      calc(14 * var(--su)),
+    #07080b;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    z-index: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--rgb-rich-400) / 0.85), transparent);
+    opacity: 0.55;
+    transition:
+      opacity 0.45s var(--ease-out),
+      left 0.45s var(--ease-out),
+      right 0.45s var(--ease-out);
+  }
 }
 
-.closing {
-  width: min(16ch, 90%);
-  margin-inline: auto;
-  font-size: var(--fs-h2);
-  text-align: center;
+@media (hover: hover) {
+  .scard:hover .scene::before {
+    left: 6%;
+    right: 6%;
+    opacity: 1;
+  }
+}
+
+// The scene itself, wiped in from the left as its card lands (live, --boot runs 0 → 1).
+.sceneIn {
+  position: absolute;
+  inset: 0;
+  padding: 3% 2.5%;
+  clip-path: inset(0 calc((1 - var(--boot)) * 100%) 0 0);
+}
+
+// The scan line at the wipe's edge, seen only while it moves.
+.scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--boot) * 100%);
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, transparent, var(--c-rich-300) 25%, var(--c-rich-300) 75%, transparent);
+  box-shadow: 0 0 14px 2px rgb(var(--rgb-rich) / 0.55);
+  opacity: min(calc(var(--boot) * 12), calc((1 - var(--boot)) * 12), 1);
+  pointer-events: none;
+}
+
+// The name with the card's number across from it, then the line. The type keeps a floor on
+// small laptops, where --su runs low.
+.stext {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: calc(12 * var(--su));
+  padding: calc(18 * var(--su)) calc(10 * var(--su)) calc(18 * var(--su));
+}
+
+.sname {
+  font-family: var(--font-body);
+  font-size: max(14px, calc(19 * var(--su)));
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--c-white);
+}
+
+.snum {
+  font-size: max(10px, calc(12 * var(--su)));
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.3);
+}
+
+.sline {
+  grid-column: 1 / -1;
+  margin-top: calc(8 * var(--su));
+  font-size: max(12.5px, calc(14.5 * var(--su)));
+  line-height: 1.5;
+  color: var(--c-text-2);
 }
 
 // ---------- Live: the sticky stage ----------
@@ -546,7 +665,7 @@
     overflow: hidden;
   }
 
-  // Layers of the stage, back to front: the hero's frame, "The reality", 02, "Your business".
+  // Layers of the stage, back to front: the hero's frame, "What you can solve", 02, "Your business".
   // (The hero section itself makes no stacking context.)
   .hero {
     position: absolute;
@@ -568,6 +687,8 @@
     z-index: 2;
     padding: 0;
     pointer-events: none;
+    // Shown by the timeline for its stretch only (and so clickable only then).
+    visibility: hidden;
   }
 
   .rstory {
@@ -580,57 +701,85 @@
     height: 70%;
   }
 
-  // The headline, in the middle of the stage.
-  .rhead {
+  // The block, centred in the stage under the header (which ends 12px below its own height). JS
+  // sets --su so it fits with 24px to spare above and below (Hero.tsx, fitSolve); this is the
+  // first guess, for the moment before.
+  // Split, as in the hero: the title on the left; the line and the button on the right, on the
+  // title's last line; the cards under both, edge to edge.
+  .solve {
+    --su: max(0.6px, min(1px, calc((100vh - var(--header-h) - 60px) / 800)));
+
     position: absolute;
     left: 0;
     right: 0;
-    top: 50%;
+    top: calc(var(--header-h) + 12px + (100vh - var(--header-h) - 12px) / 2);
     translate: 0 -50%;
-    gap: 20px;
+    max-width: min(calc(1600 * var(--su)), 90%);
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(500 * var(--su)));
+    grid-template-areas:
+      "head side"
+      "grid grid";
+    align-items: end;
+    justify-items: stretch;
+    column-gap: calc(72 * var(--su));
+  }
+
+  .rhead {
+    grid-area: head;
+    justify-items: start;
+    gap: calc(18 * var(--su));
+    text-align: left;
+
+    :global(.kicker) {
+      justify-self: start;
+    }
+  }
+
+  .rside {
+    grid-area: side;
+    justify-items: start;
+    gap: calc(24 * var(--su));
+    margin: 0;
+    padding-bottom: calc(6 * var(--su));
+    text-align: left;
   }
 
   .rtitle {
-    font-size: var(--fs-title);
+    font-size: min(var(--fs-title), calc(64 * var(--su)));
   }
 
   .rbody {
-    max-width: 34ch;
+    max-width: none;
+    font-size: min(var(--fs-lead), calc(20 * var(--su)));
+    text-wrap: pretty;
   }
 
-  // The plain heap of pills stays for screen readers only.
-  .pile {
-    position: absolute;
-    inset: auto 0 0;
-    margin: 0;
-    pointer-events: none;
+  .sgrid {
+    grid-area: grid;
+    width: 100%;
   }
 
-  // The takeaway.
-  .closing {
-    width: min(17ch, 60%);
-    font-size: calc(var(--fs-xl) * 1.3);
+  // Only the cards and the button take the pointer (the grid too, so the light carries over the
+  // gaps between cards).
+  .sgrid,
+  .scta {
+    pointer-events: auto;
+  }
+
+  // Each scene waits to be wiped in.
+  .scene {
+    --boot: 0;
   }
 
   // Hidden starting states live in CSS too, so a refresh that reverts the scroll
   // timeline can never flash them.
-  .slot,
   .floor,
   [data-rkicker],
   .rword,
   .rbody,
-  .closing {
+  .scard,
+  .scta {
     opacity: 0;
-  }
-
-  .closingWrap {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    margin: 0;
-    // Shown by the timeline for its moment only, so it isn't composited the rest of the time.
-    visibility: hidden;
   }
 }
 
@@ -640,7 +789,7 @@
 
 // ---------- Smaller screens ----------
 // The scroll story runs from 992px up; below that the stage is the static stack above
-// (the framed hero, the reality's pills, 02's dashboard and the light "Your business").
+// (the framed hero, the solution cards, 02's dashboard and the light "Your business").
 @include mq(991) {
   // Upright tablets: the frame is as tall as what it holds.
   .frame {
@@ -727,30 +876,97 @@
     max-width: 34ch;
     font-size: var(--fs-body);
   }
+}
 
-  .pile {
-    gap: 14px 10px;
-    margin-top: 40px;
+// What you can solve, static: two cards across on tablets standing up, one on phones.
+@include mq(991) {
+  .sgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .pill {
-    gap: 10px;
-    padding: 9px 10px 9px 16px;
-    font-size: 16px;
+@include mq(575) {
+  .sgrid {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .tag {
-    padding: 5px 9px;
-    font-size: 9.5px;
+// Live on tablets lying down (992–1199px): too narrow for the title beside the line, so the line
+// and the button go under the title, side by side; the cards keep four across, a little tighter.
+@media (min-width: 992px) and (max-width: 1199px) {
+  .story[data-live] {
+    .solve {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "head"
+        "side"
+        "grid";
+    }
+
+    .rside {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: calc(32 * var(--su));
+      margin-top: calc(20 * var(--su));
+      padding-bottom: 0;
+    }
+
+    .rbody {
+      max-width: 52ch;
+    }
+
+    .sgrid {
+      gap: calc(12 * var(--su));
+      margin-top: calc(34 * var(--su));
+    }
+
+    .scard {
+      padding: calc(8 * var(--su)) calc(8 * var(--su)) 0;
+    }
+
+    .stext {
+      padding: calc(13 * var(--su)) calc(6 * var(--su)) calc(15 * var(--su));
+    }
   }
+}
 
-  .closingWrap {
-    margin-top: 56px;
+// Live on short laptops (760px tall or less, e.g. 1536 × 730): the cards keep the full width with
+// shorter scenes, so the block fits without its type shrinking to the floor.
+@media (min-width: 992px) and (max-height: 760px) {
+  .story[data-live] {
+    .solve {
+      max-width: 90%;
+    }
+
+    .scene {
+      aspect-ratio: 16 / 5;
+    }
+
+    // The picture, enlarged: its empty top and bottom margins fall outside. (Fitted to the window's
+    // height, it shows 120 / 1.22 of its 120 units, y 10.8 to 109.2, at any window shape: every
+    // scene keeps its content between y 14 and 106, so its edges stay clear; SolveScenes.tsx.)
+    .sceneIn {
+      padding: 0;
+
+      > svg {
+        scale: 1.22;
+      }
+    }
+
+    .sgrid {
+      margin-top: calc(40 * var(--su));
+    }
   }
+}
 
-  .closing {
-    width: min(14ch, 100%);
-    font-size: var(--fs-xl);
+// Shorter still (640px or less, e.g. 1280 × 593): shorter scenes again.
+@media (min-width: 992px) and (max-height: 640px) {
+  .story[data-live] {
+    // (A shorter window; the picture keeps the enlargement above, which a taller one would not
+    // change: more of it would cut into the scenes' edges.)
+    .scene {
+      aspect-ratio: 4 / 1;
+    }
   }
 }
 

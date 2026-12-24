@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { platform, platformSchema } from "@/content/platform";
+import { SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { FaqSection } from "@/components/home/FaqSection";
 import { PlatformHero } from "@/components/platform/PlatformHero";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   title: meta.title,
   description: meta.description,
   alternates: { canonical: "/platform/" },
-  openGraph: { title: meta.ogTitle, description: meta.ogDescription, url: "/platform/" },
+  openGraph: { ...SHARE_BASE, title: meta.ogTitle, description: meta.ogDescription, url: "/platform/" },
 };
 
 export default function PlatformPage() {

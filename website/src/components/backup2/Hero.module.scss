@@ -1,0 +1,854 @@
+@use "breakpoints" as *;
+
+// Hero, "The reality", 02's dashboard and "Your business" share one stage. Without JS or
+// motion they simply stack: the framed hero, then the heap of pills, then the rest. With
+// motion (`data-live`, set by JS on desktop) the stage sticks and the scroll tells the story.
+//
+// GSAP moves outer layers; CSS animates only inner ones. (GSAP folds any CSS
+// translate/rotate/scale on an element it animates into its own transform.)
+
+.story {
+  position: relative;
+}
+
+// Target of #problem; JS moves it to where the second headline is lit.
+.anchor {
+  position: absolute;
+  left: 0;
+  top: 100vh;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.stage {
+  position: relative;
+}
+
+// The ground of the story once the hero's light has gone: a fine dot grid on black, fading
+// away toward the edges for depth (live only). It lies under the hero's frame, so the frame's
+// own fade reveals it: static, painted once with the stage, no layer and no mask of its own (a
+// black radial overlay fades the edges instead; round the frame, in the hero, only that black
+// shows).
+.dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    radial-gradient(78% 72% at 50% 50%, transparent 35%, rgb(0 0 0 / 0.65) 70%, #000 100%),
+    radial-gradient(circle, rgb(255 255 255 / 0.16) 1px, transparent 1.5px);
+  background-size: 100% 100%, 26px 26px;
+  background-position: 50% 50%;
+  pointer-events: none;
+}
+
+.hero {
+  position: relative;
+  padding: 12px;
+}
+
+// The hero lives in one big rounded frame, inset from the page edge.
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 24px);
+  // (540: on a 1280 × 593 window the frame, and the tabs at its foot, stay on the screen; the
+  // workflow fits itself to what is left.)
+  min-height: 540px;
+  border-radius: 36px;
+  overflow: hidden;
+  isolation: isolate;
+  // Near black (user, 2026-12-04: "a little grey… move it toward black"): a very faint neutral
+  // light toward the top.
+  background:
+    radial-gradient(90% 70% at 50% -8%, rgb(255 255 255 / 0.016), transparent 72%),
+    linear-gradient(180deg, #050506 0%, #030304 50%, #020203 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  will-change: opacity;
+}
+
+// ---------- Light: soft neutral haze (minimal blue), grid lines, grain, cursor spotlight ----------
+.aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  animation: fade 1.8s var(--ease-out) both;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+  }
+}
+
+// Soft radial gradients only (no filters), so the haze costs almost nothing.
+// Bottom-right: the main wash, behind the right-hand glass.
+.g1 {
+  right: -24%;
+  bottom: -38%;
+  width: 78%;
+  height: 120%;
+  background: radial-gradient(
+    closest-side,
+    rgb(226 230 238 / 0.03),
+    rgb(190 196 208 / 0.02) 38%,
+    rgb(150 156 168 / 0.01) 64%,
+    transparent
+  );
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+
+// Left: a deeper ultramarine haze behind the left-hand glass.
+.g2 {
+  left: -30%;
+  top: 30%;
+  width: 62%;
+  height: 92%;
+  background: radial-gradient(closest-side, rgb(200 205 216 / 0.02), rgb(140 146 158 / 0.012) 52%, transparent);
+  animation: drift-b 30s ease-in-out infinite alternate;
+}
+
+// Bottom centre: a low glow under the call to action.
+.g3 {
+  left: 18%;
+  right: 18%;
+  bottom: -52%;
+  height: 78%;
+  background: radial-gradient(closest-side, rgb(210 214 224 / 0.02), rgb(140 146 158 / 0.01) 55%, transparent);
+  animation: drift-c 22s ease-in-out infinite alternate;
+}
+
+// A soft highlight where the wash is brightest, at the right edge.
+.g4 {
+  right: -6%;
+  top: 46%;
+  width: 22%;
+  height: 40%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.018), rgb(200 205 214 / 0.008) 55%, transparent);
+  animation: drift-b 18s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(-6%, -5%) scale(1.06);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate(7%, -4%) scale(1.08);
+  }
+}
+
+@keyframes drift-c {
+  to {
+    transform: translate(0, -6%) scale(1.1, 1.04);
+  }
+}
+
+// The workflow's canvas: a fine dot grid, clear behind the copy and fading at the edges, with
+// a low pool of cobalt under the workflow. (Painted once; no mask.)
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    radial-gradient(58% 46% at 50% 76%, rgb(var(--rgb-rich) / 0.1), transparent 72%),
+    linear-gradient(180deg, #040405 40%, transparent 60%),
+    radial-gradient(84% 66% at 50% 78%, transparent 42%, rgb(3 3 4 / 0.72) 78%, #030304 100%),
+    radial-gradient(circle, rgb(255 255 255 / 0.34) 1px, transparent 1.6px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+  background-position: 50% 50%;
+  animation: fade 1.6s var(--ease-out) 0.3s both;
+  pointer-events: none;
+}
+
+// The classic finish, all in one static layer: a fine film grain, a slow silver mottle
+// like the texture of printed stock, and a soft vignette. Each texture carries its own
+// alpha (the last row of the colour matrix), so the layer itself stays fully opaque.
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.13 0 0 0 -0.055'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.0045' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.82 0 0 0 0 0.86 0.025 0 0 0 -0.012'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>"),
+    radial-gradient(80% 78% at 50% 42%, transparent 52%, rgb(0 0 0 / 0.5) 100%);
+  background-size: 240px 240px, 900px 900px, 100% 100%;
+  pointer-events: none;
+}
+
+.spot {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(640px circle at var(--sx, 50%) var(--sy, 40%), rgb(255 255 255 / 0.022), transparent 60%);
+  pointer-events: none;
+}
+
+// ---------- Copy ----------
+.copy {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  // A clear gap under the header (user, 2026-12-04: "looks merged"): about 100px from the menu's
+  // capsule to the title's capitals at 1920 × 945.
+  padding-top: calc(var(--header-h) + clamp(28px, 10vh - 20px, 120px));
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+// A medium headline, above the workflow: each line stays on one line.
+.title {
+  font-size: calc(var(--fs-hero) * 0.72);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: initial;
+}
+
+// One line where it fits (the two-part headline, user 2026-12-04): the two
+// halves sit side by side and only part where the screen is too narrow for both.
+.line {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+// Each word rises out of a soft blur, one after another, from first paint.
+.word {
+  display: inline-block;
+  animation: word-in 1.1s var(--ease-out) both;
+  animation-delay: calc(80ms + var(--i) * 55ms);
+}
+
+// Line two, the emphasis: one soft sweep from periwinkle to cobalt across the whole line
+// (each word draws its own stretch of it: `--g0`/`--g1`).
+.accent .word {
+  color: var(--c-rich-400);
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g0, 0%)),
+    color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g1, 100%))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  // Room for the paint past the last letter (tight tracking trims the box) and below the
+  // line (g, y, p); the margin gives the space back, so nothing moves.
+  padding: 0 0.08em 0.16em 0;
+  margin: 0 -0.08em -0.16em 0;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    translate: 0 40%;
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    translate: 0 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+// Wraps line two.
+.sel {
+  position: relative;
+  display: inline-block;
+}
+
+.body {
+  // Two balanced lines (the positioning line, 2026-12-04, is twice the old one's length).
+  max-width: 88ch;
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.5;
+  color: var(--c-text-2);
+  text-wrap: balance;
+  animation: fade-up 1s var(--ease-out) 0.55s both;
+}
+
+// The line and the buttons: one column on desktop (the split head below); elsewhere they sit in
+// the stack as before, line, then tags, then buttons.
+.side {
+  display: contents;
+}
+
+// What it does: the four points in one capsule under the title, at the size of the section
+// eyebrows (the .kicker's 13px type, its dark pill and fine ring), in normal case.
+.tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 9px 18px;
+  list-style: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  box-shadow: inset 0 0 0 1px var(--line-night-strong);
+  animation: fade-up 1s var(--ease-out) 0.45s both;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    // Written as they are, not in capitals (user, 2026-12-04); so no wide tracking either.
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    color: var(--c-text-2);
+    white-space: nowrap;
+
+    &::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--c-rich-400);
+      box-shadow: 0 0 8px rgb(var(--rgb-rich) / 0.9);
+    }
+  }
+}
+
+// The two actions, in the site's one button theme (user, 2026-12-14).
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  order: 2;
+  gap: 12px;
+  margin-top: 6px;
+  animation: fade-up 1s var(--ease-out) 0.7s both;
+}
+
+// ---------- The workflow under the call to action ----------
+// The scroll moves the outer layer, the pointer the inner one (GSAP).
+.flow {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  // Close under the buttons, and as wide as the header's row: from the logo's left edge to the
+  // button's right edge (the header's container is 90% of the page; this frame is the page less
+  // 12px a side). User, 2026-12-04: "workflow in full screen… space left and right as the header".
+  align-self: center;
+  width: calc((100% + 24px) * 0.9);
+  // (74px: the workflow sits a little lower, clear of the copy; user, 2026-12-04.)
+  margin: 74px 0 12px;
+}
+
+.flowPar {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+// ---------- Capsules ----------
+@mixin pill-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px 11px 22px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  @include mq(1599) {
+    font-size: 20px;
+  }
+}
+
+.tag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--c-black);
+  color: var(--c-white);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+// ---------- The reality ----------
+.reality {
+  position: relative;
+  padding-block: var(--space-section);
+}
+
+// Neutral light left on the floor where the hero's haze set (under the heap).
+.floor {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -300px;
+  height: 900px;
+  background: radial-gradient(
+    closest-side,
+    rgb(220 224 232 / 0.05),
+    rgb(180 186 198 / 0.03) 45%,
+    rgb(140 146 158 / 0.015) 70%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.rstory {
+  position: relative;
+  will-change: transform, opacity;
+}
+
+.rhead {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  text-align: center;
+
+  :global(.kicker) {
+    justify-self: center;
+  }
+}
+
+.rtitle {
+  font-size: var(--fs-title);
+  line-height: 1.02;
+
+  // The accent gradient sits on each word, so the words can fade and blur on their own.
+  em {
+    background: none;
+    -webkit-text-fill-color: currentcolor;
+  }
+
+  // One sweep across the whole line, as in the hero's title: each word draws its own stretch of
+  // it (`--g0`/`--g1`; user, 2026-12-04: "dont 3 diff gradient use only one gradient in line").
+  em .rword {
+    background: linear-gradient(
+      100deg,
+      color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g0, 0%)),
+      color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g1, 100%))
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding: 0 0.08em 0.16em 0;
+    margin: 0 -0.08em -0.16em 0;
+  }
+}
+
+.rline {
+  display: block;
+}
+
+.rword {
+  display: inline-block;
+}
+
+.rbody {
+  max-width: 40ch;
+  font-size: var(--fs-lead);
+  color: var(--c-text-2);
+}
+
+// The heap of pills (without JS or motion): a loose, centred wrap of capsules, each a
+// few degrees off true. Live, the same slots become the points the widgets land on.
+.pile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px 18px;
+  width: min(1180px, 100%);
+  margin: 56px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: block;
+  rotate: var(--r);
+  transition: scale 0.5s var(--ease-out);
+
+  &:hover {
+    scale: 1.04;
+  }
+}
+
+.pill {
+  @include pill-type;
+
+  border-radius: 999px;
+  background: var(--c-white);
+  color: var(--c-black);
+  box-shadow: 0 24px 50px -18px rgb(0 0 0 / 0.95);
+}
+
+.closingWrap {
+  margin-top: 80px;
+}
+
+.closing {
+  width: min(16ch, 90%);
+  margin-inline: auto;
+  font-size: var(--fs-h2);
+  text-align: center;
+}
+
+// ---------- Live: the sticky stage ----------
+.story[data-live] {
+  // Long enough that the headline reads, the dashboard forms, the bill opens full screen and
+  // comes down, and back on the dashboard the four points are solved, one at a time. (Longer
+  // than the 990vh it was: only the solving got more room, 2026-12-02.)
+  height: 1125vh;
+
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  // Layers of the stage, back to front: the hero's frame, "The reality", 02, "Your business".
+  // (The hero section itself makes no stacking context.)
+  .hero {
+    position: absolute;
+    inset: 0;
+  }
+
+  .frame {
+    z-index: 1;
+  }
+
+  // Fades and drifts as one layer, drawn once.
+  .flow {
+    will-change: transform, opacity;
+  }
+
+  .reality {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  .rstory {
+    position: absolute;
+    inset: 0;
+  }
+
+  .floor {
+    bottom: -26%;
+    height: 70%;
+  }
+
+  // The headline, in the middle of the stage.
+  .rhead {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    gap: 20px;
+  }
+
+  .rtitle {
+    font-size: var(--fs-title);
+  }
+
+  .rbody {
+    max-width: 34ch;
+  }
+
+  // The plain heap of pills stays for screen readers only.
+  .pile {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  // The takeaway.
+  .closing {
+    width: min(17ch, 60%);
+    font-size: calc(var(--fs-xl) * 1.3);
+  }
+
+  // Hidden starting states live in CSS too, so a refresh that reverts the scroll
+  // timeline can never flash them.
+  .slot,
+  .floor,
+  [data-rkicker],
+  .rword,
+  .rbody,
+  .closing {
+    opacity: 0;
+  }
+
+  .closingWrap {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    // Shown by the timeline for its moment only, so it isn't composited the rest of the time.
+    visibility: hidden;
+  }
+}
+
+.story:not([data-live]) .dots {
+  display: none;
+}
+
+// ---------- Smaller screens ----------
+// The scroll story runs from 992px up; below that the stage is the static stack above
+// (the framed hero, the reality's pills, 02's dashboard and the light "Your business").
+@include mq(991) {
+  // Upright tablets: the frame is as tall as what it holds.
+  .frame {
+    height: auto;
+    min-height: 0;
+  }
+
+  .copy {
+    padding-top: calc(var(--header-h) + 56px);
+  }
+
+  .flow {
+    flex: none;
+    height: calc((100vw - 64px) / 3);
+    margin: 52px 20px 72px;
+  }
+}
+
+// Short laptop screens: the copy sits closer, so the workflow keeps its size.
+@media (min-width: 992px) and (max-height: 820px) {
+  .copy {
+    gap: 12px;
+    padding-top: calc(var(--header-h) + 12px);
+  }
+
+  .title {
+    font-size: calc(var(--fs-hero) * 0.62);
+  }
+
+  .flow {
+    // (Close enough that the workflow fills the header's width at 1536 × 730, the user's laptop.)
+    margin-block: 10px 8px;
+  }
+
+  .actions {
+    margin-top: 4px;
+  }
+}
+
+@media (min-width: 992px) and (max-height: 700px) {
+  .copy {
+    padding-top: calc(var(--header-h) + 8px);
+  }
+
+  .flow {
+    margin-block: 12px 8px;
+  }
+}
+
+@include mq(767) {
+  .frame {
+    height: auto;
+    min-height: max(620px, calc(100svh - 24px));
+    padding-bottom: 52px;
+    border-radius: 28px;
+  }
+
+  .flow {
+    height: auto;
+    margin: 44px 12px 0;
+  }
+
+  .canvas {
+    background-image:
+      radial-gradient(90% 34% at 50% 68%, rgb(var(--rgb-rich) / 0.1), transparent 72%),
+      linear-gradient(180deg, #070709 22%, transparent 40%, transparent 88%, #070709 100%),
+      radial-gradient(circle, rgb(255 255 255 / 0.18) 1px, transparent 1.5px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
+  }
+
+  .copy {
+    gap: 22px;
+    padding-top: calc(var(--header-h) + 44px);
+    padding-inline: 20px;
+  }
+
+  // The headline wraps on narrow screens, balanced.
+  .line {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .body {
+    max-width: 34ch;
+    font-size: var(--fs-body);
+  }
+
+  .pile {
+    gap: 14px 10px;
+    margin-top: 40px;
+  }
+
+  .pill {
+    gap: 10px;
+    padding: 9px 10px 9px 16px;
+    font-size: 16px;
+  }
+
+  .tag {
+    padding: 5px 9px;
+    font-size: 9.5px;
+  }
+
+  .closingWrap {
+    margin-top: 56px;
+  }
+
+  .closing {
+    width: min(14ch, 100%);
+    font-size: var(--fs-xl);
+  }
+}
+
+// ---------- The split head (user, 2026-12-04: "messy… make it clean and nice") ----------
+// From 1200px wide: on the left the title, large, in two lines, with the four points in an
+// eyebrow-sized capsule under it; on the right the line and the buttons; all between the header's
+// edges (the logo's left, the button's right), like the workflow.
+@media (min-width: 1200px) {
+  .copy {
+    align-self: center;
+    width: calc((100% + 24px) * 0.9);
+    max-width: none;
+    // Two groups (user, 2026-12-04): the title with its four points on the left, the line and the
+    // buttons on the right. (The left column is a little wider: the points stay on one line.)
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.76fr);
+    grid-template-areas:
+      "title side"
+      "tags side";
+    column-gap: clamp(48px, 5vw, 120px);
+    row-gap: 0;
+    justify-items: start;
+    align-items: start;
+    text-align: left;
+  }
+
+  .title {
+    grid-area: title;
+    font-size: min(calc(var(--fs-hero) * 0.8), 3.9vw);
+  }
+
+  .line {
+    display: block;
+  }
+
+  .side {
+    grid-area: side;
+    display: grid;
+    justify-items: start;
+    gap: 24px;
+    // The tops line up with the title's (user, 2026-12-04): the title's capitals sit 5px lower in
+    // their line than the paragraph's, so the column steps down by that much.
+    margin-top: 5px;
+  }
+
+  .body {
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+
+  .actions {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+
+  .tags {
+    grid-area: tags;
+    justify-self: start;
+    margin-top: 28px;
+  }
+}
+
+@media (min-width: 1200px) and (max-height: 820px) {
+  .title {
+    font-size: min(calc(var(--fs-hero) * 0.66), 3.6vw);
+  }
+
+  .side {
+    gap: 18px;
+  }
+
+  .tags {
+    margin-top: 20px;
+  }
+}
+
+// Narrower laptops: the four points keep to one line under the title (they need 648px; the
+// column has 618 at 1280, 580 at 1200), so their spacing tightens, and under 1280 a little more,
+// the letters too (--fs-xs is already 12px there).
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .tags {
+    column-gap: 14px;
+    padding-inline: 14px;
+
+    li {
+      gap: 7px;
+    }
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .tags {
+    column-gap: 10px;
+    padding-inline: 12px;
+
+    li {
+      font-size: 11.5px;
+      letter-spacing: 0;
+    }
+  }
+}
+

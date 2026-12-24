@@ -20,6 +20,25 @@ export const SITE = {
   demoPath: "/request-demo/",
 } as const;
 
+// What every page's share card carries (the preview a link gets in chat apps and social feeds).
+// Next.js replaces the whole `openGraph` object when a page sets its own, so each page spreads
+// this in; left to the root layout alone, these were dropped on every page with its own title.
+// The picture (1200 x 630, public/brand/share-card.png) is the default, for pages without one
+// of their own. It shows the hero headline: draw it again if that headline changes.
+export const SHARE_BASE = {
+  siteName: SITE.name,
+  locale: "en_US",
+  type: "website" as const,
+  images: [
+    {
+      url: "/brand/share-card.png",
+      width: 1200,
+      height: 630,
+      alt: "QuantumDataLytica: Turn Data Complexity Into Automated Intelligence.",
+    },
+  ],
+};
+
 // Routes that exist in this build. Add each page here as it is built so links
 // to it start prefetching (see components/ui/SiteLink.tsx).
 export const BUILT_ROUTES = new Set([

@@ -19,12 +19,15 @@ export function FaqSection({
   title = ["Questions,", "answered."],
   button = "Book a demo",
   location = "home-faq",
+  initial,
 }: {
   items?: readonly FaqItem[];
   eyebrow?: string;
   title?: readonly string[];
   button?: string;
   location?: string;
+  /** Show only this many questions at first, with a "Show all" button under them. */
+  initial?: number;
 } = {}) {
   const root = useRef<HTMLElement>(null);
 
@@ -96,7 +99,7 @@ export function FaqSection({
         </div>
 
         <div className={s.list} data-faq-list>
-          <Faq items={[...items]} defaultOpen={0} />
+          <Faq items={[...items]} defaultOpen={0} initial={initial} />
         </div>
       </div>
     </section>

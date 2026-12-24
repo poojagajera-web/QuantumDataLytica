@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SOLUTIONS, type SolutionSlug } from "@/content/solutions";
+import { SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { FaqSection } from "@/components/home/FaqSection";
 import { HubPage } from "./Hub";
@@ -55,6 +56,7 @@ export function solutionMeta(slug: SolutionSlug) {
     description: p.meta.description,
     alternates: { canonical: p.href },
     openGraph: {
+      ...SHARE_BASE,
       title: p.meta.title,
       description: p.meta.description,
       url: p.href,

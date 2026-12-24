@@ -1,12 +1,19 @@
-// Homepage copy: SEO/01 Core/00 Overview/Homepage/Supplied Final Copy.txt (final).
-// Rule from the brief: no technical words on screen; keywords live in FAQ, meta and schema.
+// Homepage copy: SEO/01 Core/00 Overview/Homepage/Supplied Final Copy.txt (final), revised on
+// 2026-12-24 after a website review the user shared: the hero's new words, "What you can solve",
+// platform capabilities, the FAQ and the meta below. (The brief's rule "no technical words on
+// screen" gave way with the new hero.) The first version is kept whole at /backup-2/.
 
 export const home = {
   meta: {
-    title: "Unified Data Platform for Clear Decisions | QuantumDataLytica",
+    // (User, 2026-12-24: "change them", to the review's product category. Before: "Unified Data
+    // Platform for Clear Decisions" and "Bring every branch, report and system into one place.
+    // QuantumDataLytica automates routine work and turns business data into faster, clearer
+    // decisions.")
+    title: "Data Pipeline & Workflow Automation Platform | QuantumDataLytica",
     description:
-      "Bring every branch, report and system into one place. QuantumDataLytica automates routine work and turns business data into faster, clearer decisions.",
-    ogTitle: "QuantumDataLytica — From Information to Action",
+      "Build and orchestrate reusable data components to automate ETL, integrations, reporting and AI workflows at scale, without managing infrastructure.",
+    // The share card's own headline (public/brand/share-card.png).
+    ogTitle: "QuantumDataLytica: Turn Data Complexity Into Automated Intelligence",
   },
   loader: "Information, made useful.",
   hero: {
@@ -91,33 +98,24 @@ export const home = {
       },
     ],
   },
-  // Reframed (user, 2026-12-04: "take for reference our old website", the hero to the 2nd section):
-  // the gap between the hero's promise (connect, build without code, automate, standardize,
-  // understand) and the work today, in the old home page's words ("transforming raw data into
-  // valuable insights that drive decision-making", "reduce time-to-insight", "without writing a
-  // single line of code", "Automate the Data Standardization"). Before: "Your business isn’t short
-  // on data. / It’s short on clarity."; "Reports from every branch. Files in every team. Answers
-  // nowhere."; the cards Branch reports · Delayed, Spreadsheets · Duplicate, Documents · Scattered,
-  // Handover notes · Lost, Customer records · Disconnected, Finance · Delayed, Feedback · Unread,
-  // Inventory · Out of date; "More information doesn’t always mean / better decisions."
-  problem: {
-    eyebrow: "The reality",
-    title: ["Your data is already there.", "The insight isn’t."],
-    // (No-break spaces keep "Hours of manual work" together, so it breaks after "formats.")
-    body: "Different systems. Different formats. Hours of manual work before every answer.",
-    // Each pain the hero's words answer: connect, build, automate, standardize, understand.
+  // What you can solve (user, 2026-12-24: the website review's "Section 2 — Replace", in the place
+  // of "The reality": "Your data is already there. / The insight isn’t."). The words are the
+  // review's own, the title in the page's sentence case. The button goes to the Solutions hub.
+  solve: {
+    eyebrow: "What you can solve",
+    title: ["From everyday data tasks", "to complex data operations."],
+    body: "One platform to connect, transform, process, and automate your data — whatever your business needs.",
     cards: [
-      { title: "Data sources", tag: "Disconnected" },
-      { title: "Spreadsheets", tag: "Copied by hand" },
-      { title: "File formats", tag: "Inconsistent" },
-      { title: "Pipelines", tag: "Hand-coded" },
-      { title: "Customer records", tag: "Duplicated" },
-      { title: "Reports", tag: "Delayed" },
-      { title: "Workflows", tag: "Manual" },
-      { title: "Insights", tag: "Out of date" },
+      { key: "etl", title: "ETL & ELT Pipelines", line: "Move and transform data between databases, applications, APIs, and storage systems." },
+      { key: "integration", title: "Data Integration", line: "Connect disconnected systems and synchronize information automatically." },
+      { key: "quality", title: "Data Transformation & Quality", line: "Clean, normalize, validate, classify, and enrich your data." },
+      { key: "reporting", title: "Reporting Automation", line: "Generate, distribute, and schedule business reports without repetitive manual work." },
+      { key: "documents", title: "Document & File Processing", line: "Extract, convert, and process information from documents and files." },
+      { key: "ai", title: "AI-Powered Workflows", line: "Integrate AI models into data processing, classification, and analysis workflows." },
+      { key: "ops", title: "Data Operations & Maintenance", line: "Automate database backups, file transfers, and recurring maintenance tasks." },
+      { key: "custom", title: "Custom Workflow Automation", line: "Build automated solutions for business-specific requirements." },
     ],
-    // The takeaway, its second part in blue.
-    closing: ["Raw data doesn’t drive decisions.", "Insight does."],
+    cta: { label: "Explore all solutions", href: "/solutions/" },
   },
   connection: {
     // (Changed at the user's request, 2026-12-02: first the four points and the bill without
@@ -207,36 +205,38 @@ export const home = {
     cta: { label: "Browse all machines", href: "/marketplace/" },
   },
   // (04 / What changes was here: removed at the user's word, 2026-12-04.)
-  routine: {
-    eyebrow: "Routine, rethought",
-    title: "What if routine work simply happened?",
-    loop: ["Check information", "Update spreadsheet", "Build report", "Share it", "Check again", "Repeat"],
-    // The split-flap board: each step of the routine as it is today (by hand) and as it
-    // runs with QuantumDataLytica. Mock figures.
-    board: {
-      name: "Weekly branch report",
-      cols: ["No.", "Task", "By", "Takes", "Status"],
-      status: ["Manual", "Automatic"],
-      // While QuantumDataLytica works down the board, row by row.
-      takeover: "Automating",
-      agent: "QuantumDataLytica",
-      rows: [
-        { by: ["You", "QDL"], takes: ["1h 30m", "12 sec"], status: ["Manual", "Done"] },
-        { by: ["You", "QDL"], takes: ["2h 00m", "08 sec"], status: ["Manual", "Done"] },
-        { by: ["You", "QDL"], takes: ["2h 00m", "05 sec"], status: ["Manual", "Done"] },
-        { by: ["You", "QDL"], takes: ["0h 30m", "01 sec"], status: ["Manual", "Done"] },
-        { by: ["You", "QDL"], takes: ["1h 00m", "02 sec"], status: ["Manual", "Done"] },
-        { by: ["You", "QDL"], takes: ["Weekly", "Weekly"], status: ["Again", "On"] },
-      ],
-      // The running total of the hours the routine takes, row by row.
-      totals: ["1h 30m", "3h 30m", "5h 30m", "6h 00m", "7h 00m", "7h 00m"],
-      // Automatic, the total is only what the QDL steps take: 12 + 8 + 5 + 1 + 2 sec (user,
-      // 2026-12-04: "add only task sec counts"; before, the time back, 6h 59m 32s).
-      auto: "28 sec",
-      label: ["Your time every week", "QDL's time every week"],
-      note: ["By hand, every Monday morning", "Last run Monday 07:00 · sent to all 7 branches"],
-    },
-    closing: "Your people should run the business, not chase information.",
+  // How it works (user, 2026-12-24): the review's product demonstration, "From Data Source to
+  // Business Outcome." (Connect → Build → Automate → Monitor), in the stacked cards of the
+  // Workflow Designer page's How it works (the user's choice of effect). It takes the place of
+  // "Routine, rethought" (the review: merge it into the demonstration; it is kept at /backup-2/),
+  // so that board's weekly branch report runs through the four drawings. The step words are
+  // drafts from the site's own facts; the labels inside the drawings are illustrative.
+  how: {
+    eyebrow: "How it works",
+    title: ["From data source", "to business outcome."],
+    lead: "Follow one weekly report through Data Factory: connect the systems it needs, build its steps once, choose when it runs, then follow every run.",
+    steps: [
+      {
+        kind: "Connect",
+        title: "Connect your data sources",
+        line: "Choose the databases, business tools, cloud storage and APIs the job depends on, and connect them to Data Factory.",
+      },
+      {
+        kind: "Build",
+        title: "Build the workflow visually",
+        line: "Place ready-made Quantum Machines on the Workflow Designer canvas and connect them in order. No code needed: developers can add custom machines in Python.",
+      },
+      {
+        kind: "Automate",
+        title: "Set when and how it runs",
+        line: "Run it on a schedule, from an event, through an API or after another workflow finishes, and set the CPU and memory it runs with.",
+      },
+      {
+        kind: "Monitor",
+        title: "Follow every run",
+        line: "See each run’s status step by step, read its logs and open the result. When a run fails, the logs show which step stopped.",
+      },
+    ],
   },
   industries: {
     eyebrow: "Industries",
@@ -277,35 +277,43 @@ export const home = {
       },
     ],
   },
-  difference: {
-    title: "From moving information to using it.",
-    before: ["Scattered information", "Hours building reports", "Manual work every week", "Slow decisions"],
-    after: ["One source of truth", "Reports ready on time", "Routine work handled", "Confident decisions"],
-    // The scanner (mock): one card for the week, before and after QuantumDataLytica.
-    words: ["Before", "After"],
-    cardMeta: "This week · illustrative",
-    faces: {
-      before: { title: "Moving information", ring: "6h lost", ringSub: "every week" },
-      after: { title: "Using it", ring: "6h back", ringSub: "every week" },
-    },
-    values: [
-      ["12 files, 5 tools", "1 place"],
-      ["6h every week", "Ready Mon 07:00"],
-      ["40 steps by hand", "Runs on its own"],
-      ["Last month’s numbers", "Today’s numbers"],
+  // Platform capabilities (user, 2026-12-24: in the place of "From moving information to using it"
+  // and Impact, both removed as the website review asks). The nine capabilities and what each is
+  // for are the review's "C. Platform capabilities", word for word; their grouping into three
+  // lanes is ours (draft). The line is the Platform page's own ("where every pipeline is built,
+  // run and watched in the same place"). Each row opens the page about it.
+  capabilities: {
+    eyebrow: "Platform capabilities",
+    title: ["Everything you need to", "build powerful workflows."],
+    lead: "One platform, where every pipeline is built, run and watched in the same place.",
+    cta: { label: "Explore the platform", href: "/platform/" },
+    lanes: [
+      {
+        name: "Build",
+        items: [
+          { key: "designer", title: "Visual Workflow Designer", line: "Build pipelines visually", href: "/platform/workflow-designer/" },
+          { key: "machines", title: "Quantum Machines", line: "Reuse processing components", href: "/platform/quantum-machines/" },
+          { key: "nested", title: "Nested Workflows", line: "Reuse workflow logic", href: "/platform/nested-workflows/" },
+        ],
+      },
+      {
+        name: "Automate",
+        items: [
+          { key: "schedule", title: "Scheduling & Triggers", line: "Automate execution", href: "/platform/scheduling/" },
+          { key: "loop", title: "QuantumLoop", line: "Process repetitive workloads", href: "/platform/quantumloop/" },
+          // (The calculator is where a run's CPU and RAM are chosen.)
+          { key: "resources", title: "Configurable Resources", line: "Optimize execution workloads", href: "/price-calculator/" },
+        ],
+      },
+      {
+        name: "Manage & extend",
+        items: [
+          { key: "monitor", title: "Real-Time Monitoring", line: "Track execution and failures", href: "/platform/monitoring/" },
+          { key: "versions", title: "Machine Versioning", line: "Manage component versions", href: "/developer/" },
+          { key: "custom", title: "Custom Machine Development", line: "Extend platform capabilities", href: "/developer/" },
+        ],
+      },
     ],
-    info: [
-      { text: "Every report, file and system in one place.", from: "12 files", to: "1 place" },
-      { text: "Built for you before the week starts.", from: "6h", to: "0h" },
-      { text: "The weekly steps run on their own.", from: "40 steps", to: "0" },
-      { text: "Decide on today’s numbers, not last month’s.", from: "5 days", to: "Today" },
-    ],
-    caption: "Every week your information moves itself, so your team spends the time using it.",
-  },
-  impact: {
-    eyebrow: "Impact",
-    title: ["Less time moving information.", "More time using it."],
-    words: ["Less manual work.", "More visibility.", "Faster response.", "Smarter processes.", "Better decisions."],
   },
   // What customers say (user, 2026-12-03). The names, companies and what each uses it for are
   // the user's (spelling tidied: Teematrics, Hotel Switchboard as elsewhere on the site, SuperMIA
@@ -372,36 +380,6 @@ export const home = {
       },
     ],
   },
-  oneView: {
-    eyebrow: "One view",
-    title: "One business. One connected story.",
-    body: "Every branch connected. Every team aligned.",
-    nodes: ["Customers", "Operations", "Revenue", "Marketing", "Finance", "Inventory", "People", "Performance"],
-    outcomes: ["Business improves", "Less stress", "Clearer decisions"],
-    // Labels and sample figures for the product screen drawn in the section (a mock-up).
-    screen: {
-      title: "One view",
-      scope: "All branches",
-      period: "This quarter",
-      status: "Live",
-      chart: "The whole business",
-      kpis: [
-        { label: "Revenue", value: "$2.48M", note: "+8.2%" },
-        { label: "Customers", value: "18,240", note: "+4.6%" },
-        { label: "Operations", value: "96%", note: "On time" },
-        { label: "Performance", value: "+12%", note: "vs last quarter" },
-      ],
-      weeks: ["Week 1", "Week 5", "Week 9", "Week 13"],
-      branchesTitle: "By branch",
-      branches: [
-        { name: "North", share: 0.86 },
-        { name: "Central", share: 0.74 },
-        { name: "West", share: 0.58 },
-      ],
-      nextTitle: "Next steps",
-      next: ["Restock West before Friday", "Share the weekly summary"],
-    },
-  },
   cta: {
     eyebrow: "Let’s talk",
     title: "Your data already tells a story.",
@@ -449,33 +427,71 @@ export const home = {
       },
     ],
   },
+  // The questions are the website review's "Recommended FAQ questions" (user, 2026-12-24), in its
+  // order; the answers are drafts built only from what the site already states (the Platform page,
+  // Security page, Developer Hub, price calculator, marketplace and the Hotel Switchboard case
+  // study). They feed the FAQPage schema word for word; a link is a line of its own under its answer.
   faq: {
-    title: "Questions, answered.",
+    title: ["Everything you need", "to know."],
     items: [
       {
-        question: "What does QuantumDataLytica do?",
+        question: "What is QuantumDataLytica?",
         answer:
-          "QuantumDataLytica is a unified data platform for multi-branch businesses. It brings your reports, documents and systems into one place, automates routine reporting, and turns it all into clear decisions.",
+          "QuantumDataLytica is a data pipeline and workflow automation platform. You build workflows from reusable data processing components, called Quantum Machines, to connect your systems, transform data and automate complex data operations, without managing the infrastructure they run on.",
+        link: { label: "Explore the platform", href: "/platform/" },
       },
       {
-        question: "Do we need a technical team?",
+        question: "What types of data workflows can I build?",
         answer:
-          "No. QuantumDataLytica runs no-code data pipeline automation behind the scenes, so information is collected, cleaned and combined automatically. Your team just gets the answers.",
+          "ETL and ELT pipelines, data integration between systems, data cleaning and validation, scheduled reporting, document and file processing, AI-powered workflows, and routine operations such as database backups and file transfers. A workflow can be a single step or many machines chained together.",
       },
       {
-        question: "How is it different from a dashboard?",
+        question: "Do I need coding knowledge?",
         answer:
-          "A dashboard shows what happened. QuantumDataLytica also explains why and points to what needs attention next, making data-driven decision making part of everyday work.",
+          "Not to build and run workflows: you connect ready-made Quantum Machines on the visual Workflow Designer’s canvas. When a job needs something specific, developers can build their own machines in Python with the Quantum CLI.",
+        link: { label: "See the Workflow Designer", href: "/platform/workflow-designer/" },
       },
       {
-        question: "What information can we bring in?",
+        question: "Which data sources can I connect?",
         answer:
-          "Branch and sales reports, spreadsheets, documents, handover notes, and customer, finance and booking data. Together they become a single source of truth for every team.",
+          "Databases such as MySQL, PostgreSQL and MongoDB; business applications such as HubSpot, Salesforce and Shopify; cloud storage such as AWS S3 and Google Drive; files and spreadsheets; and any system with an API or webhook. The marketplace lists every machine available today.",
+        link: { label: "Browse the marketplace", href: "/marketplace/" },
       },
       {
-        question: "Which industries do you serve?",
+        question: "Can I build custom processing components?",
         answer:
-          "Hospitality leads, from hotel data analytics to multi-property reporting. We also support healthcare and pharmacy, retail, financial services and manufacturing businesses.",
+          "Yes. Developers build custom Quantum Machines in Python with the Quantum CLI, Docker and Git, release new versions without breaking the workflows that use them, and publish them for their own team or the community.",
+        link: { label: "Visit the Developer Hub", href: "/developer/" },
+      },
+      {
+        question: "How can I schedule or trigger workflows?",
+        answer:
+          "Run a workflow on a schedule, when an event happens, or right after another workflow finishes. Other systems can also start a workflow directly, and QuantumLoop repeats the same steps across large batches of records, files or locations.",
+        link: { label: "See scheduling", href: "/platform/scheduling/" },
+      },
+      {
+        question: "How does QuantumDataLytica pricing work?",
+        answer:
+          "It is pay as you go. Each run is priced on the compute it uses: the CPU and memory it runs on, for the minutes it takes. Resources run only while there is work, and there is no upfront license or minimum seat count.",
+        link: { label: "Open the price calculator", href: "/price-calculator/" },
+      },
+      {
+        question: "How is my data secured?",
+        answer:
+          "Your data stays in your own systems: each run reads it from the source you connect and delivers the result to the destination you choose, and QuantumDataLytica does not keep a copy. Data is encrypted in transit, access is controlled by role, and every run and change is logged.",
+        link: { label: "Security & compliance", href: "/platform/security/" },
+      },
+      {
+        question: "Can QuantumDataLytica handle large workloads?",
+        answer:
+          "Yes. Workloads run in parallel instead of one at a time, CPU and memory can be set for each machine, and QuantumLoop applies one workflow to thousands of records, files or locations. Hotel Switchboard runs its data pipelines across 160+ properties on QuantumDataLytica.",
+        link: { label: "Read the Hotel Switchboard story", href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/" },
+      },
+      {
+        question: "How do I get started?",
+        answer:
+          "Book a demo: in 30 minutes we map one routine data job in your business and show you what it looks like running on its own. Or sign up for Data Factory, where workflows are built, scheduled and run, and start building.",
+        link: { label: "Sign up for Data Factory", href: "https://datafactory.quantumdatalytica.com/sign-up" },
       },
     ],
   },

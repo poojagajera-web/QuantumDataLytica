@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { developer } from "@/content/developer";
-import { SITE, ORG_ID, WEBSITE_ID } from "@/lib/site";
+import { SITE, ORG_ID, WEBSITE_ID, SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { DevHero } from "@/components/developer/DevHero";
 import { DevMachine, DevStart, DevLifecycle, DevResources, DevReview, DevPractices } from "@/components/developer/DevSections";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: developer.meta.title,
   description: developer.meta.description,
   alternates: { canonical: "/developer/" },
-  openGraph: { title: developer.meta.title, description: developer.meta.description, url: "/developer/" },
+  openGraph: { ...SHARE_BASE, title: developer.meta.title, description: developer.meta.description, url: "/developer/" },
 };
 
 const schema = {

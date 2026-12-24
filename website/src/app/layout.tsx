@@ -9,7 +9,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ToTop } from "@/components/layout/ToTop";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { ORG_ID, SITE, WEBSITE_ID } from "@/lib/site";
+import { ORG_ID, SHARE_BASE, SITE, WEBSITE_ID } from "@/lib/site";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -36,11 +36,7 @@ export const metadata: Metadata = {
   },
   applicationName: SITE.name,
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
-  openGraph: {
-    siteName: SITE.name,
-    locale: "en_US",
-    type: "website",
-  },
+  openGraph: SHARE_BASE,
   twitter: { card: "summary_large_image" },
 };
 

@@ -1,0 +1,366 @@
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$gap: 20px;
+
+// ---------- Platform capabilities ----------
+// (User, 2026-12-24: in the place of "From moving information to using it" and Impact.) A split
+// head over three graphite lanes, Build, Automate, Manage & extend, each with three capability
+// rows. One rail runs along the lanes' heads, through their step numbers, and a light travels it
+// now and then, left to right: one platform, one way through. On one screen at 1920 × 945.
+
+.caps {
+  // Spacing, the page's 180px clear at 1920 (--space-section) on both sides: Industries above
+  // ends 34px under its white stage, so this section starts 34px short of the full space; Client
+  // feedback below keeps its own top space (its first content 154px into it), so this section
+  // ends close under its lanes: 26 + 154 = 180px.
+  padding-top: calc(var(--space-section) - 34px);
+  padding-bottom: 26px;
+
+  // A calm cobalt light low behind the lanes.
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(1500px, 92%);
+    height: 560px;
+    translate: -50% 0;
+    background: radial-gradient(closest-side, rgb(var(--rgb-rich) / 0.1), transparent);
+    pointer-events: none;
+  }
+}
+
+// ---------- The head: title left, line and button right ----------
+.head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
+  align-items: end;
+  column-gap: clamp(48px, 5vw, 120px);
+  margin-bottom: 64px;
+}
+
+.headMain {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.title {
+  max-width: none;
+}
+
+.headSide {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  // The line's last baseline sits level with the title's.
+  padding-bottom: 6px;
+}
+
+.lead {
+  max-width: 40ch;
+}
+
+// ---------- The lanes ----------
+.lanes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $gap;
+}
+
+.lane {
+  @include graphite(26px);
+
+  position: relative;
+  padding: 26px 26px 14px;
+}
+
+.laneHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+
+// The step number, in a small ring.
+.step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #0d0e11;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45),
+    0 0 18px rgb(var(--rgb-rich) / 0.25);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-rich-300);
+}
+
+.laneName {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  color: var(--c-white);
+}
+
+// The rail: from the lane's name across to its right edge and on through the gap to the next
+// lane (the last lane's fades out at its edge). A light runs along it, lane after lane.
+.rail {
+  position: relative;
+  flex: 1;
+  align-self: center;
+  min-width: 24px;
+  height: 1px;
+  margin-left: 4px;
+  margin-right: calc(-26px - #{$gap});
+  background: linear-gradient(90deg, rgb(var(--rgb-rich-400) / 0.4), rgb(var(--rgb-rich-400) / 0.18));
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--rgb-rich-100) / 0.95), transparent);
+    translate: -120px 0;
+    animation: rail-run 6s linear infinite;
+    // The same light, one lane after another.
+    animation-delay: calc(var(--l) * 0.9s);
+  }
+
+  .lane:last-child & {
+    margin-right: -26px;
+    background: linear-gradient(90deg, rgb(var(--rgb-rich-400) / 0.4), transparent);
+  }
+}
+
+@keyframes rail-run {
+  0% {
+    translate: -120px 0;
+  }
+
+  15%,
+  100% {
+    translate: 640px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--line-night);
+  }
+}
+
+// A capability: its glyph, its name and what it is for, and an arrow; the whole row opens its page.
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-inline: -12px;
+  padding: 16px 12px;
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.4s $ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background: rgb(255 255 255 / 0.035);
+
+      .go {
+        color: var(--c-white);
+        background: var(--c-rich-600);
+        box-shadow: none;
+      }
+
+      .name {
+        color: var(--c-rich-300);
+      }
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-rich-400);
+    outline-offset: 2px;
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--c-rich-300);
+  background: radial-gradient(120% 120% at 30% 18%, rgb(var(--rgb-rich) / 0.26), rgb(var(--rgb-rich-900) / 0.14) 72%);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
+
+  svg {
+    width: 50%;
+    height: 50%;
+  }
+}
+
+.icon svg,
+.go svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--c-white);
+  transition: color 0.4s $ease;
+}
+
+.line {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--c-text-2);
+}
+
+.go {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--c-text-2);
+  box-shadow: inset 0 0 0 1px var(--line-night-strong);
+  transition:
+    color 0.4s $ease,
+    background 0.4s $ease,
+    box-shadow 0.4s $ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// ---------- Narrower screens ----------
+@include mq(1439) {
+  // (Industries ends with the full space of its own here.)
+  .caps {
+    padding-top: 0;
+  }
+
+  .lane {
+    padding: 22px 22px 12px;
+  }
+
+  .rail {
+    margin-right: calc(-22px - #{$gap});
+
+    .lane:last-child & {
+      margin-right: -22px;
+    }
+  }
+
+  .name {
+    font-size: 17px;
+  }
+}
+
+// Tablets lying down and small laptops: the head stacks; the lanes stay three across, their rows
+// a little tighter, the arrow gone (the whole row is the link).
+@include mq(1199) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  .headSide {
+    padding-bottom: 0;
+  }
+
+  .lead {
+    max-width: 52ch;
+  }
+
+  .laneName {
+    font-size: 22px;
+  }
+
+  .item {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .go {
+    display: none;
+  }
+
+  .icon {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+// Tablets standing up: one lane under another, the rail only inside each lane.
+@include mq(991) {
+  .caps {
+    padding-bottom: 40px;
+  }
+
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .rail,
+  .lane:last-child .rail {
+    margin-right: -22px;
+    background: linear-gradient(90deg, rgb(var(--rgb-rich-400) / 0.4), transparent);
+  }
+
+  .item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .go {
+    display: grid;
+  }
+}

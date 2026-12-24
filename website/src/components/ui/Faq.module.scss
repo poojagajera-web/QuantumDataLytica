@@ -283,3 +283,32 @@
     font-size: 15px;
   }
 }
+
+// With `initial` (Faq.tsx): the rows past it stay out of the layout until "Show all", then rise in
+// one after another, leaving nothing behind (a glass row keeps no lasting layer).
+.item[hidden] {
+  display: none;
+}
+
+.item[data-extra] {
+  animation: faq-in 0.8s var(--ease-out) backwards;
+  animation-delay: calc(var(--k) * 70ms);
+
+  // The site's reduced-motion rule cuts the length, not the wait: no wait either.
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes faq-in {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}

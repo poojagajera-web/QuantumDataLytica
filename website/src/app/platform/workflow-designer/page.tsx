@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { wd, wdFaq, wdSchema } from "@/content/workflowDesigner";
+import { SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { FaqSection } from "@/components/home/FaqSection";
 import { PlatformHero } from "@/components/platform/PlatformHero";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   title: wd.meta.title,
   description: wd.meta.description,
   alternates: { canonical: "/platform/workflow-designer/" },
-  openGraph: { title: wd.meta.title, description: wd.meta.description, url: "/platform/workflow-designer/" },
+  openGraph: { ...SHARE_BASE, title: wd.meta.title, description: wd.meta.description, url: "/platform/workflow-designer/" },
 };
 
 export default function WorkflowDesignerPage() {

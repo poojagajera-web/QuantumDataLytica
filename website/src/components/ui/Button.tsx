@@ -5,9 +5,9 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import s from "./Button.module.scss";
 
-// One look across the site (user, 2026-12-14): no variants, a size only.
+// One look across the site (user, 2026-12-14): no variants, a size only. A link (`href`), or, for an
+// action on the page itself (the home FAQ's "Show all"), a button (`onClick`), in the same look.
 type ButtonProps = {
-  href: string;
   children: string;
   /** Ignored: the old variants are gone. Kept only so the frozen /backup copy (never edited) still compiles. */
   variant?: "primary" | "light" | "dark" | "outline";
@@ -15,7 +15,7 @@ type ButtonProps = {
   cta?: string;
   ctaLocation?: string;
   className?: string;
-};
+} & ({ href: string; onClick?: never; controls?: never } | { href?: never; onClick: () => void; controls?: string });
 
 export function ArrowIcon() {
   return (
@@ -25,15 +25,16 @@ export function ArrowIcon() {
   );
 }
 
-export function Button({ href, children, size = "md", cta, ctaLocation, className }: ButtonProps) {
+export function Button({ href, onClick, controls, children, size = "md", cta, ctaLocation, className }: ButtonProps) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   // A slight lean toward the pointer, on pointer devices only: capped at a few pixels, so the
   // pill never jumps out of its place (it used to follow the pointer by up to a third of its
   // width).
   useGSAP(
     () => {
-      const el = ref.current;
+      const el: HTMLElement | null = ref.current ?? buttonRef.current;
       if (!el || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
@@ -80,6 +81,14 @@ export function Button({ href, children, size = "md", cta, ctaLocation, classNam
   );
 
   const data = { "data-cta": cta ?? children, "data-cta-location": ctaLocation };
+
+  if (href === undefined) {
+    return (
+      <button ref={buttonRef} type="button" className={classes} onClick={onClick} aria-controls={controls} {...data}>
+        {content}
+      </button>
+    );
+  }
 
   if (href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) {
     return (

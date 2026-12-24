@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { Button } from "@/components/ui/Button";
 import Link from "@/components/ui/SiteLink";
 import s from "./Faq.module.scss";
 
@@ -11,14 +12,24 @@ export type FaqItem = { question: string; answer: string; link?: { label: string
  * Accordion of numbered glass rows. Every answer is in the initial HTML so it matches
  * the FAQPage schema. One row is open at a time; the arrow keys, Home and End move
  * between the questions (the WAI-ARIA accordion pattern).
+ * With `initial`, only that many rows show at first, and a button under them shows the rest
+ * (home, user 2026-12-24: "add show all button in faq"); the hidden rows stay in the HTML.
  */
-export function Faq({ items, defaultOpen = -1 }: { items: FaqItem[]; defaultOpen?: number }) {
+export function Faq({ items, defaultOpen = -1, initial }: { items: FaqItem[]; defaultOpen?: number; initial?: number }) {
   const [open, setOpen] = useState(defaultOpen);
+  const [all, setAll] = useState(!initial || initial >= items.length);
   const baseId = useId();
   const triggers = useRef<(HTMLButtonElement | null)[]>([]);
+  const shown = all || !initial ? items.length : initial;
+
+  const showAll = () => {
+    setAll(true);
+    // The button goes; the keyboard carries on at the first question it brought in.
+    requestAnimationFrame(() => triggers.current[shown]?.focus({ preventScroll: true }));
+  };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const last = items.length - 1;
+    const last = shown - 1;
     const map: Record<string, number> = {
       ArrowDown: i === last ? 0 : i + 1,
       ArrowUp: i === 0 ? last : i - 1,
@@ -40,14 +51,27 @@ export function Faq({ items, defaultOpen = -1 }: { items: FaqItem[]; defaultOpen
     light.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
 
+  const listId = `${baseId}-list`;
+
   return (
-    <div className={s.list}>
+    <div className={s.list} id={listId}>
       {items.map((item, i) => {
         const isOpen = open === i;
         const panelId = `${baseId}-panel-${i}`;
         const buttonId = `${baseId}-button-${i}`;
+        // Rows past `initial`: hidden until shown, then rising in one after another.
+        const extra = initial !== undefined && i >= initial;
         return (
-          <div key={item.question} className={s.item} data-open={isOpen || undefined} data-faq-item onPointerMove={onPointerMove}>
+          <div
+            key={item.question}
+            className={s.item}
+            data-open={isOpen || undefined}
+            data-faq-item
+            data-extra={(extra && all) || undefined}
+            hidden={extra && !all}
+            style={extra ? ({ "--k": i - (initial ?? 0) } as CSSProperties) : undefined}
+            onPointerMove={onPointerMove}
+          >
             <span className={s.light} aria-hidden="true" />
             <h3 className={s.heading}>
               <button
@@ -83,6 +107,13 @@ export function Faq({ items, defaultOpen = -1 }: { items: FaqItem[]; defaultOpen
           </div>
         );
       })}
+      {!all && (
+        <div className={s.more}>
+          <Button onClick={showAll} controls={listId} size="sm" cta="Show all questions" ctaLocation="faq-show-all">
+            {`Show all ${items.length} questions`}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

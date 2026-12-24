@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon } from "@/components/ui/Icon";
-import { home } from "@/content/home";
+import { home } from "@/content/backup2/home";
 import s from "./Routine.module.scss";
 
 const { routine } = home;

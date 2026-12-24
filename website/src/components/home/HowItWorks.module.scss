@@ -1,0 +1,1713 @@
+@use "sass:list";
+@use "sass:math";
+@use "breakpoints" as *;
+@use "surfaces" as *;
+
+// How it works: the Workflow Designer page's stacked cards (WdHow), with this section's own four
+// drawings. Every drawing is finished by default (no JS, reduced motion); with motion each plays
+// only while its card is on top.
+
+$green: #5fe3a1;
+
+// How much the drawings are scaled. It is worked out once, on the stack, from the screen's size,
+// and inherited as a plain number: a length written inside the zoomed cards would be zoomed again
+// (and Safari zooms container units twice), so nothing inside the cards decides it.
+@property --bs {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.section {
+  padding-top: var(--space-section);
+}
+
+// ---------- Head: title on the left, the lead on the right ----------
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 64px;
+
+  @include mq(991) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+}
+
+.headText {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.lead {
+  max-width: 48ch;
+  justify-self: end;
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.55;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+
+  @include mq(991) {
+    justify-self: start;
+  }
+}
+
+// ---------- The stack: each card sticks a little lower than the last ----------
+.stack {
+  // The column of words.
+  --copy: 500px;
+  // The last card sticks 190px down: on screens too short for a 600px card under it, every card
+  // is drawn at its full size and zoomed to fit (1 on a 1920 × 945 screen).
+  --fit: min(1, tan(atan2(calc(100svh - 214px), 600px)));
+  // The drawing's room in the card's own pixels: the card (the container, 90% of the screen) less
+  // its padding, the words and the gap, against the 860px board and 40px of air.
+  --bs: min(1, tan(atan2(calc(90vw - (var(--copy) + 84px) * var(--fit)), calc(900px * var(--fit)))));
+
+  display: flex;
+  flex-direction: column;
+  gap: 110px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mq(1599) {
+    --copy: 440px;
+  }
+}
+
+.card {
+  position: sticky;
+  top: var(--top);
+  height: calc(600px * var(--fit));
+}
+
+.inner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--copy) minmax(0, 1fr);
+  gap: 28px;
+  height: 600px;
+  zoom: var(--fit);
+  padding: 28px;
+  overflow: hidden;
+  border-radius: 36px;
+  transform-origin: 50% 0;
+  background:
+    radial-gradient(60% 90% at 0% 0%, rgb(var(--rgb-rich) / 0.16), transparent 70%),
+    linear-gradient(160deg, #16171c 0%, #0b0c0f 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 -30px 60px -30px rgb(0 0 0 / 0.9),
+    0 40px 80px -40px rgb(0 0 0 / 0.95);
+}
+
+// Darkens a card as the next one covers it.
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// ---------- The words ----------
+.copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 8px 16px 20px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 15px 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-rich-300);
+  background: rgb(var(--rgb-rich) / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.3);
+
+  .icon {
+    font-size: 16px;
+  }
+}
+
+.count {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgb(255 255 255 / 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  margin-top: auto;
+  font-size: 150px;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.95) 0%, rgb(var(--rgb-rich-300) / 0.55) 55%, rgb(var(--rgb-rich) / 0) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  margin-top: 26px;
+  font-size: 38px;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.line {
+  max-width: 44ch;
+  margin-top: 16px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--c-text-2);
+  text-wrap: pretty;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 30px;
+
+  i {
+    width: 30px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  [data-on] {
+    background: linear-gradient(90deg, var(--c-rich-600), var(--c-rich-300));
+  }
+}
+
+// ---------- The drawing's screen ----------
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 26px;
+  background:
+    radial-gradient(60% 70% at 60% 45%, rgb(var(--rgb-rich) / 0.16), transparent 72%),
+    #060607;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 22px 22px space;
+    mask-image: radial-gradient(85% 90% at 55% 45%, #000 30%, transparent 100%);
+  }
+}
+
+// Every drawing is laid out on an 860 × 440 board, scaled to its screen.
+.board {
+  position: relative;
+  width: 860px;
+  height: 440px;
+  zoom: var(--bs);
+  font-size: 14.5px;
+}
+
+// ---------- Shared parts of the drawings ----------
+.icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.box {
+  position: absolute;
+  isolation: isolate;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #16181e 0%, #0f1014 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 24px 40px -24px rgb(0 0 0 / 0.95);
+}
+
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--c-rich-300);
+  background: rgb(var(--rgb-rich) / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.3);
+
+  .icon {
+    font-size: 17px;
+  }
+}
+
+.label {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
+}
+
+// A name with a small line over it (the bars, the result).
+.barName {
+  display: grid;
+  min-width: 0;
+
+  em {
+    font-size: 10.5px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  b {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+}
+
+.input {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #ffffff;
+  background: #0b0c10;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.value {
+  white-space: nowrap;
+}
+
+// Two words in one place (Swap): the second is the finished one.
+.swap {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+}
+
+.swapA {
+  opacity: 0;
+}
+
+// A status pill: grey (or blue) while the step works, green once done.
+.conn,
+.saved,
+.runState,
+.onWord {
+  margin-left: auto;
+
+  // (The shorter word keeps to the right edge with the longer.)
+  > span {
+    justify-self: end;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .swapA {
+    color: rgb(255 255 255 / 0.55);
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  .swapB {
+    color: $green;
+    background: rgb(95 227 161 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(95 227 161 / 0.28);
+  }
+
+  .icon {
+    font-size: 13px;
+    stroke-width: 2.6;
+  }
+}
+
+.runState .swapA {
+  color: var(--c-rich-300);
+  background: rgb(var(--rgb-rich) / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35);
+}
+
+.pellet {
+  fill: none;
+  stroke: var(--c-rich-300);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 3 97;
+  stroke-dashoffset: 3;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgb(var(--rgb-rich-300) / 0.9));
+}
+
+// ---------- 01 Connect ----------
+.cat {
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 270px;
+  height: 440px;
+  padding: 18px 14px;
+
+  .label {
+    margin: 0 0 4px 6px;
+  }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+
+  .icon {
+    font-size: 15px;
+  }
+}
+
+.catRow {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 10px 0 8px;
+  border-radius: 12px;
+
+  .tile {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+
+    .icon {
+      font-size: 15px;
+    }
+  }
+
+  b {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  em {
+    font-size: 11.5px;
+    font-style: normal;
+    color: rgb(255 255 255 / 0.4);
+  }
+
+  &[data-pick] {
+    background: rgb(var(--rgb-rich) / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.5);
+  }
+}
+
+.form {
+  top: 0;
+  left: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 570px;
+  height: 300px;
+  padding: 20px 22px;
+
+  // Its ring turns green once the connection works.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px rgb(95 227 161 / 0.35),
+      0 0 40px -14px rgb(95 227 161 / 0.45);
+    pointer-events: none;
+  }
+}
+
+.formHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.formName {
+  display: grid;
+
+  b {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  em {
+    font-size: 12px;
+    font-style: normal;
+    color: rgb(255 255 255 / 0.45);
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+
+  em {
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.45);
+  }
+}
+
+// The test, drawn as a control of the product (not one of the site's buttons).
+.test {
+  position: relative;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-rich-300);
+  background: rgb(var(--rgb-rich) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45);
+}
+
+.spinner {
+  position: absolute;
+  top: 12px;
+  right: -30px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--rgb-rich-400) / 0.25);
+  border-top-color: var(--c-rich-300);
+  opacity: 0;
+}
+
+.srcs {
+  top: 320px;
+  left: 290px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  width: 570px;
+  height: 120px;
+  padding: 18px 22px;
+}
+
+.chips {
+  display: flex;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #1a1c23;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+
+  .icon {
+    font-size: 16px;
+    color: var(--c-rich-300);
+  }
+
+  i {
+    width: 8px;
+    height: 8px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: $green;
+    box-shadow: 0 0 0 3px rgb(95 227 161 / 0.18);
+  }
+
+  &[data-new] {
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.5);
+  }
+}
+
+// ---------- 02 Build ----------
+.bar,
+.runbar {
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 860px;
+  height: 56px;
+  padding: 0 14px;
+}
+
+.saved {
+  margin-left: auto;
+}
+
+.runBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--c-rich-600);
+
+  .icon {
+    font-size: 12px;
+    fill: currentColor;
+  }
+}
+
+.canvas {
+  position: absolute;
+  top: 72px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 18px;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.08) 1px, transparent 1.4px) 0 0 / 18px 18px space;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.link {
+  fill: none;
+  stroke: rgb(var(--rgb-rich-400) / 0.75);
+  stroke-width: 2;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 158px;
+  height: 70px;
+  padding: 0 14px;
+
+  // Its ring lights as it lands.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1.5px var(--c-rich-400),
+      0 0 26px -6px rgb(var(--rgb-rich) / 0.75);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.nodeName {
+  display: grid;
+
+  em {
+    font-size: 10.5px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  b {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+}
+
+.portL,
+.portR {
+  position: absolute;
+  top: 29px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0d0e12;
+  box-shadow: inset 0 0 0 2px var(--c-rich-400);
+}
+
+.portL {
+  left: -6px;
+}
+
+.portR {
+  right: -6px;
+}
+
+// ---------- 03 Automate ----------
+.trig {
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 370px;
+  height: 440px;
+  padding: 20px 16px;
+
+  .label {
+    margin: 0 0 4px 6px;
+  }
+}
+
+.trigRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 80px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+
+  &[data-pick] {
+    background: rgb(var(--rgb-rich) / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45);
+  }
+}
+
+.radio {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--c-rich-300);
+    opacity: 0;
+  }
+
+  [data-pick] > & {
+    box-shadow: inset 0 0 0 2px var(--c-rich-400);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+}
+
+.trigName {
+  display: grid;
+  gap: 2px;
+
+  b {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  em {
+    font-size: 12.5px;
+    font-style: normal;
+    color: rgb(255 255 255 / 0.5);
+  }
+}
+
+.sets {
+  top: 0;
+  left: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 470px;
+  height: 440px;
+  padding: 20px 22px;
+}
+
+.days {
+  display: flex;
+  gap: 8px;
+}
+
+.day {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.5);
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+
+  &[data-pick] {
+    color: #ffffff;
+    background: rgb(var(--rgb-rich) / 0.22);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.55);
+  }
+}
+
+.timeRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .input {
+    width: 110px;
+  }
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-rich-300);
+
+  .icon {
+    font-size: 15px;
+  }
+}
+
+.rule {
+  height: 1px;
+  margin: 4px 0;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 14px;
+  height: 34px;
+
+  em {
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  b {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.track {
+  position: relative;
+  height: 6px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.08);
+
+  i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--fill);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--c-rich-600), var(--c-rich-300));
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      right: -7px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgb(var(--rgb-rich) / 0.3);
+    }
+  }
+}
+
+.hint {
+  font-size: 12.5px;
+  color: rgb(255 255 255 / 0.45);
+}
+
+.onRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  margin-top: auto;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+
+  b {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border-radius: 24px;
+  background: var(--c-rich-600);
+
+  i {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    translate: 16px 0;
+  }
+}
+
+// ---------- 04 Monitor ----------
+.runbar {
+  height: 60px;
+}
+
+.took {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.runState {
+  margin-left: 0;
+}
+
+.gantt {
+  top: 76px;
+  left: 0;
+  width: 420px;
+  height: 364px;
+  padding: 18px;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0 0 96px;
+  font-size: 11px;
+  line-height: 14px;
+  color: rgb(255 255 255 / 0.35);
+  font-variant-numeric: tabular-nums;
+
+  i {
+    font-style: normal;
+  }
+}
+
+.lanes {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+// Where the run is: a line that crosses the steps.
+.now {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 96px;
+  z-index: 2;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--c-rich-300);
+  box-shadow: 0 0 10px rgb(var(--rgb-rich-300) / 0.8);
+  opacity: 0;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+
+  em {
+    font-size: 12.5px;
+    font-style: normal;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.75);
+  }
+}
+
+.laneTrack {
+  position: relative;
+  height: 22px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+
+  i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--s);
+    width: var(--w);
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--c-rich-600), var(--c-rich-400));
+    transform-origin: 0 50%;
+  }
+}
+
+.log {
+  top: 76px;
+  left: 440px;
+  width: 420px;
+  height: 240px;
+  padding: 18px;
+}
+
+.lines {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.logLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 26px;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.85);
+
+  em {
+    font-style: normal;
+    color: rgb(var(--rgb-rich-300) / 0.8);
+  }
+
+  &[data-k="5"] {
+    color: $green;
+  }
+}
+
+.result {
+  top: 326px;
+  left: 440px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 420px;
+  height: 114px;
+  padding: 0 20px;
+
+  .barName em {
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin-left: auto;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-rich-300);
+  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45);
+}
+
+// ---------- Live: only the card on top plays (8s loops; each resets between 95% and 100%) ----------
+$on: ".section[data-live] .card[data-on]";
+$loop: 8s;
+
+// A swap whose finished word (B) shows from $at until the reset.
+@mixin swap-keys($name, $at) {
+  @keyframes #{$name}-a {
+    0%,
+    #{$at - 0.5%} {
+      opacity: 1;
+    }
+
+    #{$at},
+    95% {
+      opacity: 0;
+    }
+
+    97%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes #{$name}-b {
+    0%,
+    #{$at - 0.5%} {
+      opacity: 0;
+    }
+
+    #{$at},
+    95% {
+      opacity: 1;
+    }
+
+    97%,
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+@mixin swap-play($name) {
+  .swapA {
+    animation: #{$name}-a $loop linear infinite both;
+  }
+
+  .swapB {
+    animation: #{$name}-b $loop linear infinite both;
+  }
+}
+
+// Something that comes on at $at and stays until the reset, where it fades out (or, for a
+// highlight, $fade: false, turns back off). Opacity is written in every frame, so a highlight
+// that does not fade keeps it at 1 all the way.
+@mixin on-keys($name, $at, $from: (opacity: 0), $to: (opacity: 1), $fade: true) {
+  @keyframes #{$name} {
+    0%,
+    #{$at} {
+      opacity: 1;
+
+      @each $p, $v in $from {
+        #{$p}: $v;
+      }
+    }
+
+    #{$at + 3%},
+    95% {
+      opacity: 1;
+
+      @each $p, $v in $to {
+        #{$p}: $v;
+      }
+    }
+
+    100% {
+      @if $fade {
+        @each $p, $v in $to {
+          #{$p}: $v;
+        }
+
+        opacity: 0;
+      } @else {
+        opacity: 1;
+
+        @each $p, $v in $from {
+          #{$p}: $v;
+        }
+      }
+    }
+  }
+}
+
+@keyframes h-run {
+  from {
+    stroke-dashoffset: 3;
+  }
+
+  to {
+    stroke-dashoffset: -97;
+  }
+}
+
+// A value typed in: revealed left to right, in steps, from $at.
+@mixin type-keys($name, $at, $len: 6%, $steps: 12) {
+  @keyframes #{$name} {
+    0%,
+    #{$at} {
+      clip-path: inset(0 100% 0 0);
+      animation-timing-function: steps($steps, end);
+    }
+
+    #{$at + $len},
+    95% {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+
+    100% {
+      clip-path: inset(0 0 0 0);
+      opacity: 0;
+    }
+  }
+}
+
+// 01 Connect: MySQL picked; its four fields typed in; tested; connected; added to the sources.
+@include on-keys(c1-pick, 4%, (background: transparent, box-shadow: inset 0 0 0 1px transparent), (background: rgb(var(--rgb-rich) / 0.16), box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.5)), $fade: false);
+@include swap-keys(c1-conn, 62%);
+@include on-keys(c1-ring, 61%);
+@include on-keys(c1-new, 65%, (opacity: 0, scale: 0.85), (opacity: 1, scale: 1));
+
+@for $k from 0 through 3 {
+  @include type-keys(c1-type-#{$k}, 12% + $k * 8%, 6%, 12);
+
+  #{$on} .fields .field:nth-child(#{$k + 1}) .value {
+    animation: c1-type-#{$k} $loop linear infinite both;
+  }
+}
+
+@keyframes c1-spin {
+  0%,
+  46% {
+    opacity: 0;
+    rotate: 0deg;
+  }
+
+  46.5% {
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 1;
+    rotate: 1800deg;
+  }
+
+  60.5%,
+  100% {
+    opacity: 0;
+    rotate: 1800deg;
+  }
+}
+
+// "Testing…" only while the spinner turns; "Test connection" the rest of the time.
+@keyframes c1-test-a {
+  0%,
+  45.9% {
+    opacity: 0;
+  }
+
+  46%,
+  60% {
+    opacity: 1;
+  }
+
+  60.1%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes c1-test-b {
+  0%,
+  45.9% {
+    opacity: 1;
+  }
+
+  46%,
+  60% {
+    opacity: 0;
+  }
+
+  60.1%,
+  100% {
+    opacity: 1;
+  }
+}
+
+#{$on} {
+  .catRow[data-pick] {
+    animation: c1-pick $loop $ease infinite both;
+  }
+
+  .conn {
+    @include swap-play(c1-conn);
+  }
+
+  .form::after {
+    animation: c1-ring $loop linear infinite both;
+  }
+
+  .spinner {
+    animation: c1-spin $loop linear infinite both;
+  }
+
+  .testWord .swapA {
+    animation: c1-test-a $loop linear infinite both;
+  }
+
+  .testWord .swapB {
+    animation: c1-test-b $loop linear infinite both;
+  }
+
+  .chip[data-new] {
+    animation: c1-new $loop $ease infinite both;
+  }
+}
+
+// 02 Build: the five machines land one by one, each lighting as it lands; the links draw in;
+// the data runs through; the workflow is saved.
+$drops: 4%, 10%, 17%, 28%, 39%;
+$links: 21%, 32%, 32%, 43%;
+
+@for $k from 0 through 4 {
+  $t: list.nth($drops, $k + 1);
+
+  @keyframes c2-drop-#{$k} {
+    0%,
+    #{$t} {
+      opacity: 0;
+      translate: 0 -12px;
+      scale: 0.94;
+    }
+
+    #{$t + 3%} {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1.02;
+    }
+
+    #{$t + 5%},
+    95% {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+
+    100% {
+      opacity: 0;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes c2-lit-#{$k} {
+    0%,
+    #{$t + 2%} {
+      opacity: 0;
+    }
+
+    #{$t + 4%} {
+      opacity: 1;
+    }
+
+    #{$t + 12%},
+    100% {
+      opacity: 0;
+    }
+  }
+
+  #{$on} .node[data-k="#{$k}"] {
+    animation: c2-drop-#{$k} $loop $ease infinite both;
+
+    &::after {
+      animation: c2-lit-#{$k} $loop linear infinite both;
+    }
+  }
+}
+
+@for $k from 0 through 3 {
+  $t: list.nth($links, $k + 1);
+
+  @keyframes c2-link-#{$k} {
+    0%,
+    #{$t} {
+      stroke-dashoffset: 100;
+      opacity: 1;
+    }
+
+    #{$t + 5%},
+    95% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  #{$on} .wires g[data-k="#{$k}"] {
+    .link {
+      animation: c2-link-#{$k} $loop $ease infinite both;
+    }
+
+    .pellet {
+      animation:
+        h-run 1.3s linear infinite,
+        c2-flow $loop linear infinite both;
+    }
+  }
+}
+
+@keyframes c2-flow {
+  0%,
+  52% {
+    opacity: 0;
+  }
+
+  54%,
+  94% {
+    opacity: 1;
+  }
+
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@include swap-keys(c2-saved, 55%);
+
+#{$on} .saved {
+  @include swap-play(c2-saved);
+}
+
+// 03 Automate: Schedule chosen; Monday picked; 07:00 typed; the next run shown; the CPU and memory
+// set; the automation switched on.
+@include on-keys(c3-pick, 4%, (background: rgb(255 255 255 / 0.03), box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07)), (background: rgb(var(--rgb-rich) / 0.12), box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45)), $fade: false);
+@include on-keys(c3-ring, 4%, (box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25)), (box-shadow: inset 0 0 0 2px var(--c-rich-400)), $fade: false);
+@include on-keys(c3-dot, 4%, (opacity: 0, scale: 0.4), (opacity: 1, scale: 1), $fade: false);
+@include on-keys(c3-day, 12%, (color: rgb(255 255 255 / 0.5), background: rgb(255 255 255 / 0.04), box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08)), (color: #ffffff, background: rgb(var(--rgb-rich) / 0.22), box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.55)), $fade: false);
+@include type-keys(c3-time, 18%, 4%, 5);
+@include on-keys(c3-next, 24%, (opacity: 0, translate: -6px 0), (opacity: 1, translate: 0 0));
+@include on-keys(c3-switch, 58%, (background: rgb(255 255 255 / 0.14)), (background: var(--c-rich-600)), $fade: false);
+@include on-keys(c3-knob, 58%, (translate: 0 0), (translate: 16px 0), $fade: false);
+@include swap-keys(c3-on, 60%);
+
+@for $k from 0 through 1 {
+  $t: 32% + $k * 9%;
+
+  @keyframes c3-fill-#{$k} {
+    0%,
+    #{$t} {
+      width: 0%;
+    }
+
+    #{$t + 8%},
+    95% {
+      width: var(--fill);
+      opacity: 1;
+    }
+
+    100% {
+      width: var(--fill);
+      opacity: 0;
+    }
+  }
+
+  @include on-keys(c3-val-#{$k}, $t + 6%);
+
+  #{$on} .slider[data-k="#{$k}"] {
+    .track i {
+      animation: c3-fill-#{$k} $loop $ease infinite both;
+    }
+
+    b {
+      animation: c3-val-#{$k} $loop linear infinite both;
+    }
+  }
+}
+
+#{$on} {
+  .trigRow[data-pick] {
+    animation: c3-pick $loop $ease infinite both;
+  }
+
+  .trigRow[data-pick] .radio {
+    animation: c3-ring $loop $ease infinite both;
+  }
+
+  .trigRow[data-pick] .radio::after {
+    animation: c3-dot $loop $ease infinite both;
+  }
+
+  .day[data-pick] {
+    animation: c3-day $loop $ease infinite both;
+  }
+
+  .timeRow .value {
+    animation: c3-time $loop linear infinite both;
+  }
+
+  .next {
+    animation: c3-next $loop $ease infinite both;
+  }
+
+  .switch {
+    animation: c3-switch $loop $ease infinite both;
+  }
+
+  .switch i {
+    animation: c3-knob $loop $ease infinite both;
+  }
+
+  .onWord {
+    @include swap-play(c3-on);
+  }
+}
+
+// 04 Monitor: the run (42 seconds, from 4% to 72% of the loop) works through its steps, each bar
+// growing as its step runs, the log filling in on the second; then it succeeds and the report
+// goes out.
+@function at($sec) {
+  @return 4% + math.div($sec, 42) * 68%;
+}
+
+$gantt: (1, 12), (1, 8), (12, 19), (19, 31), (31, 42);
+$log: 1, 8, 12, 19, 31, 42;
+
+@for $k from 0 through 4 {
+  $g: list.nth($gantt, $k + 1);
+  $a: at(list.nth($g, 1));
+  $b: at(list.nth($g, 2));
+
+  @keyframes c4-bar-#{$k} {
+    0%,
+    #{$a} {
+      scale: 0 1;
+      opacity: 1;
+    }
+
+    #{$b},
+    95% {
+      scale: 1 1;
+      opacity: 1;
+    }
+
+    100% {
+      scale: 1 1;
+      opacity: 0;
+    }
+  }
+
+  #{$on} .laneTrack i[data-k="#{$k}"] {
+    animation: c4-bar-#{$k} $loop linear infinite both;
+  }
+}
+
+@for $k from 0 through 5 {
+  $t: at(list.nth($log, $k + 1));
+
+  @include on-keys(c4-log-#{$k}, $t, (opacity: 0, translate: -8px 0), (opacity: 1, translate: 0 0));
+
+  #{$on} .logLine[data-k="#{$k}"] {
+    animation: c4-log-#{$k} $loop $ease infinite both;
+  }
+}
+
+@keyframes c4-now {
+  0%,
+  4% {
+    left: 96px;
+    opacity: 0;
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  72% {
+    left: calc(100% - 2px);
+    opacity: 1;
+  }
+
+  74%,
+  100% {
+    left: calc(100% - 2px);
+    opacity: 0;
+  }
+}
+
+@include swap-keys(c4-state, 73%);
+@include on-keys(c4-took, 72%);
+@include on-keys(c4-result, 74%, (opacity: 0, translate: 0 10px), (opacity: 1, translate: 0 0));
+
+#{$on} {
+  .now {
+    animation: c4-now $loop linear infinite both;
+  }
+
+  .runState {
+    @include swap-play(c4-state);
+  }
+
+  .took {
+    animation: c4-took $loop linear infinite both;
+  }
+
+  .result {
+    animation: c4-result $loop $ease infinite both;
+  }
+}
+
+// ---------- Tablets ----------
+// Landscape: a narrower column of words, so the drawing keeps more of its size.
+@include mq(1199) {
+  .stack {
+    --copy: 380px;
+  }
+
+  .num {
+    font-size: 124px;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .line {
+    font-size: 15.5px;
+  }
+}
+
+// Portrait: beside the words the drawing would be a sliver. Each card is taller (780px, still
+// zoomed to the screen's height) with its words above (a fixed 320px) and the drawing below at
+// full width: the drawing then has the card's width less its padding, and 376px of height.
+@include mq(991) {
+  .stack {
+    --fit: min(1, tan(atan2(calc(100svh - 214px), 780px)));
+    --bs: min(1, 0.78, tan(atan2(calc(90vw - 56px * var(--fit)), calc(900px * var(--fit)))));
+  }
+
+  .card {
+    height: calc(780px * var(--fit));
+  }
+
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 320px minmax(0, 1fr);
+    height: 780px;
+  }
+
+  .copy {
+    padding: 10px 8px 0 12px;
+  }
+
+  .num {
+    margin-top: 18px;
+    font-size: 104px;
+  }
+
+  .title {
+    margin-top: 18px;
+    font-size: 32px;
+  }
+
+  .line {
+    max-width: 60ch;
+    margin-top: 12px;
+    font-size: 16px;
+  }
+
+  .dots {
+    margin-top: 22px;
+  }
+}

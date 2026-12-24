@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { SplitHeading } from "@/components/ui/SplitHeading";
-import { home } from "@/content/home";
+import { home } from "@/content/backup2/home";
 import s from "./Difference.module.scss";
 
 /**

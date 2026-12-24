@@ -1,5 +1,5 @@
 import Link from "@/components/ui/SiteLink";
-import { SITE, ORG_ID, WEBSITE_ID } from "@/lib/site";
+import { SITE, ORG_ID, WEBSITE_ID, SHARE_BASE } from "@/lib/site";
 import s from "./parts.module.scss";
 
 // Small parts the Resources pages share: the breadcrumb, each page's schema, and a date format
@@ -91,6 +91,6 @@ export function meta(path: string, m: { title: string; description: string }) {
     title: m.title,
     description: m.description,
     alternates: { canonical: path },
-    openGraph: { title: m.title, description: m.description, url: path },
+    openGraph: { ...SHARE_BASE, title: m.title, description: m.description, url: path },
   };
 }

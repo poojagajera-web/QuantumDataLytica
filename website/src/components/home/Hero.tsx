@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useRef, type CSSProperties } from "react";
+import { Fragment, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { gsap, keepCssTransforms, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
 import { home } from "@/content/home";
@@ -8,6 +8,7 @@ import { HeroFlow } from "./HeroFlow";
 import { BENEFIT_CARDS, BENEFIT_POINTS } from "./Benefits";
 import { Solution } from "./Solution";
 import { Business, BIZ_SLOTS } from "./Business";
+import { SolveScene } from "./SolveScenes";
 import s from "./Hero.module.scss";
 
 // Spaces sit between the word spans: a trailing space inside an inline-block collapses.
@@ -34,33 +35,34 @@ const words = (text: string, offset: number, className: string, data?: boolean, 
   });
 };
 
-const { hero, problem } = home;
+const { hero, solve } = home;
 
-// How each pill tilts in the plain heap (no JS, or reduced motion). Same order as
-// problem.cards.
-const PILE: [number, number, number][] = [
-  [33, 27, -3], // Data sources
-  [44.6, 28.5, 2], // Spreadsheets
-  [44.6, 63.5, -2], // File formats
-  [56.2, 62.5, 3], // Pipelines
-  [33, 64, 2], // Customer records
-  [67.8, 27.5, 3], // Reports
-  [56.2, 26.5, -2], // Workflows
-  [67.8, 63.5, -3], // Insights
-];
+// The pointer's light on the solution cards: every card at once, so it spills over the near
+// edges of the cards beside the one under it (mouse only). All the boxes are read first,
+// then the lights set, so the page lays out once per move.
+const glowCards = (e: ReactPointerEvent<HTMLUListElement>) => {
+  if (e.pointerType !== "mouse") return;
+  const cards = Array.from(e.currentTarget.children as HTMLCollectionOf<HTMLElement>);
+  const boxes = cards.map((card) => card.getBoundingClientRect());
+  cards.forEach((card, i) => {
+    card.style.setProperty("--mx", `${Math.round(e.clientX - boxes[i].left)}px`);
+    card.style.setProperty("--my", `${Math.round(e.clientY - boxes[i].top)}px`);
+  });
+};
 
 // Rounded so the server and the browser agree to the last digit (hydration).
 const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
 const fmt = (n: number, dec = 0) => n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
 /**
- * One sticky stage: the hero, "The reality" (01), and 02: four limits and a bill, then solved.
- * The hero is a near-black frame: the promise, centred, over whole workflows running one at a
- * time on a dotted canvas (HeroFlow). Scrolling, it leaves; "Your data is already there.
- * The insight isn't." lights up word by word, the takeaway replaces it, and 02's dashboard
- * forms, as it is without QuantumDataLytica; the bill opens full screen and comes down; and back
- * on the dashboard the four points are solved one by one. The hero renders on first paint with
- * pure CSS; GSAP runs the workflows and adds the scroll story.
+ * One sticky stage: the hero, "What you can solve" (01), and 02: four limits and a bill, then
+ * solved. The hero is a near-black frame: the promise over whole workflows running one at a time
+ * on a dotted canvas (HeroFlow). Scrolling, it leaves; "From everyday data tasks to complex data
+ * operations." lights up word by word and the eight solution cards rise into place in a wave,
+ * each one's live scene scanned in as it lands (SolveScenes); then 02's
+ * dashboard forms, as it is without QuantumDataLytica; the bill opens full screen and comes down;
+ * and back on the dashboard the four points are solved one by one. The hero renders on first paint
+ * with pure CSS; GSAP runs the workflows and adds the scroll story.
  */
 export function Hero() {
   const root = useRef<HTMLDivElement>(null);
@@ -133,7 +135,24 @@ export function Hero() {
         // On smaller screens CSS scales the scene's dial and benefits round the dial's centre
         // (the orbit); the dial's own moves happen inside that scale, so they are divided by it.
         let bzS = 1;
+        // "What you can solve" fits the stage under the header with room to spare: its sizes are
+        // in --su, so it is measured at full size and scaled down as far as it must be (again if
+        // need be: smaller type can wrap differently).
+        const solveBox = q("[data-solve-box]");
+        const fitSolve = () => {
+          if (!solveBox) return;
+          const headerH = parseFloat(getComputedStyle(story).getPropertyValue("--header-h")) || 0;
+          const room = stage.clientHeight - headerH - 12 - 48;
+          let su = 1;
+          for (let pass = 0; pass < 4; pass++) {
+            solveBox.style.setProperty("--su", `${su}px`);
+            const h = solveBox.offsetHeight;
+            if (h <= room) break;
+            su = Math.max(0.6, Math.floor(su * (room / h) * 1000) / 1000);
+          }
+        };
         const measure = () => {
+          fitSolve();
           W = stage.clientWidth;
           H = stage.clientHeight;
           // Each card's width, for its scanner; and the dust's canvases.
@@ -501,7 +520,7 @@ export function Hero() {
               // Once the dashboard is complete, its live dot breathes.
               sol.toggleAttribute("data-done", tl.time() > tl.labels.done);
             },
-            // A link to #problem lands where the second headline is fully lit.
+            // A link to #solve lands where the solution cards have all come in.
             onRefresh: (self) => {
               if (anchor) anchor.style.top = `${(tl.labels.reality / tl.duration()) * (self.end - self.start)}px`;
             },
@@ -519,9 +538,23 @@ export function Hero() {
           // (The dot grid under the frame shows through as it goes, and stays to the end.)
           .fromTo(frame, { opacity: 1 }, { opacity: 0, duration: 0.4 }, 0.3);
 
-        // 2. "The reality": its headline lights up word by word.
+        // 2. "What you can solve" (user, 2026-12-24; made "best of the best" the same day): its
+        // headline lights up word by word, the line and the button come in beside it, and the
+        // eight cards rise in a wave from the top left corner (one diagonal at a time), each one's
+        // scene wiped in behind a scan line as the card lands. The scenes loop only while the
+        // section shows (data-play; SolveScenes.module.scss). Shown (and clickable) only for its
+        // stretch of the scroll.
         const REALITY = 0.4;
-        tl.fromTo(q("[data-floor]"), { opacity: 0 }, { opacity: 1, duration: 0.6 }, REALITY)
+        const solveEl = q("[data-solve]");
+        const floor = q("[data-floor]");
+        const scards = gsap.utils.toArray<HTMLElement>("[data-scard]", story);
+        const CARDS = REALITY + 0.55;
+        const WAVE = 0.11;
+        let wiped = CARDS;
+        solveEl?.setAttribute("data-play", "0");
+        tl.set(solveEl, { visibility: "visible" }, REALITY)
+          .set(solveEl, { attr: { "data-play": "1" } }, REALITY + 0.2)
+          .fromTo(floor, { opacity: 0 }, { opacity: 1, duration: 0.6 }, REALITY)
           .fromTo(q("[data-rkicker]"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.2 }, REALITY + 0.04)
           .fromTo(
             gsap.utils.toArray("[data-rw]", story),
@@ -529,29 +562,29 @@ export function Hero() {
             { opacity: 1, yPercent: 0, filter: "blur(0px)", duration: 0.3, stagger: 0.045 },
             REALITY + 0.1,
           )
-          .fromTo(q("[data-rbody]"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, REALITY + 0.55)
-          .addLabel("reality", REALITY + 0.8);
+          .fromTo(q("[data-rbody]"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, REALITY + 0.42)
+          .fromTo(q("[data-scta]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25 }, REALITY + 0.56);
+        scards.forEach((card, i) => {
+          const t = CARDS + ((i % 4) + Math.floor(i / 4)) * WAVE;
+          tl.fromTo(card, { opacity: 0, y: 46, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out" }, t);
+          const scene = card.querySelector("[data-scene]");
+          if (scene) tl.fromTo(scene, { "--boot": 0 }, { "--boot": 1, duration: 0.5, ease: "power2.inOut" }, t + 0.14);
+          wiped = Math.max(wiped, t + 0.64);
+        });
+        tl.addLabel("reality", wiped + 0.2);
 
-        // 3. After a hold to read it, the headline leaves, and the takeaway comes forward.
-        const PIVOT = REALITY + 1.25;
-        const floor = q("[data-floor]");
-        const closing = q("[data-closing]");
-        const closingWrap = closing?.parentElement ?? null;
-        tl.fromTo(q("[data-rstory]"), { opacity: 1, y: 0 }, { opacity: 0, y: -40, duration: 0.35, ease: "power2.in" }, PIVOT).fromTo(
-          closing,
-          { opacity: 0, scale: 1.06, filter: "blur(10px)" },
-          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45 },
-          PIVOT + 0.25,
-        );
-        if (closingWrap) tl.set(closingWrap, { visibility: "visible" }, PIVOT + 0.2);
-
-        // 4. Without QuantumDataLytica. The takeaway gives way; the window forms, the central
-        // panel rises in it, and the four limits settle into their cells one after another, in
-        // red, their pictures drawing in.
-        const DASH = PIVOT + 1.2;
+        // 3. Without QuantumDataLytica. After a hold to read the cards, they leave; the window
+        // forms, the central panel rises in it, and the four limits settle into their cells one
+        // after another, in red, their pictures drawing in. (DASH is where it was when "The
+        // reality" stood here, headline and takeaway: the rest of the story keeps its pace.)
+        const DASH = REALITY + 1.25 + 1.2;
         const sq = <T extends Element = HTMLElement>(sel: string) => sol.querySelector<T & HTMLElement>(sel);
-        tl.to(closing, { opacity: 0, scale: 0.96, duration: 0.3, ease: "power2.in" }, DASH).to(floor, { opacity: 0, duration: 0.5 }, DASH);
-        if (closingWrap) tl.set(closingWrap, { visibility: "hidden" }, DASH + 0.32);
+        tl.fromTo(q("[data-rstory]"), { opacity: 1, y: 0 }, { opacity: 0, y: -40, duration: 0.35, ease: "power2.in" }, DASH).to(
+          floor,
+          { opacity: 0, duration: 0.5 },
+          DASH,
+        );
+        tl.set(solveEl, { visibility: "hidden", attr: { "data-play": "0" } }, DASH + 0.36);
         tl.set(sol, { visibility: "visible" }, DASH + 0.2)
           .fromTo(wframe, { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, DASH + 0.28)
           .fromTo(wbar, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, DASH + 0.45)
@@ -566,7 +599,7 @@ export function Hero() {
           );
         });
 
-        // 5. The bill counts up on the central dial, and the copy comes in above the window.
+        // 4. The bill counts up on the central dial, and the copy comes in above the window.
         const COMPLETE = DASH + 1.2;
         tl.fromTo(panelP, { in: 0 }, { in: 1, duration: 0.8, ease: "power1.inOut" }, COMPLETE)
           .fromTo(sq("[data-wkicker]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25 }, COMPLETE + 0.15)
@@ -574,7 +607,7 @@ export function Hero() {
           .fromTo(sq("[data-wbody]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 }, COMPLETE + 0.4)
           .fromTo(sq("[data-wclosing]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, COMPLETE + 0.55);
 
-        // 6. The bill, full screen. After a moment on the dashboard, the central tile opens to
+        // 5. The bill, full screen. After a moment on the dashboard, the central tile opens to
         // fill the screen as the dark story dims behind it (the lights come on), its dial growing
         // into the scene's instrument with the bill still on it. The four limits come in; the
         // mark comes up in the middle of the dial and rises to twelve; the bill runs down; then
@@ -587,7 +620,7 @@ export function Hero() {
           .fromTo(sceneP, { v: 0 }, { v: 1, duration: BUILD }, OPEN + 0.2)
           .fromTo(closeP, { v: 0 }, { v: 1, duration: 0.9 }, CLOSE);
 
-        // 7. With QuantumDataLytica. Back on the dashboard, the new bill in the middle: the copy
+        // 6. With QuantumDataLytica. Back on the dashboard, the new bill in the middle: the copy
         // changes over and the four points stand back; then the scroll solves them one at a
         // time, each with room of its own (user, 2026-12-02): it comes forward, a band of light
         // crosses it from the dial's side as it turns green, and it settles before the next.
@@ -668,6 +701,8 @@ export function Hero() {
           if (bzNum) bzNum.textContent = fmt(bill.after);
           story.removeAttribute("data-live");
           anchor?.style.removeProperty("top");
+          solveBox?.style.removeProperty("--su");
+          solveEl?.removeAttribute("data-play");
         };
       });
 
@@ -678,7 +713,7 @@ export function Hero() {
 
   return (
     <div ref={root} className={s.story} data-header="dark">
-      <span id="problem" className={s.anchor} data-anchor />
+      <span id="solve" className={s.anchor} data-anchor />
 
       <div className={s.stage} data-stage>
         {/* A fine dot grid on black: the ground of the story once the hero's light has gone
@@ -740,46 +775,53 @@ export function Hero() {
           </div>
         </section>
 
-        <section className={s.reality} aria-labelledby="reality-title">
+        {/* 01: What you can solve. Live, it stands in the middle of the stage and builds by scroll,
+            the title on the left and the line and button on the right, as in the hero; without JS
+            or motion, a section of its own, centred. */}
+        <section className={s.reality} data-solve aria-labelledby="solve-title">
           <div className={s.rstory} data-rstory>
-            <div className={`container ${s.rhead}`}>
-              <p className="kicker" data-rkicker>
-                {problem.eyebrow}
-              </p>
-              <h2 id="reality-title" className={s.rtitle}>
-                <span className={s.rline}>{words(problem.title[0], 0, s.rword, true)}</span>{" "}
-                <em className={s.rline}>{words(problem.title[1], 0, s.rword, true, true)}</em>
-              </h2>
-              <p className={s.rbody} data-rbody>
-                {problem.body}
-              </p>
-            </div>
+            <div className={`container ${s.solve}`} data-solve-box>
+              <div className={s.rhead}>
+                <p className="kicker" data-rkicker>
+                  {solve.eyebrow}
+                </p>
+                <h2 id="solve-title" className={s.rtitle}>
+                  <span className={s.rline}>{words(solve.title[0], 0, s.rword, true)}</span>{" "}
+                  <em className={s.rline}>{words(solve.title[1], 0, s.rword, true, true)}</em>
+                </h2>
+              </div>
+              <div className={s.rside}>
+                <p className={s.rbody} data-rbody>
+                  {solve.body}
+                </p>
+                <div className={s.scta} data-scta>
+                  <Button href={solve.cta.href} cta={solve.cta.label} ctaLocation="home-solve">
+                    {solve.cta.label}
+                  </Button>
+                </div>
+              </div>
 
-            <ul className={s.pile} aria-label="Where information sits today">
-              {problem.cards.map((card, i) => {
-                const [l, t, r] = PILE[i];
-                return (
-                  <li
-                    key={card.title}
-                    className={s.slot}
-                    data-slot
-                    data-r={r}
-                    style={{ "--l": `${l}%`, "--t": `${t}%`, "--r": `${r}deg` } as CSSProperties}
-                  >
-                    <span className={s.pill}>
-                      {card.title}
-                      <span className={s.tag}>{card.tag}</span>
-                    </span>
+              {/* Each card: the job shown at work in a small live scene, then its name and line. */}
+              <ul className={s.sgrid} onPointerMove={glowCards}>
+                {solve.cards.map((card, i) => (
+                  <li key={card.key} className={s.scard} data-scard>
+                    <div className={s.scene} data-scene>
+                      <div className={s.sceneIn}>
+                        <SolveScene k={card.key} />
+                      </div>
+                      <span className={s.scan} aria-hidden="true" />
+                    </div>
+                    <div className={s.stext}>
+                      <h3 className={s.sname}>{card.title}</h3>
+                      <span className={s.snum} aria-hidden="true">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <p className={s.sline}>{card.line}</p>
+                    </div>
                   </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div className={s.closingWrap}>
-            <p className={`statement ${s.closing}`} data-closing>
-              {problem.closing[0]} <em>{problem.closing[1]}</em>
-            </p>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 

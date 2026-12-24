@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { SplitHeading } from "@/components/ui/SplitHeading";
-import { home } from "@/content/home";
+import { home } from "@/content/backup2/home";
 import s from "./Impact.module.scss";
 
 // Degrees between neighbouring phrases on the drum.

@@ -18,13 +18,6 @@ $gap: 20px;
   margin-bottom: -6px;
 }
 
-// Spacing: it follows Impact since Uses was removed (2026-12-04). While Impact's scroll stage runs
-// (data-live), its last screen ends with ~247px of empty space above this edge, so this section
-// is pulled up over it: 247 − 221 + 154 = 180px clear.
-:global(#impact[data-live]) + .feedback {
-  margin-top: -221px;
-}
-
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr);

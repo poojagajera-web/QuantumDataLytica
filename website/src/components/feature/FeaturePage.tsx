@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FEATURES, type FeatureSlug } from "@/content/features";
+import { SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { FaqSection } from "@/components/home/FaqSection";
 import { PlatformHero } from "@/components/platform/PlatformHero";
@@ -40,6 +41,6 @@ export function featureMeta(slug: FeatureSlug) {
     title: f.meta.title,
     description: f.meta.description,
     alternates: { canonical: f.href },
-    openGraph: { title: f.meta.title, description: f.meta.description, url: f.href },
+    openGraph: { ...SHARE_BASE, title: f.meta.title, description: f.meta.description, url: f.href },
   };
 }

@@ -1,0 +1,305 @@
+@use "breakpoints" as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$card-w: 372px;
+$gap: 18px;
+
+// ---------- 03 / Marketplace ----------
+// The marketplace page's own head and the button over two rows of featured machine cards gliding
+// sideways (pure CSS); the whole section on one screen at 1920 × 945.
+
+.market {
+  // Spacing: 180px clear from the hero story above (its last screen, the dashboard, ends about 4px
+  // above this edge, now the marquee is gone) to the kicker, and from the last row to Routine below
+  // (whose kicker sits 108px into it; "What changes" between them was removed, 2026-12-04).
+  // (67px at the foot: the rows keep 6px of room for a card's lift on hover.)
+  padding-block: 176px 67px;
+  // The rows run edge to edge; nothing may spill sideways.
+  overflow-x: clip;
+
+  // A calm cobalt light behind the head.
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 220px;
+    width: min(1300px, 90%);
+    aspect-ratio: 3;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, rgb(var(--rgb-rich) / 0.12), transparent);
+    pointer-events: none;
+  }
+}
+
+.top {
+  position: relative;
+}
+
+.head {
+  margin-bottom: 0;
+}
+
+.title {
+  max-width: none;
+}
+
+.lead {
+  max-width: 64ch;
+  text-align: center;
+  text-wrap: balance;
+}
+
+// The button, under the line.
+.head > :last-child {
+  margin-top: 6px;
+}
+
+// ---------- A machine card ----------
+.card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 14px;
+  width: $card-w;
+  padding: 22px 22px 18px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.05), transparent 55%),
+    linear-gradient(165deg, #15161a 0%, #0d0e11 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  transition: translate 0.5s $ease;
+
+  // A soft light that follows the pointer (Marketplace.tsx sets --mx/--my).
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--rgb-rich) / 0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.5s $ease;
+    pointer-events: none;
+  }
+
+  // The rim, lit near the pointer.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--rgb-rich-300) / 0.85), rgb(255 255 255 / 0.06) 70%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.5s $ease;
+    pointer-events: none;
+  }
+
+  &:hover {
+    translate: 0 -4px;
+
+    &::before,
+    &::after {
+      opacity: 1;
+    }
+  }
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+// The category's icon in a glass disc; cobalt on hover.
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #eef0f4;
+  background: radial-gradient(circle at 32% 25%, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.03) 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  transition:
+    background 0.5s $ease,
+    box-shadow 0.5s $ease;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .card:hover & {
+    background: radial-gradient(circle at 32% 25%, rgb(var(--rgb-rich-400) / 0.85), rgb(var(--rgb-rich-700) / 0.85) 80%);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-rich-300) / 0.5),
+      0 8px 24px -8px rgb(var(--rgb-rich) / 0.7);
+  }
+}
+
+.name {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+
+  b,
+  em {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  b {
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #ffffff;
+  }
+
+  em {
+    font-size: 12.5px;
+    font-style: normal;
+    color: var(--c-text-2);
+  }
+}
+
+.free {
+  flex: none;
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #9ff0c8;
+  background: rgb(52 211 153 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(52 211 153 / 0.25);
+}
+
+.line {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: calc(2 * 1.55em);
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--c-text-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.by {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.065);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #c4c8cf;
+
+  svg {
+    width: 17px;
+    height: 17px;
+    color: var(--c-text-2);
+  }
+}
+
+// ---------- The three gliding rows ----------
+.rows {
+  margin-top: 52px;
+}
+
+.rowsIn {
+  display: grid;
+  gap: $gap;
+  // The cards come out of the dark at one edge and go back into it at the other.
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.row {
+  overflow: hidden;
+  // Room for a card's lift on hover.
+  padding-block: 6px;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  // (Fifteen cards a row: about 42px a second, as calm as before.)
+  animation: glide var(--dur, 140s) linear infinite;
+
+  .row:nth-child(1) & {
+    --dur: 140s;
+  }
+
+  .row:nth-child(2) & {
+    --dur: 160s;
+    animation-direction: reverse;
+  }
+
+  // Pointing at a row stops it, to read.
+  .row:hover &,
+  .row:focus-within & {
+    animation-play-state: paused;
+  }
+}
+
+.set {
+  display: flex;
+  gap: $gap;
+  padding-right: $gap;
+}
+
+@keyframes glide {
+  to {
+    translate: -50% 0;
+  }
+}
+
+// ---------- Smaller screens ----------
+@include mq(767) {
+  .card {
+    width: 300px;
+    padding: 18px 18px 16px;
+  }
+
+}
+
+// ---------- Reduced motion: the rows stand still and scroll by hand ----------
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+
+  .row {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .set[data-copy] {
+    display: none;
+  }
+
+  .card {
+    transition: none;
+  }
+}

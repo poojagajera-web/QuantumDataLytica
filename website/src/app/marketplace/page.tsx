@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { marketPage } from "@/content/marketplacePage";
-import { SITE, ORG_ID, WEBSITE_ID } from "@/lib/site";
+import { SITE, ORG_ID, WEBSITE_ID, SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Marketplace } from "@/components/marketplace/Marketplace";
 import { BuildBand } from "@/components/marketplace/BuildBand";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: marketPage.meta.title,
   description: marketPage.meta.description,
   alternates: { canonical: "/marketplace/" },
-  openGraph: { title: marketPage.meta.title, description: marketPage.meta.description, url: "/marketplace/" },
+  openGraph: { ...SHARE_BASE, title: marketPage.meta.title, description: marketPage.meta.description, url: "/marketplace/" },
 };
 
 const schema = {
