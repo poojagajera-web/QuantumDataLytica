@@ -717,20 +717,11 @@ $mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
   stroke-width: 1.4;
 }
 
-.termDot {
-  fill: rgb(255 255 255 / 0.4);
-}
-
 .code {
   fill: rgb(255 255 255 / 0.34);
 }
 
-.codeHot {
-  fill: #ffffff;
-}
-
-.code,
-.codeHot {
+.code {
   transform-box: fill-box;
   transform-origin: 0 50%;
   animation: type 5s $ease infinite;

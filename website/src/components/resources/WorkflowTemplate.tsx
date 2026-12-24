@@ -81,7 +81,7 @@ export function WorkflowTemplate({ page: w }: { page: WorkflowPage }) {
                     <i />
                   </span>
                   <span className={s.windowName}>Workflow Designer</span>
-                  <a href={hero.image.src} target="_blank" rel="noopener" className={s.full}>
+                  <a href={hero.image.src} target="_blank" rel="noopener noreferrer" className={s.full}>
                     View full size
                     <svg viewBox="0 0 16 16" aria-hidden="true">
                       <path d="M6 3.5h6.5V10M12.5 3.5 4 12" />
@@ -95,7 +95,7 @@ export function WorkflowTemplate({ page: w }: { page: WorkflowPage }) {
                     width={hero.image.w}
                     height={hero.image.h}
                     sizes="(max-width: 1199px) 90vw, 860px"
-                    priority
+                    preload
                   />
                 </div>
               </figure>

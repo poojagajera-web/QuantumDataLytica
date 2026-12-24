@@ -6,7 +6,7 @@
 
 export type SolutionSlug = "hub" | "hospitality" | "healthcare" | "retail" | "financial-services" | "education" | "manufacturing";
 
-export type Solution = {
+type Solution = {
   slug: SolutionSlug;
   name: string;
   status: string;
@@ -1259,6 +1259,3 @@ export const SOLUTIONS: Record<SolutionSlug, Solution> = {
     }
   }
 };
-
-/** The six industry pages, in the menu's order. */
-export const INDUSTRY_SLUGS = ["hospitality", "healthcare", "retail", "financial-services", "manufacturing", "education"] as const satisfies readonly SolutionSlug[];

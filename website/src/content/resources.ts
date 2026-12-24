@@ -6,12 +6,8 @@
 // - Inner pages (workflow templates, use cases, posts, the proxy service) were rebuilt on
 //   2026-12-18 at their old addresses (content/pages.ts); links point at them.
 
-import { SITE } from "@/lib/site";
-
 export const SIGN_UP = "https://datafactory.quantumdatalytica.com/sign-up";
 export const CONTACT = "/contact-us/";
-/** An address on the site, absolute (for schema). */
-export const live = (path: string) => `${SITE.url}${path}`;
 
 export const about = {
   meta: {
@@ -100,7 +96,7 @@ export const services = {
   },
 };
 
-export type Template = { id: string; title: string; body: string; nodes: string[]; when: string; hue: string };
+type Template = { id: string; title: string; body: string; nodes: string[]; when: string; hue: string };
 
 export const workflows = {
   meta: {

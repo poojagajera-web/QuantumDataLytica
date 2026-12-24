@@ -23,7 +23,7 @@ export type Block =
   | { t: "lifecycle"; items: { code: string; text: string; list: string[] }[] }
   | { t: "note"; text: string };
 
-export type DocSection = { id: string; group: string; nav: string; title: string; lead: string; blocks: Block[] };
+type DocSection = { id: string; group: string; nav: string; title: string; lead: string; blocks: Block[] };
 
 export const DOCS_META = {
   title: "Developer Documentation – QuantumDataLytica | Build, Test & Publish Quantum Machines",

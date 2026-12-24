@@ -68,12 +68,12 @@ const DOT_COLUMNS: { fx: number; dots: [number, number, number, number][] }[] = 
  * 1 unless its user sets it): the cloud settles in, the bars rise in turn, the line draws
  * across with its rings, and the dots fill in behind it.
  */
-export function ChartMark({ tone = "dark", className }: { tone?: "dark" | "light"; className?: string }) {
+export function ChartMark({ tone = "dark" }: { tone?: "dark" | "light" }) {
   // (It can be on the page more than once: its clip needs its own id.)
   const id = `cm${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg
-      className={[s.mark, tone === "light" ? s.light : s.dark, className].filter(Boolean).join(" ")}
+      className={`${s.mark} ${tone === "light" ? s.light : s.dark}`}
       viewBox="68.6 -0.4 127.8 76.7"
       fill="none"
       aria-hidden="true"

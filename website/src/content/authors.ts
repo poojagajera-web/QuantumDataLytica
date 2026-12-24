@@ -3,7 +3,7 @@
 // /author/<slug>/ (Archive.tsx). Kept apart from archives.ts, which the browser loads with the
 // blog cards. **Bold** marks the words the old page set in bold.
 
-export type AuthorProfile = {
+type AuthorProfile = {
   role: string;
   photo: string;
   bio: string[];

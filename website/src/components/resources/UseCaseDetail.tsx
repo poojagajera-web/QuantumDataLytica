@@ -30,11 +30,14 @@ function openingFacts(body: Block[]) {
   return facts.length >= 2 ? facts : [];
 }
 
-function CaseCover({ src, sizes, priority }: { src: string; sizes: string; priority?: boolean }) {
+// `eager` is for the cover at the top of the page: both copies of the picture (the soft backdrop
+// and the picture itself) are on screen at once, so both load straight away.
+function CaseCover({ src, sizes, eager }: { src: string; sizes: string; eager?: boolean }) {
+  const loading = eager ? "eager" : undefined;
   return (
     <span className={s.cover}>
-      <Image src={src} alt="" fill sizes={sizes} className={s.coverBlur} aria-hidden="true" />
-      <Image src={src} alt="" fill sizes={sizes} className={s.coverImg} priority={priority} />
+      <Image src={src} alt="" fill sizes={sizes} className={s.coverBlur} aria-hidden="true" loading={loading} />
+      <Image src={src} alt="" fill sizes={sizes} className={s.coverImg} loading={loading} />
     </span>
   );
 }
@@ -90,7 +93,7 @@ export function UseCaseDetail({ page: c }: { page: UseCasePage }) {
               </div>
             </div>
             <div className={post.heroCover}>
-              <CaseCover src={c.card.image} sizes="(max-width: 1199px) 90vw, 760px" priority />
+              <CaseCover src={c.card.image} sizes="(max-width: 1199px) 90vw, 760px" eager />
             </div>
           </div>
         </div>

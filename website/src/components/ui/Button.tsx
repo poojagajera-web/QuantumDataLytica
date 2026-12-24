@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/SiteLink";
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import s from "./Button.module.scss";
 
@@ -14,7 +14,6 @@ type ButtonProps = {
   size?: "md" | "sm";
   cta?: string;
   ctaLocation?: string;
-  icon?: ReactNode | false;
   className?: string;
 };
 
@@ -26,7 +25,7 @@ export function ArrowIcon() {
   );
 }
 
-export function Button({ href, children, size = "md", cta, ctaLocation, icon, className }: ButtonProps) {
+export function Button({ href, children, size = "md", cta, ctaLocation, className }: ButtonProps) {
   const ref = useRef<HTMLAnchorElement>(null);
 
   // A slight lean toward the pointer, on pointer devices only: capped at a few pixels, so the
@@ -69,12 +68,14 @@ export function Button({ href, children, size = "md", cta, ctaLocation, icon, cl
           {children}
         </span>
       </span>
-      {icon !== false && (
-        <span className={s.icon} aria-hidden="true">
-          <span className={s.iconInner}>{icon ?? <ArrowIcon />}</span>
-          <span className={s.iconInner}>{icon ?? <ArrowIcon />}</span>
+      <span className={s.icon} aria-hidden="true">
+        <span className={s.iconInner}>
+          <ArrowIcon />
         </span>
-      )}
+        <span className={s.iconInner}>
+          <ArrowIcon />
+        </span>
+      </span>
     </>
   );
 

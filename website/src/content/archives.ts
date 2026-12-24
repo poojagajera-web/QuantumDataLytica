@@ -38,8 +38,6 @@ export const AUTHORS: ArchiveEntry[] = WRITERS.map((w) => ({
   description: `Articles by ${w.name} on the QuantumDataLytica blog, newest first.`,
 }));
 
-export const ARCHIVE_ROUTES = [...CATEGORIES, ...AUTHORS].map((a) => a.path);
-
 export const getArchive = (kind: ArchiveKind, slug: string) =>
   (kind === "category" ? CATEGORIES : AUTHORS).find((a) => a.slug === slug);
 

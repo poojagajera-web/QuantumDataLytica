@@ -10,11 +10,15 @@ export type NavGroup = { group: string; items: { id: string; nav: string }[] };
 
 export function DocsNav({ groups }: { groups: NavGroup[] }) {
   const ids = groups.flatMap((g) => g.items.map((i) => i.id));
+  const idList = ids.join(" ");
   const [active, setActive] = useState(ids[0]);
 
   useEffect(() => {
     // The topic whose top has most recently passed a line a third of the way down the screen.
-    const sections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    const sections = idList
+      .split(" ")
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
     const pick = () => {
       const line = window.innerHeight * 0.32;
       let current = sections[0]?.id;
@@ -28,7 +32,7 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
       window.removeEventListener("scroll", pick);
       window.removeEventListener("resize", pick);
     };
-  }, [ids.join(" ")]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [idList]);
 
   // On tablets the topics are one row of chips that scrolls sideways: keep the current one in view.
   const nav = useRef<HTMLElement>(null);
@@ -60,7 +64,7 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
   );
 }
 
-export function CopyButton({ code, label = "Copy" }: { code: string; label?: string }) {
+export function CopyButton({ code }: { code: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -72,7 +76,7 @@ export function CopyButton({ code, label = "Copy" }: { code: string; label?: str
           setTimeout(() => setDone(false), 1600);
         });
       }}
-      aria-label={done ? "Copied" : `${label} code`}
+      aria-label={done ? "Copied" : "Copy code"}
     >
       {done ? (
         <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -84,7 +88,7 @@ export function CopyButton({ code, label = "Copy" }: { code: string; label?: str
           <path d="M3 10.5V4a1 1 0 0 1 1-1h6.5" />
         </svg>
       )}
-      <span>{done ? "Copied" : label}</span>
+      <span>{done ? "Copied" : "Copy"}</span>
     </button>
   );
 }

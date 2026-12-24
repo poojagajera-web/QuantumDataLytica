@@ -265,7 +265,9 @@ export function DemoForm() {
 
   const input = (f: Field, extra: Record<string, unknown> = {}) => {
     const b = bind(f);
-    return (aria: object) => <input className={s.input} name={f} value={b.value} onChange={b.onChange} onBlur={b.onBlur} maxLength={MAX[f]} {...aria} {...extra} />;
+    return function renderInput(aria: object) {
+      return <input className={s.input} name={f} value={b.value} onChange={b.onChange} onBlur={b.onBlur} maxLength={MAX[f]} {...aria} {...extra} />;
+    };
   };
 
   const toggleInterest = (i: string) => set("interests", v.interests.includes(i) ? v.interests.filter((x) => x !== i) : [...v.interests, i]);

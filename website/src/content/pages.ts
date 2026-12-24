@@ -15,7 +15,7 @@ import { USE_CASES, type UseCase } from "./resourceLists";
 
 type Meta = { title: string; description: string };
 
-export type LpHero = {
+type LpHero = {
   eyebrow: string;
   title: string[];
   lead: string;
@@ -27,7 +27,7 @@ export type LpHero = {
 };
 
 /** One section of the old landing-page kit; each holds some of these parts. */
-export type LpSection = {
+type LpSection = {
   eyebrow: string;
   title: string;
   kind?: "cta";
@@ -82,7 +82,6 @@ export const getWorkflowPage = (id: string) => WORKFLOW_PAGES.find((w) => w.id =
 
 const proxyRaw = proxyData as unknown as LpPage;
 const problem = find(proxyRaw, (s) => !!s.lead);
-const proxyCta = find(proxyRaw, (s) => s.kind === "cta");
 export const proxyService = {
   path: proxyRaw.path,
   meta: proxyRaw.meta,
@@ -94,14 +93,13 @@ export const proxyService = {
   who: find(proxyRaw, (s) => !!s.cards, 1),
   why: find(proxyRaw, (s) => !!s.outcome),
   faq: find(proxyRaw, (s) => !!s.faq),
-  cta: { title: proxyCta?.title ?? "", body: typeof proxyCta?.body === "string" ? proxyCta.body : "" },
   related: find(proxyRaw, (s) => !!s.links),
 };
 
 // ---- Legal pages ----
 
-export type LegalPart = { title?: string; effective: string; blocks: Block[] };
-export type LegalDoc = { meta: Meta; title: string; parts: LegalPart[] };
+type LegalPart = { title?: string; effective: string; blocks: Block[] };
+type LegalDoc = { meta: Meta; title: string; parts: LegalPart[] };
 export const LEGAL = legalData as unknown as Record<string, LegalDoc>;
 /** The three documents, in the order the switcher shows them. */
 export const LEGAL_NAV = [

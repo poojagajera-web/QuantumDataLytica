@@ -424,3 +424,32 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 }
+
+// ---------- Narrower screens ----------
+// The fan is drawn for the 1920 column (three 470px files, spread 110px apart). Its column gets
+// too narrow for it from 1499 down, where it used to lie over the headline and the intro (by 43px
+// at 1280, 122px at 1024) and run off the right edge. It is scaled as one piece, so it keeps its
+// proportions and stays in its column.
+@include mq(1499) {
+  .fan {
+    scale: 0.84;
+  }
+}
+
+@include mq(1399) {
+  .fan {
+    scale: 0.8;
+  }
+}
+
+@include mq(1299) {
+  .fan {
+    scale: 0.74;
+  }
+}
+
+@include mq(1199) {
+  .fan {
+    scale: 0.6;
+  }
+}

@@ -9,7 +9,7 @@
 /** A paragraph (string) or a list (array of items). */
 export type Block = string | readonly string[];
 /** [id on the old marketplace, name, category (index into SHELVES), publisher (index into PUBLISHERS), price in USD (0 = free), description]. */
-export type CatalogRow = readonly [number, string, number, number, number, readonly Block[]];
+type CatalogRow = readonly [number, string, number, number, number, readonly Block[]];
 
 export const PUBLISHERS = ["BotCraft Engineers","Neeraj Chadha","MIA My Intelligent Assistant"] as const;
 

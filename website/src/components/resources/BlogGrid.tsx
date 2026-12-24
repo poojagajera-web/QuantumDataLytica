@@ -16,11 +16,13 @@ import x from "./BlogSearch.module.scss";
 
 const STEP = 9;
 
-export function PostCover({ post, sizes }: { post: Post; sizes: string }) {
+/** `eager`: for a cover at the top of its page, which is the page's largest image and must not wait. */
+export function PostCover({ post, sizes, eager }: { post: Post; sizes: string; eager?: boolean }) {
+  const loading = eager ? "eager" : undefined;
   return (
     <span className={s.cover}>
-      <Image src={post.image} alt="" fill sizes={sizes} className={s.coverBlur} aria-hidden="true" />
-      <Image src={post.image} alt="" fill sizes={sizes} className={s.coverImg} />
+      <Image src={post.image} alt="" fill sizes={sizes} className={s.coverBlur} aria-hidden="true" loading={loading} />
+      <Image src={post.image} alt="" fill sizes={sizes} className={s.coverImg} loading={loading} />
     </span>
   );
 }

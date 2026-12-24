@@ -7,7 +7,7 @@
 // script: edit the data, not the code, when the marketplace changes.
 
 /** A category: its name, the marketplace's count, its icon (24 × 24 path). */
-export type Shelf = { label: string; count: number; icon: string };
+type Shelf = { label: string; count: number; icon: string };
 
 export const SHELVES: Shelf[] = [
   { label: "General", count: 24, icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
@@ -255,6 +255,5 @@ export const FEATURED: number[][] = [
   [137, 188, 49, 88, 131, 203, 144, 38, 196, 124],
 ];
 
-/** All the machines on the marketplace (its "All" count) and who publishes them there. */
-export const TOTAL = 219;
+/** Who publishes the machines on the marketplace. */
 export const PUBLISHER = "BotCraft Engineers";

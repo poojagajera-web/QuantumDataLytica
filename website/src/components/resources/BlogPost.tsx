@@ -43,6 +43,14 @@ export function Words({ run }: { run: Inline[] }): ReactNode {
       );
     if ("code" in x) return <code key={i}>{x.code}</code>;
     if ("br" in x) return <br key={i} />;
+    // A mail or phone link opens the visitor's own app: never a new tab (the old site's posts
+    // marked a few of them so, which left an empty tab behind).
+    if (/^(mailto|tel):/.test(x.a))
+      return (
+        <a key={i} href={x.a}>
+          <Words run={x.c} />
+        </a>
+      );
     if (x.ext)
       return (
         <a key={i} href={x.a} target="_blank" rel="noopener noreferrer" className={s.ext}>
@@ -308,7 +316,7 @@ export function BlogPostPage({ article: a }: { article: Article }) {
               </div>
             </div>
             <div className={s.heroCover}>
-              <PostCover post={a} sizes="(max-width: 1199px) 90vw, 760px" />
+              <PostCover post={a} sizes="(max-width: 1199px) 90vw, 760px" eager />
             </div>
           </div>
         </div>

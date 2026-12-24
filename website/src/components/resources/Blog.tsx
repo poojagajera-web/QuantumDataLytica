@@ -47,7 +47,7 @@ export function BlogPage() {
         Read our latest blog
       </h2>
       <Link href={lead.href} className={s.leadCard}>
-        <PostCover post={lead} sizes="(max-width: 1199px) 90vw, 1000px" />
+        <PostCover post={lead} sizes="(max-width: 1199px) 90vw, 1000px" eager />
         <span className={s.leadText}>
           <span className={s.leadMeta}>
             <span className={s.leadTag}>Latest</span>

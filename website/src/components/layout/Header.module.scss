@@ -2273,4 +2273,16 @@
   gap: 6px;
   font-size: 15px;
   color: var(--c-gray-400);
+
+  // Two 24px lines, 6px apart: each link's hit area takes the half of the gap on its side and
+  // some room left and right, so a finger has 30px to land on. Nothing moves.
+  a {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -3px -12px;
+    }
+  }
 }

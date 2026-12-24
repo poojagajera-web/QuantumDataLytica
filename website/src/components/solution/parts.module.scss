@@ -53,8 +53,7 @@
 }
 
 // An accent line on a light ground: deeper blues, still one gradient per line.
-.title em[data-light],
-.lightH1 em {
+.title em[data-light] {
   background-image: linear-gradient(100deg, var(--c-rich-700), var(--c-rich) 90%);
 }
 

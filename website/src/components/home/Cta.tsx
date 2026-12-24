@@ -95,6 +95,10 @@ const HOME = {
   primary: "Book a demo",
   second: { label: "Explore industries", href: "#industries" },
 };
+// The same close on the pages without one of their own (legal, thank-you, the 404, old posts).
+// They have no industries section to scroll to, and the home page cannot be opened at one (its
+// scroll story re-measures after load), so there the button goes to the industries page.
+const HOME_ELSEWHERE = { ...HOME, second: { ...HOME.second, href: "/solutions/" } };
 const PLATFORM = {
   ...platform.cta,
   location: "platform-final-cta",
@@ -169,7 +173,7 @@ export function Cta({ className }: { className?: string } = {}) {
                 ? demo.cta
                 : path.startsWith("/solutions")
                   ? { ...SOLUTION, location: `${path.split("/")[2] || "solutions"}-final-cta` }
-                  : (resourceCta(path) ?? HOME));
+                  : (resourceCta(path) ?? (path === "/" ? HOME : HOME_ELSEWHERE)));
 
   useGSAP(
     () => {

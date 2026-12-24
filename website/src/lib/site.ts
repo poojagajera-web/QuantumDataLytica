@@ -22,7 +22,7 @@ export const SITE = {
 
 // Routes that exist in this build. Add each page here as it is built so links
 // to it start prefetching (see components/ui/SiteLink.tsx).
-const BUILT_ROUTES = new Set([
+export const BUILT_ROUTES = new Set([
   "/",
   "/platform/",
   "/platform/workflow-designer/",
@@ -66,7 +66,7 @@ export type NavLink = { label: string; href: string; description?: string };
 // The card's drawing: a stat (two bars), a terminal (code), a calculator (calc) or, with none,
 // ready-made templates.
 export type NavCalc = { rows: [string, string][]; total: [string, string]; note: string; caption: string; ticks: number };
-export type NavFeature = NavLink & { eyebrow: string; stat?: string; code?: string[]; calc?: NavCalc };
+type NavFeature = NavLink & { eyebrow: string; stat?: string; code?: string[]; calc?: NavCalc };
 export type NavGroup = {
   label: string;
   // The group's own page, where its left card goes. Resources has none (as on the old site).
@@ -176,7 +176,7 @@ export const MAIN_NAV: NavItem[] = [
 ];
 
 // The header's Portal menu: the old site's three sign-ins, its descriptions shortened.
-export type Portal = { label: string; icon: string; description: string; login: string; signUp?: string };
+type Portal = { label: string; icon: string; description: string; login: string; signUp?: string };
 
 export const PORTALS: Portal[] = [
   {

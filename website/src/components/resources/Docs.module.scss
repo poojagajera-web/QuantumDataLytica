@@ -882,6 +882,34 @@ p.lifeLabel {
   color: #8a909b;
 }
 
+// ---------- Narrower screens ----------
+// Between 1200 and 1499 the text column sits between two fixed side columns, so it is the part
+// that gets narrow (about 435px at 1280). Three cards across no longer fit there: a long code word
+// (`_qce_max_inline_bytes`) held each card's inner column wider than the card, and the titles and
+// lines ran into the next card. The cards go two across, then one, so every line has room; the
+// inner column follows the card and a long word may break, so nothing can leave a card again.
+@include mq(1499) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+
+    h4,
+    p,
+    li {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+@include mq(1399) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 // ---------- Tablets ----------
 // Landscape (and below 1200): the topics and the text, with the help cards under the text.
 // Portrait: one column; the topics become a row of chips that stays under the header and

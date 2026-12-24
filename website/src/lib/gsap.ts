@@ -15,13 +15,9 @@ if (typeof window !== "undefined") {
 
 export const MQ = {
   desktop: "(min-width: 992px)",
-  mobile: "(max-width: 991px)",
   motion: "(prefers-reduced-motion: no-preference)",
   reduce: "(prefers-reduced-motion: reduce)",
 } as const;
-
-export const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia(MQ.reduce).matches;
 
 /**
  * Lets CSS keep `translate`, `scale` and `rotate` on elements GSAP also moves. The first time

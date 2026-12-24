@@ -11,7 +11,7 @@ export type IndexDoc = { h: string; hd: string; w: string };
 export type SearchIndex = { docs: IndexDoc[] };
 
 /** A post's searchable text, each part already normalised with `norm`. */
-export type Fields = { title: string; heads: string; meta: string; excerpt: string; body: string };
+type Fields = { title: string; heads: string; meta: string; excerpt: string; body: string };
 
 /** A quick tag: a search the blog answers well, with how many posts it finds. */
 export type KeywordTag = { label: string; q: string; count: number };

@@ -41,14 +41,12 @@ function Choice<T extends string | number>({
   options,
   value,
   onChange,
-  text = (v) => String(v),
 }: {
   name: string;
   label: string;
   options: readonly T[];
   value: T | null;
   onChange: (v: T) => void;
-  text?: (v: T) => string;
 }) {
   const k = value === null ? -1 : options.indexOf(value);
   return (
@@ -63,7 +61,7 @@ function Choice<T extends string | number>({
       {options.map((o) => (
         <label key={String(o)} className={s.segOpt}>
           <input type="radio" name={name} checked={value === o} onChange={() => onChange(o)} />
-          <span>{text(o)}</span>
+          <span>{String(o)}</span>
         </label>
       ))}
     </span>

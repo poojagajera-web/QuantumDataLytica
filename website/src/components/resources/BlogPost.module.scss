@@ -1002,6 +1002,22 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
 }
 
 @include mq(1199) {
+  // On a touch screen the topic and author links are one 21px line of text: their hit area is
+  // grown to 44px tall, and nothing moves.
+  .archLink {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+      height: 44px;
+      translate: 0 -50%;
+    }
+  }
+
   .heroGrid {
     grid-template-columns: 1fr;
     gap: 48px;

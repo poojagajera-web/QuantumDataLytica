@@ -4,7 +4,7 @@
 // draft for the user's approval. Not carried over (unconfirmed today): the Slack/Discord
 // community, monthly AMAs and the Machine Spotlight Program.
 
-export const DEV_PORTAL = "https://developer.quantumdatalytica.com/";
+const DEV_PORTAL = "https://developer.quantumdatalytica.com/";
 export const COMMUNITY = "https://community.quantumdatalytica.com/login";
 export const DOCS = "/developer/documentation/";
 

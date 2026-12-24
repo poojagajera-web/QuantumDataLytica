@@ -254,6 +254,22 @@
     transform: translateY(-3px);
   }
 
+  // On a touch screen a 22px line is a small target: its hit area is grown to 44px tall, and
+  // nothing moves.
+  @include mq(1199) {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -8px;
+      left: -8px;
+      height: 44px;
+      translate: 0 -50%;
+    }
+  }
+
   @include mq(767) {
     margin-left: 0;
   }

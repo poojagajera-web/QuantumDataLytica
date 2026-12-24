@@ -41,7 +41,7 @@ export function UseCasesPage() {
               <div key={c.href} className={s.file} style={{ "--k": k } as React.CSSProperties}>
                 <span className={s.fileTab}>{c.industry}</span>
                 <div className={s.fileBody}>
-                  <Image src={c.image} alt="" width={c.w} height={c.h} sizes="520px" priority={k === 2} />
+                  <Image src={c.image} alt="" width={c.w} height={c.h} sizes="520px" loading="eager" />
                   <span className={s.fileTitle}>{c.title}</span>
                 </div>
               </div>

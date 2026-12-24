@@ -3,7 +3,7 @@
 // the left, z straight up. Plain arithmetic, rounded to one decimal, so server and browser
 // write the same SVG.
 
-export const C = 0.8660254;
+const C = 0.8660254;
 
 export type Origin = readonly [number, number];
 type Pt = readonly [number, number];

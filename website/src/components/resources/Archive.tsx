@@ -135,7 +135,7 @@ export function ArchivePage({ archive: a }: { archive: ArchiveEntry }) {
                 Latest {topic ? `in ${a.name}` : `by ${a.name}`}
               </h2>
               <Link href={lead.href} className={b.leadCard}>
-                <PostCover post={lead} sizes="(max-width: 1199px) 90vw, 1000px" />
+                <PostCover post={lead} sizes="(max-width: 1199px) 90vw, 1000px" eager />
                 <span className={b.leadText}>
                   <span className={b.leadMeta}>
                     <span className={b.leadTag}>Latest</span>

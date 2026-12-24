@@ -4,7 +4,7 @@ import type { IconName } from "@/components/feature/icons";
 import type { RelatedCard } from "./Related";
 
 /** Each industry's mark. */
-export const INDUSTRY_ICON: Record<Exclude<SolutionSlug, "hub">, IconName> = {
+const INDUSTRY_ICON: Record<Exclude<SolutionSlug, "hub">, IconName> = {
   hospitality: "pin",
   healthcare: "pulse",
   retail: "table",

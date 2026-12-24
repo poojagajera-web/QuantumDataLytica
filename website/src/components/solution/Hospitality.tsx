@@ -423,7 +423,7 @@ export function HospitalityPage() {
           </div>
           <div className={s.costs} role="img" aria-label="Illustration: Hotel Switchboard's cloud costs before and after moving its data pipelines onto QuantumDataLytica, 51% lower across 160+ properties. The result does not establish savings from a rate-shopping template, sentiment analysis or a new hotel deployment.">
             <span className={s.costLogo}>
-              <img src="/brand/apps/switchboard.svg" alt="" />
+              <img src="/brand/apps/switchboard.svg" alt="" width={352} height={54} />
             </span>
             <div className={s.bars}>
               <div className={s.bar}>

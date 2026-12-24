@@ -10,11 +10,13 @@ export const home = {
   },
   loader: "Information, made useful.",
   hero: {
-    // The positioning the user gave (2026-12-04): "Build. Automate. Standardize. Understand.", its
-    // line, the four tags and the two buttons.
-    titleLine1: "Build. Automate.",
-    titleLine2: "Standardize. Understand.",
-    body: "Connect your data sources, build no-code pipelines, automate complex workflows, and transform scattered information into actionable business insights — all on one platform.",
+    // The headline the user gave (2026-12-24): "Turn Data Complexity Into Automated Intelligence."
+    // (before it, since 2026-12-04: "Build. Automate. Standardize. Understand."). The four tags and
+    // the two buttons are the user's from 2026-12-04.
+    titleLine1: "Turn Data Complexity",
+    titleLine2: "Into Automated Intelligence.",
+    // The line under it (user, 2026-12-24), as written.
+    body: "Build, connect, and orchestrate reusable data processing components to automate complex data operations at scale - without the burden of managing infrastructure.",
     tags: ["No-Code Data Pipelines", "Workflow Automation", "Data Standardization", "AI-Powered Insights"],
     explore: { label: "Explore the platform", href: "/platform/" },
     ring: ["Sales", "Customers", "Branches", "Revenue", "Operations", "Inventory", "Bookings", "Feedback", "Reports"],

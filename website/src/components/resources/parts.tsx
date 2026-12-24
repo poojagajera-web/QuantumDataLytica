@@ -5,7 +5,7 @@ import s from "./parts.module.scss";
 // Small parts the Resources pages share: the breadcrumb, each page's schema, and a date format
 // that reads the same on the server and in the browser (no time zones involved).
 
-export type Crumb = { label: string; href?: string };
+type Crumb = { label: string; href?: string };
 
 export function Crumbs({ trail, light, className }: { trail: Crumb[]; light?: boolean; className?: string }) {
   const items: Crumb[] = [{ label: "Home", href: "/" }, ...trail];

@@ -237,7 +237,7 @@ function sample(img: HTMLImageElement, w: number, h: number, ox: number, oy: num
   };
 }
 
-export function DotLogo({ className }: { className?: string }) {
+export function DotLogo() {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -467,7 +467,7 @@ export function DotLogo({ className }: { className?: string }) {
   }, []);
 
   return (
-    <div ref={wrap} className={`${s.logo} ${className ?? ""}`}>
+    <div ref={wrap} className={s.logo}>
       <img src={SRC} alt="" width={327} height={35} loading="lazy" />
       <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
     </div>

@@ -7,7 +7,7 @@
  * `linear-gradient(100deg, mix(var(--g0)), mix(var(--g1)))` on each word.
  * Layout offsets are used, so words in mid-animation (transforms) measure where they will rest.
  */
-export function sweepLines(words: HTMLElement[]) {
+function sweepLines(words: HTMLElement[]) {
   const lines: { top: number; h: number; ws: HTMLElement[] }[] = [];
   for (const w of words) {
     const top = w.offsetTop;

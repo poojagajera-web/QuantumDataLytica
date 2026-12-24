@@ -29,9 +29,9 @@ export function Crumbs({ name, light, className }: { name?: string; light?: bool
   );
 }
 
-export function Actions({ location, className }: { location: string; className?: string }) {
+export function Actions({ location }: { location: string }) {
   return (
-    <div className={[s.actions, className].filter(Boolean).join(" ")}>
+    <div className={s.actions}>
       <Button href="/request-demo/" cta="Request a demo" ctaLocation={location}>
         Request a demo
       </Button>
@@ -54,7 +54,7 @@ export function Title({ t, className, as, light }: { t: readonly [string, string
 const LINK = /\[([^\]]+)\]\(([^)]+)\)/g;
 
 /** A paragraph from the copy; its [text](href) links become real links. */
-export function Rich({ text, className }: { text: string; className?: string }) {
+function Rich({ text }: { text: string }) {
   const parts: ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(LINK)) {
@@ -67,7 +67,7 @@ export function Rich({ text, className }: { text: string; className?: string }) 
     last = (m.index ?? 0) + m[0].length;
   }
   parts.push(text.slice(last));
-  return <p className={className}>{parts}</p>;
+  return <p>{parts}</p>;
 }
 
 /** The section's paragraphs, each rising in. */
@@ -84,9 +84,9 @@ export function Body({ body, className, light }: { body: readonly string[]; clas
 }
 
 /** The opening's highlights. */
-export function Pills({ items, light, className }: { items: readonly string[]; light?: boolean; className?: string }) {
+export function Pills({ items, light }: { items: readonly string[]; light?: boolean }) {
   return (
-    <ul className={[s.pills, className].filter(Boolean).join(" ")} data-light={light ? "" : undefined} aria-label="Highlights">
+    <ul className={s.pills} data-light={light ? "" : undefined} aria-label="Highlights">
       {items.map((x) => (
         <li key={x}>{x}</li>
       ))}

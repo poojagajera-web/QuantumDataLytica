@@ -95,18 +95,18 @@
 
 // The column colours.
 $tones: (
-  dim: #6f727a,
-  ink: #eeeff1,
-  amber: #f2b441,
-  qdl: #9db8ff,
-  coral: #ee8a5c,
-  green: #3fcf80,
-  red: #ef5a50,
+  "dim": #6f727a,
+  "ink": #eeeff1,
+  "amber": #f2b441,
+  "qdl": #9db8ff,
+  "coral": #ee8a5c,
+  "green": #3fcf80,
+  "red": #ef5a50,
 );
 
-$red: map.get($tones, red);
-$green: map.get($tones, green);
-$qdl: map.get($tones, qdl);
+$red: map.get($tones, "red");
+$green: map.get($tones, "green");
+$qdl: map.get($tones, "qdl");
 
 @each $name, $c in $tones {
   .board [data-tone="#{$name}"] {
@@ -376,22 +376,22 @@ $qdl: map.get($tones, qdl);
 }
 
 .you {
-  background: rgba(map.get($tones, amber), 0.1);
-  box-shadow: inset 0 0 0 1px rgba(map.get($tones, amber), 0.28);
+  background: rgba(map.get($tones, "amber"), 0.1);
+  box-shadow: inset 0 0 0 1px rgba(map.get($tones, "amber"), 0.28);
 
   svg {
     width: 17px;
     height: 17px;
     fill: none;
-    stroke: map.get($tones, amber);
+    stroke: map.get($tones, "amber");
     stroke-width: 1.6;
     stroke-linecap: round;
   }
 }
 
 .qdl {
-  background: rgba(map.get($tones, qdl), 0.1);
-  box-shadow: inset 0 0 0 1px rgba(map.get($tones, qdl), 0.3);
+  background: rgba(map.get($tones, "qdl"), 0.1);
+  box-shadow: inset 0 0 0 1px rgba(map.get($tones, "qdl"), 0.3);
 
   img {
     width: 18px;

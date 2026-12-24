@@ -6,9 +6,9 @@ import { home } from "@/content/home";
 // phones). Each is drawn three times: for wide screens, for smaller laptops and tablets (upright
 // cards), and for phones.
 
-export type Box = { x: number; y: number; w: number; h: number };
-export type Layout = { W: number; H: number; box: Record<string, Box> };
-export type Step = {
+type Box = { x: number; y: number; w: number; h: number };
+type Layout = { W: number; H: number; box: Record<string, Box> };
+type Step = {
   id: string;
   name: string;
   kind: "dark" | "white";

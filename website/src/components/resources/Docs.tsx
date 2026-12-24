@@ -103,7 +103,7 @@ function BlockView({ b }: { b: Block }) {
       );
     case "cards":
       return (
-        <div className={s.cards} data-n={b.items.length}>
+        <div className={s.cards}>
           {b.items.map((c) => (
             <div key={c.title} className={s.card}>
               <h4>{c.title}</h4>

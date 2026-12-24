@@ -678,7 +678,6 @@ export function DevReview() {
             className={s.cert}
             aria-label={`${R.card.kind} ${R.card.name}: ${R.card.status}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className={s.guill}
               src="/brand/guilloche.svg"

@@ -13,18 +13,18 @@ export type Pick = { icon: IconName; name: string; href: string; job: string; ve
  */
 export function HubPicker({ items }: { items: readonly Pick[] }) {
   const [i, setI] = useState(0);
-  const held = useRef(false);
+  const [held, setHeld] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (held || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {
       const r = root.current?.getBoundingClientRect();
-      if (held.current || !r || r.bottom < 0 || r.top > innerHeight) return;
+      if (!r || r.bottom < 0 || r.top > innerHeight) return;
       setI((n) => (n + 1) % items.length);
     }, 4200);
     return () => window.clearInterval(id);
-  }, [items.length]);
+  }, [items.length, held]);
 
   const p = items[i];
   return (
@@ -40,7 +40,7 @@ export function HubPicker({ items }: { items: readonly Pick[] }) {
             aria-controls="hub-panel"
             className={s.tab}
             onClick={() => {
-              held.current = true;
+              setHeld(true);
               setI(n);
             }}
           >
@@ -73,7 +73,7 @@ export function HubPicker({ items }: { items: readonly Pick[] }) {
           Explore {p.name}
           <Icon name="arrow" />
         </Link>
-        <span className={s.progress} data-held={held.current ? "" : undefined} />
+        <span className={s.progress} data-held={held ? "" : undefined} />
       </div>
     </div>
   );

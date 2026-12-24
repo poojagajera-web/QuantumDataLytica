@@ -118,7 +118,7 @@ export function HubPage() {
             <span className={s.ringA} aria-hidden="true" />
             <span className={s.ringB} aria-hidden="true" />
             <span className={s.core} aria-hidden="true">
-              <img src="/brand/chart-mark.svg" alt="" />
+              <img src="/brand/chart-mark.svg" alt="" width={128} height={77} />
             </span>
             <ul className={s.spin} aria-label="Highlights">
               {PICKS.map((it, i) => (
@@ -190,7 +190,7 @@ export function HubPage() {
             </div>
             <div className={s.bandCopy}>
               <span className={s.bandLogo}>
-                <img src="/brand/apps/switchboard.svg" alt="Hotel Switchboard" />
+                <img src="/brand/apps/switchboard.svg" alt="Hotel Switchboard" width={352} height={54} />
               </span>
               <Title t={s3.title} className={s.h2} light />
               <Body body={s3.body} light />

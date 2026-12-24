@@ -98,7 +98,6 @@ export function Tile({
   dashed,
   lit,
   ports = "both",
-  children,
 }: {
   x: number;
   y: number;
@@ -110,7 +109,6 @@ export function Tile({
   dashed?: boolean;
   lit?: [number, number, number?];
   ports?: "both" | "in" | "out" | "none";
-  children?: ReactNode;
 }) {
   return (
     <div
@@ -125,14 +123,13 @@ export function Tile({
       </span>
       <b>{name}</b>
       {sub && <small>{sub}</small>}
-      {children}
       {(ports === "both" || ports === "in") && <i className={s.portIn} />}
       {(ports === "both" || ports === "out") && <i className={s.portOut} />}
     </div>
   );
 }
 
-export type Line = {
+type Line = {
   d: string;
   tone?: Tone;
   /** Packets of light on the wire at once (0 for none). */
@@ -349,18 +346,6 @@ export function Avatar({ initials, tone }: { initials: string; tone?: Tone }) {
 
 export function Toggle({ on = true }: { on?: boolean }) {
   return <span className={s.toggle} data-on={on ? "" : undefined} />;
-}
-
-/** A pointer that travels along `d` (a drag), with something in hand. */
-export function Drag({ d, dur = 6, children }: { d: string; dur?: number; children?: ReactNode }) {
-  return (
-    <span className={s.drag} style={{ offsetPath: `path("${d}")`, ...v({ "--dur": `${dur}s` }) }}>
-      {children}
-      <svg className={s.cursor} viewBox="0 0 24 24">
-        <path d="M5 3.5 18.5 12l-6 1.6L9.4 19.5z" />
-      </svg>
-    </span>
-  );
 }
 
 /** Anything placed at x, y (and w, h) on the stage. */
