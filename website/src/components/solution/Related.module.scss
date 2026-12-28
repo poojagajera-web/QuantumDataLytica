@@ -1,4 +1,5 @@
 @use "breakpoints" as *;
+@use "sticky" as *;
 
 // The related pages: a head (title and intro) over a row of link cards.
 .related {
@@ -227,7 +228,7 @@
 
 .listHead {
   position: sticky;
-  top: calc(var(--header-h) + 40px);
+  @include below-header(40px);
   display: grid;
   gap: 24px;
 

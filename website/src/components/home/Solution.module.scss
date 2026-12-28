@@ -552,13 +552,14 @@
     will-change: opacity, transform;
   }
 
-  // The band of copy below the header, the window filling the rest of the screen.
+  // The band of copy at the top, the window filling the rest of the screen. No band is kept for
+  // the header, which lays over the scene when it shows (user, 2026-12-28).
   .wrap {
     position: absolute;
     inset: 0;
     gap: 22px;
     margin-inline: auto;
-    padding: 104px 0 24px;
+    padding: 24px 0;
   }
 
   .window {
@@ -612,7 +613,7 @@
   .solution[data-live] {
     .wrap {
       gap: 14px;
-      padding: 90px 0 16px;
+      padding: 16px 0;
     }
 
     .window {

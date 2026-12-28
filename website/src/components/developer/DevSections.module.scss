@@ -1,4 +1,5 @@
 @use "breakpoints" as *;
+@use "sticky" as *;
 @use "surfaces" as *;
 @use "glass" as *;
 
@@ -464,7 +465,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 .termWrap {
   position: sticky;
-  top: calc(var(--header-h) + 32px);
+  @include below-header(32px);
 
   @include mq(1199) {
     position: static;
@@ -574,6 +575,13 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: sticky;
   top: max(calc(var(--header-h) + 24px), calc(50vh - 270px));
   display: grid;
+  transition: top 0.7s var(--ease-out);
+
+  // While a scroll down has tucked the header away, 24px from the top at least.
+  :global(html:has(header[data-hidden])) & {
+    top: max(24px, calc(50vh - 270px));
+  }
+
   align-self: start;
   gap: 18px;
 
@@ -587,7 +595,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 @media (max-height: 699px) and (min-width: 1200px) {
   .termWrap,
   .stick {
-    top: calc(var(--header-h) + 16px);
+    @include below-header(16px);
 
     > * {
       zoom: min(1, tan(atan2(calc(100svh - var(--header-h) - 32px), 530px)));

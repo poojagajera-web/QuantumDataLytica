@@ -1,4 +1,5 @@
 @use "breakpoints" as *;
+@use "sticky" as *;
 @use "surfaces" as *;
 
 // Developer Documentation: a dark opening, then a light reading page in three columns (topics,
@@ -190,7 +191,7 @@ $mute: #4f5561;
 .nav,
 .right {
   position: sticky;
-  top: calc(var(--header-h) + 24px);
+  @include below-header(24px);
 }
 
 .right {
@@ -205,6 +206,15 @@ $mute: #4f5561;
   gap: 26px;
   max-height: calc(100vh - var(--header-h) - 48px);
   overflow: auto;
+  transition:
+    top 0.7s var(--ease-out),
+    max-height 0.7s var(--ease-out);
+
+  // Taller while the header is tucked away, so its foot keeps its place.
+  :global(html:has(header[data-hidden])) & {
+    max-height: calc(100vh - 48px);
+  }
+
   padding: 6px 0 20px;
 }
 

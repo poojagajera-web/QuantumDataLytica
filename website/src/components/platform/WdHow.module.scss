@@ -43,9 +43,15 @@ $green: #5fe3a1;
 
 // ---------- The stack: each card sticks a little lower than the last ----------
 .stack {
-  // The last card sticks 190px down: on screens too short for a 600px card under it, every
-  // card is drawn at its full size and scaled to fit (1 on a 1920×945 screen).
-  --fit: min(1, tan(atan2(calc(100svh - 214px), 600px)));
+  // A card's height at full size.
+  --ch: 600px;
+  // The cards, each 24px lower than the last (--last: the last one's number, from 0), stand
+  // centred in the whole screen with at least 24px above and below: no band is kept for the
+  // header, which lays over them when it shows (user, 2026-12-28). On screens too short for that,
+  // every card is drawn at its full size and scaled to fit (1 on a 1920×945 screen).
+  --fit: min(1, tan(atan2(calc(100svh - 48px - var(--last, 3) * 24px), var(--ch))));
+  // Where the first card sticks.
+  --top0: max(24px, calc((100svh - var(--ch) * var(--fit) - var(--last, 3) * 24px) / 2));
 
   display: flex;
   flex-direction: column;
@@ -57,8 +63,8 @@ $green: #5fe3a1;
 
 .card {
   position: sticky;
-  top: var(--top);
-  height: calc(600px * var(--fit));
+  top: calc(var(--top0) + var(--i) * 24px);
+  height: calc(var(--ch) * var(--fit));
 }
 
 .inner {
@@ -1493,11 +1499,7 @@ $on: ".section[data-live] .card[data-on]";
 // scaled to the screen's height) with its words above and the drawing below at full width.
 @include mq(991) {
   .stack {
-    --fit: min(1, tan(atan2(calc(100svh - 214px), 800px)));
-  }
-
-  .card {
-    height: calc(800px * var(--fit));
+    --ch: 800px;
   }
 
   .inner {

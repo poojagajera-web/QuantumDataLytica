@@ -568,7 +568,8 @@ export function Marketplace({ children }: { children?: ReactNode }) {
   }, [cat, query, open]);
 
   // The white stage stays on screen (user, 2026-12-07: "fix this white box in screen"): on a
-  // large enough screen it is pinned under the header, and the page's scroll moves the cards
+  // large enough screen it is pinned 12px from the top (the header lays over it when it shows;
+  // user, 2026-12-28), and the page's scroll moves the cards
   // inside it, one pixel for one, until the last card; then the page goes on. Without JS, and
   // on smaller screens, the stage is as tall as its cards and scrolls with the page.
   const stage = useRef<HTMLDivElement>(null);
@@ -584,7 +585,6 @@ export function Marketplace({ children }: { children?: ReactNode }) {
     mm.add(PINNED, () => {
       st.setAttribute("data-pinned", "");
       const over = () => Math.max(0, tr.offsetHeight - vw.clientHeight);
-      const top = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 92) + 8;
       // The rail: how much of the list is in the window, and where.
       const rail = (p: number) => {
         const k = tr.offsetHeight ? Math.min(1, vw.clientHeight / tr.offsetHeight) : 1;
@@ -600,7 +600,7 @@ export function Marketplace({ children }: { children?: ReactNode }) {
           ease: "none",
           scrollTrigger: {
             trigger: st,
-            start: () => `top ${top()}`,
+            start: "top 12px",
             end: () => `+=${over()}`,
             pin: true,
             scrub: true,

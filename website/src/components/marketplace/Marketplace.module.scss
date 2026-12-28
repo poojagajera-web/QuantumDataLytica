@@ -1,4 +1,5 @@
 @use "breakpoints" as *;
+@use "sticky" as *;
 @use "surfaces" as *;
 
 // The Marketplace page: a dark opening (search + the category map), then the catalog on a white
@@ -728,7 +729,7 @@
 // ---------- Beside: Browse by category ----------
 .side {
   position: sticky;
-  top: calc(var(--header-h) + 20px);
+  @include below-header(20px);
   display: grid;
   align-content: start;
   gap: 14px;
@@ -890,9 +891,10 @@
 
 // ---------- Pinned: the white stage fixed on screen ----------
 // Set by Marketplace.tsx on screens of (min-width: 1200px) and (min-height: 700px): the stage
-// is one screen tall under the header, and the page's scroll moves the cards inside it.
+// is one screen tall less 12px above and below (no band is kept for the header, which lays over
+// it when it shows; user, 2026-12-28), and the page's scroll moves the cards inside it.
 .stage[data-pinned] {
-  height: calc(100svh - var(--header-h) - 20px);
+  height: calc(100svh - 24px);
   grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
   padding: 34px 40px 0 44px;

@@ -1,4 +1,5 @@
 @use "breakpoints" as *;
+@use "sticky" as *;
 @use "surfaces" as *;
 @use "glass" as *;
 
@@ -71,7 +72,7 @@ $red: #c0331f;
 // ---------- The words and the brief ----------
 .side {
   position: sticky;
-  top: 112px;
+  @include below-header(20px);
   display: grid;
   gap: 26px;
 }
@@ -1105,7 +1106,7 @@ $red: #c0331f;
 
   .brief {
     position: sticky;
-    top: calc(var(--header-h) + 24px);
+    @include below-header(24px);
   }
 }
 

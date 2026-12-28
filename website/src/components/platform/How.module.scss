@@ -487,7 +487,8 @@
     display: grid;
     align-content: center;
     height: 100vh;
-    padding-top: calc(var(--header-h) + 4px);
+    // No band for the header, which lays over the scene when it shows (user, 2026-12-28).
+    padding-top: 20px;
     // 20px more room under the steps (user, 2026-12-11), taken from the gaps between the rows,
     // so the heading and the scene keep their place and size.
     padding-bottom: 20px;
@@ -504,7 +505,7 @@
 
   // Fitted to the screen's height too.
   .sceneBox {
-    --k: min(1, tan(atan2(90vw, 1480px)), tan(atan2(100vh - 556px, 360px)));
+    --k: min(1, tan(atan2(90vw, 1480px)), tan(atan2(100vh - 480px, 360px)));
   }
 }
 

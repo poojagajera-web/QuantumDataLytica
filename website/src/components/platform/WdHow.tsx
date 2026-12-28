@@ -20,10 +20,6 @@ import s from "./WdHow.module.scss";
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const nn = (i: number) => String(i + 1).padStart(2, "0");
 
-// Where the cards stick: under the header, each one this much lower than the last.
-const TOP = 118;
-const STEP = 24;
-
 // ---------- 01: the sources, connected one by one into the workflow ----------
 const SOURCES: { icon: IconName; label: string }[] = [
   { icon: "db", label: "Database" },
@@ -321,6 +317,9 @@ export function WdHow() {
       mm.add(MQ.motion, () => {
         const cards = gsap.utils.toArray<HTMLElement>("[data-card]", el);
         const n = cards.length;
+        // Where a card sticks (its CSS top, in px: centred in the screen, so it depends on the
+        // screen's height; read again on each refresh).
+        const stickAt = (card: HTMLElement) => parseFloat(getComputedStyle(card).top) || 0;
         const triggers = cards.map((card, i) => {
           const next = cards[i + 1];
           // Each drawing plays only while its card is the one on top.
@@ -328,13 +327,13 @@ export function WdHow() {
             trigger: card,
             start: "top 85%",
             endTrigger: next ?? el,
-            end: next ? `top ${TOP + (i + 1) * STEP + 60}px` : "bottom top",
+            end: next ? () => `top ${stickAt(next) + 60}px` : "bottom top",
             onToggle: (self) => card.toggleAttribute("data-on", self.isActive),
           });
           if (!next) return [on];
           // As the next card slides over, this one sinks back and dims.
           const tl = gsap.timeline({
-            scrollTrigger: { trigger: next, start: "top bottom", end: `top ${TOP + (i + 1) * STEP}px`, scrub: true },
+            scrollTrigger: { trigger: next, start: "top bottom", end: () => `top ${stickAt(next)}px`, scrub: true },
           });
           tl.to(card.querySelector("[data-inner]"), { scale: 1 - (n - 1 - i) * 0.03, ease: "none" }, 0).to(card.querySelector("[data-veil]"), { opacity: 0.6, ease: "none" }, 0);
           return [on, tl.scrollTrigger!];
@@ -364,9 +363,9 @@ export function WdHow() {
           </Reveal>
         </div>
 
-        <ol className={s.stack}>
+        <ol className={s.stack} style={vars({ "--last": c.steps.length - 1 })}>
           {c.steps.map((step, i) => (
-            <li key={step.title} className={s.card} data-card style={vars({ "--i": i, "--top": `${TOP + i * STEP}px` })}>
+            <li key={step.title} className={s.card} data-card style={vars({ "--i": i })}>
               <div className={s.inner} data-inner>
                 <div className={s.copy}>
                   <span className={s.meta}>

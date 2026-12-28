@@ -136,14 +136,13 @@ export function Hero() {
         // On smaller screens CSS scales the scene's dial and benefits round the dial's centre
         // (the orbit); the dial's own moves happen inside that scale, so they are divided by it.
         let bzS = 1;
-        // "What you can solve" fits the stage under the header with room to spare: its sizes are
+        // "What you can solve" fits the whole stage with room to spare: its sizes are
         // in --su, so it is measured at full size and scaled down as far as it must be (again if
         // need be: smaller type can wrap differently).
         const solveBox = q("[data-solve-box]");
         const fitSolve = () => {
           if (!solveBox) return;
-          const headerH = parseFloat(getComputedStyle(story).getPropertyValue("--header-h")) || 0;
-          const room = stage.clientHeight - headerH - 12 - 48;
+          const room = stage.clientHeight - 48;
           let su = 1;
           for (let pass = 0; pass < 4; pass++) {
             solveBox.style.setProperty("--su", `${su}px`);

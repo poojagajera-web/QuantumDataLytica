@@ -725,18 +725,18 @@
     height: 70%;
   }
 
-  // The block, centred in the stage under the header (which ends 12px below its own height). JS
-  // sets --su so it fits with 24px to spare above and below (Hero.tsx, fitSolve); this is the
-  // first guess, for the moment before.
+  // The block, centred in the whole screen: no band is kept for the header, which lays over the
+  // stage when it shows (user, 2026-12-28). JS sets --su so it fits with 24px to spare above and
+  // below (Hero.tsx, fitSolve); this is the first guess, for the moment before.
   // Split, as in the hero: the title on the left; the line and the button on the right, on the
   // title's last line; the cards under both, edge to edge.
   .solve {
-    --su: max(0.6px, min(1px, calc((100vh - var(--header-h) - 60px) / 800)));
+    --su: max(0.6px, min(1px, calc((100vh - 48px) / 800)));
 
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(var(--header-h) + 12px + (100vh - var(--header-h) - 12px) / 2);
+    top: 50vh;
     translate: 0 -50%;
     max-width: min(calc(1600 * var(--su)), 90%);
     grid-template-columns: minmax(0, 1fr) minmax(0, calc(500 * var(--su)));

@@ -42,7 +42,7 @@
   pointer-events: none;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0 0.09 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(34% 38% at 50% calc(50% + 52px), rgb(23 168 101 / 0.07), transparent 100%),
+    radial-gradient(34% 38% at 50% var(--cy), rgb(23 168 101 / 0.07), transparent 100%),
     radial-gradient(70% 46% at 50% 0%, rgb(255 255 255 / 0.7), transparent 100%),
     radial-gradient(120% 80% at 50% 50%, transparent 55%, rgb(18 20 24 / 0.035) 100%),
     linear-gradient(180deg, #f8f8f8 0%, #f5f5f6 55%, #f0f0f1 100%);
@@ -608,19 +608,32 @@
 // height between the title and the decision; the orbit (zero-size, at the dial's centre)
 // scales to whichever is shorter. (Hero.tsx reads this scale for the dial's flight.)
 .biz[data-live] .orbit {
-  scale: min(1, tan(atan2(100vw - 64px, 1480px)), tan(atan2(100vh - 416px, 524px)));
+  scale: min(1, tan(atan2(100vw - 64px, 1480px)), tan(atan2(100vh - 344px, 524px)));
 }
 
-// Short screens: the title closer to the header, the result lower, and the dial centred
-// between them.
+// No band is kept for the header, which lays over the scene when it shows (user, 2026-12-28):
+// the title stands 40px from the top (72px higher than in the still scene), and the dial (midway
+// between the title and the decision) and its glow rise by half as much.
+.biz[data-live] {
+  .scene {
+    --cy: calc(50% + 16px);
+  }
+
+  .top {
+    top: 40px;
+  }
+}
+
+// Short screens: the title closer to the top, the result lower, and the dial centred between
+// them.
 @media (max-height: 860px) {
   .biz[data-live] {
     .scene {
-      --cy: calc(50% + 35px);
+      --cy: calc(50% - 3px);
     }
 
     .top {
-      top: calc(var(--header-h) + 8px);
+      top: 24px;
     }
 
     .decision {
@@ -629,7 +642,7 @@
     }
 
     .orbit {
-      scale: min(1, tan(atan2(100vw - 64px, 1480px)), tan(atan2(100vh - 346px, 524px)));
+      scale: min(1, tan(atan2(100vw - 64px, 1480px)), tan(atan2(100vh - 270px, 524px)));
     }
   }
 }

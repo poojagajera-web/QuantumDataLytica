@@ -572,15 +572,16 @@ $r: calc(19 * var(--iu));
     will-change: transform, opacity;
   }
 
-  // Centred in the stage under the header, as "What you can solve" is. JS sets --iu so it fits with
-  // 24px to spare above and below (addIntegrationsStory, fit); this is the first guess.
+  // Centred in the whole stage, as "What you can solve" is (the header lays over it when it shows).
+  // JS sets --iu so it fits with 24px to spare above and below (addIntegrationsStory, fit); this is
+  // the first guess.
   .box {
-    --iu: max(0.55px, min(1px, calc((100vh - var(--header-h) - 60px) / 800)));
+    --iu: max(0.55px, min(1px, calc((100vh - 48px) / 800)));
 
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(var(--header-h) + 12px + (100vh - var(--header-h) - 12px) / 2);
+    top: 50vh;
     translate: 0 -50%;
     max-width: min(calc(1600 * var(--iu)), 90%);
     // (The line's column a little wider than "What you can solve"'s 500: three lines, no higher than

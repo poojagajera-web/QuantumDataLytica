@@ -32,8 +32,9 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 .mv {
   --amber: 246 196 106;
   // The eclipse is drawn at 600px; on screens too short or narrow for that it is scaled down
-  // to fit under the header with the rail below it (1 on a 1920×945 screen).
-  --oz: min(1, tan(atan2(calc(100vh - var(--header-h) - 120px), 600px)), tan(atan2(38vw, 600px)));
+  // to fit the screen with the rail below it (1 on a 1920×945 screen). No band is kept for the
+  // header, which lays over the section when it shows (user, 2026-12-28).
+  --oz: min(1, tan(atan2(calc(100vh - 120px), 600px)), tan(atan2(38vw, 600px)));
   position: relative;
   height: 100vh;
   min-height: 540px;
@@ -72,7 +73,6 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   align-items: center;
   gap: 56px;
   height: 100%;
-  padding-top: var(--header-h);
 
   @include mq(1199) {
     grid-template-columns: minmax(0, 1fr);

@@ -319,13 +319,12 @@ export function addIntegrationsStory(tl: gsap.core.Timeline, scope: HTMLElement,
   el.setAttribute("data-play", "0");
   el.removeAttribute("data-arm");
 
-  // The block fits the stage under the header with room to spare: its sizes are in --iu, so it is
+  // The block fits the whole stage with room to spare: its sizes are in --iu, so it is
   // measured at full size and scaled down as far as it must be (again if need be: smaller type can
   // wrap differently).
   const fit = () => {
     if (!box) return;
-    const headerH = parseFloat(getComputedStyle(scope).getPropertyValue("--header-h")) || 0;
-    const room = stage.clientHeight - headerH - 12 - 48;
+    const room = stage.clientHeight - 48;
     let iu = 1;
     for (let pass = 0; pass < 4; pass++) {
       box.style.setProperty("--iu", `${iu}px`);

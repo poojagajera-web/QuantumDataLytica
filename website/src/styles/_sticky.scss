@@ -1,0 +1,11 @@
+// Sticky columns and sidebars stand $gap below the header while it shows. A scroll down tucks the
+// header away, and they then stand $gap from the top of the screen instead, moving in step with it
+// both ways: no band is kept for a header that is not there (user, 2026-12-28).
+@mixin below-header($gap) {
+  top: calc(var(--header-h) + #{$gap});
+  transition: top 0.7s var(--ease-out);
+
+  :global(html:has(header[data-hidden])) & {
+    top: $gap;
+  }
+}

@@ -1,4 +1,5 @@
 @use "breakpoints" as *;
+@use "sticky" as *;
 @use "surfaces" as *;
 
 // About Us: an amber page on black, with one ivory stage for the values. Loops run only with
@@ -191,7 +192,7 @@ $amber-deep: #f0a033;
 
 .whoSide {
   position: sticky;
-  top: calc(var(--header-h) + 40px);
+  @include below-header(40px);
   display: grid;
   justify-items: start;
   gap: 28px;
@@ -302,7 +303,7 @@ $amber-deep: #f0a033;
 
 .valuesHead {
   position: sticky;
-  top: calc(var(--header-h) + 40px);
+  @include below-header(40px);
   display: grid;
   justify-items: start;
   gap: 22px;
