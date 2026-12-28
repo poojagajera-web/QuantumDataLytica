@@ -9,6 +9,7 @@ import { BENEFIT_CARDS, BENEFIT_POINTS } from "./Benefits";
 import { Solution } from "./Solution";
 import { Business, BIZ_SLOTS } from "./Business";
 import { SolveScene } from "./SolveScenes";
+import { Integrations, addIntegrationsStory } from "./Integrations";
 import s from "./Hero.module.scss";
 
 // Spaces sit between the word spans: a trailing space inside an inline-block collapses.
@@ -55,10 +56,10 @@ const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
 const fmt = (n: number, dec = 0) => n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
 /**
- * One sticky stage: the hero, "What you can solve" (01), and 02: four limits and a bill, then
- * solved. The hero is a near-black frame: the promise over whole workflows running one at a time
- * on a dotted canvas (HeroFlow). Scrolling, it leaves; "From everyday data tasks to complex data
- * operations." lights up word by word and the eight solution cards rise into place in a wave,
+ * One sticky stage: the hero, Integrations, "What you can solve" (01), and 02: four limits and a
+ * bill, then solved. The hero is a near-black frame: the promise over whole workflows running one at a time
+ * on a dotted canvas (HeroFlow). Scrolling, it leaves; the wall of tools it works with builds and
+ * rises away (Integrations); "From everyday data tasks to complex data operations." lights up word by word and the eight solution cards rise into place in a wave,
  * each one's live scene scanned in as it lands (SolveScenes); then 02's
  * dashboard forms, as it is without QuantumDataLytica; the bill opens full screen and comes down;
  * and back on the dashboard the four points are solved one by one. The hero renders on first paint
@@ -538,13 +539,18 @@ export function Hero() {
           // (The dot grid under the frame shows through as it goes, and stays to the end.)
           .fromTo(frame, { opacity: 1 }, { opacity: 0, duration: 0.4 }, 0.3);
 
+        // 1b. Integrations (user, 2026-12-28: "after hero section"): as the hero leaves, the wall of
+        // tools comes in, its tiles docking ring by ring round the centre; a hold, and it rises away
+        // (Integrations.tsx). Everything after it keeps its pace, from where it ends.
+        const integ = addIntegrationsStory(tl, story, 0.4);
+
         // 2. "What you can solve" (user, 2026-12-24; made "best of the best" the same day): its
         // headline lights up word by word, the line and the button come in beside it, and the
         // eight cards rise in a wave from the top left corner (one diagonal at a time), each one's
         // scene wiped in behind a scan line as the card lands. The scenes loop only while the
         // section shows (data-play; SolveScenes.module.scss). Shown (and clickable) only for its
         // stretch of the scroll.
-        const REALITY = 0.4;
+        const REALITY = integ.end;
         const solveEl = q("[data-solve]");
         const floor = q("[data-floor]");
         const scards = gsap.utils.toArray<HTMLElement>("[data-scard]", story);
@@ -703,6 +709,7 @@ export function Hero() {
           anchor?.style.removeProperty("top");
           solveBox?.style.removeProperty("--su");
           solveEl?.removeAttribute("data-play");
+          integ.cleanup();
         };
       });
 
@@ -774,6 +781,10 @@ export function Hero() {
             </div>
           </div>
         </section>
+
+        {/* Integrations (user, 2026-12-28): the tools it works with, after the hero. Live, a scene of
+            the story; without JS or motion, a section of its own. */}
+        <Integrations />
 
         {/* 01: What you can solve. Live, it stands in the middle of the stage and builds by scroll,
             the title on the left and the line and button on the right, as in the hero; without JS

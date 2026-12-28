@@ -98,6 +98,22 @@ export const home = {
       },
     ],
   },
+  // Integrations (user, 2026-12-28: after the hero, "same like" a reference wall of tool logos, "in
+  // premium way"). Every logo on the wall is a tool a marketplace machine works with
+  // (components/home/integrationLogos.ts); the list of kinds in the line is what those machines
+  // cover: databases (MySQL, PostgreSQL, MongoDB, MS SQL), spreadsheets (Google Sheet), CRMs (HubSpot,
+  // Zoho, Salesforce, Pipedrive), email (Gmail), cloud storage (AWS S3, Google Drive, Dropbox,
+  // OneDrive) and AI (OpenAI, Hugging Face). The button goes to the Data Integration feature page.
+  // Draft words.
+  integrations: {
+    eyebrow: "Integrations",
+    title: ["Connect the tools", "your data lives in."],
+    body: "Databases, spreadsheets, CRMs, email, cloud storage and AI. Ready-made machines connect them, and your workflows keep the data moving between them on schedule.",
+    cta: { label: "Explore integrations", href: "/platform/data-integration/" },
+    // For screen readers and search: the wall itself is a picture.
+    listLabel: "Tools QuantumDataLytica works with",
+    hub: "QuantumDataLytica",
+  },
   // What you can solve (user, 2026-12-24: the website review's "Section 2 — Replace", in the place
   // of "The reality": "Your data is already there. / The insight isn’t."). The words are the
   // review's own, the title in the page's sentence case. The button goes to the Solutions hub.

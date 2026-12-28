@@ -39,8 +39,8 @@ export default function HomePage() {
           page half as long, and lands off (163px down from the top). A link to a section
           (#solve) still goes there. Runs as the page is read, before the browser restores. */}
       <script dangerouslySetInnerHTML={{ __html: `try{history.scrollRestoration="manual"}catch(e){}` }} />
-      {/* One scroll stage: the hero, "What you can solve" (01), and "Without / With
-          QuantumDataLytica" with the bill (02). */}
+      {/* One scroll stage: the hero, Integrations (user, 2026-12-28), "What you can solve" (01),
+          and "Without / With QuantumDataLytica" with the bill (02). */}
       <Hero />
       <Marketplace />
       {/* (In the place of "Routine, rethought": user, 2026-12-24.) */}
