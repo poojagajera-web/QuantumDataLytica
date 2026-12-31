@@ -14,7 +14,8 @@ import s from "./Archive.module.scss";
 // and a switcher to the other topics or authors; on paper, the newest post large, then the rest.
 // An author's page opens the paper with their profile (content/authors.ts): a portrait card
 // with their links, and the old site's bio, its first paragraph large.
-// A short archive is followed by the latest posts from elsewhere on the blog.
+// (Short topics used to end with the blog's latest posts, the same three on each: removed
+// 2026-12-31. The switcher in the masthead leads to the other topics and to every article.)
 
 const initials = (name: string) =>
   name
@@ -35,7 +36,6 @@ export function ArchivePage({ archive: a }: { archive: ArchiveEntry }) {
   const topic = a.kind === "category";
   const words = a.name.split(" ");
   const others = topic ? CATEGORIES : AUTHORS;
-  const elsewhere = posts.length < 4 ? POSTS.filter((p) => !posts.includes(p)).slice(0, 3) : [];
   const first = a.name.split(" ")[0];
   const profile = topic ? undefined : AUTHOR_PROFILES[a.slug];
   const social = profile
@@ -97,7 +97,7 @@ export function ArchivePage({ archive: a }: { archive: ArchiveEntry }) {
             <section className={`container ${s.profile}`} aria-labelledby="author-about">
               <div className={s.card}>
                 <div className={s.photo}>
-                  <Image src={profile.photo} alt={`Photo of ${a.name}`} width={350} height={400} sizes="(max-width: 767px) 70vw, 350px" />
+                  <Image src={profile.photo} alt={`Photo of ${a.name}`} width={350} height={400} sizes="(max-width: 767px) 70vw, 350px" data-header="picture" />
                 </div>
                 <div className={s.cardFoot}>
                   <p className={s.cardName}>{a.name}</p>
@@ -168,18 +168,6 @@ export function ArchivePage({ archive: a }: { archive: ArchiveEntry }) {
                 </p>
               </div>
               <BlogGrid posts={rest} filter={!topic} />
-            </section>
-          )}
-
-          {elsewhere.length > 0 && (
-            <section className={`container ${b.all}`} aria-labelledby="archive-else">
-              <div className={b.allHead}>
-                <h2 id="archive-else" className={b.h2}>
-                  Keep reading <em>on the blog</em>
-                </h2>
-                <p>The latest articles from other topics.</p>
-              </div>
-              <BlogGrid posts={elsewhere} filter={false} />
             </section>
           )}
         </div>

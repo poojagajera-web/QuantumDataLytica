@@ -53,19 +53,6 @@ export function keysUnder(folder: "/blog/" | "/blogs/") {
   return POSTS.filter((p) => p.href.startsWith(folder) && p.href.split("/").length === 4).map((p) => p.href.slice(folder.length, -1));
 }
 
-/** Three more to read: the same topic first (newest first), then the newest of the rest. */
-export function related(a: Article, n = 3) {
-  const others = POSTS.filter((p) => p.href !== a.href);
-  const same = others.filter((p) => p.category === a.category);
-  return [...same, ...others.filter((p) => p.category !== a.category)].slice(0, n);
-}
-
-/** The posts either side in time: the one before (older) and the one after (newer). */
-export function neighbours(a: Article) {
-  const i = POSTS.findIndex((p) => p.href === a.href);
-  return { older: POSTS[i + 1], newer: i > 0 ? POSTS[i - 1] : undefined };
-}
-
 /** A run of words as plain text. */
 export function plain(run: Inline[]): string {
   return run.map((x) => (typeof x === "string" ? x : "code" in x ? x.code : "br" in x ? " " : plain("b" in x ? x.b : "i" in x ? x.i : x.c))).join("");

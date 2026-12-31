@@ -1,4 +1,3 @@
-import Link from "@/components/ui/SiteLink";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
@@ -6,14 +5,12 @@ import { services, SIGN_UP } from "@/content/resources";
 import { Crumbs } from "./parts";
 import s from "./Services.module.scss";
 
-// Services (the old site's /services/, its words and order): a graphite page about plumbing the
-// platform owns. The opening shows the one switch it takes (configuration, not code); the service
-// stands as a hardware unit; "why" is drawn as every application carrying its own plumbing beside
-// applications standing on one shared layer. Every picture is illustrative.
+// Services (/services/): a graphite page about plumbing the platform owns. The opening shows the one
+// switch it takes (configuration, not code); under it each service stands as a hardware unit (one
+// today). Every picture is illustrative. The old page's "why" now lives on the Proxy page, as its
+// before and after; its template links are gone (user: no template links, 2026-12-18).
 
 const MACHINES = ["Quantum Machine", "Quantum Machine", "Quantum Machine", "Quantum Machine"];
-const PLUMBING = ["Provider auth", "Rotation logic", "Environment settings"];
-
 // The unit's dotted globe: a latitude grid of points, a few of them lit.
 const GLOBE = (() => {
   const pts: { x: number; y: number; lit: boolean }[] = [];
@@ -31,7 +28,7 @@ const GLOBE = (() => {
 })();
 
 export function ServicesPage() {
-  const { hero, available, why, templates } = services;
+  const { hero, available } = services;
   return (
     <>
       {/* The opening: the words left, the one switch it takes right. */}
@@ -62,7 +59,7 @@ export function ServicesPage() {
                 <i />
                 <i />
               </span>
-              <span>Quantum DataFactory</span>
+              <span>Data Factory</span>
               <span className={s.consoleTag}>Platform services</span>
             </div>
             <div className={s.switchRow}>
@@ -109,14 +106,11 @@ export function ServicesPage() {
       </section>
 
       {/* The services available: one unit in the rack. */}
-      <section className={`section ${s.available}`} data-header="dark" aria-labelledby="svc-available">
+      <section className="section" data-header="dark" aria-labelledby="svc-available">
         <div className="container">
-          <div className={s.head}>
-            <SplitHeading as="h2" className={s.h2}>
-              <span id="svc-available">{available.title[0]}</span> <em>{available.title[1]}</em>
-            </SplitHeading>
-            <p className={s.headIntro}>{available.intro}</p>
-          </div>
+          <SplitHeading as="h2" className={s.h2}>
+            <span id="svc-available">{available.title[0]}</span> <em>{available.title[1]}</em>
+          </SplitHeading>
           <Reveal className={s.unit} y={60} rotateX={-14}>
             <div className={s.face}>
               <span className={s.screw} aria-hidden="true" />
@@ -131,13 +125,6 @@ export function ServicesPage() {
             <div className={s.unitBody}>
               <h3 className={s.unitTitle}>{available.service.name}</h3>
               <p className={s.unitText}>{available.service.body}</p>
-              <ul className={s.traits} aria-label="What the service is">
-                <li>Managed</li>
-                <li>Geo-distributed</li>
-                <li>Provisioned at runtime</li>
-                <li>Configured through the platform</li>
-                <li>Invisible to your existing code</li>
-              </ul>
               <Button href={available.service.href} cta={`Learn about ${available.service.name}`} ctaLocation="services-available">
                 {`Learn about ${available.service.name}`}
               </Button>
@@ -159,106 +146,6 @@ export function ServicesPage() {
         </div>
       </section>
 
-      {/* Why: plumbing in every application, or one layer every application stands on. */}
-      <section className={`section ${s.why}`} data-header="dark" aria-labelledby="svc-why">
-        <div className="container">
-          <div className={s.whyHead}>
-            <SplitHeading as="h2" className={s.h2}>
-              <span id="svc-why">{why.title[0]}</span> <em>{why.title[1]}</em>
-            </SplitHeading>
-            <div className={s.whyBody}>
-              {why.body.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </div>
-
-          <Reveal className={s.compare} stagger={0.14} y={60} rotateX={-14}>
-            <figure className={s.side} data-kind="before">
-              <figcaption>
-                <b>Inside every application</b>
-                <span>Business logic diluted, environments drift</span>
-              </figcaption>
-              <div className={s.apps}>
-                {[0, 1, 2].map((a) => (
-                  <div key={a} className={s.app} style={{ "--a": a } as React.CSSProperties}>
-                    <span className={s.appName}>Application</span>
-                    <span className={s.logic}>Business logic</span>
-                    {PLUMBING.map((p, k) => (
-                      <span key={p} className={s.pipe} data-drift={(a + k) % 3 === 1 ? "" : undefined}>
-                        {p}
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <p className={s.legend}>
-                <i aria-hidden="true" />
-                Set up differently from the same part in the other applications
-              </p>
-            </figure>
-            <figure className={s.side} data-kind="after">
-              <figcaption>
-                <b>Delivered by the platform</b>
-                <span>Enabled by configuration, standard libraries kept</span>
-              </figcaption>
-              <div className={s.apps}>
-                {[0, 1, 2].map((a) => (
-                  <div key={a} className={s.app}>
-                    <span className={s.appName}>Application</span>
-                    <span className={`${s.logic} ${s.logicTall}`}>Business logic</span>
-                  </div>
-                ))}
-              </div>
-              <div className={s.platform}>
-                <span className={s.platformName}>Platform services</span>
-                <span className={s.platformParts}>
-                  {PLUMBING.map((p) => (
-                    <span key={p}>{p}</span>
-                  ))}
-                </span>
-              </div>
-            </figure>
-          </Reveal>
-          <p className={s.note}>Illustration: the same three applications, before and after.</p>
-
-          <Reveal className={s.outcome} y={40} rotateX={0}>
-            <h3>The outcome</h3>
-            <p>{why.outcome}</p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Ready-made templates, on the Workflows page. */}
-      <section className={`section ${s.templates}`} data-header="dark" aria-labelledby="svc-templates">
-        <div className="container">
-          <div className={s.tplHead}>
-            <SplitHeading as="h2" className={s.h2}>
-              <span id="svc-templates">{templates.title[0]}</span> <em>{templates.title[1]}</em>
-            </SplitHeading>
-            <Button href="/workflows/" cta="All workflow templates" ctaLocation="services-templates">
-              All workflow templates
-            </Button>
-          </div>
-          <Reveal as="ul" className={s.tplList} stagger={0.1} y={40} rotateX={-10}>
-            {templates.items.map((t) => (
-              <li key={t.id}>
-                <Link href={`/workflows/${t.id}/`} className={s.tpl}>
-                  <span className={s.tplLine} aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span className={s.tplName}>{t.label}</span>
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M4 12 12 4M5.5 4H12v6.5" />
-                  </svg>
-                </Link>
-              </li>
-            ))}
-          </Reveal>
-        </div>
-      </section>
     </>
   );
 }

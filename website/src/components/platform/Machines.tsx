@@ -173,7 +173,7 @@ export function Machines() {
                       .join("  ")}
                   </code>
                   <code style={vars({ "--i": 3 })}>
-                    <b>$</b> {t.after[0]}
+                    <b>$</b> {developer.start.steps[2].code[0]}
                     <span className={s.caret} />
                   </code>
                 </span>

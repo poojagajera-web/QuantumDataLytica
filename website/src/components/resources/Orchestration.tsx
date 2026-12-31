@@ -55,7 +55,7 @@ export function OrchestrationPage() {
           {/* The evolution: the picture beside the words. */}
           <section id={o.evolution.id} className={`container ${s.split}`} aria-labelledby={`${o.evolution.id}-h`}>
             <figure className={s.pic}>
-              <Image src={o.evolution.image.src} alt={o.evolution.image.alt} width={o.evolution.image.w} height={o.evolution.image.h} sizes="(max-width: 1199px) 90vw, 760px" />
+              <Image src={o.evolution.image.src} alt={o.evolution.image.alt} width={o.evolution.image.w} height={o.evolution.image.h} sizes="(max-width: 1199px) 90vw, 760px" data-header="picture" />
             </figure>
             <div className={s.text}>
               <h2 id={`${o.evolution.id}-h`} className={s.h2}>
@@ -84,7 +84,7 @@ export function OrchestrationPage() {
               <p className={s.body}>{o.what.close}</p>
             </div>
             <figure className={s.pic}>
-              <Image src={o.what.image.src} alt={o.what.image.alt} width={o.what.image.w} height={o.what.image.h} sizes="(max-width: 1199px) 90vw, 760px" />
+              <Image src={o.what.image.src} alt={o.what.image.alt} width={o.what.image.w} height={o.what.image.h} sizes="(max-width: 1199px) 90vw, 760px" data-header="picture" />
             </figure>
           </section>
 
@@ -110,7 +110,7 @@ export function OrchestrationPage() {
           <section id={o.how.id} className={`container ${s.block}`} aria-labelledby={`${o.how.id}-h`}>
             <div className={s.how}>
               <figure className={s.shot}>
-                <Image src={o.how.image.src} alt={o.how.image.alt} width={o.how.image.w} height={o.how.image.h} sizes="(max-width: 1199px) 90vw, 900px" />
+                <Image src={o.how.image.src} alt={o.how.image.alt} width={o.how.image.w} height={o.how.image.h} sizes="(max-width: 1199px) 90vw, 900px" data-header="picture" />
               </figure>
               <div className={s.howText}>
                 <h2 id={`${o.how.id}-h`} className={s.howTitle}>

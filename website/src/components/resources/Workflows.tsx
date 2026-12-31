@@ -1,4 +1,3 @@
-import Link from "@/components/ui/SiteLink";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
@@ -7,15 +6,15 @@ import { workflows, SIGN_UP } from "@/content/resources";
 import { Crumbs } from "./parts";
 import s from "./Workflows.module.scss";
 
-// Workflows (the old site's /workflows/, its words and order). The opening is on black (every
-// hero is black, user 2026-12-11) and runs the lead's own four steps along one line; below it a
-// light page, like a canvas, where each template is a card with its pipeline sketched from its
-// own description, in its own colour. Each card links to its template page (WorkflowTemplate.tsx).
+// Workflows (/workflows/). The opening is on black (every hero is black, user 2026-12-11) and runs
+// the four steps along one line; below it a light page, like a canvas, where each template is a
+// card with its pipeline sketched from its own description, in its own colour. Each card links to
+// its template page (WorkflowTemplate.tsx). "Assemble your own" is the page's close (Cta).
 
 const STEP_ICONS: IconName[] = ["template", "link", "clock", "check"];
 
 export function WorkflowsPage() {
-  const { hero, pick, items, build } = workflows;
+  const { hero, pick, items } = workflows;
   return (
     <>
       {/* The opening, on black: the words centred over the four steps. */}
@@ -58,17 +57,7 @@ export function WorkflowsPage() {
                 <SplitHeading as="h2" className={s.h2}>
                   <span id="wf-pick">{pick.title[0]}</span> <em>{pick.title[1]}</em>
                 </SplitHeading>
-                <div className={s.pickIntro}>
-                  <p>{pick.intro}</p>
-                  <ul className={s.included} aria-label="Included in every template">
-                    {pick.included.map((x) => (
-                      <li key={x}>
-                        <Icon name="check" />
-                        {x}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <p className={s.pickIntro}>{pick.intro}</p>
               </div>
 
               <Reveal as="ul" className={s.grid} stagger={0.08} y={60} rotateX={-16}>
@@ -104,33 +93,6 @@ export function WorkflowsPage() {
         </div>
       </div>
 
-      {/* Or build one: the designer and the machines every template is made of. */}
-      <section className={`section ${s.build}`} data-header="dark" aria-labelledby="wf-build">
-        <div className={`container ${s.buildGrid}`}>
-          <div className={s.buildHead}>
-            <SplitHeading as="h2" className={s.h2}>
-              <span id="wf-build">{build.title[0]}</span> <em>{build.title[1]}</em>
-            </SplitHeading>
-            <p>{build.body}</p>
-          </div>
-          <Reveal className={s.doors} stagger={0.12} y={50} rotateX={-12}>
-            <Link href="/platform/workflow-designer/" className={s.door}>
-              <span className={s.doorIcon} aria-hidden="true">
-                <Icon name="canvas" />
-              </span>
-              <b>Workflow Designer</b>
-              <span>Build pipelines visually on a drag-and-drop canvas.</span>
-            </Link>
-            <Link href="/marketplace/" className={s.door}>
-              <span className={s.doorIcon} aria-hidden="true">
-                <Icon name="machine" />
-              </span>
-              <b>Marketplace</b>
-              <span>Reusable Quantum Machines for every data task.</span>
-            </Link>
-          </Reveal>
-        </div>
-      </section>
     </>
   );
 }

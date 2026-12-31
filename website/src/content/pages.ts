@@ -13,90 +13,47 @@ import { USE_CASES, type UseCase } from "./resourceLists";
 // - Its saving is $3,000 to $850, 72% less (user, 2026-12-31): the case study's 51%, $5,390 and $2,700
 //   were changed to it, also inside its two pictures.
 // - "Terms & Condition" headings read "Terms & Conditions".
+// - The workflow templates and the Proxy service were cut to one telling of each fact (user,
+//   2026-12-31): what the page does, its steps, what it needs, the questions left open. Their old
+//   "why", case story, figures and "more templates" said the same again and must not come back.
+//   The CRM template says Google Drive everywhere, like its picture (its old words mixed in Sheets).
 // Links to the old site's pages point at their new pages here.
 
 type Meta = { title: string; description: string };
 
-type LpHero = {
-  eyebrow: string;
-  title: string[];
-  lead: string;
-  buttons: { label: string; href: string }[];
-  chips: string[];
-  stats: { value: string; label: string }[];
-  image?: { src: string; alt: string; w: number; h: number };
-  card?: { title: string; steps: { name: string; sub: string }[] };
-};
-
-/** One section of the old landing-page kit; each holds some of these parts. */
-type LpSection = {
-  eyebrow: string;
-  title: string;
-  kind?: "cta";
-  sub?: string;
-  lead?: Inline[];
-  quote?: string;
-  body?: Inline[][] | string;
-  paras?: Inline[][];
-  cards?: { title: string; body: string }[];
-  stages?: string[];
-  steps?: { title: string; body: string }[];
-  spec?: { label: string; value: string }[];
-  checklist?: string[];
-  outcome?: { title: string; body: string };
-  faq?: { q: string; a: string }[];
-  links?: { label: string; href: string }[];
-};
-
-type LpPage = { path: string; meta: Meta; hero: LpHero; sections: LpSection[] };
-
-const find = (p: LpPage, test: (s: LpSection) => boolean, nth = 0) => p.sections.filter(test)[nth];
-const paras = (s?: LpSection) => (s && Array.isArray(s.body) ? s.body : []);
+type Step = { title: string; body: string };
+type Faq = { q: string; a: string }[];
 
 // ---- Workflow templates ----
 
-export type WorkflowPage = ReturnType<typeof workflowPage>;
+export type WorkflowPage = {
+  id: string;
+  path: string;
+  meta: Meta;
+  hero: { eyebrow: string; title: string[]; lead: string; chips: string[]; image: { src: string; w: number; h: number } };
+  /** What it saves you from: the line and the sentence over its steps. */
+  overview: { title: string; lead: string };
+  steps: Step[];
+  spec: { label: string; value: string }[];
+  practices: string[];
+  faq: Faq;
+};
 
-function workflowPage(p: LpPage & { id: string }) {
-  const overview = find(p, (s) => !!s.lead);
-  const cta = find(p, (s) => s.kind === "cta");
-  return {
-    id: p.id,
-    path: p.path,
-    meta: p.meta,
-    hero: p.hero,
-    overview: { ...overview, body: paras(overview) },
-    why: find(p, (s) => !!s.cards),
-    pipeline: find(p, (s) => !!s.steps),
-    spec: find(p, (s) => !!s.spec),
-    practices: find(p, (s) => !!s.checklist),
-    story: find(p, (s) => !!s.outcome),
-    faq: find(p, (s) => !!s.faq),
-    cta: { title: cta?.title ?? "", body: typeof cta?.body === "string" ? cta.body : "" },
-    more: find(p, (s) => !!s.links),
-  };
-}
-
-export const WORKFLOW_PAGES = (workflowData as unknown as (LpPage & { id: string })[]).map(workflowPage);
+export const WORKFLOW_PAGES: WorkflowPage[] = workflowData;
 export const getWorkflowPage = (id: string) => WORKFLOW_PAGES.find((w) => w.id === id);
 
 // ---- The Proxy service ----
 
-const proxyRaw = proxyData as unknown as LpPage;
-const problem = find(proxyRaw, (s) => !!s.lead);
-export const proxyService = {
-  path: proxyRaw.path,
-  meta: proxyRaw.meta,
-  hero: proxyRaw.hero,
-  problem: { ...problem, body: paras(problem) },
-  approach: find(proxyRaw, (s) => !!s.paras && !s.outcome),
-  changes: find(proxyRaw, (s) => !!s.cards),
-  pipeline: find(proxyRaw, (s) => !!s.steps),
-  who: find(proxyRaw, (s) => !!s.cards, 1),
-  why: find(proxyRaw, (s) => !!s.outcome),
-  faq: find(proxyRaw, (s) => !!s.faq),
-  related: find(proxyRaw, (s) => !!s.links),
+type ProxyPage = {
+  path: string;
+  meta: Meta;
+  hero: { eyebrow: string; title: string[]; lead: string };
+  how: { title: string; steps: Step[]; done: string };
+  problem: { eyebrow: string; title: string; lead: string; body: string };
+  who: { title: string; sub: string; cards: Step[] };
+  faq: Faq;
 };
+export const proxyService: ProxyPage = proxyData;
 
 // ---- Legal pages ----
 

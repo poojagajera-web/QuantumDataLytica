@@ -37,11 +37,6 @@ export function AboutBand() {
         {/* Drawn up to 1.2 times the screen width while it zooms, so it asks for that much. */}
         <Image src={band.src} alt={band.alt} fill sizes="120vw" className={s.photoImg} />
       </div>
-      <span className={s.photoShade} aria-hidden="true" />
-      <figcaption className={s.photoTag}>
-        <span aria-hidden="true" />
-        {band.caption}
-      </figcaption>
     </figure>
   );
 }

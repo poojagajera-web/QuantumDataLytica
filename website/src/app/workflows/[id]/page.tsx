@@ -6,7 +6,7 @@ import { meta, pageSchema } from "@/components/resources/parts";
 import { WORKFLOW_PAGES, getWorkflowPage } from "@/content/pages";
 import { SITE } from "@/lib/site";
 
-// One page per workflow template, at the old site's address (/workflows/<id>/), its words.
+// One page per workflow template, at the old site's address (/workflows/<id>/).
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!w) return {};
   const m = meta(w.path, w.meta);
   const img = w.hero.image;
-  return img ? { ...m, openGraph: { ...m.openGraph, images: [{ url: img.src, width: img.w, height: img.h, alt: w.meta.title }] } } : m;
+  return { ...m, openGraph: { ...m.openGraph, images: [{ url: img.src, width: img.w, height: img.h, alt: w.meta.title }] } };
 }
 
 export default async function Page({ params }: Props) {
@@ -35,15 +35,13 @@ export default async function Page({ params }: Props) {
     description: w.meta.description,
     trail: [{ label: "Workflows", href: "/workflows/" }, { label: name }],
     // The FAQPage text matches the visible questions word for word (same source).
-    extra: w.faq?.faq
-      ? [
-          {
-            "@type": "FAQPage",
-            "@id": `${SITE.url}${w.path}#faq`,
-            mainEntity: w.faq.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-          },
-        ]
-      : [],
+    extra: [
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE.url}${w.path}#faq`,
+        mainEntity: w.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+    ],
   });
   return (
     <>

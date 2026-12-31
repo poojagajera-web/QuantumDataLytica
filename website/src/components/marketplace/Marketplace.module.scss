@@ -713,7 +713,7 @@
 .catalog {
   position: relative;
   z-index: 1;
-  padding: 28px 0 0;
+  padding: 28px 0 var(--space-section);
 }
 
 .stage {
@@ -1800,7 +1800,7 @@
 }
 
 // Pinned, the stage is one screen tall: on shorter screens the "build your own" card goes
-// (the band below the catalog says the same), and on the shortest the rows tighten.
+// (the closing banner says the same), and on the shortest the rows tighten.
 @media (max-height: 929px) {
   .stage[data-pinned] .sideBuild {
     display: none;
@@ -1831,7 +1831,7 @@
 
 // ---------- Tablets ----------
 // The map goes under the words; the categories become a row of chips above the cards (the
-// band below the catalog does the "build your own" card's job), so the cards get the width.
+// closing banner does the "build your own" card's job), so the cards get the width.
 @include mq(1199) {
   .heroGrid {
     grid-template-columns: minmax(0, 1fr);

@@ -126,8 +126,7 @@ export function PriceTool() {
   const ramCost = priced ? ramMin * (RATES.perGbMinute ?? 0) : null;
   const price = cpuCost !== null && ramCost !== null ? cpuCost + ramCost : null;
   const minuteChip = C.minutes.options.includes(min) ? min : null;
-  const steps = priceCalculator.how.steps;
-  const rateTerm = steps[steps.length - 1].terms[1];
+  const { rateTerm } = C.price;
   const big = amount(min);
   const machine = `${one.format(cpu)} ${C.cpu.unit} · ${one.format(ram)} ${C.ram.unit}`;
 

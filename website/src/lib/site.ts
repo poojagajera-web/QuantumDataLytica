@@ -80,12 +80,10 @@ export const ORG_ID = `${SITE.url}/#organization`;
 export const WEBSITE_ID = `${SITE.url}/#website`;
 
 export type NavLink = { label: string; href: string; description?: string };
-// A menu's feature card: a saving (stat), a terminal (code: "$ " lines are commands, the rest
-// what they print), or, with neither, ready-made templates.
-// The card's drawing: a stat (two bars), a terminal (code), a calculator (calc) or, with none,
-// ready-made templates.
+// A menu's feature card and its drawing: a saving (stat: two bars), a terminal (code: "$ " lines are
+// commands, the rest what they print), a calculator (calc) or three machines (apps: their logos).
 export type NavCalc = { rows: [string, string][]; total: [string, string]; note: string; caption: string; ticks: number };
-type NavFeature = NavLink & { eyebrow: string; stat?: string; code?: string[]; calc?: NavCalc };
+type NavFeature = NavLink & { eyebrow: string; stat?: string; code?: string[]; calc?: NavCalc; apps?: string[] };
 export type NavGroup = {
   label: string;
   // The group's own page, where its left card goes. Resources has none (as on the old site).
@@ -122,11 +120,12 @@ export const MAIN_NAV: NavItem[] = [
       { label: "Real-Time Monitoring", href: "/platform/monitoring/", description: "Live status, alerts and run history." },
       { label: "Security & Compliance", href: "/platform/security/", description: "Encryption, role-based access and audit trails." },
     ],
+    // Was the Hotel Switchboard card, which the Solutions menu shows too (2026-12-31).
     feature: {
-      eyebrow: "Hotel Switchboard",
-      stat: "72%",
-      label: "Lower cloud costs across 160+ properties.",
-      href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
+      eyebrow: "Marketplace",
+      apps: ["/brand/apps/gmail.svg", "/brand/apps/google-drive.svg", "/brand/apps/booking-com.svg"],
+      label: "Ready-made Quantum Machines for the tools you already use.",
+      href: "/marketplace/",
     },
   },
   {
@@ -146,7 +145,7 @@ export const MAIN_NAV: NavItem[] = [
     // Was the Templates Hub; there are no template pages yet, and every case-study link goes to
     // Hotel Switchboard (user, 2026-12-18).
     feature: {
-      eyebrow: "Hospitality · Hotel Switchboard",
+      eyebrow: "Hotel Switchboard",
       stat: "72%",
       label: "Lower cloud costs across 160+ properties.",
       href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
@@ -239,15 +238,17 @@ export const FOOTER_NAV: { title: string; links: NavLink[] }[] = [
       { label: "Retail", href: "/solutions/retail/" },
       { label: "Financial Services", href: "/solutions/financial-services/" },
       { label: "Manufacturing", href: "/solutions/manufacturing/" },
+      { label: "Education", href: "/solutions/education/" },
     ],
   },
   {
     title: "Resources",
     links: [
-      { label: "Integrations", href: "/platform/data-integration/" },
+      { label: "Marketplace", href: "/marketplace/" },
       { label: "Case Studies", href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/" },
       { label: "Blog", href: "/blog/" },
       { label: "Developer Hub", href: "/developer/" },
+      { label: "Documentation", href: "/developer/documentation/" },
     ],
   },
   {

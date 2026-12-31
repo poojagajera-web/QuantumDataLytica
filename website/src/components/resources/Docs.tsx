@@ -15,7 +15,7 @@ const LANG_LABEL: Record<Lang, string> = { shell: "Shell", python: "Python", jso
 
 function Code({ code, lang, title }: { code: string; lang: Lang; title?: string }) {
   return (
-    <div className={s.code}>
+    <div className={s.code} data-header="dark">
       <div className={s.codeBar}>
         <span className={s.codeTitle}>{title ?? LANG_LABEL[lang]}</span>
         <CopyButton code={code} />

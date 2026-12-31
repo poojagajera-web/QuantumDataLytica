@@ -2,8 +2,7 @@
 @use "surfaces" as *;
 
 // Workflows: the opening on black (every hero is black, user 2026-12-11), then a light canvas
-// (porcelain, a dotted grid), each template in its own colour, then one dark band. Loops run only
-// with motion allowed.
+// (porcelain, a dotted grid), each template in its own colour. Loops run only with motion allowed.
 
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
 $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
@@ -23,7 +22,7 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
 }
 
 .stageWrap {
-  padding: 0 12px 12px;
+  padding: 0 12px var(--space-section);
 }
 
 .stage {
@@ -227,7 +226,7 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
 // ---------- The templates ----------
 .pick {
   position: relative;
-  padding: 96px 0 var(--space-section);
+  padding: 96px 0 104px;
 }
 
 .pickHead {
@@ -239,43 +238,10 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
 }
 
 .pickIntro {
-  display: grid;
-  gap: 18px;
-
-  p {
-    max-width: 46ch;
-    font-size: calc(var(--fs-lead) * 0.86);
-    line-height: 1.6;
-    color: var(--mute);
-  }
-}
-
-.included {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 16px 0 12px;
-    border-radius: 999px;
-    font-size: 14px;
-    color: #2b2f37;
-    background: #ffffff;
-    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.08);
-  }
-
-  svg {
-    width: 16px;
-    height: 16px;
-    color: #12a46c;
-  }
+  max-width: 46ch;
+  font-size: calc(var(--fs-lead) * 0.86);
+  line-height: 1.6;
+  color: var(--mute);
 }
 
 .grid {
@@ -449,79 +415,3 @@ $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospa
   color: #7a808b;
 }
 
-// ---------- Build your own ----------
-.buildGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: 80px;
-}
-
-.buildHead {
-  display: grid;
-  gap: 24px;
-
-  p {
-    max-width: 44ch;
-    font-size: calc(var(--fs-lead) * 0.86);
-    line-height: 1.6;
-    color: var(--c-text-2);
-  }
-}
-
-.doors {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.door {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  min-height: 280px;
-  padding: 34px;
-  @include graphite(26px);
-  transition:
-    transform 0.6s $ease,
-    box-shadow 0.6s $ease;
-
-  b {
-    margin-top: auto;
-    font-family: var(--font-display);
-    font-size: calc(var(--fs-h3) * 1.15);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    color: #ffffff;
-  }
-
-  > span:last-child {
-    font-size: 15px;
-    line-height: 1.55;
-    color: var(--c-text-2);
-  }
-
-  &:hover {
-    transform: translateY(-6px);
-    box-shadow:
-      inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.4),
-      0 40px 70px -40px rgb(var(--rgb-rich) / 0.6);
-  }
-}
-
-.doorIcon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 60px;
-  border-radius: 16px;
-  color: #ffffff;
-  background: linear-gradient(160deg, #2a3550, #151b2a);
-  box-shadow: inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35);
-
-  svg {
-    width: 26px;
-    height: 26px;
-  }
-}

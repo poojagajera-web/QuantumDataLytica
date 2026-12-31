@@ -12,8 +12,9 @@ import x from "./BlogSearch.module.scss";
 
 // The Blog's search, filters and tags (as the old blog had: a search box and its categories, and
 // a topic tag on each post). The search sits in the masthead and reads every article in full
-// (app/blog/search-index.json, loaded on first use). While searching, the latest posts step
-// aside and the results come straight under the masthead. Topic, author and order filter the list,
+// (app/blog/search-index.json, loaded on first use). One list follows it, the newest post large at
+// its top until something is searched, filtered or put in another order; then every match is an
+// ordinary card. Topic, author and order filter the list,
 // the active filters show as tags that can be removed one by one, and the view lives in the
 // address (?q=&topic=&author=&sort=), so it can be shared. The old blog's own addresses still
 // work: ?searchtext= for a search and ?cat= for a topic.
@@ -67,12 +68,13 @@ function CloseIcon() {
 export function BlogExplorer({
   masthead,
   lead,
-  all,
+  title,
   tags,
 }: {
   masthead: ReactNode;
+  /** The newest post's large card (POSTS[0]). */
   lead: ReactNode;
-  all: { title: string[]; intro: string };
+  title: string[];
   tags: KeywordTag[];
 }) {
   const [q, setQ] = useState("");
@@ -191,8 +193,11 @@ export function BlogExplorer({
     return l;
   }, [scored, topic, author, order]);
 
-  const shown = list.slice(0, count);
   const filtered = searching || topic !== null || author !== null;
+  // The newest post opens the list as a large card, so it is left out of the cards below it.
+  const large = !filtered && order === "new";
+  const cards = large ? list.slice(1) : list;
+  const shown = cards.slice(0, count);
   const allCount = scored.filter((r) => !author || r.p.author === author).length;
   const noun = (n: number) => `${n} ${n === 1 ? "article" : "articles"}`;
 
@@ -269,14 +274,7 @@ export function BlogExplorer({
 
       <div className={b.stageWrap}>
         <div className={b.stage} data-header="light">
-          {!searching && lead}
-
-          <section
-            ref={results}
-            id="blog-results"
-            className={`container ${b.all} ${searching ? x.searching : ""}`}
-            aria-labelledby="blog-all"
-          >
+          <section ref={results} id="blog-results" className={`container ${b.all} ${x.first}`} aria-labelledby="blog-all">
             <div className={b.allHead}>
               {searching ? (
                 <h2 id="blog-all" className={b.h2}>
@@ -284,15 +282,13 @@ export function BlogExplorer({
                 </h2>
               ) : (
                 <SplitHeading as="h2" className={b.h2}>
-                  <span id="blog-all">{all.title[0]}</span> <em>{all.title[1]}</em>
+                  <span id="blog-all">{title[0]}</span> <em>{title[1]}</em>
                 </SplitHeading>
               )}
               <p aria-live="polite">
                 {searching
                   ? `${noun(list.length)} found${order === "best" ? ", best match first" : ""}.`
-                  : filtered
-                    ? `${noun(list.length)}, ${order === "old" ? "oldest" : "newest"} first.`
-                    : all.intro}
+                  : `${noun(list.length)}, ${order === "old" ? "oldest" : "newest"} first.`}
               </p>
             </div>
 
@@ -367,6 +363,8 @@ export function BlogExplorer({
                 )}
               </div>
 
+              {large && lead}
+
               {list.length > 0 ? (
                 <ul className={b.grid}>
                   {shown.map((r) => (
@@ -392,9 +390,9 @@ export function BlogExplorer({
                 </div>
               )}
 
-              {list.length > count && (
+              {cards.length > count && (
                 <button type="button" className={b.moreBtn} onClick={() => setCount((c) => c + STEP)}>
-                  Show more articles <span>{list.length - count} more</span>
+                  Show more articles <span>{cards.length - count} more</span>
                 </button>
               )}
             </div>

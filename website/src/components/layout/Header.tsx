@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { pictureTone } from "@/lib/pictureTone";
 import { isBuilt, isGroup, MAIN_NAV, PORTALS, SITE, type NavCalc, type NavGroup, type NavItem, type NavLink } from "@/lib/site";
 import { ArrowIcon, Button } from "@/components/ui/Button";
 import { MegaIcon } from "./MegaIcon";
@@ -25,14 +26,19 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
 
-  // Match the header to what is underneath it (the nearest `data-header` area).
+  // Match the header to what is underneath it: the nearest `data-header` area, or the picture there
+  // (`data-header="picture"`, read by lib/pictureTone.ts).
   const detectTheme = useCallback(() => {
     const el = header.current;
     if (!el) return;
     const y = el.offsetHeight / 2;
     const under = (x: number): Theme => {
-      const area = document.elementsFromPoint(x, y).find((node) => !el.contains(node) && node.hasAttribute("data-header")) as HTMLElement | undefined;
-      return area?.dataset.header === "light" ? "light" : "dark";
+      for (const node of document.elementsFromPoint(x, y)) {
+        const says = el.contains(node) ? null : node.getAttribute("data-header");
+        const tone = says === "picture" ? pictureTone(node, x, y) : says;
+        if (tone) return tone === "light" ? "light" : "dark";
+      }
+      return "dark";
     };
     setTheme(under(window.innerWidth / 2));
     // A white card can have a dark drawing beside its words, so the logo, each menu word and
@@ -392,7 +398,7 @@ function Browse({ links, index }: { links: NavLink[]; index: number }) {
  * as the menu opens, then what it printed, then the prompt), a calculator (its lines come in one
  * by one, then a bar of ticks lights up and the total shows), or ready-made templates fanned out.
  */
-function FeatureArt({ stat, code, calc }: { stat?: string; code?: string[]; calc?: NavCalc }) {
+function FeatureArt({ stat, code, calc, apps }: { stat?: string; code?: string[]; calc?: NavCalc; apps?: string[] }) {
   if (calc) {
     const last = 0.2 + calc.rows.length * 0.12;
     return (
@@ -459,24 +465,23 @@ function FeatureArt({ stat, code, calc }: { stat?: string; code?: string[]; calc
       </span>
     );
   }
-  if (!stat) {
+  if (apps) {
     return (
       <span className={s.cards} aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className={s.tpl}>
-            <svg viewBox="0 0 96 112">
-              <path className={s.tplLine} d="M24 34v18a10 10 0 0 0 10 10h18M72 78V72" />
-              <rect className={s.tplNode} x="12" y="16" width="24" height="18" rx="6" />
-              <rect className={s.tplNode} x="52" y="53" width="32" height="18" rx="6" />
-              <rect className={s.tplHot} x="56" y="80" width="30" height="18" rx="6" />
-              <path className={s.tplTick} d="m65 89 3.5 3.5 6.5-7" />
-              <path className={s.tplText} d="M46 20h32M46 28h20M12 89h30M12 97h18" />
+        {apps.map((src) => (
+          <span key={src} className={s.tpl}>
+            <img src={src} alt="" width={36} height={36} loading="lazy" decoding="async" />
+            <i />
+            <i />
+            <svg viewBox="0 0 16 16">
+              <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
             </svg>
           </span>
         ))}
       </span>
     );
   }
+  if (!stat) return null;
   return (
     <span className={s.bars} aria-hidden="true">
       <span className={s.barBefore}>
@@ -697,7 +702,7 @@ function MegaPanel({
               <span className={s.round} aria-hidden="true">
                 <ArrowIcon />
               </span>
-              <FeatureArt stat={feature.stat} code={feature.code} calc={feature.calc} />
+              <FeatureArt stat={feature.stat} code={feature.code} calc={feature.calc} apps={feature.apps} />
               {feature.stat && (
                 <span className={s.featureStat} data-mega-num={feature.stat}>
                   {feature.stat}

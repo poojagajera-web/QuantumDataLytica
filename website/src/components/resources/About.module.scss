@@ -247,45 +247,13 @@ $amber-deep: #f0a033;
   object-fit: cover;
 }
 
-.photoShade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.6));
-  pointer-events: none;
-}
-
-.photoTag {
-  position: absolute;
-  bottom: 1.5rem;
-  left: 5%;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #ffffff;
-  background: rgb(8 8 10 / 0.82);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
-
-  span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: $amber;
-    box-shadow: 0 0 10px rgb(var(--amber) / 0.9);
-  }
-}
-
 // ---------- Core values ----------
 .values {
   padding: 0 12px;
 }
 
 .valuesStage {
-  padding: var(--space-section) 0;
+  padding: 112px 0;
   @include porcelain(40px);
   background: radial-gradient(40% 40% at 85% 10%, rgb(var(--amber) / 0.16), transparent 70%), linear-gradient(180deg, #fcfaf6 0%, #f3efe7 100%);
 }
@@ -346,7 +314,7 @@ $amber-deep: #f0a033;
   display: flex;
   align-items: center;
   gap: 40px;
-  padding: 38px 10px;
+  padding: 26px 10px;
   border-bottom: 1px solid rgb(13 15 19 / 0.1);
   transition: padding 0.6s $ease;
 
@@ -398,7 +366,7 @@ $amber-deep: #f0a033;
 
 // ---------- Where we've been, where we're going ----------
 .nextTitle {
-  margin-bottom: 64px;
+  margin-bottom: 48px;
   font-size: var(--fs-title);
 
   em {
@@ -420,8 +388,8 @@ $amber-deep: #f0a033;
   position: relative;
   display: grid;
   align-content: start;
-  gap: 22px;
-  padding: 52px;
+  gap: 20px;
+  padding: 40px 44px;
   @include graphite(32px);
 
   p {
@@ -448,7 +416,7 @@ $amber-deep: #f0a033;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 22px 4px;
+    padding: 17px 4px;
     border-bottom: 1px solid rgb(255 255 255 / 0.1);
     font-family: var(--font-display);
     font-size: calc(var(--fs-h3) * 1.05);
@@ -489,7 +457,8 @@ $amber-deep: #f0a033;
 
 .path {
   width: 100%;
-  margin-bottom: 20px;
+  height: 190px;
+  margin-bottom: 14px;
 
   path {
     fill: none;
@@ -502,10 +471,5 @@ $amber-deep: #f0a033;
   circle {
     fill: $amber;
     filter: drop-shadow(0 0 12px rgb(var(--amber) / 0.9));
-
-    @include motion {
-      transform-origin: 480px 24px;
-      animation: beat 2.4s ease-in-out infinite;
-    }
   }
 }

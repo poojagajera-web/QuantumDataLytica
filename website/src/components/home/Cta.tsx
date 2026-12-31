@@ -12,7 +12,7 @@ import { FEATURE_CTA, FEATURE_PATHS } from "@/content/featureCta";
 import { SOLUTION_CTA } from "@/content/solutionCta";
 import { RESOURCE_CTA } from "@/content/resources";
 import { PAGE_CTA } from "@/content/pageCta";
-import { demo } from "@/content/requestDemo";
+import { isBuilt } from "@/lib/site";
 import s from "./Cta.module.scss";
 
 // The Developer Hub's close: the community and the docs, not a demo.
@@ -55,9 +55,9 @@ const solutionCta = (path: string) => {
 const DOCS_CLOSE = { ...DEVELOPER, location: "docs-final-cta", second: { label: "Developer Hub", href: "/developer/" } };
 // The Resources pages, each its own close (content/resources.ts).
 // (The one old use case filed under /use_cases/ closes like the others; the blog's topic and
-// author archives close like the blog.)
+// author archives, and the posts kept at their old addresses outside /blog/, close like the blog.)
 const resourceCta = (path: string) => {
-  const p = path.replace(/^\/use_cases(?=\/)/, "/use-cases").replace(/^\/(category|author)(?=\/)/, "/blog");
+  const p = path.replace(/^\/use_cases(?=\/)/, "/use-cases").replace(/^\/(category|author|blogs|how-to-upload-your-machine-on-quantumdatalytica-a-complete-guide)(?=\/|$)/, "/blog");
   return Object.entries(RESOURCE_CTA).find(([k]) => p === k || p.startsWith(`${k}/`))?.[1];
 };
 // The rebuilt inner pages that have their own close (content/pageCta.ts).
@@ -98,9 +98,9 @@ const HOME = {
   primary: "Book a demo",
   second: { label: "Explore industries", href: "#industries" },
 };
-// The same close on the pages without one of their own (legal, thank-you, the 404, old posts).
-// They have no industries section to scroll to, and the home page cannot be opened at one (its
-// scroll story re-measures after load), so there the button goes to the industries page.
+// The same close on the frozen copies of the home page and the old /solution/ page. The home page
+// cannot be opened at its industries section (its scroll story re-measures after load), so there the
+// button goes to the industries page.
 const HOME_ELSEWHERE = { ...HOME, second: { ...HOME.second, href: "/solutions/" } };
 const PLATFORM = {
   ...platform.cta,
@@ -110,13 +110,24 @@ const PLATFORM = {
   second: null,
 };
 
-// The Marketplace page: the homepage's words, with the platform (not the homepage's own
-// industries section) as the second way on.
-const MARKETPLACE = {
-  ...HOME,
-  location: "marketplace-final-cta",
-  second: { label: "Explore the platform", href: "/platform/" },
-};
+// The words that close a page. The pages that are the next step themselves (demo, contact) and those
+// that need none (thank-you, legal, the 404) have no close: the footer follows (2026-12-31).
+function closeFor(path: string) {
+  if (/^\/(backup|backup-2|solution)\/?$/.test(path)) return HOME_ELSEWHERE;
+  // The 404 keeps the address that was asked for, whatever section it looks like.
+  if (!isBuilt(path.endsWith("/") ? path : `${path}/`)) return null;
+  const own = pageCta(path);
+  if (own) return own;
+  if (path === "/") return HOME;
+  if (path.startsWith("/developer/documentation")) return DOCS_CLOSE;
+  if (path.startsWith("/developer")) return DEVELOPER;
+  if (path.startsWith("/platform/workflow-designer")) return DESIGNER;
+  if (isFeature(path)) return { ...FEATURE, location: `${path.split("/")[2]}-final-cta` };
+  if (path.startsWith("/platform")) return PLATFORM;
+  if (path.startsWith("/solutions")) return solutionCta(path);
+  return resourceCta(path) ?? null;
+}
+type Words = NonNullable<ReturnType<typeof closeFor>>;
 
 const LEFT = wave(97);
 const RIGHT = wave(4801);
@@ -150,6 +161,12 @@ function Wave({ side, heights }: { side: "left" | "right"; heights: number[] }) 
   );
 }
 
+/** The close of the page being shown, or nothing where it needs none. */
+export function Cta({ className }: { className?: string } = {}) {
+  const cta = closeFor(usePathname());
+  return cta && <Close cta={cta} className={className} />;
+}
+
 /**
  * Closing call to action. Monumental type on deep black. Beside the actions runs the
  * data's voice: a full-width waveform, loudest beside them and fading to silence at the
@@ -157,26 +174,8 @@ function Wave({ side, heights }: { side: "left" | "right"; heights: number[] }) 
  * then a pulse of light travels out along it every few seconds. A slow band of light
  * crosses the headline now and then, and a light travels round the rim of the actions.
  */
-export function Cta({ className }: { className?: string } = {}) {
+function Close({ cta, className }: { cta: Words; className?: string }) {
   const root = useRef<HTMLElement>(null);
-  const path = usePathname();
-  const cta = pageCta(path) ?? (path.startsWith("/developer/documentation")
-    ? DOCS_CLOSE
-    : path.startsWith("/developer")
-      ? DEVELOPER
-      : path.startsWith("/platform/workflow-designer")
-        ? DESIGNER
-        : isFeature(path)
-          ? { ...FEATURE, location: `${path.split("/")[2]}-final-cta` }
-          : path.startsWith("/platform")
-            ? PLATFORM
-            : path.startsWith("/marketplace")
-              ? MARKETPLACE
-              : path.startsWith("/request-demo")
-                ? demo.cta
-                : path.startsWith("/solutions")
-                  ? solutionCta(path)
-                  : (resourceCta(path) ?? (path === "/" ? HOME : HOME_ELSEWHERE)));
 
   useGSAP(
     () => {

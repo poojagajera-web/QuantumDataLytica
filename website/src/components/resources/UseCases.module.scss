@@ -14,18 +14,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-  align-items: end;
-  gap: 60px;
-  margin-bottom: 60px;
-}
-
-.headIntro {
-  max-width: 46ch;
-  font-size: calc(var(--fs-lead) * 0.86);
-  line-height: 1.6;
-  color: var(--c-text-2);
+  margin-bottom: 44px;
 }
 
 .tag {
@@ -176,15 +165,10 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: #1c1e23;
 }
 
-// ---------- The latest case ----------
-// The list follows straight on: one section gap between them, not two.
-.latest {
-  padding-bottom: 0;
-}
-
+// ---------- The case laid open at the top of the list ----------
 .feature {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 60px;
   padding: 26px 26px 26px 60px;
@@ -346,22 +330,6 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   font-size: 16px;
   line-height: 1.6;
   color: var(--c-text-2);
-}
-
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 4px;
-
-  b {
-    padding: 7px 14px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #ffffff;
-    background: linear-gradient(160deg, var(--c-rich-600), var(--c-rich-700));
-  }
 }
 
 .rowGo {

@@ -13,7 +13,8 @@ import s from "./UseCase.module.scss";
 // A use case (the old site's case studies, at their old addresses): read like a blog post, in the
 // same reading room, but opened as a case file. On black: the industry, the title, when, and the
 // cover whole beside it. On paper: the contents, the case, and a rail with its facts (the client,
-// industry and challenge lines some cases open with move there). It closes with the client's own
+// industry and challenge lines some cases open with move there) and sharing. (The rail's own
+// industry, date and reading time repeated the opening's: removed 2026-12-31.) It closes with the client's own
 // words, the old page's conclusion where it had one, and three more cases.
 
 type Heading = { t: "h2" | "h3"; c: Inline[]; id: string };
@@ -35,7 +36,7 @@ function openingFacts(body: Block[]) {
 function CaseCover({ src, sizes, eager }: { src: string; sizes: string; eager?: boolean }) {
   const loading = eager ? "eager" : undefined;
   return (
-    <span className={s.cover}>
+    <span className={s.cover} data-header="picture">
       <Image src={src} alt="" fill sizes={sizes} className={s.coverBlur} aria-hidden="true" loading={loading} />
       <Image src={src} alt="" fill sizes={sizes} className={s.coverImg} loading={loading} />
     </span>
@@ -138,33 +139,20 @@ export function UseCaseDetail({ page: c }: { page: UseCasePage }) {
 
             <aside className={post.right} aria-label="About this use case">
               <div className={post.facts}>
-                <p className={post.railLabel}>About this use case</p>
-                <dl>
-                  {facts.length > 0 ? (
-                    facts.map((f) => (
-                      <div key={f.label} className={s.fact}>
-                        <dt>{f.label}</dt>
-                        <dd>{f.value}</dd>
-                      </div>
-                    ))
-                  ) : (
-                    <div>
-                      <dt>Industry</dt>
-                      <dd>{c.card.industry}</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>Published</dt>
-                    <dd>
-                      <time dateTime={c.date}>{formatDate(c.date)}</time>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Reading time</dt>
-                    <dd>{c.minutes} min</dd>
-                  </div>
-                </dl>
-                <p className={post.railLabel}>Share</p>
+                {facts.length > 0 && (
+                  <>
+                    <p className={post.railLabel}>About this use case</p>
+                    <dl>
+                      {facts.map((f) => (
+                        <div key={f.label} className={s.fact}>
+                          <dt>{f.label}</dt>
+                          <dd>{f.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                )}
+                <p className={post.railLabel}>Share this use case</p>
                 <Share url={url} title={c.title} />
               </div>
               <Button href={SITE.demoPath} size="sm" cta="Book a demo" ctaLocation="use-case-rail" className={post.railBtn}>

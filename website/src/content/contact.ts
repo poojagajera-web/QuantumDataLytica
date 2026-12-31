@@ -8,6 +8,9 @@
 //   ideas into data-driven success."
 // - The form's labels "Email ID" and "Phone No." read "Email" and "Phone number" (US usage).
 // The meta title and description are the old page's, word for word.
+// Cut on 2026-12-31 (user: no repeats, easy to use): the line over the title, "Let’s connect…" said
+// twice more and "Reach out to build…"; the page says once how to reach the team. New, drafts: the
+// intro (from the page's own description) and the form's title and line.
 
 export const contact = {
   meta: {
@@ -16,10 +19,8 @@ export const contact = {
       "Have questions about no-code data automation? Contact QuantumDataLytica for personalized support. Call +1 (512) 733-3085 or email info@quantumdatalytica.com",
   },
   hero: {
-    kicker: "Connect with us to unlock the power of data-driven innovation.",
     title: ["Contact", "Us"] as const,
-    intro:
-      "Get in touch with QuantumDataLytica for expert support and innovative solutions. We’re here to help you harness the full potential of your data. Let’s connect and drive success together.",
+    intro: "Have a question about no-code data automation? Call us, email us or send a message below. We’re here to help.",
   },
   // The old page's three ways to reach the team, in its order and under its headings.
   channels: {
@@ -28,9 +29,8 @@ export const contact = {
     visit: { title: "Location", action: "Get directions" },
   },
   touch: {
-    title: ["Get in touch", "with us!"] as const,
-    sub: "Let’s connect and collaborate, transforming ideas into data-driven success.",
-    body: "Reach out to build innovative, data-driven solutions together.",
+    title: ["Send us", "a message."] as const,
+    body: "Tell us what you need and how to reach you.",
     demo: { before: "Want to see the platform first? ", label: "Request a demo", href: "/request-demo/" },
   },
   form: {

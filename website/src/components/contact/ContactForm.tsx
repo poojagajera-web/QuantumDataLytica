@@ -8,7 +8,7 @@ import { checkContact, CONTACT_EMPTY, CONTACT_FIELDS, CONTACT_MAX, type ContactE
 import { SITE } from "@/lib/site";
 import s from "./ContactForm.module.scss";
 
-// "Get in touch with us!" and the form, on a light stage. The form is a mail window addressed to
+// "Send us a message" and the form, on a light stage. The form is a mail window addressed to
 // the team: the old page's five fields as the lines of a message, a hairline under each that
 // turns blue while it is being written. Beside it, a paper plane waits at the start of a dotted
 // path to the QuantumDataLytica mark; the path lights up as the fields are filled in, and when the
@@ -208,7 +208,6 @@ export function ContactForm() {
               <h2 id="touch-title" className={s.title}>
                 <span>{touch.title[0]}</span> <em>{touch.title[1]}</em>
               </h2>
-              <p className={s.sub}>{touch.sub}</p>
               <p className={s.body}>{touch.body}</p>
               <p className={s.demo}>
                 {touch.demo.before}

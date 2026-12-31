@@ -3,7 +3,6 @@ import { marketPage } from "@/content/marketplacePage";
 import { SITE, ORG_ID, WEBSITE_ID, SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Marketplace } from "@/components/marketplace/Marketplace";
-import { BuildBand } from "@/components/marketplace/BuildBand";
 import { CATS, MACHINES } from "@/components/marketplace/data";
 
 // Marketplace: the old site's /marketplace/ page rebuilt in the new design, the main page only
@@ -60,9 +59,7 @@ export default function MarketplacePage() {
   return (
     <>
       <JsonLd data={schema} />
-      <Marketplace>
-        <BuildBand />
-      </Marketplace>
+      <Marketplace />
     </>
   );
 }

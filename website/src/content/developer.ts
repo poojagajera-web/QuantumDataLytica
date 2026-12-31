@@ -3,6 +3,9 @@
 // scaffold, the CoreEngine lifecycle, review, publishing and best practices. The wording is a
 // draft for the user's approval. Not carried over (unconfirmed today): the Slack/Discord
 // community, monthly AMAs and the Machine Spotlight Program.
+// Cut on 2026-12-31 (user: no repeated sections): the four traits, the "Documentation & guides"
+// cards and the best-practices list. Their facts are in the lead, the hero's and the close's links,
+// and the review section's tip.
 
 const DEV_PORTAL = "https://developer.quantumdatalytica.com/";
 export const COMMUNITY = "https://community.quantumdatalytica.com/login";
@@ -35,7 +38,7 @@ export const developer = {
       status: ["Built", "Tested", "Ready for review"],
     },
   },
-  // The terminal in the hero: the documentation's own commands and scaffold.
+  // The terminal beside the steps (its commands: start.steps) and the seven files the CLI creates.
   terminal: {
     label: "Illustration: installing the Quantum CLI, creating a machine called HelloWorld, then running, testing and building it",
     title: "quantum-cli",
@@ -50,18 +53,13 @@ export const developer = {
       ["requirements.txt", "Python dependencies"],
       ["README.md", "documentation"],
     ],
-    after: ["quantum run machine HelloWorld", "quantum test machine HelloWorld", "quantum build machine HelloWorld"],
+    ready: "Ready to submit for review",
   },
   machine: {
     eyebrow: "Quantum Machines",
     title: ["What is a", "Quantum Machine?"],
     lead: "A Quantum Machine is a self-contained, reusable service that does one well-defined job: processing, transforming, integrating or deciding on data. Teams snap machines together into automated workflows.",
-    traits: [
-      { key: "portable", title: "Portable", line: "Test it on your machine, run it in Docker, and use it inside Quantum Workflows." },
-      { key: "modular", title: "Modular", line: "It does one job well and fits smoothly into larger workflows." },
-      { key: "scalable", title: "Scalable", line: "It runs on its own or in parallel, as part of automation at scale." },
-      { key: "secure", title: "Secure", line: "Every machine passes strict validation and sandboxing before it is published." },
-    ],
+    note: "Each one is seven files. The Quantum CLI creates them for you, and your logic goes in main.py.",
     // The machine taken apart: the seven files the CLI creates (terminal.tree), base first.
     anatomy: {
       label: "Illustration: a Quantum Machine taken apart into the seven files it is made of",
@@ -77,7 +75,7 @@ export const developer = {
       { key: "receiving", title: "Receiving", line: "Takes in the input and any output from parent machines." },
       { key: "pre_processing", title: "Pre-processing", line: "Validates, cleans and stages the input for the main task." },
       { key: "processing", title: "Processing", line: "Does the machine’s main job: a transformation, a calculation, an API call." },
-      { key: "post_processing", title: "Post-processing", line: "Finalises the results, applies business rules and sets status." },
+      { key: "post_processing", title: "Post-processing", line: "Finalizes the results, applies business rules and sets status." },
       { key: "packaging_shipping", title: "Packaging & shipping", line: "Wraps the output in the shape the next machine expects." },
     ],
     file: "main.py",
@@ -112,6 +110,8 @@ export const developer = {
     eyebrow: "Review & approval",
     title: ["Every machine is checked", "before it goes live."],
     lead: "When your machine is ready, submit it for review. It passes five checks on its way to the Marketplace.",
+    // The old page's best practices, in one line.
+    tip: { label: "Before you submit", line: "Validate your inputs, keep the image small, use clear names, and include a README with a sample input and output." },
     checks: ["Structural validation", "Input/output testing", "Security scanning", "Reviewer feedback", "Approval & publish"],
     published: {
       title: "Once approved, your machine becomes",
@@ -150,28 +150,6 @@ export const developer = {
       versions: "Illustration: HelloWorld moving from v1.0 to v1.1, a bug fix, and on to v2.0, an improvement, while a user’s workflow that uses it keeps running.",
       together: "Illustration: developers, engineers and workflow designers circling one shared machine.",
     },
-  },
-  practices: {
-    eyebrow: "Best practices",
-    title: ["Best practices for", "machines others trust."],
-    items: [
-      "Validate inputs rigorously",
-      "Document everything well",
-      "Keep image sizes small",
-      "Use meaningful names and clean code",
-      "Include a sample input, output and a README",
-    ],
-    // A short tag beside each, as a reviewer would note it.
-    tags: ["input", "docs", "image", "code", "samples"],
-  },
-  resources: {
-    eyebrow: "Start here",
-    title: ["Documentation &", "developer guides."],
-    cards: [
-      { key: "install", title: "Install the Quantum CLI", line: "Set up the CLI in your local environment to create, run and test machines.", link: "Installation guide", href: `${DOCS}#InstallQuantumMachineCLI` },
-      { key: "docs", title: "Read the documentation", line: "Guides, machine examples and the rules for publishing, in the official developer documentation.", link: "Open the documentation", href: DOCS },
-      { key: "community", title: "Join the community", line: "Ask questions, share feedback and solve problems with other developers.", link: "Go to the community", href: COMMUNITY },
-    ],
   },
   // The old page's close: "Join the Developer Community", "Questions? Need Help? Email us".
   cta: {

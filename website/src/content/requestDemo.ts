@@ -2,7 +2,9 @@
 // Request a Demo/02 Content.md (draft, editorial review required). The form's fields and options
 // are the old site's form (quantumdatalytica.com/request-demo/, read 2026-12-11), with two
 // changes: the industries follow this site's Solutions pages, and the four fields the SEO copy
-// names (name, work email, company, use case) are the required ones.
+// names (name, work email, company, use case) are the required ones. Since 2026-12-31 the page has no
+// closing block (the copy's [FINAL CTA] asked for a demo on the demo page), and the tools line is said
+// once, at its field. The form's title and the thanks say "request", as its button does (was "enquiry").
 
 export const demo = {
   meta: {
@@ -39,31 +41,20 @@ export const demo = {
   ],
   begin: {
     title: ["Tell us", "where to begin"],
-    body: "Use the form to share your name, work email, company and use case. Mention the tools involved if you know them.",
+    body: "Use the form to share your name, work email, company and use case.",
     // "You can review [pricing](/pricing/) before the conversation."
     caution: "Avoid sending credentials, private customer records or production data through the form.",
     pricing: { before: "You can review ", label: "pricing", href: "/price-calculator/", after: " before the conversation." },
   },
   form: {
     id: "request-demo-form",
-    title: "Tell us about your enquiry",
+    title: "Your request",
     submit: "Request my demo",
   },
   thanks: {
     title: "Thank you.",
-    body: "Your enquiry has been received. The team will review the details you shared.",
+    body: "Your request has been received. The team will review the details you shared.",
     link: { label: "Explore the platform", href: "/platform/" },
-  },
-  cta: {
-    eyebrow: "Get started",
-    line1: "Discuss the data process",
-    line2: "you want to improve",
-    body: "Bring one task, the systems involved and the output your team needs.",
-    location: "request-demo-final-cta",
-    primary: "Request a demo",
-    // The page's own form (the copy's link is /request-demo/, this page).
-    primaryHref: "#request-demo-form",
-    second: { label: "Explore the platform", href: "/platform/" },
   },
 } as const;
 

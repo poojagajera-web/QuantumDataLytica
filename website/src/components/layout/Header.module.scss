@@ -1174,7 +1174,7 @@
   }
 }
 
-// Ready-made templates, fanned out; the fan opens wider on hover.
+// Three machines of the Marketplace, fanned out; the fan opens wider on hover.
 .cards {
   position: relative;
   align-self: center;
@@ -1186,6 +1186,10 @@
 .tpl {
   position: absolute;
   inset: 0;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 16px;
   border-radius: 18px;
   background: linear-gradient(170deg, #ffffff, #f4f7fd);
   box-shadow:
@@ -1194,11 +1198,40 @@
   transform-origin: 50% 120%;
   transition: rotate 0.7s var(--ease-out), translate 0.7s var(--ease-out);
 
+  // The machine's logo, and its name and line as bars.
+  img {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 9px;
+    object-fit: contain;
+    object-position: 0 50%;
+  }
+
+  i {
+    height: 5px;
+    border-radius: 3px;
+    background: rgb(13 15 19 / 0.16);
+  }
+
+  i + i {
+    width: 58%;
+    background: rgb(13 15 19 / 0.09);
+  }
+
   svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    padding: 6px;
+    position: absolute;
+    right: 13px;
+    bottom: 13px;
+    width: 24px;
+    height: 24px;
+    padding: 5px;
+    border-radius: 50%;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    background: var(--c-rich-600);
   }
 
   &:nth-child(1) {
@@ -1209,6 +1242,12 @@
   &:nth-child(2) {
     rotate: 15deg;
     translate: 26px 5px;
+
+    // On the side that shows past the front card.
+    img {
+      justify-self: end;
+      object-position: 100% 50%;
+    }
   }
 
   .feature:hover &:nth-child(1) {
@@ -1224,37 +1263,6 @@
   .feature:hover &:nth-child(3) {
     translate: 0 -6px;
   }
-}
-
-.tplLine {
-  fill: none;
-  stroke: rgb(13 15 19 / 0.22);
-  stroke-width: 1.6;
-}
-
-.tplNode {
-  fill: #ffffff;
-  stroke: rgb(13 15 19 / 0.24);
-  stroke-width: 1.4;
-}
-
-.tplHot {
-  fill: var(--c-rich-600);
-}
-
-.tplTick {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.tplText {
-  fill: none;
-  stroke: rgb(13 15 19 / 0.14);
-  stroke-width: 3.2;
-  stroke-linecap: round;
 }
 
 // A small terminal (Resources: the Quantum-CLI). As the menu opens each command types itself in,

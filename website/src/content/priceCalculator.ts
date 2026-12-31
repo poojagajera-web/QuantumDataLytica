@@ -3,7 +3,8 @@
 // workflow and run counts (2026-12-11: "remove workflows and runs per workflows"; "give me price
 // result that depends on ram, cpu, minutes"), it prices one run: the CPU time and RAM time a run
 // takes on the chosen machine size, times the rates. The words are drafts, except the two
-// pricing lines taken from the platform page (content/platform.ts).
+// pricing lines in the first answer, from the platform page. The section "Pay as you go. Only for
+// what runs." was cut on 2026-12-31: it drew the sums the calculator already shows.
 
 // The prices, in US dollars, per vCPU-minute and per GB of RAM a minute. Left null until the
 // user gives the real rates: with null, the calculator shows no dollar figure and asks for the
@@ -51,30 +52,9 @@ export const priceCalculator = {
       onRequest: "On request",
       note: "Send us these numbers for your exact price.",
       cta: "Get your exact price",
+      // What each time is multiplied by while no rate is set.
+      rateTerm: "Your rate",
     },
-  },
-  how: {
-    // Verbatim from the platform page (its Pricing block and FAQ).
-    eyebrow: "Pricing",
-    title: ["Pay as you go.", "Only for what runs."],
-    intro: "QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use.",
-    steps: [
-      {
-        title: "CPU time",
-        terms: ["Minutes per run", "vCPU"],
-        body: "How long one run takes, times the vCPU it runs on: vCPU-minutes.",
-      },
-      {
-        title: "RAM time",
-        terms: ["Minutes per run", "GB of RAM"],
-        body: "The same minutes, times the memory the run uses: GB-minutes.",
-      },
-      {
-        title: "Price per run",
-        terms: ["CPU and RAM time", "Your rate"],
-        body: "Ask us for your rate: request a demo and bring these numbers with you.",
-      },
-    ],
   },
   faq: {
     eyebrow: "Questions",
@@ -82,7 +62,8 @@ export const priceCalculator = {
     items: [
       {
         question: "How is QuantumDataLytica priced?",
-        answer: "QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use.",
+        answer:
+          "QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use: each run’s CPU time (minutes × vCPU) and RAM time (minutes × GB), at your rate.",
       },
       {
         question: "Is this estimate a quote?",

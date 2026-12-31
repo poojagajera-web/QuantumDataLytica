@@ -61,6 +61,9 @@ export const MAX: Partial<Record<Field, number>> = {
   timeZone: 80,
 };
 
+// The fields only one path asks for: on the other path they are neither shown, judged nor sent on.
+const ONLY: Partial<Record<Field, DemoPath>> = { interests: "demo", when: "demo", github: "developer", skills: "developer", background: "developer" };
+
 // The required fields, in the order the form shows them.
 export const REQUIRED: Field[] = ["name", "email", "company", "useCase", "consent"];
 
@@ -72,19 +75,20 @@ const URL_LIKE = /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i;
 /** The problems with a request, by field (empty when it can be sent). */
 export function check(r: DemoRequest): Errors {
   const e: Errors = {};
+  const asked = (f: Field) => !ONLY[f] || ONLY[f] === r.path;
   if (!r.name.trim()) e.name = "Enter your full name.";
   if (!r.email.trim()) e.email = "Enter your work email.";
   else if (!EMAIL.test(r.email.trim())) e.email = "Enter an email address like name@company.com.";
   if (r.phone.trim() && !PHONE.test(r.phone.trim())) e.phone = "Enter a phone number with digits only, spaces, + or brackets.";
   if (!r.company.trim()) e.company = "Enter your company name.";
   if (r.website.trim() && !URL_LIKE.test(r.website.trim())) e.website = "Enter a web address like company.com.";
-  if (r.github.trim() && !URL_LIKE.test(r.github.trim())) e.github = "Enter a link like github.com/your-name.";
+  if (asked("github") && r.github.trim() && !URL_LIKE.test(r.github.trim())) e.github = "Enter a link like github.com/your-name.";
   if (!r.useCase.trim()) e.useCase = r.path === "developer" ? "Tell us what you would like to build." : "Describe the process you want to improve.";
-  if (r.when && !WHEN.test(r.when)) e.when = "Choose a date and time.";
+  if (asked("when") && r.when && !WHEN.test(r.when)) e.when = "Choose a date and time.";
   if (!r.consent) e.consent = "Tick the box so the team can contact you.";
   for (const [k, max] of Object.entries(MAX) as [Field, number][]) {
     const v = r[k];
-    if (typeof v === "string" && v.length > max && !e[k]) e[k] = `Keep this under ${max} characters.`;
+    if (asked(k) && typeof v === "string" && v.length > max && !e[k]) e[k] = `Keep this under ${max} characters.`;
   }
   return e;
 }

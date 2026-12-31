@@ -2,8 +2,8 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import Link from "@/components/ui/SiteLink";
 import { Button } from "@/components/ui/Button";
-import { plain, related, neighbours, type Article, type Block, type Inline, type List } from "@/content/blogPosts";
-import type { Post } from "@/content/resourceLists";
+import { plain, type Article, type Block, type Inline, type List } from "@/content/blogPosts";
+import { relatedPosts } from "@/content/relatedPosts";
 import { authorHref, categoryHref } from "@/content/archives";
 import { SITE } from "@/lib/site";
 import { PostCover } from "./BlogGrid";
@@ -14,8 +14,10 @@ import s from "./BlogPost.module.scss";
 // A blog post page: the old post's words, in a reading room of its own.
 // On black (every hero is black, user 2026-12-11): the topic, the title, who wrote it and when,
 // and the cover whole beside it (covers carry words: never cropped). Then light paper in three
-// columns: the contents list that follows the reader, the article, and a rail with the post's
-// facts and sharing. It ends with the posts either side in time and three more to read.
+// columns: the contents list that follows the reader, the article, and a rail for sharing. It ends
+// with the three posts closest to it in subject. (The rail's topic, date and reading time, the
+// "Written by" line and the previous / next cards said again what the opening and "Keep reading"
+// say: removed 2026-12-31.)
 
 const initials = (name: string) =>
   name
@@ -194,7 +196,7 @@ export function Body({ blocks, title }: { blocks: Block[]; title: string }) {
         break;
       case "img":
         out.push(
-          <figure key={i} className={s.figure} data-small={b.w < 560 ? "" : undefined}>
+          <figure key={i} className={s.figure} data-small={b.w < 560 ? "" : undefined} data-header="picture">
             <Image src={b.src} alt={b.alt || (b.cap ? plain(b.cap) : `Illustration: ${section}`)} width={b.w} height={b.h} sizes="(max-width: 1199px) 90vw, 780px" style={{ maxWidth: b.w }} />
             {b.cap && (
               <figcaption>
@@ -236,7 +238,7 @@ export function Body({ blocks, title }: { blocks: Block[]; title: string }) {
         break;
       case "pre":
         out.push(
-          <pre key={i} className={s.code} tabIndex={0}>
+          <pre key={i} className={s.code} tabIndex={0} data-header="dark">
             <code>{b.code}</code>
           </pre>,
         );
@@ -253,26 +255,13 @@ export function Body({ blocks, title }: { blocks: Block[]; title: string }) {
   return out;
 }
 
-function MiniCard({ post, label }: { post: Post; label: string }) {
-  return (
-    <Link href={post.href} className={s.step}>
-      <span className={s.stepLabel}>{label}</span>
-      <span className={s.stepTitle}>{post.title}</span>
-      <span className={s.stepMeta}>
-        {post.category} <span aria-hidden="true">·</span> <time dateTime={post.date}>{formatDate(post.date)}</time>
-      </span>
-    </Link>
-  );
-}
-
 export function BlogPostPage({ article: a }: { article: Article }) {
   // The contents: the post's sections (or its sub-sections, when it has fewer than two).
   const h2 = a.body.filter((b): b is Heading => b.t === "h2");
   const h3 = a.body.filter((b): b is Heading => b.t === "h3");
   const heads = h2.length >= 2 ? h2 : h3;
   const toc: TocItem[] = heads.map((h) => ({ id: h.id, label: plain(h.c) }));
-  const more = related(a);
-  const { older, newer } = neighbours(a);
+  const more = relatedPosts(a.href);
   const url = `${SITE.url}${a.href}`;
   const titleSize = a.title.length > 88 ? s.long : a.title.length > 62 ? s.mid : undefined;
   const updated = a.modified > a.date ? a.modified : null;
@@ -311,6 +300,14 @@ export function BlogPostPage({ article: a }: { article: Article }) {
                     <time dateTime={a.date}>{formatDate(a.date)}</time>
                     <span aria-hidden="true">·</span>
                     {a.minutes} min read
+                    {updated && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          Updated <time dateTime={updated}>{formatDate(updated)}</time>
+                        </span>
+                      </>
+                    )}
                   </span>
                 </span>
               </div>
@@ -331,55 +328,11 @@ export function BlogPostPage({ article: a }: { article: Article }) {
               <div className={s.prose}>
                 <Body blocks={a.body} title={a.title} />
               </div>
-
-              <footer className={s.end}>
-                <div className={s.endBy}>
-                  <span className={s.avatar} aria-hidden="true">
-                    {initials(a.author)}
-                  </span>
-                  <span>
-                    <span className={s.endLabel}>Written by</span>
-                    <span className={s.endName}>{authorPath ? <Link href={authorPath} className={s.archLink}>{a.author}</Link> : a.author}</span>
-                  </span>
-                </div>
-              </footer>
-
-              {(older || newer) && (
-                <nav className={s.steps} aria-label="More articles">
-                  {older ? <MiniCard post={older} label="Previous article" /> : <span />}
-                  {newer ? <MiniCard post={newer} label="Next article" /> : <span />}
-                </nav>
-              )}
             </article>
 
-            <aside className={s.right} aria-label="About this article">
+            <aside className={s.right} aria-label="Share this article">
               <div className={s.facts}>
-                <p className={s.railLabel}>About this article</p>
-                <dl>
-                  <div>
-                    <dt>Topic</dt>
-                    <dd>{topicPath ? <Link href={topicPath} className={s.archLink}>{a.category}</Link> : a.category}</dd>
-                  </div>
-                  <div>
-                    <dt>Published</dt>
-                    <dd>
-                      <time dateTime={a.date}>{formatDate(a.date)}</time>
-                    </dd>
-                  </div>
-                  {updated && (
-                    <div>
-                      <dt>Updated</dt>
-                      <dd>
-                        <time dateTime={updated}>{formatDate(updated)}</time>
-                      </dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>Reading time</dt>
-                    <dd>{a.minutes} min</dd>
-                  </div>
-                </dl>
-                <p className={s.railLabel}>Share</p>
+                <p className={s.railLabel}>Share this article</p>
                 <Share url={url} title={a.title} />
               </div>
               <Button href={SITE.demoPath} size="sm" cta="Book a demo" ctaLocation="blog-post-rail" className={s.railBtn}>

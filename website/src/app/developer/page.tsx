@@ -3,7 +3,7 @@ import { developer } from "@/content/developer";
 import { SITE, ORG_ID, WEBSITE_ID, SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { DevHero } from "@/components/developer/DevHero";
-import { DevMachine, DevStart, DevLifecycle, DevResources, DevReview, DevPractices } from "@/components/developer/DevSections";
+import { DevMachine, DevStart, DevLifecycle, DevReview } from "@/components/developer/DevSections";
 import { DevWhy } from "@/components/developer/DevWhy";
 
 // Developer Hub: the old site's /developer/ page (and its documentation's commands and machine
@@ -50,9 +50,7 @@ export default function DeveloperPage() {
       <DevWhy />
       <DevStart />
       <DevLifecycle />
-      <DevResources />
       <DevReview />
-      <DevPractices />
     </>
   );
 }

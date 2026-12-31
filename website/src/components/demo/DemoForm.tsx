@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import Link from "@/components/ui/SiteLink";
 import { Icon } from "@/components/ui/Icon";
 import { demo, INDUSTRIES, INTERESTS, PATHS, type DemoPath } from "@/content/requestDemo";
@@ -10,12 +11,13 @@ import s from "./DemoForm.module.scss";
 
 // "Tell us where to begin" and the form, on a bright stage of their own against the dark page:
 // the form is a white card with a light running round its edge, and beside it a dark brief of the
-// request fills in as it is typed. The thanks appear only once the server has accepted the request (app/api/
+// request fills in as it is typed. It asks first for the five answers it needs; the optional ones
+// fold out (2026-12-31). The thanks appear only once the server has accepted the request (app/api/
 // request-demo/route.ts); if it could not be sent, everything typed stays and the same details
 // can go by email instead. A second press while one is on its way does nothing.
 
 // The order the fields appear in, for moving to the first one to fix.
-const ORDER: Field[] = ["name", "email", "role", "phone", "company", "website", "industry", "github", "skills", "background", "useCase", "when", "consent"];
+const ORDER: Field[] = ["name", "email", "company", "useCase", "role", "phone", "website", "industry", "github", "skills", "background", "when", "consent"];
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -55,9 +57,9 @@ function asEmail(v: DemoRequest, tz: string) {
     v.website && `${LABELS.website}: ${v.website}`,
     v.industry && `${LABELS.industry}: ${v.industry}`,
     v.path === "demo" && v.interests.length ? `Interested in: ${v.interests.join(", ")}` : "",
-    v.github && `${LABELS.github}: ${v.github}`,
-    v.skills && `${LABELS.skills}: ${v.skills}`,
-    v.background && `\n${LABELS.background}:\n${v.background}`,
+    v.path === "developer" && v.github ? `${LABELS.github}: ${v.github}` : "",
+    v.path === "developer" && v.skills ? `${LABELS.skills}: ${v.skills}` : "",
+    v.path === "developer" && v.background ? `\n${LABELS.background}:\n${v.background}` : "",
     `\n${LABELS.useCase}:\n${v.useCase}`,
     v.path === "demo" && v.when ? `\n${LABELS.when}: ${readable(v.when)}${tz ? ` (${tz})` : ""}` : "",
   ].filter(Boolean);
@@ -227,6 +229,7 @@ export function DemoForm() {
   const [failure, setFailure] = useState("");
   const [tz, setTz] = useState("");
   const [min, setMin] = useState<string>();
+  const [more, setMore] = useState(false);
   const sending = useRef(false);
   const trap = useRef<HTMLInputElement>(null);
   const thanksTitle = useRef<HTMLHeadingElement>(null);
@@ -278,6 +281,8 @@ export function DemoForm() {
     setTried(true);
     const first = ORDER.find((f) => errors[f]);
     if (first) {
+      // An optional answer to fix may be folded away: open them at once, then move to it.
+      if (!REQUIRED.includes(first)) flushSync(() => setMore(true));
       document.getElementById(`demo-${first}`)?.focus();
       return;
     }
@@ -399,96 +404,11 @@ export function DemoForm() {
                         <Control label={LABELS.email!} bind={bind("email")} required>
                           {input("email", { type: "email", autoComplete: "email", inputMode: "email" })}
                         </Control>
-                        <Control label={LABELS.role!} bind={bind("role")}>
-                          {input("role", { autoComplete: "organization-title" })}
-                        </Control>
-                        <Control label={LABELS.phone!} bind={bind("phone")}>
-                          {input("phone", { type: "tel", autoComplete: "tel", inputMode: "tel" })}
-                        </Control>
-                      </div>
-                    </fieldset>
-
-                    <fieldset className={s.group}>
-                      <legend className={s.legend}>Your company</legend>
-                      <div className={s.cols}>
-                        <Control label={LABELS.company!} bind={bind("company")} required>
+                        <Control label={LABELS.company!} bind={bind("company")} required wide>
                           {input("company", { autoComplete: "organization" })}
                         </Control>
-                        <Control label={LABELS.website!} bind={bind("website")}>
-                          {input("website", { autoComplete: "url", inputMode: "url", placeholder: "company.com" })}
-                        </Control>
-                        <Control label={LABELS.industry!} bind={bind("industry")} wide>
-                          {(aria) => (
-                            <span className={s.selectWrap}>
-                              <select
-                                className={s.input}
-                                name="industry"
-                                value={v.industry}
-                                onChange={(e) => set("industry", e.target.value)}
-                                data-empty={!v.industry ? "" : undefined}
-                                {...aria}
-                              >
-                                <option value="">Choose your industry</option>
-                                {INDUSTRIES.map((i) => (
-                                  <option key={i} value={i}>
-                                    {i}
-                                  </option>
-                                ))}
-                              </select>
-                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                                <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                              </svg>
-                            </span>
-                          )}
-                        </Control>
                       </div>
                     </fieldset>
-
-                    {isDemo ? (
-                      <fieldset className={s.group}>
-                        <legend className={s.legend}>What are you interested in?</legend>
-                        <div className={s.chips}>
-                          {INTERESTS.map((i) => (
-                            <label key={i} className={s.chip} data-on={v.interests.includes(i) ? "" : undefined}>
-                              <input type="checkbox" name="interests" value={i} checked={v.interests.includes(i)} onChange={() => toggleInterest(i)} />
-                              <span className={s.chipBox} aria-hidden="true">
-                                <Icon name="check" strokeWidth={2.6} />
-                              </span>
-                              {i}
-                            </label>
-                          ))}
-                        </div>
-                      </fieldset>
-                    ) : (
-                      <fieldset className={s.group}>
-                        <legend className={s.legend}>Your development work</legend>
-                        <div className={s.cols}>
-                          <Control label={LABELS.github!} bind={bind("github")}>
-                            {input("github", { autoComplete: "url", inputMode: "url", placeholder: "github.com/your-name" })}
-                          </Control>
-                          <Control label={LABELS.skills!} bind={bind("skills")}>
-                            {input("skills", { placeholder: "Python, SQL…" })}
-                          </Control>
-                          <Control label={LABELS.background!} bind={bind("background")} wide>
-                            {(aria) => {
-                              const b = bind("background");
-                              return (
-                                <textarea
-                                  className={`${s.input} ${s.area}`}
-                                  name="background"
-                                  rows={4}
-                                  value={b.value}
-                                  onChange={b.onChange}
-                                  onBlur={b.onBlur}
-                                  maxLength={MAX.background}
-                                  {...aria}
-                                />
-                              );
-                            }}
-                          </Control>
-                        </div>
-                      </fieldset>
-                    )}
 
                     <fieldset className={s.group}>
                       <legend className={s.legend}>{isDemo ? "Your use case" : "Your goals"}</legend>
@@ -499,7 +419,7 @@ export function DemoForm() {
                             <textarea
                               className={`${s.input} ${s.area}`}
                               name="useCase"
-                              rows={5}
+                              rows={4}
                               value={b.value}
                               onChange={b.onChange}
                               onBlur={b.onBlur}
@@ -511,14 +431,114 @@ export function DemoForm() {
                       </Control>
                     </fieldset>
 
-                    {isDemo && (
-                      <fieldset className={s.group}>
-                        <legend className={s.legend}>Timing</legend>
-                        <Control label={LABELS.when!} bind={bind("when")} hint={tz ? `Times are in your time zone: ${tz}.` : undefined}>
-                          {input("when", { type: "datetime-local", min, step: 900, "data-empty": !v.when ? "" : undefined })}
-                        </Control>
-                      </fieldset>
-                    )}
+                    {/* The optional answers, folded away until asked for. They stay in the page, so what was
+                        typed is kept, and sent, when they are folded again. */}
+                    <div className={s.more} data-open={more ? "" : undefined}>
+                      <button type="button" className={s.moreBtn} aria-expanded={more} aria-controls="demo-more" onClick={() => setMore((o) => !o)}>
+                        <span className={s.moreIcon} aria-hidden="true" />
+                        <span className={s.moreText}>
+                          <b>{more ? "Hide the extra details" : "Add more details"}</b>
+                          <small>
+                            {isDemo ? "Optional: your role, phone, industry, interests and a time that suits you." : "Optional: your role, phone, industry, skills and background."}
+                          </small>
+                        </span>
+                      </button>
+                      <div id="demo-more" className={s.moreBody} hidden={!more}>
+                        <fieldset className={s.group}>
+                          <legend className={s.legend}>You and your company</legend>
+                          <div className={s.cols}>
+                            <Control label={LABELS.role!} bind={bind("role")}>
+                              {input("role", { autoComplete: "organization-title" })}
+                            </Control>
+                            <Control label={LABELS.phone!} bind={bind("phone")}>
+                              {input("phone", { type: "tel", autoComplete: "tel", inputMode: "tel" })}
+                            </Control>
+                            <Control label={LABELS.website!} bind={bind("website")}>
+                              {input("website", { autoComplete: "url", inputMode: "url", placeholder: "company.com" })}
+                            </Control>
+                            <Control label={LABELS.industry!} bind={bind("industry")}>
+                              {(aria) => (
+                                <span className={s.selectWrap}>
+                                  <select
+                                    className={s.input}
+                                    name="industry"
+                                    value={v.industry}
+                                    onChange={(e) => set("industry", e.target.value)}
+                                    data-empty={!v.industry ? "" : undefined}
+                                    {...aria}
+                                  >
+                                    <option value="">Choose your industry</option>
+                                    {INDUSTRIES.map((i) => (
+                                      <option key={i} value={i}>
+                                        {i}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                    <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                                  </svg>
+                                </span>
+                              )}
+                            </Control>
+                          </div>
+                        </fieldset>
+
+                        {isDemo ? (
+                          <fieldset className={s.group}>
+                            <legend className={s.legend}>What are you interested in?</legend>
+                            <div className={s.chips}>
+                              {INTERESTS.map((i) => (
+                                <label key={i} className={s.chip} data-on={v.interests.includes(i) ? "" : undefined}>
+                                  <input type="checkbox" name="interests" value={i} checked={v.interests.includes(i)} onChange={() => toggleInterest(i)} />
+                                  <span className={s.chipBox} aria-hidden="true">
+                                    <Icon name="check" strokeWidth={2.6} />
+                                  </span>
+                                  {i}
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+                        ) : (
+                          <fieldset className={s.group}>
+                            <legend className={s.legend}>Your development work</legend>
+                            <div className={s.cols}>
+                              <Control label={LABELS.github!} bind={bind("github")}>
+                                {input("github", { autoComplete: "url", inputMode: "url", placeholder: "github.com/your-name" })}
+                              </Control>
+                              <Control label={LABELS.skills!} bind={bind("skills")}>
+                                {input("skills", { placeholder: "Python, SQL…" })}
+                              </Control>
+                              <Control label={LABELS.background!} bind={bind("background")} wide>
+                                {(aria) => {
+                                  const b = bind("background");
+                                  return (
+                                    <textarea
+                                      className={`${s.input} ${s.area}`}
+                                      name="background"
+                                      rows={4}
+                                      value={b.value}
+                                      onChange={b.onChange}
+                                      onBlur={b.onBlur}
+                                      maxLength={MAX.background}
+                                      {...aria}
+                                    />
+                                  );
+                                }}
+                              </Control>
+                            </div>
+                          </fieldset>
+                        )}
+
+                        {isDemo && (
+                          <fieldset className={s.group}>
+                            <legend className={s.legend}>Timing</legend>
+                            <Control label={LABELS.when!} bind={bind("when")} hint={tz ? `Times are in your time zone: ${tz}.` : undefined}>
+                              {input("when", { type: "datetime-local", min, step: 900, "data-empty": !v.when ? "" : undefined })}
+                            </Control>
+                          </fieldset>
+                        )}
+                      </div>
+                    </div>
 
                     <div className={s.consentWrap} data-invalid={shown("consent") ? "" : undefined}>
                       <label className={s.consent}>

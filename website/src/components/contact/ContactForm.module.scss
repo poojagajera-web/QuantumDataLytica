@@ -68,17 +68,6 @@ $red: #c0331f;
   }
 }
 
-.sub {
-  max-width: 24ch;
-  font-family: var(--font-display);
-  font-size: calc(var(--fs-h3) * 1.02);
-  font-weight: 500;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-
 .body {
   max-width: 38ch;
   font-size: 18px;

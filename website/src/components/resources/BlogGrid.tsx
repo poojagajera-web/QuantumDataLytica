@@ -20,7 +20,7 @@ const STEP = 9;
 export function PostCover({ post, sizes, eager }: { post: Post; sizes: string; eager?: boolean }) {
   const loading = eager ? "eager" : undefined;
   return (
-    <span className={s.cover}>
+    <span className={s.cover} data-header="picture">
       <Image src={post.image} alt="" fill sizes={sizes} className={s.coverBlur} aria-hidden="true" loading={loading} />
       <Image src={post.image} alt="" fill sizes={sizes} className={s.coverImg} loading={loading} />
     </span>

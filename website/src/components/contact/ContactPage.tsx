@@ -6,7 +6,7 @@ import s from "./Contact.module.scss";
 
 // Contact Us (/contact-us/), its own design: the opening on black, centred, with rings spreading
 // out behind the title like a signal sent, and the old page's three ways to reach the team in a row
-// of glass tiles beneath it; then "Get in touch with us!" and the form as a mail window on a light
+// of glass tiles beneath it; then "Send us a message" and the form as a mail window on a light
 // stage (ContactForm). Links to the contact page from the whole site land here.
 
 export function ContactPage() {
@@ -25,10 +25,6 @@ export function ContactPage() {
         <div className={`container ${s.heroInner}`}>
           <Crumbs trail={[{ label: "Contact Us" }]} className={s.crumbs} />
           <div className={s.head}>
-            <p className={s.kicker}>
-              <i aria-hidden="true" />
-              {hero.kicker}
-            </p>
             <h1 id="contact-title" className={s.title}>
               <span>{hero.title[0]}</span> <em>{hero.title[1]}</em>
             </h1>

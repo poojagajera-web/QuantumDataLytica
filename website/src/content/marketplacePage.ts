@@ -1,7 +1,9 @@
 // The Marketplace page (/marketplace/): the old site's page (quantumdatalytica.com/marketplace/, read
 // 2026-12-07) rebuilt in the new design. Its title, lead, "Browse by category", categories and
 // machines are the old page's own (machines: content/catalog.ts). The search hint, the map's
-// note, the quick view's labels and the closing band are new wording: drafts for the user to approve.
+// note, the quick view's labels and the closing words (content/pageCta.ts) are new wording: drafts for
+// the user to approve. Its last band ("Can't find the machine you need? Build it.") was cut on
+// 2026-12-31: it repeated the Developer Hub and the card under the categories, which leads there.
 
 export const marketPage = {
   meta: {
@@ -41,7 +43,7 @@ export const marketPage = {
     empty: { title: "Nothing matches yet.", line: "Try another word or category, or build the machine you need." },
     view: "View machine",
     free: "Free",
-    build: { title: "Need a machine that isn’t here?", line: "Build it in Python with the Quantum CLI.", link: "Build your own" },
+    build: { title: "Need a machine that isn’t here?", line: "Build it in Python with the Quantum CLI.", link: "Build your own", href: "/developer/" },
   },
   drawer: {
     close: "Close",
@@ -50,18 +52,5 @@ export const marketPage = {
     more: (cat: string) => `More in ${cat}`,
     primary: { label: "Use it in a workflow", href: "/request-demo/" },
     second: { label: "Build your own", href: "/developer/" },
-  },
-  build: {
-    eyebrow: "For developers",
-    // Two lines: the first, then the second with its accent.
-    title: ["Can’t find the machine", "you need?"],
-    em: "Build it.",
-    // The old site's top bar ("Quantum-CLI: A powerful CLI to build, run, and test Quantum
-    // Machines.") and the Developer Hub's review and publishing steps.
-    lead: "Quantum-CLI is a powerful CLI to build, run, and test Quantum Machines. Write yours in Python, submit it for review, and it joins the marketplace.",
-    // The Developer Hub's "Publishing to the Marketplace" (content/developer.ts review.published).
-    listTitle: "Once approved, your machine becomes",
-    list: ["Discoverable by clients and workflow engineers", "Usable in Quantum Workflows", "Monetizable through the Marketplace"],
-    primary: { label: "Read the developer guide", href: "/developer/" },
   },
 };

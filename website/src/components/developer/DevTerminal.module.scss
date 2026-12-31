@@ -5,8 +5,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 // The same glass window as the platform hero's.
 .window {
-  max-width: 1240px;
-  margin: 0 auto;
+  margin: 0;
   border-radius: 30px;
   overflow: hidden;
   text-align: left;
@@ -61,63 +60,34 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-.copy {
-  margin-left: auto;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.85);
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-  cursor: pointer;
-  transition:
-    background-color 0.3s $ease,
-    color 0.3s $ease;
-
-  &:hover {
-    background: rgb(255 255 255 / 0.12);
-  }
-
-  &[data-done] {
-    color: #8ff0bd;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--c-rich-300);
-    outline-offset: 2px;
-  }
-}
-
-.panes {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-
-  @include mq(767) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-// ---------- The terminal ----------
+// ---------- The terminal: the commands under the numbers of their steps ----------
 .term {
   display: grid;
-  align-content: start;
-  gap: 14px;
-  min-height: 380px;
-  padding: 34px 36px;
+  gap: 18px;
+  padding: 26px 26px 28px 36px;
   font-family: $mono;
   font-size: 16px;
   line-height: 1.5;
 
   @include mq(1199) {
+    padding: 24px 18px 26px 26px;
     font-size: 14px;
-    padding: 28px 26px;
   }
 
   @include mq(767) {
-    min-height: 0;
     font-size: 13px;
   }
+}
+
+.group {
+  display: grid;
+  gap: 4px;
+}
+
+.comment {
+  margin-bottom: 2px;
+  font-size: 0.92em;
+  color: #8b92a2;
 }
 
 .line {
@@ -125,6 +95,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   align-items: center;
   gap: 12px;
   min-width: 0;
+  min-height: 40px;
   color: #e9edf5;
   white-space: nowrap;
 }
@@ -140,6 +111,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 .ok {
   display: grid;
+  flex: none;
   place-items: center;
   width: 20px;
   height: 20px;
@@ -157,81 +129,41 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-.caret {
-  width: 9px;
-  height: 1.15em;
-  background: var(--c-rich-300);
-}
-
-// ---------- The new machine's files ----------
-.files {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  padding: 30px 32px;
-  border-left: 1px solid rgb(255 255 255 / 0.07);
-  background: rgb(255 255 255 / 0.015);
-
-  ul {
-    display: grid;
-    gap: 4px;
-    margin: 0;
-    padding: 0 0 0 14px;
-    list-style: none;
-    border-left: 1px dashed rgb(255 255 255 / 0.12);
-  }
-
-  li {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: rgb(255 255 255 / 0.03);
-  }
-
-  @include mq(767) {
-    border-left: 0;
-    border-top: 1px solid rgb(255 255 255 / 0.07);
-  }
-}
-
-.filesHead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: $mono;
-  font-size: 14px;
+.copy {
+  flex: none;
+  min-width: 72px;
+  margin-left: auto;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
   color: #ffffff;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  cursor: pointer;
+  transition: background-color 0.3s $ease;
 
-  svg {
-    width: 18px;
-    height: 18px;
-    fill: rgb(var(--rgb-rich) / 0.25);
-    stroke: var(--c-rich-300);
-    stroke-width: 1.4;
+  &:hover {
+    background: rgb(255 255 255 / 0.14);
   }
-}
 
-.file {
-  font-family: $mono;
-  font-size: 13.5px;
-  color: #e9edf5;
-}
+  &[data-done] {
+    color: #8ff0bd;
+  }
 
-.what {
-  font-size: 12.5px;
-  color: rgb(255 255 255 / 0.45);
-  text-align: right;
+  &:focus-visible {
+    outline: 2px solid var(--c-rich-300);
+    outline-offset: 2px;
+  }
 }
 
 .ready {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 6px;
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 15px;
   font-weight: 500;
   color: #8ff0bd;
 
@@ -245,18 +177,18 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 // ---------- The session plays once (with motion), when it scrolls into view ----------
+// Opacity, not visibility: the copy buttons stay reachable by keyboard before their line types.
 @media (prefers-reduced-motion: no-preference) {
   [data-live] .window:not([data-in]) {
-    .line,
-    .files li,
+    .line:not(:focus-within),
     .ready {
-      visibility: hidden;
+      opacity: 0;
     }
   }
 
   [data-live] .window[data-in] {
     .line {
-      animation: line-in 0.01s linear var(--d) backwards;
+      animation: line-in 0.2s linear var(--d) backwards;
     }
 
     .typed {
@@ -264,23 +196,18 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ok {
-      animation: pop 0.5s $ease calc(var(--d) + var(--t) + 0.35s) backwards;
+      animation: pop 0.5s $ease calc(var(--d) + var(--t) + 0.2s) backwards;
     }
 
-    .caret {
-      animation: blink 1.05s steps(1) infinite;
-    }
-
-    .files li,
     .ready {
-      animation: file-in 0.6s $ease var(--d) backwards;
+      animation: ready-in 0.6s $ease var(--d) backwards;
     }
   }
 }
 
 @keyframes line-in {
   from {
-    visibility: hidden;
+    opacity: 0;
   }
 }
 
@@ -297,13 +224,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes file-in {
+@keyframes ready-in {
   from {
     opacity: 0;
     translate: -10px 0;

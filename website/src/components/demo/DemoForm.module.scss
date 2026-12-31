@@ -394,7 +394,7 @@ $red: #c0331f;
 
 .form {
   display: grid;
-  gap: 38px;
+  gap: 32px;
 }
 
 .formHead {
@@ -402,7 +402,7 @@ $red: #c0331f;
   align-items: baseline;
   justify-content: space-between;
   gap: 20px;
-  padding-bottom: 28px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--line);
 
   h3 {
@@ -654,7 +654,7 @@ $red: #c0331f;
 
 .area {
   height: auto;
-  min-height: 136px;
+  min-height: 120px;
   padding: 15px 18px;
   line-height: 1.55;
   resize: vertical;
@@ -779,6 +779,104 @@ $red: #c0331f;
     svg {
       opacity: 1;
     }
+  }
+}
+
+// The optional answers, folded away behind one button.
+.more {
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.1);
+  transition: box-shadow 0.3s;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px rgb(13 15 19 / 0.2);
+  }
+}
+
+.moreBtn {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 20px 16px 16px;
+  border-radius: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid rgb(var(--rgb-rich-600));
+    outline-offset: 3px;
+  }
+}
+
+// A plus that turns into a minus.
+.moreIcon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: rgb(var(--rgb-rich-600));
+  background: rgb(var(--rgb-rich) / 0.1);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 2px;
+    margin: -1px 0 0 -7px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: rotate 0.4s $ease;
+  }
+
+  &::after {
+    rotate: 90deg;
+  }
+
+  .more[data-open] &::after {
+    rotate: 0deg;
+  }
+}
+
+.moreText {
+  display: grid;
+  gap: 2px;
+
+  b {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  small {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--mute);
+  }
+}
+
+.moreBody {
+  display: grid;
+  gap: 32px;
+  padding: 14px 22px 26px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  @include motion {
+    animation: unfold 0.5s $ease;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
   }
 }
 

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { More } from "@/components/ui/More";
@@ -26,17 +20,14 @@ type HeadProps = {
   lead?: string;
   center?: boolean;
   stack?: boolean;
-  light?: boolean;
 };
-export const Head = ({ eyebrow, title, lead, center, stack, light }: HeadProps) => (
+export const Head = ({ eyebrow, title, lead, center, stack }: HeadProps) => (
   <div className={center ? s.headCenter : stack ? s.headStack : s.head}>
     <div className={s.headText}>
       <Reveal>
-        <p className={light ? `kicker ${s.kickerLight}` : "kicker"}>
-          {eyebrow}
-        </p>
+        <p className="kicker">{eyebrow}</p>
       </Reveal>
-      <SplitHeading className={light ? s.titleLight : undefined}>
+      <SplitHeading>
         {title[0]} <br />
         <em>{title[1]}</em>
       </SplitHeading>
@@ -49,63 +40,13 @@ export const Head = ({ eyebrow, title, lead, center, stack, light }: HeadProps) 
   </div>
 );
 
-// Line icons, 24 × 24.
-const ICON: Record<string, ReactNode> = {
-  portable: (
-    <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.5 8-4.5M12 12v9" />
-  ),
-  modular: (
-    <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 16.5h7M16.5 13v7" />
-  ),
-  scalable: <path d="M4 18h4v-5H4zM10 18h4V9h-4zM16 18h4V5h-4zM3 21h18" />,
-  secure: (
-    <path d="M12 3 5 6v5.5c0 4.2 2.9 7.8 7 9.5 4.1-1.7 7-5.3 7-9.5V6zM9 12l2.2 2.2L15.5 10" />
-  ),
-  install: <path d="M12 3v12M7 10.5l5 5 5-5M4 17v3h16v-3" />,
-  docs: <path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11.5h7M9 15h7M9 18.5h4" />,
-  community: <path d="M4 5h13v9H9l-5 4zM17 9h3v9l-3-2.5h-6V14" />,
-};
-const Icon = ({ k }: { k: string }) => (
-  <span className={s.icon} aria-hidden="true">
-    <svg viewBox="0 0 24 24">{ICON[k]}</svg>
-  </span>
-);
 const Tick = () => (
   <svg viewBox="0 0 16 16" aria-hidden="true">
     <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
   </svg>
 );
 
-/** A command with a copy button. */
-function CopyCmd({ cmd }: { cmd: string }) {
-  const [done, setDone] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(cmd);
-      setDone(true);
-      setTimeout(() => setDone(false), 1600);
-    } catch {
-      // Clipboard refused: the command stays on screen to copy by hand.
-    }
-  };
-  return (
-    <div className={s.cmd}>
-      <code>
-        <span aria-hidden="true">$</span> {cmd}
-      </code>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={`Copy the command: ${cmd}`}
-        data-done={done || undefined}
-      >
-        {done ? "Copied" : "Copy"}
-      </button>
-    </div>
-  );
-}
-
-// ---------- What a Quantum Machine is: the machine taken apart, and what it is ----------
+// ---------- What a Quantum Machine is: the words, and the machine taken apart ----------
 // The seven files as plates, 200 on a side, base first; they open out as the section arrives.
 const ST: Origin = [230, 606];
 const PW = 200;
@@ -253,9 +194,6 @@ function Stack() {
           );
         })}
       </svg>
-      <figcaption className={s.stackCap}>
-        <span aria-hidden="true">$</span> {developer.terminal.init}
-      </figcaption>
     </figure>
   );
 }
@@ -264,33 +202,14 @@ export function DevMachine() {
   const c = developer.machine;
   return (
     <section id="machine" className={s.section} data-header="dark">
-      <div className="container">
-        <Head eyebrow={c.eyebrow} title={c.title} lead={c.lead} />
-        <div className={s.anatomy}>
-          <Stack />
-          <Reveal
-            as="ol"
-            className={s.traits}
-            stagger={0.08}
-            y={36}
-            rotateX={0}
-          >
-            {c.traits.map((t, i) => (
-              <li key={t.key} className={s.trait}>
-                <span className={s.traitNo} aria-hidden="true">
-                  {two(i + 1)}
-                </span>
-                <div>
-                  <h3 className={s.traitTitle}>
-                    <Icon k={t.key} />
-                    {t.title}
-                  </h3>
-                  <p className={s.cardLine}>{t.line}</p>
-                </div>
-              </li>
-            ))}
+      <div className={`container ${s.anatomy}`}>
+        <div>
+          <Head eyebrow={c.eyebrow} title={c.title} lead={c.lead} stack />
+          <Reveal className={s.note} y={24} rotateX={0} delay={0.15}>
+            <p>{c.note}</p>
           </Reveal>
         </div>
+        <Stack />
       </div>
     </section>
   );
@@ -308,7 +227,7 @@ export const MiniCube = () => {
   );
 };
 
-// ---------- What you need to get started: three steps beside the terminal ----------
+// ---------- What you need to get started: three steps beside the terminal that runs them ----------
 export function DevStart() {
   const root = useRef<HTMLElement>(null);
   const F = developer.start;
@@ -327,18 +246,11 @@ export function DevStart() {
                 <div className={s.stepBody}>
                   <h3 className={s.cardTitle}>{x.title}</h3>
                   <p className={s.cardLine}>{x.line}</p>
-                  <div className={s.cmds}>
-                    {x.code.map((cmd) => (
-                      <CopyCmd key={cmd} cmd={cmd} />
-                    ))}
-                  </div>
                 </div>
               </li>
             ))}
           </Reveal>
-          <div className={s.termWrap}>
-            <DevTerminal />
-          </div>
+          <DevTerminal />
         </div>
       </div>
     </section>
@@ -529,104 +441,6 @@ export function DevLifecycle() {
   );
 }
 
-// ---------- Start here: three doors, each with a glimpse of what is behind it ----------
-function Preview({ k }: { k: string }) {
-  if (k === "install")
-    return (
-      <div className={s.pvTerm} aria-hidden="true">
-        <p>
-          <span>$</span> {developer.terminal.install}
-          <i />
-        </p>
-        <p className={s.pvOk}>
-          <Tick /> quantum-machine installed
-        </p>
-      </div>
-    );
-  if (k === "docs")
-    return (
-      <div className={s.pvDocs} aria-hidden="true">
-        <span className={s.pvSide}>
-          {[70, 54, 62, 48, 58].map((w, i) => (
-            <i
-              key={i}
-              style={vars({ "--w": `${w}%` })}
-              data-on={i === 1 || undefined}
-            />
-          ))}
-        </span>
-        <span className={s.pvPage}>
-          <b />
-          {[92, 86, 94, 60].map((w, i) => (
-            <i key={i} style={vars({ "--w": `${w}%` })} />
-          ))}
-          <em>
-            <i />
-            <i />
-          </em>
-        </span>
-      </div>
-    );
-  return (
-    <div className={s.pvChat} aria-hidden="true">
-      <p data-side="l">
-        <i />
-        <span>
-          <b style={vars({ "--w": "78%" })} />
-          <b style={vars({ "--w": "52%" })} />
-        </span>
-      </p>
-      <p data-side="r">
-        <span>
-          <b style={vars({ "--w": "64%" })} />
-        </span>
-        <i />
-      </p>
-      <p data-side="l">
-        <i />
-        <span>
-          <b style={vars({ "--w": "70%" })} />
-        </span>
-      </p>
-    </div>
-  );
-}
-
-export function DevResources() {
-  const R = developer.resources;
-  return (
-    <section id="resources" className={s.section} data-header="dark">
-      <div className="container">
-        <Head eyebrow={R.eyebrow} title={R.title} />
-        <Reveal as="ul" className={s.res} stagger={0.08} y={40} rotateX={0}>
-          {R.cards.map((x) => (
-            <li key={x.key} className={s.resCard}>
-              <div className={s.preview}>
-                <Preview k={x.key} />
-              </div>
-              <div className={s.resBody}>
-                <h3 className={s.cardTitle}>
-                  <Icon k={x.key} />
-                  {x.title}
-                </h3>
-                <p className={s.cardLine}>{x.line}</p>
-                <More
-                  href={x.href}
-                  location="developer-resources"
-                  className={s.resMore}
-                  size="sm"
-                >
-                  {x.link}
-                </More>
-              </div>
-            </li>
-          ))}
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
 // ---------- Review & approval: five checks, then the approved machine's card and seal ----------
 function Seal({ text }: { text: string }) {
   return (
@@ -654,9 +468,9 @@ export function DevReview() {
   const R = developer.review;
   useLive(root);
   return (
-    <section ref={root} id="review" className={s.section} data-header="dark">
+    <section ref={root} id="review" className={`${s.section} ${s.last}`} data-header="dark">
       <div className={`container ${s.review}`}>
-        <div className={s.reviewCopy}>
+        <div>
           <Head eyebrow={R.eyebrow} title={R.title} lead={R.lead} stack />
           <ol className={s.checks} data-io="top 80%">
             {R.checks.map((x, i) => (
@@ -671,11 +485,15 @@ export function DevReview() {
               </li>
             ))}
           </ol>
+          <p className={s.tip}>
+            <b>{R.tip.label}:</b> {R.tip.line}
+          </p>
         </div>
 
         <Reveal className={s.certWrap} y={60} rotateX={0} delay={0.1}>
           <article
             className={s.cert}
+            data-header="light"
             aria-label={`${R.card.kind} ${R.card.name}: ${R.card.status}`}
           >
             <img
@@ -723,36 +541,3 @@ export function DevReview() {
   );
 }
 
-// ---------- Best practices, on the white stage, as a reviewer's list ----------
-export function DevPractices() {
-  const P = developer.practices;
-  return (
-    <section
-      id="practices"
-      className={`${s.section} ${s.last}`}
-      data-header="dark"
-    >
-      <div className="container">
-        <div className={s.stageWhite}>
-          <Head eyebrow={P.eyebrow} title={P.title} stack light />
-          <Reveal as="ol" className={s.pract} stagger={0.06} y={24} rotateX={0}>
-            {P.items.map((x, i) => (
-              <li key={x}>
-                <span className={s.practNum} aria-hidden="true">
-                  {two(i + 1)}
-                </span>
-                <span className={s.practText}>{x}</span>
-                <code className={s.practTag} aria-hidden="true">
-                  {P.tags[i]}
-                </code>
-                <span className={s.practTick} aria-hidden="true">
-                  <Tick />
-                </span>
-              </li>
-            ))}
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}

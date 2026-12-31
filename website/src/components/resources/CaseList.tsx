@@ -3,17 +3,18 @@
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 import Link from "@/components/ui/SiteLink";
+import { Button } from "@/components/ui/Button";
 import type { UseCase } from "@/content/resourceLists";
 import { formatDate } from "./parts";
 import s from "./UseCases.module.scss";
 
-// The full list of use cases: a filter by industry, then one row per case. On a pointer, the
-// case's cover follows the pointer beside the row it is over.
+// The full list of use cases: a filter by industry, then one case laid open and a row for each of
+// the others, newest first (with a filter on, every match is a row). On a pointer, the case's cover
+// follows the pointer beside the row it is over.
 
-// The one approved result (72%: user, 2026-12-31): shown on its own case only.
-const APPROVED: Record<string, string[]> = {
-  "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study": ["72% lower cloud costs", "160+ properties"],
-};
+// The case laid open: Hotel Switchboard, the one with approved figures (its title carries them) and
+// the one every "case study" link on the site leads to (user, 2026-12-18 and 2026-12-31).
+const OPEN = "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/";
 
 export function CaseList({ items }: { items: UseCase[] }) {
   const industries = useMemo(() => {
@@ -24,7 +25,8 @@ export function CaseList({ items }: { items: UseCase[] }) {
   const [filter, setFilter] = useState<string | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const list = useRef<HTMLDivElement>(null);
-  const shown = items.map((c, i) => ({ c, i })).filter(({ c }) => !filter || c.industry === filter);
+  const first = items.find((c) => c.href === OPEN) ?? items[0];
+  const shown = items.map((c, i) => ({ c, i })).filter(({ c }) => (filter ? c.industry === filter : c !== first));
 
   const move = (e: React.PointerEvent) => {
     const box = list.current?.getBoundingClientRect();
@@ -47,6 +49,25 @@ export function CaseList({ items }: { items: UseCase[] }) {
         ))}
       </div>
 
+      {!filter && (
+        <article className={s.feature}>
+          <div className={s.featureText}>
+            <p className={s.featureMeta}>
+              <span className={s.tag}>{first.industry}</span>
+              <time dateTime={first.date}>{formatDate(first.date)}</time>
+            </p>
+            <h3 className={s.featureTitle}>{first.title}</h3>
+            <p className={s.featureLine}>{first.line}</p>
+            <Button href={first.href} cta="Read the use case" ctaLocation="use-cases-featured">
+              Read the use case
+            </Button>
+          </div>
+          <div className={s.featureImage} data-header="picture">
+            <Image src={first.image} alt={first.title} width={first.w} height={first.h} sizes="(max-width: 1199px) 90vw, 900px" />
+          </div>
+        </article>
+      )}
+
       <div ref={list} className={s.list} onPointerMove={move} onPointerLeave={() => setHover(null)}>
         <ul className={s.rows}>
           {shown.map(({ c, i }) => (
@@ -59,13 +80,6 @@ export function CaseList({ items }: { items: UseCase[] }) {
                 <span className={s.rowMain}>
                   <span className={s.rowTitle}>{c.title}</span>
                   <span className={s.rowLine}>{c.line}</span>
-                  {APPROVED[c.href] && (
-                    <span className={s.stats}>
-                      {APPROVED[c.href].map((x) => (
-                        <b key={x}>{x}</b>
-                      ))}
-                    </span>
-                  )}
                 </span>
                 <span className={s.rowGo} aria-hidden="true">
                   <svg viewBox="0 0 16 16">

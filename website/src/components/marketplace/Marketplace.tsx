@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { useLenis } from "lenis/react";
 import Link from "@/components/ui/SiteLink";
 import { Button } from "@/components/ui/Button";
@@ -531,7 +531,7 @@ function Drawer({ id, onClose, onOpen }: { id: number | null; onClose: () => voi
  * view of each machine. The filter lives in the address (?category=&q=&machine=) so a view can
  * be shared. All 219 machines are in the HTML; past the first PAGE they wait behind "Show more".
  */
-export function Marketplace({ children }: { children?: ReactNode }) {
+export function Marketplace() {
   const [cat, setCat] = useState(-1);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"order" | "az">("order");
@@ -727,14 +727,14 @@ export function Marketplace({ children }: { children?: ReactNode }) {
                   </li>
                 ))}
               </ul>
-              <a className={s.sideBuild} href="#build">
+              <Link className={s.sideBuild} href={T.catalog.build.href} data-cta={T.catalog.build.link} data-cta-location="marketplace-side">
                 <b>{T.catalog.build.title}</b>
                 <span>{T.catalog.build.line}</span>
                 <em>
                   {T.catalog.build.link}
                   {draw(ARROW)}
                 </em>
-              </a>
+              </Link>
             </aside>
 
             <div className={s.main}>
@@ -819,8 +819,6 @@ export function Marketplace({ children }: { children?: ReactNode }) {
           </div>
         </div>
       </section>
-
-      {children}
 
       <Drawer id={open} onClose={() => setOpen(null)} onOpen={setOpen} />
     </>

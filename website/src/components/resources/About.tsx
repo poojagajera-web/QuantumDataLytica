@@ -150,9 +150,6 @@ export function AboutPage() {
             <h2 id="about-who" className={s.whoLabel}>
               {who.eyebrow}
             </h2>
-            <Button href={CONTACT} cta={who.button} ctaLocation="about-who">
-              {who.button}
-            </Button>
           </div>
           <ScrubText className={s.whoText} start="top 78%" end="bottom 55%">
             {who.body}
@@ -174,12 +171,7 @@ export function AboutPage() {
               <SplitHeading as="h2" className={s.valuesTitle}>
                 <span id="about-values">{values.title[0]}</span> <em>{values.title[1]}</em>
               </SplitHeading>
-              {values.body.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-              <Button href={CONTACT} cta={values.button} ctaLocation="about-values">
-                {values.button}
-              </Button>
+              <p>{values.body}</p>
             </div>
             <Reveal as="ul" className={s.wall} stagger={0.1} y={50} rotateX={-12}>
               {values.items.map((v) => (
@@ -196,7 +188,7 @@ export function AboutPage() {
       </section>
 
       {/* Where the work has been, and where it goes next. */}
-      <section className={`section ${s.next}`} data-header="dark" aria-labelledby="about-next">
+      <section className="section" data-header="dark" aria-labelledby="about-next">
         <div className="container">
           <SplitHeading as="h2" className={s.nextTitle}>
             <span id="about-next">Where we’ve been,</span> <em>where we’re going.</em>
@@ -219,7 +211,7 @@ export function AboutPage() {
               </ul>
             </article>
             <article className={`${s.card} ${s.ahead}`}>
-              <svg viewBox="0 0 520 260" className={s.path} aria-hidden="true">
+              <svg viewBox="0 0 520 260" preserveAspectRatio="xMinYMid meet" className={s.path} aria-hidden="true">
                 <path d="M10 240 C 140 236, 190 170, 260 150 S 400 70, 480 24" pathLength={1} />
                 <circle cx="480" cy="24" r="7" />
               </svg>

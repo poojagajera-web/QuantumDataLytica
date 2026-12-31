@@ -172,8 +172,8 @@ $mute: #555b66;
 }
 
 // ---------- On the paper ----------
-// While searching, the results come straight under the masthead.
-section.searching {
+// The list is the first thing on the paper, which brings its own space at the top.
+section.first {
   padding-top: 8px;
 }
 
