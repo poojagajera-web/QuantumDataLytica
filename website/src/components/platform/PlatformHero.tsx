@@ -93,7 +93,7 @@ export function PlatformHero({ copy, visual }: { copy?: HeroCopy; visual?: React
     title: hero.title,
     em: hero.em,
     intro: hero.intro,
-    second: { label: "See how it works", href: "#how" },
+    second: { label: "Explore the features", href: "#platform" },
     highlights: hero.highlights,
     location: "platform-hero",
   };

@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
+import { Button } from "@/components/ui/Button";
 import { platform } from "@/content/platform";
 import { useLive } from "./useLive";
 import s from "./Templates.module.scss";
@@ -39,8 +40,9 @@ function Mini({ shape, i }: { shape: number[]; i: number }) {
 
 /**
  * 08 / Templates: four ready pipelines as large rows. Pointing at one floods it white from
- * the left, and its pipeline starts to run. No links and no button: there are no template pages
- * yet (user, 2026-12-18).
+ * the left, and its pipeline starts to run. No links to templates: there are no template pages
+ * yet (user, 2026-12-18). So the section doesn't end in a dead end, its one button asks for a
+ * demo (2026-12-31).
  */
 export function Templates() {
   const root = useRef<HTMLElement>(null);
@@ -62,6 +64,11 @@ export function Templates() {
               <p className={s.lead}>{c.lead}</p>
             </Reveal>
           </div>
+          <Reveal delay={0.2}>
+            <Button href={c.cta.href} cta={c.cta.label} ctaLocation="platform-templates">
+              {c.cta.label}
+            </Button>
+          </Reveal>
         </div>
 
         <ul className={s.rows}>

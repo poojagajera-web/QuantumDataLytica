@@ -220,7 +220,16 @@ $gap: 18px;
 
 // ---------- The three gliding rows ----------
 .rows {
+  position: relative;
   margin-top: 52px;
+}
+
+// The pause control: over the rows' right end, just above the first row (2026-12-31).
+.pause {
+  position: absolute;
+  right: 5%; // the container's edge (90% wide, centred)
+  bottom: calc(100% + 6px);
+  z-index: 2;
 }
 
 .rowsIn {
@@ -256,9 +265,10 @@ $gap: 18px;
     animation-direction: reverse;
   }
 
-  // Pointing at a row stops it, to read.
+  // Pointing at a row stops it, to read; so does the pause control, for both rows.
   .row:hover &,
-  .row:focus-within & {
+  .row:focus-within &,
+  .rowsIn[data-paused] & {
     animation-play-state: paused;
   }
 }

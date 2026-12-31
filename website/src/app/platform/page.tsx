@@ -5,7 +5,6 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { FaqSection } from "@/components/home/FaqSection";
 import { PlatformHero } from "@/components/platform/PlatformHero";
 import { Pillars } from "@/components/platform/Pillars";
-import { How } from "@/components/platform/How";
 import { Designer } from "@/components/platform/Designer";
 import { Machines } from "@/components/platform/Machines";
 import { Automation } from "@/components/platform/Automation";
@@ -31,7 +30,8 @@ export default function PlatformPage() {
       <JsonLd data={platformSchema} />
       <PlatformHero />
       <Pillars />
-      <How />
+      {/* (How it works was here: removed 2026-12-31. It repeated the Pillars cards just above and
+          the home page's How it works, so it now lives on the home page only.) */}
       <Designer />
       <Machines />
       <Automation />

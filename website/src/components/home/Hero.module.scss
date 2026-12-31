@@ -679,8 +679,9 @@
   // opens full screen and comes down, and back on the dashboard the four points are solved, one at
   // a time. (Longer than the 990vh it was: only the solving got more room, 2026-12-02. 1125vh until
   // Integrations came in after the hero, 2026-12-28: its 2.2 units of the timeline at the same
-  // pace, about 69vh a unit.)
-  height: 1277vh;
+  // pace, about 69vh a unit. 1277vh until 2026-12-31, when the full-screen bill stopped repeating
+  // the four points and each point's solve got shorter: 1.09 units less, at the same pace.)
+  height: 1202vh;
 
   .stage {
     position: sticky;

@@ -45,21 +45,8 @@ export const platform = {
       { key: "monitor", kind: "Watch", title: "Real-Time Monitoring", line: "See every run as it happens, and get alerted the moment something needs attention.", link: "View monitoring", href: "/platform/monitoring/" },
     ],
   },
-  how: {
-    eyebrow: "How it works",
-    title: ["From scattered sources to an", "automated data pipeline", "in four steps."],
-    lead: "No tickets to engineering and no months-long implementation. Here is how a pipeline gets from idea to running.",
-    steps: [
-      { title: "Connect", line: "Link the systems you already use: databases, SaaS tools, cloud storage, files and APIs." },
-      { title: "Build", line: "Drag Quantum Machines onto the canvas and join them into a flow. Filter, clean, merge and enrich your data visually." },
-      { title: "Automate", line: "Run it on a schedule, on an event, or after another workflow. Loop through large batches without extra work." },
-      { title: "Monitor", line: "Watch every run live. If something fails, you’re alerted right away and can see exactly which step failed." },
-    ],
-    sources: ["Databases", "SaaS tools", "Cloud storage", "Files", "APIs"],
-    blocks: ["Filter", "Clean", "Merge", "Enrich"],
-    triggers: ["On a schedule", "On an event", "After another workflow"],
-    statement: ["Clean data, on time,", "where decisions get made."],
-  },
+  // (How it works was here: removed 2026-12-31 with its section. It repeated the Pillars and the
+  // home page's How it works.)
   designer: {
     eyebrow: "Workflow Designer",
     kicker: "Build visually",
@@ -228,7 +215,9 @@ export const platform = {
       { title: "Clinical Data Pipeline", line: "Bring trial data together, clean and ready to review.", tag: "Healthcare" },
       { title: "HubSpot → Airtable → Gmail Sync", line: "Keep CRM, tracker and inbox in step without copy-paste.", tag: "Sales & Ops" },
     ],
-    // No links: there are no template pages yet (user, 2026-12-18).
+    // No links to templates: there are no template pages yet (user, 2026-12-18). The button asks
+    // for a demo instead, so the section isn't a dead end (2026-12-31; draft label).
+    cta: { label: "See one in a demo", href: "/request-demo/" },
   },
   proof: {
     eyebrow: "Proof",
@@ -241,7 +230,8 @@ export const platform = {
   },
   teams: {
     eyebrow: "Built for",
-    title: ["One platform.", "Three ways to use it."],
+    // ("One platform." also opened the Pillars title: dropped here, 2026-12-31.)
+    title: ["Three ways", "to use it."],
     cards: [
       { key: "leaders", kind: "Leaders", title: "See the business clearly", line: "Get reports and alerts that build themselves, from every branch and system, without asking IT for another export.", link: "Solutions by industry", href: "/solutions/" },
       { key: "ops", kind: "Data & ops teams", title: "Ship pipelines in days", line: "Build, schedule and monitor data pipelines visually, and spend your time on analysis instead of fixing broken scripts.", link: "Build in the Workflow Designer", href: "/platform/workflow-designer/" },
@@ -272,31 +262,34 @@ export const platform = {
     title: ["Questions,", "answered."],
     // The answers match the FAQPage schema word for word; a link, where there is one, is a
     // separate line under its answer.
+    // (2026-12-31: six questions the home page already answers were replaced: engineers/coding,
+    // orchestration and running automatically (scheduling), connections, Quantum Machines and
+    // pricing. The new ones are about this page only; their answers are drafts taken from this
+    // page's own words and the real portal drawn in the Designer section.)
     items: [
       { question: "What is a no-code data pipeline?", answer: "A no-code data pipeline moves data from where it is created to where it is used, cleaning and combining it along the way, without anyone writing code. In QuantumDataLytica you build it by dragging ready-made steps, called Quantum Machines, onto a visual canvas and connecting them." },
-      { question: "Do I need engineers to use QuantumDataLytica?", answer: "No. Operations and business teams can build and run pipelines in the visual Workflow Designer. Data teams can add conditions, loops and nested workflows, and developers can build custom Quantum Machines in Python when a job needs something specific." },
+      {
+        question: "What is Data Factory?",
+        answer: "Data Factory is the QuantumDataLytica web app, where workflows are built, scheduled and run. Each workflow opens in the Workflow Designer, with its scheduler, run log, notifications and cost and usage beside it.",
+        link: { label: "Sign up for Data Factory", href: "https://datafactory.quantumdatalytica.com/sign-up" },
+      },
       {
         question: "How is QuantumDataLytica different from traditional ETL tools?",
         answer: "Traditional ETL tools usually need specialist engineers, long set-up projects and fixed licences. QuantumDataLytica gives you ETL automation through a visual builder and reusable building blocks, with pay-as-you-go pricing, so teams can launch and change pipelines in days instead of months.",
         link: { label: "Read the full comparison", href: "/blog/quantumdatalytica-vs-traditional-etl-tools/" },
       },
-      { question: "Is QuantumDataLytica a data orchestration platform?", answer: "Yes. Beyond moving data, QuantumDataLytica orchestrates the order and timing of every step: pipelines can run on a schedule, on an event, or after another workflow finishes, and the platform monitors each run and alerts you if something fails." },
+      { question: "Can I start from a template?", answer: "Yes. The Templates Hub has ready-to-run pipelines for common jobs, such as hotel rate intelligence, hotel sentiment analysis, a clinical data pipeline and a HubSpot to Airtable to Gmail sync. Start from one, connect your systems and change whatever you need." },
+      { question: "Can I change a pipeline once it is built?", answer: "Yes. Each Quantum Machine does a single job, so you can swap one out without rebuilding the rest of the pipeline. The same machine can also be used in many workflows." },
       {
-        question: "What can QuantumDataLytica connect to?",
-        answer: "QuantumDataLytica connects to databases, SaaS tools, cloud storage, files, and any system with an API or webhook. See the Integrations directory for the full list of supported connections.",
-        link: { label: "See the Integrations directory", href: "/platform/data-integration/" },
-      },
-      { question: "What are Quantum Machines?", answer: "Quantum Machines are reusable, self-contained data services. Each one does a single job, such as extracting, transforming, integrating, analysing or scoring data, and they snap together to form a pipeline. Developers can also build and publish their own." },
-      {
-        question: "How does QuantumDataLytica pricing work?",
-        answer: "QuantumDataLytica is pay as you go. You pay only for the compute your pipelines use, so it scales from a single workflow to thousands of runs without an upfront licence.",
-        link: { label: "See pricing", href: "/price-calculator/" },
+        question: "What is the difference between QuantumLoop and nested workflows?",
+        answer: "QuantumLoop applies the same steps to thousands of records, files or locations without copying a single block. Nested workflows package a proven workflow so you can drop it inside others, which keeps complex pipelines modular and easy to maintain.",
       },
       {
-        question: "Can data pipelines run automatically?",
-        answer: "Yes. Data pipeline automation is built in. Schedule pipelines by time, trigger them from events, chain them after other workflows, and use QuantumLoop to repeat steps across large batches of records or files.",
-        link: { label: "Learn more in our data pipeline automation guide", href: "/blog/build-efficient-data-engineering-pipeline/" },
+        question: "What happens when a run fails?",
+        answer: "You are alerted the moment a run fails or slows down, and the live status shows which pipeline and which step needs attention. The run history shows what changed and when.",
+        link: { label: "Explore real-time monitoring", href: "/platform/monitoring/" },
       },
+      { question: "Who is QuantumDataLytica built for?", answer: "Three groups. Leaders get reports and alerts that build themselves, without asking IT for another export. Data and operations teams build, schedule and monitor pipelines visually. Developers extend the platform with custom Quantum Machines in Python." },
     ],
   },
   cta: {

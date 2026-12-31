@@ -233,5 +233,5 @@ function Card({ benefit, order }: { benefit: Benefit; order: number }) {
 
 /** The four key benefits in 02's dashboard (user, 2026-12-01). */
 export const BENEFIT_CARDS = benefits.map((b, i) => <Card key={b.kind} benefit={b} order={i} />);
-/** Their icons, and each limit and what it becomes, for the plaques round the bill, full screen. */
-export const BENEFIT_POINTS = benefits.map((b) => ({ icon: ICON[b.kind], was: [b.limit.title, b.before], now: [b.title, b.after] }));
+// (BENEFIT_POINTS, the same four as plaques round the bill full screen, went 2026-12-31: the four
+// points are shown once, on the dashboard.)

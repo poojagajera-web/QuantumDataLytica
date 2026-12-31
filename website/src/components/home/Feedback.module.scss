@@ -235,10 +235,11 @@ $gap: 20px;
     animation-delay: -21s;
   }
 
-  // Pointing at the wall (or a kind of work) stops it, to read.
+  // Pointing at the wall (or a kind of work) stops it, to read; so does the pause control.
   .wall:hover &,
   .wall:focus-within &,
-  .wall[data-pick] & {
+  .wall[data-pick] &,
+  .wall[data-paused] & {
     animation-play-state: paused;
   }
 }
@@ -452,8 +453,21 @@ $gap: 20px;
   }
 }
 
+// The pause control: in the wall's faded head, at its right (2026-12-31; not at its foot, where
+// the page's back-to-top button stands when the wall reaches the bottom of the screen).
+.pause {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 2;
+}
+
 // ---------- Standing still: reduced motion, and phones ----------
 @mixin still {
+  .pause {
+    display: none;
+  }
+
   .wall {
     height: auto;
     overflow: visible;

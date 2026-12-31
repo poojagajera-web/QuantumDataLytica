@@ -104,10 +104,11 @@ export const home = {
   // cover: databases (MySQL, PostgreSQL, MongoDB, MS SQL), spreadsheets (Google Sheet), CRMs (HubSpot,
   // Zoho, Salesforce, Pipedrive), email (Gmail), cloud storage (AWS S3, Google Drive, Dropbox,
   // OneDrive) and AI (OpenAI, Hugging Face). The button goes to the Data Integration feature page.
-  // Draft words.
+  // Draft words. (Title changed 2026-12-31: "Connect the tools…" was nearly the Platform page's own
+  // Integrations title, "Connect the tools you already run on.")
   integrations: {
     eyebrow: "Integrations",
-    title: ["Connect the tools", "your data lives in."],
+    title: ["Works with the tools", "your data lives in."],
     body: "Databases, spreadsheets, CRMs, email, cloud storage and AI. Ready-made machines connect them, and your workflows keep the data moving between them on schedule.",
     cta: { label: "Explore integrations", href: "/platform/data-integration/" },
     // For screen readers and search: the wall itself is a picture.
@@ -278,7 +279,8 @@ export const home = {
   how: {
     eyebrow: "How it works",
     title: ["From data source", "to business outcome."],
-    lead: "Follow one weekly report through Data Factory: connect the systems it needs, build its steps once, choose when it runs, then follow every run.",
+    // (Data Factory named as the app, 2026-12-31: the page never said what it was.)
+    lead: "Follow one weekly report through Data Factory, the QuantumDataLytica app: connect the systems it needs, build its steps once, choose when it runs, then follow every run.",
     steps: [
       {
         kind: "Connect",
@@ -293,7 +295,8 @@ export const home = {
       {
         kind: "Automate",
         title: "Set when and how it runs",
-        line: "Run it on a schedule, from an event, through an API or after another workflow finishes, and set the CPU and memory it runs with.",
+        // (CPU and memory dropped 2026-12-31: Capabilities and the FAQ already say it.)
+        line: "Run it on a schedule, from an event, through an API or after another workflow finishes.",
       },
       {
         kind: "Monitor",
@@ -344,15 +347,17 @@ export const home = {
   // Platform capabilities (user, 2026-12-24: in the place of "From moving information to using it"
   // and Impact, both removed as the website review asks). The nine capabilities and what each is
   // for are the review's "C. Platform capabilities", word for word; their grouping into three
-  // lanes is ours (draft). The line is the Platform page's own ("where every pipeline is built,
-  // run and watched in the same place"). Each row opens the page about it. Each row's line (user,
+  // lanes is ours (draft). The line was the Platform page's own ("where every pipeline is built,
+  // run and watched in the same place") until 2026-12-31; now it is the section's own (draft; two
+  // lines at most, or it rises above the title), and the button sends the reader on to the Platform
+  // page. Each row opens the page about it. Each row's line (user,
   // 2026-12-24: "clearer Capabilities lines"; the review's two or three words before, e.g.
   // "Automate execution") says what it does for you, from the site's own words: the Platform
   // menu's descriptions, the marketplace's 219 machines and the FAQ. Draft words.
   capabilities: {
     eyebrow: "Platform capabilities",
     title: ["Everything you need to", "build powerful workflows."],
-    lead: "One platform, where every pipeline is built, run and watched in the same place.",
+    lead: "The nine features behind every workflow. Open one to see it in detail.",
     cta: { label: "Explore the platform", href: "/platform/" },
     lanes: [
       {

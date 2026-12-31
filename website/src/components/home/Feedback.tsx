@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "
 import { Instrument_Serif } from "next/font/google";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Reveal } from "@/components/ui/Reveal";
+import { MotionToggle } from "@/components/ui/MotionToggle";
 import { home } from "@/content/home";
 import s from "./Feedback.module.scss";
 
@@ -103,7 +104,8 @@ function Card({ item, lit }: { item: Item; lit: boolean }) {
  * stops it, and a soft light follows the pointer on the card under it; pointing at one of the five
  * kinds lights the cards that use it and dims the rest; clicking one (user, 2026-12-04: "so the
  * user can read easily") holds the wall and glides its card(s) to the middle, lit, until it is
- * clicked again; the drift then goes on from there. With reduced motion (and on phones) the cards
+ * clicked again; the drift then goes on from there. A small control over the wall pauses and plays
+ * the drift (2026-12-31: moving text is hard to read). With reduced motion (and on phones) the cards
  * simply stand, each once. Pure CSS motion: without JS it drifts all the same.
  */
 export function Feedback() {
@@ -113,6 +115,7 @@ export function Feedback() {
   const [hover, setHover] = useState<Kind | null>(null);
   const [chosen, setChosen] = useState<Kind | null>(null);
   const pick = chosen ?? hover;
+  const [paused, setPaused] = useState(false);
   const wall = useRef<HTMLDivElement>(null);
 
   // Chosen: each column stops where it is and glides its card(s) of that kind to the middle of the
@@ -238,7 +241,7 @@ export function Feedback() {
         </div>
 
         <Reveal className={s.wallWrap} delay={0.2} y={60} rotateX={0}>
-          <div ref={wall} className={s.wall} data-pick={pick || undefined} onPointerMove={follow}>
+          <div ref={wall} className={s.wall} data-pick={pick || undefined} data-paused={paused || undefined} onPointerMove={follow}>
             {cols.map((list, c) => (
               <div key={c} className={s.col} data-col={c ? "down" : "up"}>
                 {/* (Its drift's length and way, as the CSS has them: read when a hold lets go.) */}
@@ -258,6 +261,7 @@ export function Feedback() {
               </div>
             ))}
           </div>
+          <MotionToggle className={s.pause} paused={paused} onToggle={() => setPaused((p) => !p)} what="moving quotes" />
         </Reveal>
       </div>
     </section>

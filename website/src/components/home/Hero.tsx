@@ -5,9 +5,9 @@ import { gsap, keepCssTransforms, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap"
 import { Button } from "@/components/ui/Button";
 import { home } from "@/content/home";
 import { HeroFlow } from "./HeroFlow";
-import { BENEFIT_CARDS, BENEFIT_POINTS } from "./Benefits";
+import { BENEFIT_CARDS } from "./Benefits";
 import { Solution } from "./Solution";
-import { Business, BIZ_SLOTS } from "./Business";
+import { Business } from "./Business";
 import { SolveScene } from "./SolveScenes";
 import { Integrations, addIntegrationsStory } from "./Integrations";
 import s from "./Hero.module.scss";
@@ -62,7 +62,8 @@ const fmt = (n: number, dec = 0) => n.toLocaleString("en-US", { minimumFractionD
  * rises away (Integrations); "From everyday data tasks to complex data operations." lights up word by word and the eight solution cards rise into place in a wave,
  * each one's live scene scanned in as it lands (SolveScenes); then 02's
  * dashboard forms, as it is without QuantumDataLytica; the bill opens full screen and comes down;
- * and back on the dashboard the four points are solved one by one. The hero renders on first paint
+ * and back on the dashboard the four points are solved one by one (the only place they are shown,
+ * since 2026-12-31: the full-screen bill no longer repeats them). The hero renders on first paint
  * with pure CSS; GSAP runs the workflows and adds the scroll story.
  */
 export function Hero() {
@@ -106,11 +107,9 @@ export function Hero() {
         const bzDial = bzPart("dial");
         const bzOrbit = biz?.querySelector<HTMLElement>("[data-bz-orbit]") ?? null;
         const tDial = q("[data-tdial]");
-        const bzSrcs = biz ? Array.from(biz.querySelectorAll<HTMLElement>("[data-bzs]")) : [];
-        const bzThreads = biz ? Array.from(biz.querySelectorAll<SVGGElement>("[data-bzt]")) : [];
         if (!wflow || !par || !sol || !panel || !cells.length) return;
-        // Placed by CSS translate (centred, or pinned by an edge) and moved by GSAP as well.
-        keepCssTransforms([...bzSrcs, bzPart("dec"), bzPart("logo")]);
+        // Placed by CSS translate (centred) and moved by GSAP as well.
+        keepCssTransforms([bzPart("dec"), bzPart("logo")]);
         sol.setAttribute("data-live", "");
 
         // Where an element sits in the stage, by layout (transforms don't count, so this
@@ -133,9 +132,11 @@ export function Hero() {
         let dialAt: [number, number] = [0, 0];
         let miniAt: [number, number] = [0, 0];
         let miniK = 0.66;
-        // On smaller screens CSS scales the scene's dial and benefits round the dial's centre
+        // On smaller screens CSS scales the scene's dial and its engraved scale round their centre
         // (the orbit); the dial's own moves happen inside that scale, so they are divided by it.
         let bzS = 1;
+        // The dial's own unit: it is drawn on a 500-unit grid, and stands larger on tall screens.
+        let bzU = 1;
         // "What you can solve" fits the whole stage with room to spare: its sizes are
         // in --su, so it is measured at full size and scaled down as far as it must be (again if
         // need be: smaller type can wrap differently).
@@ -167,6 +168,7 @@ export function Hero() {
             miniAt = centreIn(tDial);
             miniK = tDial.offsetWidth / (bzDial.offsetWidth || 500);
             bzS = (bzOrbit && parseFloat(getComputedStyle(bzOrbit).scale)) || 1;
+            bzU = (bzDial.offsetWidth || 500) / 500;
           }
         };
 
@@ -331,9 +333,6 @@ export function Hero() {
         const bzLogoY = bzSet(bzEl.logo, "y", "px");
         const bzLogoK = bzEl.logo ? scaler(bzEl.logo) : noop;
         const bzMark = bzEl.logo?.querySelector<SVGSVGElement>("svg") ?? null;
-        const bzSrcX = bzSrcs.map((el) => setter(el, "x", "px"));
-        const bzSrcY = bzSrcs.map((el) => setter(el, "y", "px"));
-        const bzSrcA = bzSrcs.map((el) => bzFade(el));
         const bzLast = new Map<string, number | boolean>();
         const bzChanged = (key: string, v: number | boolean) => {
           if (bzLast.get(key) === v) return false;
@@ -433,67 +432,51 @@ export function Hero() {
             bzDialK(r4(lerp(1, miniK / bzS, tm)));
 
             // The build. (Everything round the dial gathers to it and fades as it closes:
-            // keep.)
+            // keep.) Its stretches are fractions of the build: since 2026-12-31 (2.7 units, was
+            // 3.4) the mark and the bill keep their pace, and the four points no longer come in
+            // round the dial (they were in 0.02–0.13 and 0.64–0.92 of the old build).
             const sv = sceneP.v;
             const seg = (a: number, b: number) => clamp01((sv - a) / (b - a));
             const keep = 1 - bzGather;
-            const ti = out2(seg(0, 0.1));
+            const ti = out2(seg(0, 0.126));
             bzTitleA(r3(ti * keep));
             bzTitleY(r1((1 - ti) * 18 + bzGather * 46));
             // The engraving turns a little (two of its own repeats: it ends as it began); one
             // sweep of light crosses the steel as the mark comes up.
-            bzGuiR(r2(-30 * (1 - out2(seg(0.1, 0.4)))));
-            const sw = seg(0.17, 0.4);
+            bzGuiR(r2(-30 * (1 - out2(seg(0.126, 0.504)))));
+            const sw = seg(0.214, 0.504);
             bzSweepR(r1(lerp(-150, 220, inOut(sw))));
             bzSweepA(r3(Math.sin(Math.PI * sw)));
             // The figure, as on the tile, gives way to the mark: it builds, large, in the middle
             // of the dial, holds, and rises to twelve as the figure comes back.
-            bzReadA(r3(Math.max(1 - seg(0.1, 0.16), seg(0.39, 0.46))));
+            bzReadA(r3(Math.max(1 - seg(0.126, 0.2), seg(0.491, 0.579))));
             bzLabelA(r3(clamp01(o * 1.6 - 0.6) * keep));
-            const mb = seg(0.165, 0.29);
-            const mu = inOut(seg(0.33, 0.45));
+            const mb = seg(0.208, 0.365);
+            const mu = inOut(seg(0.416, 0.567));
             bzLogoA(r3(clamp01(mb * 4)));
-            bzLogoY(r1(119 * (1 - mu)));
+            bzLogoY(r1(119 * bzU * (1 - mu)));
             bzLogoK(r4(lerp(2.7, 1, mu)));
             const mq = Math.round(mb * 40) / 40;
             if (bzMark && bzChanged("mark", mq)) bzMark.style.setProperty("--b", String(mq));
-            // The bill runs down, its arc with it, from red to green.
-            const fx = Math.round(inOut(seg(0.44, 0.63)) * 80) / 80;
+            // The bill runs down, its arc with it, from red to green; the dial's four lume plots
+            // turn green with it, one after another.
+            const fx = Math.round(inOut(seg(0.554, 0.793)) * 80) / 80;
             if (bzDial && bzChanged("fix", fx)) {
               bzDial.style.setProperty("--fix", String(fx));
               if (bzNum) bzNum.textContent = fmt(Math.round(lerp(bill.before, bill.after, fx) / 10) * 10);
             }
-            // The four points: in from outside, as limits; then, once the bill is down, a thread
-            // runs out from the dial to each in turn and solves it, its plot turning green.
-            let lit = 0;
-            BIZ_SLOTS.forEach(([sx, sy], i) => {
-              const pin = out2(seg(0.02 + i * 0.025, 0.13 + i * 0.025));
-              const a0 = 0.64 + i * 0.065;
-              const tv = seg(a0, a0 + 0.075);
-              const on = tv >= 0.98;
-              const side = sx < 0 ? -1 : 1;
-              bzSrcX[i](r1(side * (1 - pin) * 64 - sx * 0.3 * bzGather));
-              bzSrcY[i](r1(-sy * 0.3 * bzGather));
-              bzSrcA[i](r3(pin * keep));
-              const ts = Math.round(tv * 30) / 30;
-              if (bzChanged(`t${i}`, ts)) {
-                bzThreads[i]?.style.setProperty("--t", String(ts));
-                bzThreads[i]?.toggleAttribute("data-on", ts > 0);
-              }
-              if (bzChanged(`on${i}`, on)) bzSrcs[i]?.toggleAttribute("data-on", on);
-              if (ts > 0.15) lit += 1;
-            });
+            const lit = Math.round(fx * 40) / 10;
             if (bzEl.lumes && bzChanged("lumes", lit)) bzEl.lumes.style.setProperty("--lumes", String(lit));
             bzThrA(r3(keep));
             bzThrK(r4(1 - 0.16 * bzGather));
-            // All four: the dial lights up (its halo comes up and settles), one glint crosses
-            // the mark; then the result in words.
-            bzHaloA(r3(seg(0.87, 0.92) * (1 - 0.38 * seg(0.93, 1)) * keep));
-            const shv = seg(0.86, 0.97);
+            // The bill is down: the dial lights up (its halo comes up and settles), one glint
+            // crosses the mark; then the result in words.
+            bzHaloA(r3(seg(0.8, 0.86) * (1 - 0.38 * seg(0.88, 1)) * keep));
+            const shv = seg(0.8, 0.94);
             const shine = shv > 0 && shv < 1;
             if (bzEl.logo && bzChanged("shine", shine)) bzEl.logo.toggleAttribute("data-shine", shine);
             bzShineX(r1(lerp(-110, 165, shv)));
-            const dv = out2(seg(0.9, 0.98));
+            const dv = out2(seg(0.86, 0.96));
             bzDecA(r3(dv * keep));
             bzDecY(r1((1 - dv) * 26 - bzGather * 40));
           }
@@ -614,12 +597,13 @@ export function Hero() {
 
         // 5. The bill, full screen. After a moment on the dashboard, the central tile opens to
         // fill the screen as the dark story dims behind it (the lights come on), its dial growing
-        // into the scene's instrument with the bill still on it. The four limits come in; the
-        // mark comes up in the middle of the dial and rises to twelve; the bill runs down; then
-        // a thread runs out to each point and solves it. A hold; then it all gathers and closes
-        // back into the tile, the dial settling onto the tile's own.
+        // into the scene's instrument with the bill still on it. The mark comes up in the middle
+        // of the dial and rises to twelve; the bill runs down, the dial's lume plots turning green;
+        // the result. A hold; then it all gathers and closes back into the tile, the dial settling
+        // onto the tile's own. (2026-12-31: the four points no longer come in round the dial, and
+        // no thread solves them here: 3.4 units, now 2.7.)
         const OPEN = COMPLETE + 1.25;
-        const BUILD = 3.4;
+        const BUILD = 2.7;
         const CLOSE = OPEN + 0.2 + BUILD + 0.5;
         tl.fromTo(openP, { v: 0 }, { v: 1, duration: 0.75, ease: "power2.inOut" }, OPEN)
           .fromTo(sceneP, { v: 0 }, { v: 1, duration: BUILD }, OPEN + 0.2)
@@ -629,14 +613,15 @@ export function Hero() {
         // changes over and the four points stand back; then the scroll solves them one at a
         // time, each with room of its own (user, 2026-12-02): it comes forward, a band of light
         // crosses it from the dial's side as it turns green, and it settles before the next.
-        // A hold, and the stage lets go.
+        // A hold, and the stage lets go. (0.85 units each until 2026-12-31, now 0.72: the story
+        // is shorter.)
         const SOLVE = CLOSE + 0.95;
         tl.fromTo(sq("[data-copywas]"), { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: 0.28, ease: "power1.in" }, SOLVE)
           .fromTo(sq("[data-skicker]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25 }, SOLVE + 0.28)
           .fromTo(sq("[data-stitle]"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, SOLVE + 0.32)
           .fromTo(sq("[data-sbody]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 }, SOLVE + 0.46)
           .fromTo(sq("[data-sclosing]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, SOLVE + 0.58);
-        const EACH = 0.85;
+        const EACH = 0.72;
         const FIRST = SOLVE + 0.55;
         tl.fromTo(dimP, { v: 0 }, { v: 1, duration: 0.35, ease: "sine.inOut" }, SOLVE + 0.2);
         fixP.forEach((p, i) => {
@@ -693,12 +678,7 @@ export function Hero() {
           }
           bizClip?.style.removeProperty("clip-path");
           gsap.set([bizClip, bizScrim].filter(Boolean), { clearProps: "opacity" });
-          gsap.set([bzDial, ...bzSrcs, ...Object.values(bzEl)].filter(Boolean), { clearProps: "transform,opacity" });
-          bzThreads.forEach((g) => {
-            g.style.removeProperty("--t");
-            g.removeAttribute("data-on");
-          });
-          bzSrcs.forEach((el) => el.removeAttribute("data-on"));
+          gsap.set([bzDial, ...Object.values(bzEl)].filter(Boolean), { clearProps: "transform,opacity" });
           bzDial?.style.removeProperty("--fix");
           bzMark?.style.removeProperty("--b");
           bzEl.lumes?.style.removeProperty("--lumes");
@@ -845,7 +825,7 @@ export function Hero() {
 
         <Solution cards={BENEFIT_CARDS} />
 
-        <Business points={BENEFIT_POINTS} />
+        <Business />
       </div>
     </div>
   );
