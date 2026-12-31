@@ -1,47 +1,34 @@
 import Link from "@/components/ui/SiteLink";
 import { Reveal } from "@/components/ui/Reveal";
-import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
 import { SOLUTIONS } from "@/content/solutions";
-import { Body, Eyebrow, Title } from "./parts";
+import { machine } from "./machines";
+import { Body, Note, Title } from "./parts";
 import { SolutionHero } from "./Hero";
-import { relatedCards } from "./relatedCards";
 import s from "./Manufacturing.module.scss";
 
-// Manufacturing (SEO/03 Solutions/07 Manufacturing): a blueprint. A drawing of two sites feeding
-// one report in the opening, the handoff as a work order, the preparation as a flow of bands,
-// the shared steps repeated across site columns, and monitoring as what it is and is not. Cyan
-// lines on navy. Every site, unit and figure is made up.
+// Manufacturing (SEO/03 Solutions/07 Manufacturing): a blueprint, cyan lines on navy. A drawing of
+// two sites feeding one report in the opening; the two sites' numbers as bands whose widths follow
+// the kilograms; and a plan with a new site joining the same steps, drawn with the machines it
+// uses (content/catalog.ts), the platform features in its title block. Every site and figure is
+// made up: 10,200 kg + 17,725 lb (8,040 kg) = 18,240 kg.
 
 const p = SOLUTIONS.manufacturing;
 
-const ORDER: [string, string][] = [
-  ["Owner", "Operations manager"],
-  ["Purpose", "Weekly output review"],
-  ["Sources", "Supported production exports"],
+// What each site keeps its numbers in, and the machine that reads it (by marketplace id).
+const INTAKE: { site: string; source: string; what: string; icon: IconName; id: number; fresh?: boolean }[] = [
+  { site: "Site A", source: "Excel file", what: "Reads the file.", icon: "sheet", id: 359 },
+  { site: "Site B", source: "Database", what: "Connects to the database.", icon: "db", id: 192 },
+  { site: "New site", source: "Google Sheet", what: "Reads the sheet.", icon: "table", id: 334, fresh: true },
 ];
-
-const SITES = ["Site A", "Site B", "Site C", "Site D"];
-const SHARED: [IconName, string][] = [
-  ["extract", "Collect"],
-  ["transform", "Align"],
-  ["check", "Check"],
+const SHARED: { what: string; icon: IconName; id: number }[] = [
+  { what: "Cleans, formats and converts the rows.", icon: "transform", id: 501 },
+  { what: "Sends the weekly report as an Excel file.", icon: "report", id: 298 },
 ];
-
-const IS: [IconName, string][] = [
-  ["pulse", "Workflow status"],
-  ["bell", "Alerts"],
-  ["history", "Run history"],
-];
-
-const ISNOT = ["Machinery monitoring", "Predictive maintenance", "Safety control"];
-
-const PATH = ["Begin with reporting preparation", "Validate the result", "Agree responsibility", "Extend the workflow"];
 
 export function ManufacturingPage() {
-  const [s1, s2, s3, s4] = p.sections;
-  const related = relatedCards(p.related.links);
+  const [s1, s2] = p.sections;
   return (
     <>
       {/* The shared opening, with a blueprint drawing of the handoff in the picture box. */}
@@ -49,7 +36,7 @@ export function ManufacturingPage() {
         slug="manufacturing"
         className={s.hero}
         note="Illustration: made-up sites and fields"
-        label="Illustration: a technical drawing of a production-reporting handoff. Production exports from two made-up sites run into one step that aligns site and period fields, which prepares a dataset for the production report's review."
+        label="Illustration: a technical drawing. Production exports from two made-up sites run into one step that brings units and dates into one format, which prepares one weekly production report."
         visual={
             <div className={s.drawing}>
               <svg viewBox="0 0 760 560" className={s.dwg} aria-hidden="true">
@@ -63,7 +50,7 @@ export function ManufacturingPage() {
                     Production export
                   </text>
                   <text x="40" y="156" className={s.tSub}>
-                    site · period · output
+                    week · output in kg
                   </text>
                 </g>
                 {/* Site B */}
@@ -76,7 +63,7 @@ export function ManufacturingPage() {
                     Production export
                   </text>
                   <text x="40" y="476" className={s.tSub}>
-                    plant · week · units
+                    date · output in lb
                   </text>
                 </g>
                 {/* Flows */}
@@ -89,10 +76,10 @@ export function ManufacturingPage() {
                     ALIGN
                   </text>
                   <text x="400" y="290" className={s.tMain}>
-                    Site and period
+                    Units and dates
                   </text>
                   <text x="400" y="316" className={s.tSub}>
-                    one set of fields
+                    one format
                   </text>
                 </g>
                 <path className={s.flow} d="M550 280 H 600" />
@@ -107,7 +94,7 @@ export function ManufacturingPage() {
                     Report
                   </text>
                   <text x="616" y="318" className={s.tSub}>
-                    for review
+                    every week
                   </text>
                 </g>
                 {/* Dimension line */}
@@ -115,7 +102,7 @@ export function ManufacturingPage() {
                   <path d="M20 530 H 740" />
                   <path d="M20 522 V 538 M740 522 V 538" />
                   <text x="380" y="552" textAnchor="middle">
-                    one defined operational review
+                    the same drawing every week
                   </text>
                 </g>
                 {/* Leader notes */}
@@ -123,14 +110,14 @@ export function ManufacturingPage() {
                   <path d="M465 225 V 160 H 520" />
                   <circle cx="465" cy="225" r="3" />
                   <text x="528" y="164">
-                    preparation steps, repeatable
+                    you set the rules once
                   </text>
                 </g>
               </svg>
               <div className={s.titleBlock}>
                 <span>
                   <small>Drawing</small>
-                  <b>Production-reporting handoff</b>
+                  <b>Weekly production report</b>
                 </span>
                 <span>
                   <small>Status</small>
@@ -145,204 +132,140 @@ export function ManufacturingPage() {
         }
       />
 
-      {/* The handoff, as a work order. */}
-      <section className={s.orderSec} data-header="dark">
-        <div className={`container ${s.orderGrid}`}>
-          <div className={s.orderCopy}>
-            <Eyebrow>Where to start</Eyebrow>
+      {/* Two sites' numbers into one report: the bands' widths follow the kilograms. */}
+      <section className={s.flowSec} data-header="dark" data-location="manufacturing-report">
+        <div className="container">
+          <div className={s.flowHead}>
             <Title t={s1.title} className={s.h2} />
             <Body body={s1.body} />
           </div>
-          <div className={s.ticket} role="img" aria-label="Illustration: a work order for a production-reporting handoff. Its owner is an operations manager, its purpose a weekly output review, and its sources supported production exports, with the connections still to confirm. Its steps: collect, align site and period, prepare the dataset.">
-            <div className={s.ticketMain}>
-              <p className={s.ticketHead}>
-                <span>Work order</span>
-                <b>Production-reporting handoff</b>
-              </p>
-              <div className={s.ticketFields}>
-                {ORDER.map(([k, val]) => (
-                  <p key={k}>
-                    <small>{k}</small>
-                    <b>{val}</b>
-                  </p>
-                ))}
-              </div>
-              <div className={s.ticketSteps}>
-                {["Collect exports", "Align site and period", "Prepare the dataset"].map((t, i) => (
-                  <span key={t} style={v({ "--i": i })}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className={s.ticketStub}>
-              <span className={s.stamp}>Confirm the source connections</span>
-              <span className={s.barcode} aria-hidden="true" />
-              <small>Illustration</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How the data reaches the report, as a flow of bands. */}
-      <section className={s.flowSec} data-header="dark">
-        <div className="container">
-          <div className={s.flowHead}>
-            <Title t={s2.title} className={s.h2} />
-            <Body body={s2.body} />
-          </div>
-          <div className={s.sankey} role="img" aria-label="Illustration: two made-up site exports, one in kilograms and one in pounds, flow as bands through extraction, a unit conversion to kilograms and an identifier match into one report. A thin band of exceptions branches off for your team's treatment, and the report is checked against the source records.">
-            <svg viewBox="0 0 1600 420" preserveAspectRatio="none" className={s.bands} aria-hidden="true">
-              <defs>
-                <linearGradient id="mf-band" x1="0" x2="1">
-                  <stop offset="0" stopColor="rgb(125 211 252)" stopOpacity="0.5" />
-                  <stop offset="1" stopColor="rgb(125 211 252)" stopOpacity="0.2" />
-                </linearGradient>
-              </defs>
-              <path d="M200 70 C 380 70, 420 160, 600 160 L 1000 160 C 1120 160, 1180 190, 1360 190" stroke="url(#mf-band)" strokeWidth="70" fill="none" />
-              <path d="M200 350 C 380 350, 420 250, 600 250 L 1000 250 C 1120 250, 1180 230, 1360 230" stroke="url(#mf-band)" strokeWidth="70" fill="none" />
-              <path d="M1000 285 C 1100 285, 1120 360, 1240 370" stroke="rgb(255 192 102 / 0.45)" strokeWidth="10" fill="none" />
-            </svg>
-            <span className={s.sNode} style={v({ "--x": "0%", "--y": "16.7%" })}>
-              <small>Site A export</small>
-              <b>Output · kg</b>
-            </span>
-            <span className={s.sNode} style={v({ "--x": "0%", "--y": "83.3%" })}>
-              <small>Site B export</small>
-              <b>Output · lb</b>
-            </span>
-            <span className={s.sStep} style={v({ "--x": "30%" })}>
-              <Icon name="extract" /> Extract
-            </span>
-            <span className={s.sStep} style={v({ "--x": "47%" })}>
-              <Icon name="transform" /> Convert to kg
-            </span>
-            <span className={s.sStep} style={v({ "--x": "63.5%" })}>
-              <Icon name="integrate" /> Match identifiers
-            </span>
-            <span className={s.sOut}>
-              <Icon name="report" />
-              <b>Report</b>
-              <small>Checked against source records</small>
-            </span>
-            <span className={s.sExc}>
-              <Icon name="alert" /> Exceptions · your treatment
-            </span>
-          </div>
-          <p className={s.defines}>
-            Your team defines
-            <span>Units</span>
-            <span>Identifiers</span>
-            <span>Exception treatment</span>
-          </p>
-        </div>
-      </section>
-
-      {/* The shared steps, repeated across site columns. */}
-      <section className={s.sitesSec} data-header="dark">
-        <div className="container">
-          <div className={s.sitesHead}>
-            <Title t={s3.title} className={s.h2} />
-            <Body body={s3.body} className={s.sitesBody} />
-          </div>
-          <div className={s.sites} role="img" aria-label="Illustration: QuantumLoop repeats one nested workflow, the same collect, align and check steps, across four made-up sites. Each site keeps its own sources and requirements.">
-            <div className={s.loopBar}>
-              <span className={s.loopTag}>
-                <Icon name="loop" /> QuantumLoop · repeats across locations
+          <Reveal y={50} rotateX={0}>
+            <div
+              className={s.sankey}
+              role="img"
+              aria-label="Illustration: Site A reports 10,200 kilograms and Site B 17,725 pounds. Both exports are read, converted to kilograms and matched by product code. Site B's figure becomes 8,040 kilograms, and the week's report shows 18,240 kilograms. Two rows are set aside to check."
+            >
+              <svg viewBox="0 0 1600 420" preserveAspectRatio="none" className={s.bands} aria-hidden="true">
+                <defs>
+                  <linearGradient id="mf-band" gradientUnits="userSpaceOnUse" x1="200" x2="1400">
+                    <stop offset="0" stopColor="rgb(125 211 252)" stopOpacity="0.62" />
+                    <stop offset="1" stopColor="rgb(125 211 252)" stopOpacity="0.26" />
+                  </linearGradient>
+                </defs>
+                <path d="M190 104 C 370 104, 410 168, 590 168 H 1400" stroke="url(#mf-band)" strokeWidth="85" fill="none" />
+                <path d="M190 324 C 370 324, 410 247, 590 247 H 1400" stroke="url(#mf-band)" strokeWidth="67" fill="none" />
+                <path className={s.pulse} d="M190 104 C 370 104, 410 168, 590 168 H 1400" pathLength={100} />
+                <path className={s.pulse} d="M190 324 C 370 324, 410 247, 590 247 H 1400" pathLength={100} />
+                <path d="M1010 277 C 1090 277, 1100 352, 1200 356" stroke="rgb(255 192 102 / 0.7)" strokeWidth="9" fill="none" />
+              </svg>
+              <span className={s.sNode} style={v({ "--y": "24.8%" })}>
+                Site A
+                <b>
+                  10,200 <i>kg</i>
+                </b>
+              </span>
+              <span className={s.sNode} style={v({ "--y": "77.2%" })}>
+                Site B
+                <b>
+                  17,725 <i data-lb="">lb</i>
+                </b>
+              </span>
+              <span className={s.sStep} style={v({ "--x": "31%" })}>
+                <Icon name="extract" /> Read
+              </span>
+              <span className={s.sStep} style={v({ "--x": "44.5%" })}>
+                <Icon name="transform" /> Convert to kg
+              </span>
+              <span className={s.sStep} style={v({ "--x": "61%" })}>
+                <Icon name="integrate" /> Match product codes
+              </span>
+              <span className={s.sKg} style={v({ "--y": "40%" })}>
+                10,200 kg
+              </span>
+              <span className={s.sKg} style={v({ "--y": "58.8%" })}>
+                8,040 kg
+              </span>
+              <span className={s.sOut} data-header="light">
+                This week
+                <b>18,240</b>
+                <small>kg from both sites</small>
+              </span>
+              <span className={s.sExc}>
+                <Icon name="flag" /> 2 rows set aside to check
               </span>
             </div>
-            {SITES.map((site, i) => (
-              <div key={site} className={s.site} style={v({ "--i": i })}>
-                <p className={s.siteName}>{site}</p>
-                <div className={s.nest}>
-                  <small>
-                    <Icon name="nest" /> Nested workflow
-                  </small>
-                  {SHARED.map(([icon, t]) => (
-                    <span key={t} className={s.nStep}>
-                      <Icon name={icon} />
-                      {t}
+          </Reveal>
+          <div className={s.under}>
+            <Note>Illustration: made-up sites and figures</Note>
+          </div>
+        </div>
+      </section>
+
+      {/* The plan: a new site joins the same steps; the machines are links. */}
+      <section className={s.planSec} data-header="dark" data-location="manufacturing-machines">
+        <div className="container">
+          <div className={s.plan}>
+            <div className={s.planHead}>
+              <Title t={s2.title} className={s.h2} />
+              <Body body={s2.body} />
+            </div>
+            <div className={s.layout}>
+              <ul className={s.intake}>
+                {INTAKE.map((x) => {
+                  const m = machine(x.id);
+                  return (
+                    <li key={x.site} data-new={x.fresh ? "" : undefined}>
+                      <span className={s.plate}>
+                        <b>{x.site}</b>
+                        {x.source}
+                      </span>
+                      <Link href={m.href} className={s.part}>
+                        <Icon name={x.icon} />
+                        <span>
+                          <b>{m.name}</b>
+                          {x.what}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <svg className={s.lines} viewBox="0 0 120 300" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 50 H60 V150 H120" />
+                <path d="M0 150 H120" />
+                <path data-new="" d="M0 250 H60 V150 H120" />
+              </svg>
+              <div className={s.shared}>
+                <p>Same steps for every site</p>
+                {SHARED.map((x) => {
+                  const m = machine(x.id);
+                  return (
+                    <Link key={x.id} href={m.href} className={s.part}>
+                      <Icon name={x.icon} />
+                      <span>
+                        <b>{m.name}</b>
+                        {x.what}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+            <ul className={s.block}>
+              {p.more.map((x) => (
+                <li key={x.href}>
+                  <Link href={x.href}>
+                    <Icon name={x.icon} />
+                    <span>
+                      <b>{x.label}</b>
+                      {x.text}
                     </span>
-                  ))}
-                </div>
-                <p className={s.siteReq}>Own sources and requirements</p>
-              </div>
-            ))}
+                    <Icon name="arrow" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className={s.sitesNote}>A consistent approach, not identical data quality across plants</p>
-        </div>
-      </section>
-
-      {/* Monitoring: what it is, what it is not, and the order to grow in. */}
-      <section className={s.monSec} data-header="dark">
-        <div className="container">
-          <div className={s.monGrid}>
-            <div className={s.monCopy}>
-              <Title t={s4.title} className={s.h2} />
-              <Body body={s4.body} />
-            </div>
-            <div className={s.isPanel}>
-              <div className={s.is}>
-                <p className={s.isHead}>Is</p>
-                {IS.map(([icon, t], i) => (
-                  <p key={t} className={s.isRow} style={v({ "--i": i })}>
-                    <Icon name={icon} />
-                    {t}
-                    <i className={s.live} />
-                  </p>
-                ))}
-              </div>
-              <div className={s.isNot}>
-                <p className={s.isHead}>Is not</p>
-                {ISNOT.map((t) => (
-                  <p key={t} className={s.notRow}>
-                    <Icon name="x" />
-                    <s>{t}</s>
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
-          <Reveal className={s.path} stagger={0.08} y={24} rotateX={0}>
-            {PATH.map((t, i) => (
-              <div key={t} className={s.pathStep} data-last={i === PATH.length - 1 ? "" : undefined}>
-                <span className={s.pathDot} />
-                <b>{t}</b>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* The related pages, as drawing sheets with crop marks. */}
-      <section className={s.sheetSec} data-header="dark" data-location="manufacturing-related">
-        <div className="container">
-          <div className={s.sheetHead}>
-            <SplitHeading className={s.h2}>
-              {p.related.title[0]} <em>{p.related.title[1]}</em>
-            </SplitHeading>
-            <Reveal delay={0.08} y={28} rotateX={0}>
-              <p className={s.sheetIntro}>{p.related.intro}</p>
-            </Reveal>
-          </div>
-          <Reveal className={s.sheets} stagger={0.08} y={36} rotateX={0}>
-            {related.map((c) => (
-              <div key={c.href}>
-                <Link href={c.href} className={s.sheet}>
-                  <span className={s.crop} aria-hidden="true" />
-                  <span className={s.sheetIcon}>
-                    <Icon name={c.icon} />
-                  </span>
-                  <span className={s.sheetKind}>{c.kind}</span>
-                  <b>{c.label}</b>
-                  <span className={s.sheetText}>{c.text}</span>
-                  <span className={s.sheetGo}>
-                    Explore the feature <Icon name="arrow" />
-                  </span>
-                </Link>
-              </div>
-            ))}
-          </Reveal>
         </div>
       </section>
     </>

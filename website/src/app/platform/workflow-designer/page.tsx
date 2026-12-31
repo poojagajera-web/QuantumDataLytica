@@ -4,15 +4,15 @@ import { SHARE_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { FaqSection } from "@/components/home/FaqSection";
 import { PlatformHero } from "@/components/platform/PlatformHero";
-import { Designer } from "@/components/platform/Designer";
-import { WdBlocks } from "@/components/platform/WdSections";
+import { WdHeroPortal } from "@/components/platform/WdHeroPortal";
 import { WdHow } from "@/components/platform/WdHow";
-import { WdMachines } from "@/components/platform/WdMachines";
+import { WdTemplates } from "@/components/platform/WdSections";
 
-// Workflow Designer: SEO/02 Platform/01 Workflow Designer (copy final v1, 14 October 2026),
-// built from the /platform/ parts: its hero (with this page's words), the draggable canvas,
-// How it works as four stacked cards (WdHow), Quantum Machines as an isometric line (WdMachines),
-// the remaining text sections, the FAQ, and the shared close (its words by path).
+// Workflow Designer, as a plain product page (user, 2026-12-31): the real portal in the hero, how
+// it works in three stacked cards, templates, three questions, and the shared close (its words by
+// path). Removed that day (in git at 84df833): the separate canvas section, Quantum Machines (it has
+// its own page) and the four tiles about scheduling, QuantumLoop, nesting and monitoring (each has
+// its own page, and /platform/ introduces them).
 export const metadata: Metadata = {
   title: wd.meta.title,
   description: wd.meta.description,
@@ -24,11 +24,9 @@ export default function WorkflowDesignerPage() {
   return (
     <>
       <JsonLd data={wdSchema} />
-      <PlatformHero copy={wd.hero} />
-      <Designer copy={wd.see} />
+      <PlatformHero copy={wd.hero} visual={<WdHeroPortal />} />
       <WdHow />
-      <WdMachines />
-      <WdBlocks />
+      <WdTemplates />
       <FaqSection items={wdFaq} eyebrow={wd.faq.eyebrow} title={wd.faq.title} button="Request a demo" location="workflow-designer-faq" />
     </>
   );

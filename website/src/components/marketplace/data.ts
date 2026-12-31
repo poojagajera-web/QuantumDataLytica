@@ -1,4 +1,4 @@
-import { CATALOG, PUBLISHERS, type Block } from "@/content/catalog";
+import { ALSO_FOUND_BY, CATALOG, PUBLISHERS, type Block } from "@/content/catalog";
 import { SHELVES } from "@/content/marketplace";
 
 // The marketplace's machines and categories, ready for the page: counts, search text, the map.
@@ -30,7 +30,7 @@ export const MACHINES: Machine[] = CATALOG.map(([id, name, cat, pub, price, bloc
   price,
   blocks,
   line: first(blocks),
-  hay: [name, SHELVES[cat].label, PUBLISHERS[pub], ...blocks.flat()].join(" ").toLowerCase(),
+  hay: [name, SHELVES[cat].label, PUBLISHERS[pub], ALSO_FOUND_BY[id] ?? "", ...blocks.flat()].join(" ").toLowerCase(),
   order,
 }));
 

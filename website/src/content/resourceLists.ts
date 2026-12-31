@@ -2,8 +2,8 @@
 // every published post and use case, newest first, with its own title, date, author, category and
 // cover (downloaded to public/images). Each post has its own page (content/blogPosts.ts, built
 // 2026-12-14), and so does each use case (content/pages.ts, 2026-12-18), at the old addresses.
-// Use-case titles are kept as published; their figures other than Hotel Switchboard's 51% / 160+
-// are not approved (flagged to the user).
+// Use-case titles are kept as published, except Hotel Switchboard's figures: 72% (user, 2026-12-31;
+// published as 51%) and 160+ (user, 2026-12-11). The other cases' figures are not approved (flagged).
 
 export type Post = { title: string; href: string; date: string; author: string; category: string; excerpt: string; image: string; w: number; h: number };
 export type UseCase = { title: string; href: string; date: string; industry: string; line: string; image: string; w: number; h: number };
@@ -16,7 +16,7 @@ export const POSTS: Post[] = [
     author: "Nitin Suvagiya",
     category: "Workflow Automation",
     excerpt: "Reusable data pipelines let you build a data process once and run it across many customers, properties, or business units by changing configuration instead of code.",
-    image: "/images/posts/reusable-data-pipelines.jpg",
+    image: "/images/posts/reusable-data-pipelines-72.jpg",
     w: 1024,
     h: 538,
   },
@@ -475,12 +475,12 @@ export const USE_CASES: UseCase[] = [
     h: 683,
   },
   {
-    title: "How Hotel Switchboard Cut Cloud Costs by 51% and Scaled to 160+ Properties Using QuantumDataLytica",
+    title: "How Hotel Switchboard Cut Cloud Costs by 72% and Scaled to 160+ Properties Using QuantumDataLytica",
     href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
     date: "2025-12-01",
     industry: "Hospitality",
     line: "Hotel Switchboard is a hospitality analytics and revenue intelligence platform that supports multi-property hotel groups across the United States. As their customer base grew, so did the complexity of their data automation.",
-    image: "/images/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study.jpg",
+    image: "/images/use-cases/hotel-switchboard-cloud-cost-reduction-72.jpg",
     w: 1024,
     h: 507,
   },

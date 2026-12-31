@@ -120,5 +120,5 @@ const fig0 = (
   </Board>
 );
 
-// Sections 2-5 are drawn in QlStory.
+// (Where looping helps is drawn by QlStory.)
 export const qlFigs = [fig0] as const;

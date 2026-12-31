@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SOLUTIONS, type SolutionSlug } from "@/content/solutions";
-import { SHARE_BASE } from "@/lib/site";
+import { SHARE_BASE, SITE } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { FaqSection } from "@/components/home/FaqSection";
 import { HubPage } from "./Hub";
@@ -35,17 +35,58 @@ export function SolutionPage({ slug }: { slug: SolutionSlug }) {
   const Page = PAGES[slug];
   return (
     <>
-      <JsonLd data={p.schema} />
+      <JsonLd data={solutionSchema(slug)} />
       <Page />
       <FaqSection
         items={p.faq}
         eyebrow="FAQ"
-        title={slug === "hub" ? ["Questions about", "solutions by industry."] : [p.name, "questions."]}
+        title={p.faqTitle}
         button="Request a demo"
         location={`${key}-faq`}
       />
     </>
   );
+}
+
+/** The page's JSON-LD (the documents' schema.jsonld shape), its FAQ from the page's own questions. */
+function solutionSchema(slug: SolutionSlug) {
+  const p = SOLUTIONS[slug];
+  const url = `${SITE.url}${p.href}`;
+  const crumbs = [
+    { name: "Home", item: `${SITE.url}/` },
+    { name: "Solutions", item: `${SITE.url}/solutions/` },
+    ...(slug === "hub" ? [] : [{ name: p.name, item: url }]),
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: p.meta.title,
+        description: p.meta.description,
+        inLanguage: "en-US",
+        isPartOf: { "@id": `${SITE.url}/#website` },
+        about: { "@id": `${SITE.url}/#organization` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: p.faq.map((q) => ({
+          "@type": "Question",
+          name: q.question,
+          acceptedAnswer: { "@type": "Answer", text: q.answer },
+        })),
+      },
+    ],
+  };
 }
 
 /** The page's metadata, from its document. */

@@ -1,21 +1,20 @@
+import type { ReactNode } from "react";
 import Link from "@/components/ui/SiteLink";
 import { Reveal } from "@/components/ui/Reveal";
-import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
+import { BRANDS } from "@/components/home/integrationLogos";
 import { SOLUTIONS } from "@/content/solutions";
-import { Body, Eyebrow, Title } from "./parts";
+import { Body, Note, Title } from "./parts";
 import { SolutionHero } from "./Hero";
-import { relatedCards } from "./relatedCards";
 import { rosette, wavePeriod } from "./guilloche";
 import s from "./Financial.module.scss";
 
 // Financial Services (SEO/03 Solutions/05 Financial Services), in violet over the brand's cobalt,
-// with engraved line work as on a statement. One idea runs through the page: what the platform
-// does is drawn on dark panels; what your people decide is drawn on paper (the signal's
-// decisions, the reviewers' sign-off). The opening's review pack, a term sheet for the signal,
-// one record's lineage through the five steps, the controls with a working proof each, and a
-// week of run evidence. Every file, record, amount and run is made up.
+// with engraved line work as on a statement. The opening's review pack; one of its records
+// followed through the five steps, a paper slip for what each step leaves; the marketplace's
+// invoice and exchange rate machines at work; and three platform features as ledger rows. The
+// machines are real (content/catalog.ts); every file, record, client, amount and rate is made up.
 
 const p = SOLUTIONS["financial-services"];
 
@@ -53,7 +52,7 @@ function WaveBand({ id, className }: { id: string; className?: string }) {
 }
 
 // ---------- The opening: a review pack ----------
-const FILES = ["ledger_oct.csv", "custody_export.xlsx", "payments_wk42.csv"];
+const FILES = ["branch_03.csv", "branch_07.xlsx", "payments_wk42.csv"];
 // Each record's date as its source wrote it, then in the one agreed format.
 const PACK: { id: string; raw: string; date: string; amt: string; review: boolean }[] = [
   { id: "R-2201", raw: "12/10/2026", date: "2026-10-12", amt: "4,180.00", review: false },
@@ -63,48 +62,103 @@ const PACK: { id: string; raw: string; date: string; amt: string; review: boolea
   { id: "R-2205", raw: "Oct 8, 2026", date: "2026-10-08", amt: "2,975.25", review: false },
 ];
 
-// ---------- The signal ----------
-const FIELDS = ["Record", "Date", "Amount", "Counterparty"];
-const DECISIONS = ["Exceptions", "Escalation", "Approval"];
+// ---------- One record, step by step ----------
+// Record R-2202 from the pack above: what each step leaves of it.
+const Row = ({ k, children, changed }: { k: string; children: ReactNode; changed?: boolean }) => (
+  <span className={s.slipRow} data-new={changed ? "" : undefined}>
+    {k}
+    <b>{children}</b>
+  </span>
+);
+const BRANCHES = [38, 52, 30, 61, 44, 27, 88, 35, 49];
+const STEPS: { icon: IconName; name: string; line: string; slip: ReactNode }[] = [
+  {
+    icon: "extract",
+    name: "Extract",
+    line: "Reads the branch's file as it is.",
+    slip: (
+      <>
+        <Row k="Date">10 Oct 2026</Row>
+        <Row k="Amount">92400</Row>
+        <Row k="Branch">Br. 7</Row>
+      </>
+    ),
+  },
+  {
+    icon: "transform",
+    name: "Transform",
+    line: "Puts dates, amounts and names in one format.",
+    slip: (
+      <>
+        <Row k="Date" changed>
+          2026-10-10
+        </Row>
+        <Row k="Amount" changed>
+          92,400.00
+        </Row>
+        <Row k="Branch" changed>
+          Branch 7
+        </Row>
+      </>
+    ),
+  },
+  {
+    icon: "integrate",
+    name: "Integrate",
+    line: "Adds it to the records from every branch.",
+    slip: (
+      <span className={s.slipSet}>
+        <b>1,284</b>
+        records, 9 branches
+      </span>
+    ),
+  },
+  {
+    icon: "analyse",
+    name: "Analyze",
+    line: "Adds up each branch for the report.",
+    slip: (
+      <span className={s.slipBars}>
+        <span>
+          {BRANCHES.map((h, i) => (
+            <i key={i} data-on={i === 6 ? "" : undefined} style={v({ height: `${h}%` })} />
+          ))}
+        </span>
+        Total by branch
+      </span>
+    ),
+  },
+  {
+    icon: "score",
+    name: "Score",
+    line: "Marks it, because it is over the limit you set.",
+    slip: (
+      <>
+        <Row k="Your limit">50,000.00</Row>
+        <Row k="Amount">92,400.00</Row>
+        <span className={s.stamp}>To review</span>
+      </>
+    ),
+  },
+];
 
-// ---------- The five steps ----------
-const STEPS: [IconName, string, string, string][] = [
-  ["extract", "Extract", "Read the selected source files", "Which files, from which approved location"],
-  ["transform", "Transform", "Standardize dates and formats", "One date format for every record"],
-  ["integrate", "Integrate", "Bring the records together", "One set for the analyst to review"],
-  ["analyse", "Analyze", "Summarize what the analyst sees", "The view your reviewers asked for"],
-  ["score", "Score", "Only with an agreed meaning", "A score is only as useful as its agreed meaning"],
+// ---------- Invoices and exchange rates ----------
+const SHEETS = BRANDS.find((b) => b.key === "sheets");
+const CLIENTS: [string, string][] = [
+  ["Maple & Co", "1,840.00"],
+  ["Harbor Foods", "620.00"],
+  ["Lindgren Studio", "2,310.00"],
 ];
-const SUMMARY = [62, 38, 84, 27, 51];
-
-// ---------- The controls ----------
-const ROLES: [string, boolean, boolean, boolean][] = [
-  ["Analyst", true, false, false],
-  ["Reviewer", true, true, false],
-  ["Admin", true, true, true],
+const RATES: [string, string, string][] = [
+  ["EUR", "Euro", "0.9214"],
+  ["GBP", "British pound", "0.7836"],
+  ["INR", "Indian rupee", "84.0520"],
+  ["JPY", "Japanese yen", "149.3100"],
+  ["CHF", "Swiss franc", "0.8641"],
 ];
-const AUDIT: [string, string][] = [
-  ["06:04", "Workflow run completed"],
-  ["09:12", "Analyst opened the review pack"],
-  ["09:30", "Admin changed a role"],
-];
-const SIGNOFF = ["Permissions for the proposed process", "Data handling", "Fit for the proposed process"];
-
-// ---------- The run evidence ----------
-type Tone = "ok" | "miss" | "odd";
-const RUNS: { day: string; date: string; n: number | null; tone: Tone }[] = [
-  { day: "Mon", date: "12 Oct", n: 1284, tone: "ok" },
-  { day: "Tue", date: "13 Oct", n: 1301, tone: "ok" },
-  { day: "Wed", date: "14 Oct", n: null, tone: "miss" },
-  { day: "Thu", date: "15 Oct", n: 212, tone: "odd" },
-  { day: "Fri", date: "16 Oct", n: 1296, tone: "ok" },
-];
-const RUN_MAX = 1400;
-const USUAL: [number, number] = [1250, 1320];
 
 export function FinancialPage() {
-  const [s1, s2, s3, s4] = p.sections;
-  const related = relatedCards(p.related.links);
+  const [s1, s2] = p.sections;
   return (
     <>
       {/* The shared opening: a review pack, its dates turning into one format, its source files
@@ -112,7 +166,7 @@ export function FinancialPage() {
       <SolutionHero
         slug="financial-services"
         className={s.hero}
-        label="Illustration: a review pack prepared from three made-up source files. Each record's date, written differently by each source, is standardized to one format; two records are marked for an analyst's review. Exceptions, escalation and approval stay with your business, and the analyst's sign-off line is empty."
+        label="Illustration: a review pack prepared from three made-up source files. Each record's date, written differently by each source, is standardized to one format; two records are marked for an analyst's review, and the analyst's sign-off line is empty."
         note="Illustration: made-up files, records and amounts"
         visual={
           <div className={s.pack}>
@@ -122,14 +176,14 @@ export function FinancialPage() {
                   <Icon name="sheet" />
                   <span>
                     <b>{f}</b>
-                    <small>Selected source</small>
+                    <small>Source file</small>
                   </span>
                 </span>
               ))}
             </div>
 
-            <div className={s.sheet}>
-              <div className={s.sheetHead}>
+            <div className={s.sheet} data-header="light">
+              <div className={s.sheetHead} data-header="dark">
                 <WaveBand id="fs-band-pack" className={s.band} />
                 <span className={s.sheetTitle}>
                   <small>Prepared for review</small>
@@ -139,7 +193,7 @@ export function FinancialPage() {
               </div>
               <div className={s.sheetMeta}>
                 <span>
-                  <small>Sources</small>3 selected files
+                  <small>Sources</small>3 files
                 </span>
                 <span>
                   <small>Dates</small>One format
@@ -167,7 +221,7 @@ export function FinancialPage() {
                 ))}
               </div>
               <div className={s.sheetFoot}>
-                <span>Exceptions, escalation and approval: your business decides</span>
+                <span>Your analysts decide what happens next</span>
                 <span className={s.sign}>
                   <i />
                   <small>Analyst</small>
@@ -178,401 +232,186 @@ export function FinancialPage() {
         }
       />
 
-      {/* The signal, as a term sheet: drafted on paper before any workflow is built. */}
-      <section className={s.signalSec} data-header="dark">
-        <div className={`container ${s.signalGrid}`}>
-          <div className={s.termWrap}>
-            <div
-              className={s.paper}
-              role="img"
-              aria-label="Illustration: a signal definition, drafted before any workflow is built. The review question: which records need an analyst's review this week? The fields needed: record, date, amount and counterparty. The sources: selected source files. Exceptions, escalation and approval are each left for your business to decide and sign."
-            >
-              <Rosette className={s.watermark} />
-              <div className={s.paperHead}>
-                <span>
-                  <small>Before any workflow is built</small>
-                  <b>Signal definition</b>
-                </span>
-                <span className={s.stamp}>Draft</span>
-              </div>
-              <dl className={s.terms}>
-                <div>
-                  <dt>Review question</dt>
-                  <dd className={s.question}>&ldquo;Which records need an analyst&rsquo;s review this week?&rdquo;</dd>
-                </div>
-                <div>
-                  <dt>Fields needed</dt>
-                  <dd className={s.fieldChips}>
-                    {FIELDS.map((t, i) => (
-                      <span key={t} style={v({ "--i": i })}>
-                        <Icon name="check" />
-                        {t}
-                      </span>
-                    ))}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Sources</dt>
-                  <dd className={s.sourceList}>
-                    Selected source files
-                    <span>
-                      {FILES.map((f) => (
-                        <code key={f}>{f}</code>
-                      ))}
-                    </span>
-                  </dd>
-                </div>
-              </dl>
-              <div className={s.decide}>
-                <p className={s.decideHead}>
-                  <Icon name="lock" />
-                  Decisions for your business
-                </p>
-                <div className={s.decideRow}>
-                  {DECISIONS.map((t) => (
-                    <span key={t}>
-                      <b>{t}</b>
-                      <i />
-                      <small>Your business</small>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className={s.signalCopy}>
-            <Eyebrow>Where to start</Eyebrow>
+      {/* One record of the pack, followed through the five steps. */}
+      <section className={s.stepsSec} data-header="dark" data-location="financial-steps">
+        <div className="container">
+          <div className={s.stepsHead}>
             <Title t={s1.title} className={s.h2} />
             <Body body={s1.body} />
+          </div>
+          <Reveal y={50} rotateX={0}>
+            <div
+              className={s.lineage}
+              role="img"
+              aria-label="Illustration: one made-up record followed through five steps. Extract reads it from a branch's file. Transform puts its date, amount and branch name in one format. Integrate adds it to 1,284 records from nine branches. Analyze adds up each branch for the report. Score marks it for review, because its amount of 92,400 is over a limit of 50,000."
+            >
+              <div className={s.lineageBar}>
+                <span>
+                  <Icon name="doc" />
+                  Record R-2202
+                </span>
+                <small>From branch_07.xlsx, row 14</small>
+              </div>
+              <div className={s.cols}>
+                <span className={s.spine}>
+                  <i />
+                </span>
+                {STEPS.map((x, i) => (
+                  <div key={x.name} className={s.col} style={v({ "--i": i })}>
+                    <span className={s.node}>
+                      <Icon name={x.icon} />
+                    </span>
+                    <b className={s.colName}>{x.name}</b>
+                    <span className={s.slip} data-header="light" data-stack={x.name === "Integrate" ? "" : undefined}>
+                      {x.slip}
+                    </span>
+                    <p>{x.line}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+          <div className={s.under}>
+            <Note>Illustration: a made-up record, branches and limit</Note>
           </div>
         </div>
       </section>
 
-      {/* One record's lineage: the five steps on one line, what each contributes beneath it. */}
-      <section className={s.stepsSec} data-header="dark">
+      {/* The invoice machines and the exchange rate machine, each at work, with its link. */}
+      <section className={s.moneySec} data-header="dark" data-location="financial-machines">
         <div className="container">
           <div className={s.stepsHead}>
             <Title t={s2.title} className={s.h2} />
             <Body body={s2.body} />
           </div>
-          <div
-            className={s.lineage}
-            role="img"
-            aria-label="Illustration: one made-up record's lineage through five Quantum Machines connected in Workflow Designer, each with a documented purpose. Extract reads three selected source files. Transform standardizes dates, for example 12/10/2026 to 2026-10-12. Integrate brings them into one record set of 1,284 records. Analyze summarizes what the analyst sees, by counterparty. Score shows no value: a score is only as useful as its agreed meaning, and no installed fraud model or validated risk methodology is claimed."
-          >
-            <div className={s.lineageBar}>
-              <span>
-                <Icon name="canvas" />
-                One record, step by step
-              </span>
-              <small>Quantum Machines · connected in Workflow Designer</small>
-            </div>
-            <div className={s.cols}>
-              <span className={s.spine}>
-                <i />
-              </span>
-              {STEPS.map(([icon, name, purpose, note], i) => (
-                <div key={name} className={s.col} data-k={name === "Score" ? "score" : undefined} style={v({ "--i": i })}>
-                  <span className={s.node}>
-                    <Icon name={icon} />
-                  </span>
-                  <b className={s.colName}>{name}</b>
-                  <div className={s.contrib}>
-                    {i === 0 && (
-                      <span className={s.cFiles}>
-                        {FILES.map((f) => (
-                          <code key={f}>
-                            <Icon name="sheet" />
-                            {f}
-                          </code>
-                        ))}
-                      </span>
-                    )}
-                    {i === 1 && (
-                      <span className={s.cDates}>
-                        {PACK.slice(0, 3).map((r) => (
-                          <span key={r.id}>
-                            <code>{r.raw}</code>
-                            <Icon name="arrow" />
-                            <code data-k="iso">{r.date}</code>
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                    {i === 2 && (
-                      <span className={s.cSet}>
-                        <b>1,284</b>
-                        <small>records in one set</small>
-                        <span>
-                          <i />
-                          <i />
-                          <i />
-                        </span>
-                      </span>
-                    )}
-                    {i === 3 && (
-                      <span className={s.cBars}>
-                        <span>
-                          {SUMMARY.map((h, k) => (
-                            <i key={k} style={v({ height: `${h}%` })} />
-                          ))}
-                        </span>
-                        <small>By counterparty</small>
-                      </span>
-                    )}
-                    {i === 4 && (
-                      <span className={s.cScore}>
-                        <svg viewBox="0 0 120 70">
-                          <path d="M10 64 A50 50 0 0 1 110 64" pathLength={1} />
+          <div className={s.money}>
+            <Reveal className={s.moneyCard} y={50} rotateX={0}>
+              <div className={s.bill} role="img" aria-label="Illustration: a row of a Google Sheet, for a made-up client, becomes invoice 1048 for 1,840 dollars as a PDF, which Gmail sends to the client.">
+                <div className={s.rows}>
+                  <p>
+                    {SHEETS && (
+                      <span className={s.sheetsMark} style={v({ "--bg": SHEETS.bg })}>
+                        <svg viewBox={SHEETS.view} aria-hidden="true">
+                          <path d={SHEETS.d} />
                         </svg>
-                        <b>—</b>
-                        <small>Needs an agreed meaning</small>
                       </span>
                     )}
-                  </div>
-                  <p className={s.purpose}>
-                    <small>Purpose</small>
-                    {purpose}
+                    Google Sheet
                   </p>
-                  <p className={s.colNote}>{note}</p>
-                  {name === "Score" && <p className={s.claim}>No installed fraud model or validated risk methodology is claimed.</p>}
+                  {CLIENTS.map(([who, sum], i) => (
+                    <span key={who} data-on={i ? undefined : ""}>
+                      {who}
+                      <b>{sum}</b>
+                    </span>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* The controls: each confirmed capability with a working proof; your reviewers' sign-off on
-          paper, still pending. */}
-      <section className={s.vaultSec} data-header="dark">
-        <div className={`container ${s.vaultGrid}`}>
-          <div className={s.vaultCopy}>
-            <Title t={s3.title} className={s.h2} />
-            <Body body={s3.body} />
-            <p className={s.notClaimed}>
-              <span>Not claimed</span>
-              <s>Financial regulatory approval</s>
-              <s>Audit outcome</s>
-              <s>Compliance guarantee</s>
-            </p>
-          </div>
-          <div className={s.vaultViz}>
-            <div
-              className={s.controls}
-              role="img"
-              aria-label="Illustration: three confirmed platform capabilities, each with a made-up example. Encryption turns a record into unreadable text. Role-based access controls give an analyst, a reviewer and an admin different rights to view, run and edit. Audit trails list who did what, and when."
-            >
-              <p className={s.controlsHead}>
-                <span className={s.ctlIcon}>
-                  <Icon name="shield" />
+                <span className={s.hop}>
+                  <Icon name="arrow" />
                 </span>
-                <b>Platform controls</b>
-                <span className={s.confirmed}>
-                  <Icon name="check" /> Confirmed platform capabilities
-                </span>
-              </p>
-
-              <div className={s.ctl}>
-                <span className={s.ctlName}>
-                  <Icon name="lock" />
-                  Encryption
-                </span>
-                <span className={s.cipher}>
-                  <code data-k="plain">R-2202 · 92,400.00</code>
-                  <code data-k="enc">c3f9·81ae·0b47·d2e6·5a10</code>
-                </span>
-              </div>
-
-              <div className={s.ctl}>
-                <span className={s.ctlName}>
-                  <Icon name="key" />
-                  Role-based access controls
-                </span>
-                <span className={s.matrix}>
-                  <span className={s.mHead}>
-                    <span />
-                    <span>View</span>
-                    <span>Run</span>
-                    <span>Edit</span>
+                <div className={s.invoice} data-header="light">
+                  <span className={s.invHead}>
+                    <WaveBand id="fs-band-inv" className={s.band} />
+                    <b>Invoice</b>
+                    <Rosette className={s.seal} />
                   </span>
-                  {ROLES.map(([role, ...can]) => (
-                    <span key={role} className={s.mRow}>
-                      <span>{role}</span>
-                      {can.map((on, k) => (
-                        <i key={k} data-on={on ? "" : undefined} />
+                  <span className={s.invTo}>
+                    <b>Maple &amp; Co</b>
+                    <code>No. 1048</code>
+                  </span>
+                  <span className={s.invRow}>
+                    Consulting, October <b>1,600.00</b>
+                  </span>
+                  <span className={s.invRow}>
+                    Travel <b>240.00</b>
+                  </span>
+                  <span className={s.invTotal}>
+                    Total <b>$1,840.00</b>
+                  </span>
+                </div>
+                <span className={s.hop}>
+                  <Icon name="arrow" />
+                </span>
+                <div className={s.mail}>
+                  <p>
+                    <img src="/brand/apps/gmail.svg" alt="" width={26} height={20} />
+                    Gmail
+                  </p>
+                  <span>
+                    To <b>Maple &amp; Co</b>
+                  </span>
+                  <span className={s.clip}>
+                    <i>PDF</i>
+                    invoice-1048
+                  </span>
+                  <span className={s.sent}>
+                    <Icon name="check" />
+                    Sent
+                  </span>
+                </div>
+              </div>
+              <div className={s.caps}>
+                <Link href="/marketplace/?machine=239" className={s.cap}>
+                  <b>Wave Invoices Draft</b>
+                  Turns each row of a Google Sheet into an invoice and saves it as a PDF.
+                  <Icon name="arrow" />
+                </Link>
+                <Link href="/marketplace/?machine=240" className={s.cap}>
+                  <b>Wave Invoice Send</b>
+                  Emails each PDF to its client through Gmail.
+                  <Icon name="arrow" />
+                </Link>
+              </div>
+            </Reveal>
+            <Reveal className={s.moneyCard} y={50} rotateX={0} delay={0.1}>
+              <div className={s.board} role="img" aria-label="Illustration: an exchange rate board with made-up rates for one US dollar in euros, British pounds, Indian rupees, Japanese yen and Swiss francs.">
+                <p>
+                  1 US dollar
+                  <small>14 Oct 2026</small>
+                </p>
+                {RATES.map(([code, name, rate], i) => (
+                  <span key={code} className={s.rate} style={v({ "--i": i })}>
+                    <b>{code}</b>
+                    <small>{name}</small>
+                    <span className={s.flaps}>
+                      {[...rate].map((c, k) => (
+                        <i key={k} data-dot={c === "." ? "" : undefined}>
+                          {c}
+                        </i>
                       ))}
                     </span>
-                  ))}
-                </span>
-              </div>
-
-              <div className={s.ctl}>
-                <span className={s.ctlName}>
-                  <Icon name="history" />
-                  Audit trails
-                </span>
-                <span className={s.audit}>
-                  {AUDIT.map(([t, what], k) => (
-                    <span key={t} style={v({ "--i": k })}>
-                      <code>{t}</code>
-                      {what}
-                    </span>
-                  ))}
-                </span>
-              </div>
-            </div>
-
-            <div className={s.signoff}>
-              <p className={s.signHead}>
-                <Icon name="users" />
-                Your reviewers assess
-                <span className={s.pending}>Assessment pending</span>
-              </p>
-              <div className={s.signItems}>
-                {SIGNOFF.map((t) => (
-                  <p key={t} className={s.signRow}>
-                    <span className={s.box} />
-                    {t}
-                  </p>
-                ))}
-              </div>
-              <p className={s.signLines}>
-                <span>Security reviewer</span>
-                <span>Compliance reviewer</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* A week of run evidence: records delivered per run against the usual range; the missed
-          run and the unexpected output carry what your team agrees. */}
-      <section className={s.runSec} data-header="dark">
-        <div className="container">
-          <div className={s.runHead}>
-            <Title t={s4.title} className={s.h2} />
-            <Body body={s4.body} />
-          </div>
-          <div
-            className={s.evidence}
-            role="img"
-            aria-label="Illustration: a week of made-up runs of a review-preparation workflow, scheduled at 06:00 daily, with the records each delivered against the usual range of about 1,250 to 1,320. Monday, Tuesday and Friday are in range. Wednesday's run was missed: your team agrees who is told, and when to run it again. Thursday's run completed with 212 records, an unexpected output: your team agrees who checks it before anyone relies on it."
-          >
-            <div className={s.evBar}>
-              <span>
-                <Icon name="history" />
-                Run history · review-preparation
-              </span>
-              <span className={s.evMeta}>
-                <code>Scheduled · 06:00 daily</code>
-                <span className={s.live}>
-                  <i />
-                  Monitoring
-                </span>
-              </span>
-            </div>
-
-            <div className={s.chart}>
-              <span className={s.axis}>
-                {[1400, 1050, 700, 350, 0].map((n) => (
-                  <small key={n}>{n.toLocaleString("en-US")}</small>
-                ))}
-              </span>
-              <div className={s.plot} style={v({ "--lo": USUAL[0] / RUN_MAX, "--hi": USUAL[1] / RUN_MAX })}>
-                {[0.25, 0.5, 0.75].map((f) => (
-                  <i key={f} className={s.gridLine} style={v({ bottom: `${f * 100}%` })} />
-                ))}
-                <span className={s.usual}>
-                  <small>Usual range</small>
-                </span>
-                {RUNS.map((r, i) => (
-                  <div key={r.day} className={s.dayCol} data-tone={r.tone} style={v({ "--i": i })}>
-                    {r.n !== null ? (
-                      <span className={s.barV} style={v({ "--h": r.n / RUN_MAX })}>
-                        <b>{r.n.toLocaleString("en-US")}</b>
-                      </span>
-                    ) : (
-                      <span className={s.gap}>
-                        <Icon name="x" />
-                        No run
-                      </span>
-                    )}
-                    {r.tone !== "ok" && (
-                      <span className={s.note}>
-                        <span className={s.noteIcon}>
-                          <Icon name={r.tone === "miss" ? "x" : "alert"} />
-                        </span>
-                        <b>{r.tone === "miss" ? "A missed run" : "An unexpected output"}</b>
-                        <small>{r.tone === "miss" ? "Your team agrees who is told, and when to run it again." : "Far fewer records than usual. Your team agrees who checks it before anyone relies on it."}</small>
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <span />
-              <div className={s.days}>
-                {RUNS.map((r) => (
-                  <span key={r.day} data-tone={r.tone}>
-                    <b>
-                      {r.day} {r.date}
-                    </b>
-                    <i>{r.tone === "miss" ? "Missed" : "Completed"}</i>
                   </span>
                 ))}
               </div>
-            </div>
-
-            <div className={s.evFoot}>
-              <span>Outside this example</span>
-              <s>Automated trading</s>
-              <s>Payment execution</s>
-              <s>Fraud prevention outcomes</s>
-              <b>
-                <Icon name="users" />
-                The proposed job: preparation for human review
-              </b>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* The related pages, as ledger rows. */}
-      <section className={s.relSec} data-header="dark" data-location="financial-services-related">
-        <div className="container">
-          <div className={s.relHead}>
-            <SplitHeading className={s.h2}>
-              {p.related.title[0]} <em>{p.related.title[1]}</em>
-            </SplitHeading>
-            <Reveal delay={0.08} y={28} rotateX={0}>
-              <p className={s.relIntro}>{p.related.intro}</p>
+              <div className={s.caps}>
+                <Link href="/marketplace/?machine=464" className={s.cap}>
+                  <b>Global Exchange Rates</b>
+                  Today&apos;s and past official rates, from central banks and financial institutions.
+                  <Icon name="arrow" />
+                </Link>
+              </div>
             </Reveal>
           </div>
-          <div className={s.relTable}>
-            <p className={s.relCols} aria-hidden="true">
-              <span>Type</span>
-              <span>Page</span>
-              <span>Covers</span>
-              <span />
-            </p>
-            <Reveal stagger={0.07} y={24} rotateX={0}>
-              {related.map((c) => (
-                <div key={c.href}>
-                  <Link href={c.href} className={s.relRow}>
-                    <code>{c.kind}</code>
-                    <b>
-                      <Icon name={c.icon} />
-                      {c.label}
-                    </b>
-                    <span>{c.text}</span>
-                    <i>
-                      <Icon name="arrow" />
-                    </i>
-                  </Link>
-                </div>
-              ))}
-            </Reveal>
+          <div className={s.under}>
+            <Note>Illustration: a made-up client, invoice and rates</Note>
           </div>
+
+          {/* Three platform features, as ledger rows. */}
+          <ul className={s.ledger}>
+            {p.more.map((c) => (
+              <li key={c.href}>
+                <Link href={c.href}>
+                  <b>
+                    <Icon name={c.icon} />
+                    {c.label}
+                  </b>
+                  <span>{c.text}</span>
+                  <i>
+                    <Icon name="arrow" />
+                  </i>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

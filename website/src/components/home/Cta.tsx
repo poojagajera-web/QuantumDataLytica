@@ -41,12 +41,15 @@ const FEATURE = {
   // No second button: there is no templates page yet (user, 2026-12-18).
   second: null,
 };
-// The Solutions hub and the six industry pages share one close (their documents' [FINAL CTA]).
-const SOLUTION = {
-  ...SOLUTION_CTA,
-  location: "solutions-final-cta",
-  primary: "Request a demo",
-  second: { label: "Explore the platform", href: "/platform/" },
+// The Solutions hub and the six industry pages: each its own words (content/solutionCta.ts).
+const solutionCta = (path: string) => {
+  const page = path.split("/")[2] || "solutions";
+  return {
+    ...(SOLUTION_CTA[page] ?? SOLUTION_CTA.solutions),
+    location: `${page}-final-cta`,
+    primary: "Request a demo",
+    second: { label: "Explore the platform", href: "/platform/" },
+  };
 };
 // The documentation: the Developer Hub's close, its second way on back to the hub.
 const DOCS_CLOSE = { ...DEVELOPER, location: "docs-final-cta", second: { label: "Developer Hub", href: "/developer/" } };
@@ -172,7 +175,7 @@ export function Cta({ className }: { className?: string } = {}) {
               : path.startsWith("/request-demo")
                 ? demo.cta
                 : path.startsWith("/solutions")
-                  ? { ...SOLUTION, location: `${path.split("/")[2] || "solutions"}-final-cta` }
+                  ? solutionCta(path)
                   : (resourceCta(path) ?? (path === "/" ? HOME : HOME_ELSEWHERE)));
 
   useGSAP(

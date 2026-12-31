@@ -6,8 +6,8 @@ import s from "./PortalShot.module.scss";
  * The Workflow Designer as it is in the portal: the user's screenshot of the workflow
  * "beta-slack-hubsports" (2026-12-11), drawn in code at its own 1635 × 895 layout and scaled to
  * the column (every size is a multiple of --u, a 1635th of the width), so it stays sharp. Used by
- * Designer on /platform/ and /platform/workflow-designer/. With motion the notes, machines and
- * lines arrive once it is in view (`data-in`, set by Designer's useLive).
+ * Designer on /platform/ and by the hero of /platform/workflow-designer/ (WdHeroPortal). With
+ * motion the notes, machines and lines arrive once it is in view (`data-in`, set by their useLive).
  */
 
 const W = 1635;

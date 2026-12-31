@@ -48,6 +48,11 @@
   }
 }
 
+// The section's button.
+.go {
+  margin-top: 8px;
+}
+
 .fig {
   min-width: 0;
 }
@@ -109,7 +114,7 @@
   }
 }
 
-// ---------- 2, 3 and 5: split rows ----------
+// ---------- The rest: split rows ----------
 .row {
   padding-top: var(--space-section);
 }
@@ -137,38 +142,5 @@
     .row[data-flip] & .fig {
       order: 0;
     }
-  }
-}
-
-.last {
-  padding-bottom: 0;
-}
-
-// ---------- 4: the wide section ----------
-.wide {
-  padding-top: var(--space-section);
-}
-
-.head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 60px;
-  margin-bottom: 52px;
-
-  @include mq(991) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-}
-
-.headBody {
-  display: grid;
-  gap: 18px;
-  justify-self: end;
-  max-width: 56ch;
-
-  @include mq(991) {
-    justify-self: start;
   }
 }

@@ -14,20 +14,15 @@ import s from "./Designer.module.scss";
  * "beta-slack-hubsports" as the portal shows it, drawn in code from the user's screenshot
  * (PortalShot, 2026-12-11; it replaced the illustrated, draggable canvas).
  */
-type DesignerCopy = { eyebrow: string; kicker: string; title: readonly [string, string]; body: readonly string[] };
-
-/** (The Workflow Designer page passes its own words: paragraphs, no bullets or link.) */
-export function Designer({ copy }: { copy?: DesignerCopy } = {}) {
+export function Designer() {
   const root = useRef<HTMLElement>(null);
-  const { designer: base } = platform;
-  const c = { ...base, ...(copy ?? {}) };
-  const body: readonly string[] = copy ? copy.body : [base.body];
+  const { designer: c } = platform;
   useLive(root);
 
   return (
     <section ref={root} id="designer" className={s.designer} data-header="dark">
       <div className={`container ${s.wrap}`}>
-        <div className={s.stage}>
+        <div className={s.stage} data-header="light">
           <div className={s.copy}>
             <Reveal>
               <p className={`kicker ${s.kicker}`}>{c.eyebrow}</p>
@@ -38,25 +33,19 @@ export function Designer({ copy }: { copy?: DesignerCopy } = {}) {
             <SplitHeading className={s.title}>
               {c.title[0]} <em>{c.title[1]}</em>
             </SplitHeading>
-            {body.map((p, i) => (
-              <Reveal key={i} delay={0.1}>
-                <p className={s.body}>{p}</p>
-              </Reveal>
-            ))}
-            {!copy && (
-              <>
-                <Reveal as="ul" className={s.bullets} stagger={0.08} y={30} rotateX={0}>
-                  {base.bullets.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </Reveal>
-                <Reveal delay={0.1} y={30} rotateX={0}>
-                  <More href={base.href} location="platform-designer">
-                    {base.link}
-                  </More>
-                </Reveal>
-              </>
-            )}
+            <Reveal delay={0.1}>
+              <p className={s.body}>{c.body}</p>
+            </Reveal>
+            <Reveal as="ul" className={s.bullets} stagger={0.08} y={30} rotateX={0}>
+              {c.bullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </Reveal>
+            <Reveal delay={0.1} y={30} rotateX={0}>
+              <More href={c.href} location="platform-designer">
+                {c.link}
+              </More>
+            </Reveal>
           </div>
 
           <PortalShot io="top 78%" />

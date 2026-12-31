@@ -10,9 +10,9 @@ import s from "./UseCases.module.scss";
 // The full list of use cases: a filter by industry, then one row per case. On a pointer, the
 // case's cover follows the pointer beside the row it is over.
 
-// The one approved result (SEO fact sheet): shown on its own case only.
+// The one approved result (72%: user, 2026-12-31): shown on its own case only.
 const APPROVED: Record<string, string[]> = {
-  "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study": ["51% lower cloud costs", "160+ properties"],
+  "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study": ["72% lower cloud costs", "160+ properties"],
 };
 
 export function CaseList({ items }: { items: UseCase[] }) {

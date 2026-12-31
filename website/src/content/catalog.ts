@@ -13,6 +13,12 @@ type CatalogRow = readonly [number, string, number, number, number, readonly Blo
 
 export const PUBLISHERS = ["BotCraft Engineers","Neeraj Chadha","MIA My Intelligent Assistant"] as const;
 
+/**
+ * Words people search for that a machine's own text leaves out, by its id. These four check or
+ * prepare dental insurance (United Concordia Normalization, Cigna, Aetna, MetLife) without saying "dental".
+ */
+export const ALSO_FOUND_BY: Readonly<Record<number, string>> = { 389: "dental", 420: "dental", 461: "dental", 487: "dental" };
+
 export const CATALOG: readonly CatalogRow[] = [
   [61,"Hilton Email Summary",7,0,0,["This machine sends the report via email."]],
   [69,"Hilton Gemini AI Guest Summary Report",7,0,0,["This machine fetches the guest list and in-house list, processes them with Gemini AI, and generates a summary report."]],

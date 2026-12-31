@@ -1,15 +1,14 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
-import type { Feature } from "@/content/features";
-import { Rich } from "./FeatureStory";
+import type { FeatureSection } from "@/content/features";
 import k from "./StoryKit.module.scss";
 
-// Parts for the feature pages' own-design sections (QmStory, DiStory): a drawing stage scaled
-// to its column, the section title and its paragraphs, and the shared layouts (in `k`).
+// Parts for the feature pages' own-design sections (the *Story files): a drawing stage scaled to
+// its column, the section title and its paragraphs, and the shared layouts (in `k`).
 
 export { k };
-export type Sec = Feature["sections"][number];
+export { Body } from "./FeatureStory";
+export type Sec = FeatureSection;
 
 export const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
@@ -54,17 +53,5 @@ export function Title({ sec, className }: { sec: Sec; className?: string }) {
     <SplitHeading className={`${k.title} ${className ?? ""}`}>
       {sec.title[0]} <em>{sec.title[1]}</em>
     </SplitHeading>
-  );
-}
-
-export function Body({ sec }: { sec: Sec }) {
-  return (
-    <>
-      {sec.body.map((p) => (
-        <Reveal key={p} delay={0.05} y={28} rotateX={0}>
-          <Rich text={p} />
-        </Reveal>
-      ))}
-    </>
   );
 }

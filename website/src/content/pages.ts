@@ -10,6 +10,8 @@ import { USE_CASES, type UseCase } from "./resourceLists";
 // 2026-12-18) by scratchpad old/gen-lp.js and old/gen-articles.js, unchanged except where flagged:
 // - Hotel Switchboard's property count is 160+ (user, 2026-12-11): its case study's title, SEO title,
 //   description and one "500+ properties" line say so.
+// - Its saving is $3,000 to $850, 72% less (user, 2026-12-31): the case study's 51%, $5,390 and $2,700
+//   were changed to it, also inside its two pictures.
 // - "Terms & Condition" headings read "Terms & Conditions".
 // Links to the old site's pages point at their new pages here.
 

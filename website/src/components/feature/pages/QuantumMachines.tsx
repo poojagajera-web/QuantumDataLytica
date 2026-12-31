@@ -98,7 +98,7 @@ export const qmScene = (
 
 // 1. Give each step a clear job.
 const fig0 = (
-  <Board key="f0" w={920} h={580} label="Illustration: a three-step workflow (extract, transform, analyze) with the transform step selected; its inspector names its job, what it receives, what it returns and what it contributes.">
+  <Board key="f0" w={920} h={580} label="Illustration: a three-step workflow (extract, transform, analyze) with the transform step selected; its inspector names its job, what it receives, what it returns and how many workflows use it.">
     <Wires
       w={920}
       h={580}
@@ -118,7 +118,7 @@ const fig0 = (
             ["Job", "Standardize dates and currency"],
             ["Receives", "Order rows from Extract"],
             ["Returns", "One tidy table"],
-            ["Contributes", "Figures that can be compared"],
+            ["Used in", "3 workflows"],
           ] as const
         ).map(([key, val], i) => (
           <div key={key} className={k.lit} data-lit={4} style={v({ "--i": i, "--slot": "1.5s" })}>
@@ -128,11 +128,11 @@ const fig0 = (
         ))}
       </dl>
     </Panel>
-    <Tag x={460} y={538} center icon="search" tone="dim">
-      What does each step contribute?
+    <Tag x={460} y={538} center icon="loop" tone="dim">
+      Swap it without rebuilding the rest
     </Tag>
   </Board>
 );
 
-// Sections 2–5 are drawn by QmStory, in their own designs.
+// (The Python section is drawn by QmStory.)
 export const qmFigs = [fig0] as const;

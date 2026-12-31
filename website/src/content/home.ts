@@ -197,8 +197,8 @@ export const home = {
     closing: "More properties. Less infrastructure.",
     // The bill, without and with: Hotel Switchboard's (user, 2026-12-04: "this $3000 is for Hotel
     // Switchboard… when Switchboard is connected to Quantum this value is down 3000 to 850"; the
-    // figures since 2026-12-02, $3,500 at first). NB: a 72% drop, while the Hotel Switchboard
-    // figure elsewhere on the site is 51% lower cloud costs (the menu's feature card).
+    // figures since 2026-12-02, $3,500 at first). A 72% drop: since 2026-12-31 the one Hotel
+    // Switchboard figure on the whole site (user; it was 51%, $5,390 to $2,700, elsewhere).
     bill: {
       client: { name: "Hotel Switchboard", logo: "/brand/apps/switchboard.svg" },
       title: ["The difference,", "finally clear."],
@@ -314,7 +314,7 @@ export const home = {
         nodes: ["Bookings", "Demand", "Rooms", "Pricing", "Guest reviews", "Revenue"],
         line: "See what’s driving every property’s revenue.",
         view: { metric: "$2.41M", delta: "+8.4%", chart: "Rooms tonight · 87% booked" },
-        proof: { stat: "51%", text: "Hotel Switchboard: lower cloud costs across 160+ properties." },
+        proof: { stat: "72%", text: "Hotel Switchboard: lower cloud costs across 160+ properties." },
       },
       {
         // Clinics and pharmacies in one (user, 2026-12-04: "add pharmacy… merge any 2 industry"; the
@@ -462,13 +462,14 @@ export const home = {
   // images have the white strips around them trimmed off, and the last one has its empty
   // background made a little taller, so all three have one shape and fill their boxes. The
   // section title and intro are draft copy, awaiting sign-off. Each card opens the post's own page
-  // (the old site's address, kept).
+  // (the old site's address, kept). The first image is a copy with Hotel Switchboard's 72% in its chip
+  // (51% as published; user, 2026-12-31): the published one stays for the frozen /backup/ pages.
   blog: {
     title: "For the work behind your decisions.",
     sub: "Practical guides to bringing information together and keeping routine reporting running.",
     posts: [
       {
-        image: "/images/blog/build-once-run-everywhere.jpg",
+        image: "/images/blog/build-once-run-everywhere-72.jpg",
         date: "2026-09-29",
         dateLabel: "29 Sep, 2026",
         author: "Nitin Suvagiya",

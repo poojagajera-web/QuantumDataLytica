@@ -1,9 +1,8 @@
 @use "breakpoints" as *;
 
-// Manufacturing: a blueprint. Cyan lines on navy, a drawing, a work order, bands of data, site
-// columns and drawing sheets. Loops run only with motion allowed.
+// Manufacturing: a blueprint. Cyan lines on navy: a drawing, bands of data and a plan with its
+// title block. Loops run only with motion allowed.
 
-$ease: cubic-bezier(0.22, 1, 0.36, 1);
 $mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
 $navy: #071328;
 
@@ -36,15 +35,10 @@ $navy: #071328;
 
 // The page's accent, on every section.
 .hero,
-.orderSec,
 .flowSec,
-.sitesSec,
-.monSec,
-.sheetSec {
+.planSec {
   --cyan: 125 211 252;
   --amber: 255 192 102;
-  --red: 255 128 128;
-  --green: 95 227 161;
 }
 
 .h2 {
@@ -55,11 +49,8 @@ $navy: #071328;
   }
 }
 
-.orderSec,
 .flowSec,
-.sitesSec,
-.monSec,
-.sheetSec {
+.planSec {
   padding-top: var(--space-section);
 }
 
@@ -188,199 +179,25 @@ $navy: #071328;
   }
 }
 
-// ---------- The work order ----------
-.orderGrid {
+// ---------- The bands ----------
+.flowHead {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: clamp(48px, 5vw, 100px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: end;
+  gap: 60px;
+  margin-bottom: 48px;
 
   @include mq(1199) {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.orderCopy {
-  display: grid;
-  gap: 24px;
-}
-
-.ticket {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 230px;
-  border-radius: 24px;
-  background-color: $navy;
-  @include grid-paper(20px, 100px);
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--cyan) / 0.3),
-    0 50px 100px -60px rgb(var(--cyan) / 0.45);
-  rotate: -1deg;
-
-  // The notches at the perforation.
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    right: 230px;
-    width: 28px;
-    height: 28px;
-    translate: 50% 0;
-    border-radius: 50%;
-    background: var(--c-night);
-  }
-
-  &::before {
-    top: -14px;
-  }
-
-  &::after {
-    bottom: -14px;
-  }
-}
-
-.ticketMain {
-  display: grid;
-  gap: 26px;
-  padding: 36px 40px;
-}
-
-.ticketHead {
-  display: grid;
-  gap: 6px;
-
-  span {
-    font-family: $mono;
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgb(var(--cyan));
-  }
-
-  b {
-    font-family: var(--font-display);
-    font-size: 30px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-}
-
-.ticketFields {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  padding: 20px 0;
-  border-top: 1px dashed rgb(var(--cyan) / 0.3);
-  border-bottom: 1px dashed rgb(var(--cyan) / 0.3);
-
-  p {
-    display: grid;
-    gap: 4px;
-  }
-
-  small {
-    font-family: $mono;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #8ea3bf;
-  }
-
-  b {
-    font-size: 16px;
-    font-weight: 500;
-  }
-}
-
-@keyframes stepOn {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 1px rgb(var(--cyan) / 0.3);
-  }
-
-  15%,
-  30% {
-    box-shadow:
-      inset 0 0 0 1px rgb(var(--cyan)),
-      0 0 20px -4px rgb(var(--cyan) / 0.7);
-  }
-}
-
-.ticketSteps {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  span {
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-size: 14.5px;
-    background: rgb(var(--cyan) / 0.06);
-    box-shadow: inset 0 0 0 1px rgb(var(--cyan) / 0.3);
-  }
-}
-
-@include motion {
-  .ticketSteps span {
-    animation: stepOn 4.5s ease-in-out calc(var(--i) * 0.7s) infinite;
-  }
-}
-
-.ticketStub {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 22px;
-  padding: 30px 20px;
-  border-left: 2px dashed rgb(var(--cyan) / 0.35);
-
-  small {
-    font-family: $mono;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #8ea3bf;
-  }
-}
-
-.stamp {
-  padding: 10px 14px;
-  rotate: -6deg;
-  border: 2px solid rgb(var(--amber));
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  line-height: 1.35;
-  text-align: center;
-  text-transform: uppercase;
-  color: #ffd08f;
-}
-
-.barcode {
-  width: 150px;
-  height: 54px;
-  background: repeating-linear-gradient(90deg, #dbe7f5 0 2px, transparent 2px 5px, #dbe7f5 5px 6px, transparent 6px 9px, #dbe7f5 9px 12px, transparent 12px 14px);
-  opacity: 0.75;
-}
-
-// ---------- The flow of bands ----------
-.flowHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 60px;
-  margin-bottom: 56px;
-
-  @include mq(991) {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
   }
 }
 
 .sankey {
   position: relative;
+  width: 100%;
   aspect-ratio: 1600 / 420;
-  padding: 0;
+  min-height: 330px;
   @include plate(32px);
   @include grid-paper(24px, 120px);
 }
@@ -392,582 +209,558 @@ $navy: #071328;
   height: 100%;
 }
 
+// A light running along each band.
+.pulse {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 2;
+  stroke-dasharray: 7 93;
+  stroke-linecap: round;
+  opacity: 0;
+}
 
 .sNode {
   position: absolute;
   top: var(--y);
   left: 24px;
   display: grid;
-  gap: 4px;
-  width: calc(12.5% - 24px);
-  padding: 14px 16px;
+  align-content: center;
+  gap: 5px;
+  min-height: 22.5%;
+  width: calc(12% - 24px);
+  min-width: 128px;
+  padding: 16px 18px;
   translate: 0 -50%;
   border-radius: 14px;
+  font-size: 16px;
+  color: #a9bdd6;
   background: $navy;
-  box-shadow: inset 0 0 0 1px rgb(var(--cyan) / 0.5);
-
-  small {
-    font-family: $mono;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: #8ea3bf;
-  }
+  box-shadow: inset 0 0 0 1px rgb(var(--cyan) / 0.55);
 
   b {
-    font-size: 15px;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: #ffffff;
+  }
+
+  i {
+    font-size: 17px;
+    font-style: normal;
+    letter-spacing: 0;
+    color: rgb(var(--cyan));
+
+    &[data-lb] {
+      color: rgb(var(--amber));
+    }
+  }
+
+  @include mq(1439) {
+    padding: 12px 13px;
+    font-size: 14.5px;
+
+    b {
+      font-size: 22px;
+    }
+
+    i {
+      font-size: 14.5px;
+    }
   }
 }
 
 .sStep {
   position: absolute;
-  top: 50%;
+  top: 49.4%;
   left: var(--x);
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  height: 46px;
-  padding: 0 18px;
+  gap: 10px;
+  height: 50px;
+  padding: 0 21px;
   translate: -50% -50%;
   border-radius: 999px;
-  font-size: 14.5px;
+  font-size: 16.5px;
   font-weight: 500;
   white-space: nowrap;
   background: $navy;
   box-shadow:
-    inset 0 0 0 1px rgb(var(--cyan) / 0.7),
+    inset 0 0 0 1px rgb(var(--cyan) / 0.75),
     0 10px 30px -10px #000000;
-
-  svg {
-    width: 17px;
-    height: 17px;
-    fill: none;
-    stroke: rgb(var(--cyan));
-    stroke-width: 1.8;
-  }
-}
-
-.sOut {
-  position: absolute;
-  top: 50%;
-  right: 24px;
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  width: calc(15% - 24px);
-  padding: 18px;
-  translate: 0 -50%;
-  border-radius: 16px;
-  background: #ffffff;
-  color: #0d0f13;
-
-  svg {
-    width: 24px;
-    height: 24px;
-    fill: none;
-    stroke: #0b5f8a;
-    stroke-width: 1.7;
-  }
-
-  b {
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 500;
-  }
-
-  small {
-    font-size: 12.5px;
-    line-height: 1.35;
-    color: #585e69;
-  }
-}
-
-.sExc {
-  position: absolute;
-  top: 88%;
-  left: 78%;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  translate: 0 -50%;
-  border-radius: 999px;
-  font-size: 13px;
-  white-space: nowrap;
-  color: #ffd08f;
-  background: $navy;
-  box-shadow: inset 0 0 0 1px rgb(var(--amber) / 0.45);
-
-  svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-  }
-}
-
-.defines {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 26px;
-  font-size: 14.5px;
-  color: var(--c-text-2);
-
-  span {
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-family: $mono;
-    font-size: 13px;
-    color: rgb(var(--cyan));
-    box-shadow: inset 0 0 0 1px rgb(var(--cyan) / 0.35);
-  }
-}
-
-// ---------- The site columns ----------
-.sitesHead {
-  display: grid;
-  justify-items: center;
-  gap: 24px;
-  margin-bottom: 56px;
-  text-align: center;
-}
-
-.sitesBody {
-  justify-items: center;
-
-  p {
-    max-width: 74ch;
-  }
-}
-
-.sites {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  padding: 30px;
-  @include plate(34px);
-  @include grid-paper(24px, 120px);
-}
-
-.loopBar {
-  position: relative;
-  grid-column: 1 / -1;
-  height: 54px;
-  margin: 0 8% 6px;
-  border: 1.5px solid rgb(var(--cyan) / 0.7);
-  border-bottom: 0;
-  border-radius: 18px 18px 0 0;
-}
-
-.loopTag {
-  position: absolute;
-  top: -19px;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 38px;
-  padding: 0 18px;
-  translate: -50% 0;
-  border-radius: 999px;
-  font-size: 14.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  color: #031421;
-  background: rgb(var(--cyan));
-
-  svg {
-    width: 17px;
-    height: 17px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-  }
-}
-
-@keyframes rise {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-
-  10%,
-  22% {
-    translate: 0 -6px;
-  }
-}
-
-.site {
-  display: grid;
-  gap: 14px;
-}
-
-.siteName {
-  font-family: $mono;
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  text-align: center;
-  text-transform: uppercase;
-  color: rgb(var(--cyan));
-}
-
-.nest {
-  display: grid;
-  gap: 10px;
-  padding: 18px;
-  border: 1.5px dashed rgb(var(--cyan) / 0.45);
-  border-radius: 20px;
-  background: rgb(7 19 40 / 0.8);
-
-  small {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-    font-size: 12.5px;
-    color: #8ea3bf;
-  }
-
-  small svg {
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-  }
-}
-
-@include motion {
-  .nest {
-    animation: rise 6s ease-in-out calc(var(--i) * 0.5s) infinite;
-  }
-}
-
-.nStep {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 500;
-  background: rgb(var(--cyan) / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(var(--cyan) / 0.28);
 
   svg {
     width: 18px;
     height: 18px;
     fill: none;
     stroke: rgb(var(--cyan));
-    stroke-width: 1.7;
-  }
-}
-
-.siteReq {
-  font-size: 13px;
-  text-align: center;
-  color: #8ea3bf;
-}
-
-.sitesNote {
-  margin-top: 20px;
-  text-align: center;
-  font-size: 14px;
-  color: rgb(255 255 255 / 0.45);
-}
-
-// ---------- Monitoring: is and is not ----------
-.monGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: clamp(48px, 5vw, 100px);
-
-  @include mq(1199) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.monCopy {
-  display: grid;
-  gap: 24px;
-}
-
-.isPanel {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  overflow: hidden;
-  @include plate(30px);
-}
-
-.is,
-.isNot {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 34px;
-}
-
-.isNot {
-  border-left: 1px solid rgb(var(--cyan) / 0.2);
-  background: rgb(0 0 0 / 0.25);
-}
-
-.isHead {
-  margin-bottom: 14px;
-  font-family: var(--font-display);
-  font-size: 64px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: rgb(var(--cyan));
-
-  .isNot & {
-    color: rgb(255 255 255 / 0.35);
-  }
-}
-
-@keyframes livePulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(var(--green) / 0.6);
-  }
-
-  50% {
-    box-shadow: 0 0 0 6px rgb(var(--green) / 0);
-  }
-}
-
-.isRow,
-.notRow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 0;
-  border-top: 1px solid rgb(255 255 255 / 0.07);
-  font-size: 17px;
-
-  > svg {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    fill: none;
     stroke-width: 1.8;
   }
-}
 
-.isRow > svg {
-  stroke: rgb(var(--cyan));
-}
+  @include mq(1439) {
+    gap: 7px;
+    height: 42px;
+    padding: 0 14px;
+    font-size: 14.5px;
 
-.live {
-  width: 8px;
-  height: 8px;
-  margin-left: auto;
-  border-radius: 50%;
-  background: rgb(var(--green));
-}
-
-@include motion {
-  .live {
-    animation: livePulse 2s ease-out calc(var(--i) * 0.4s) infinite;
+    svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 }
 
-.notRow {
-  color: rgb(255 255 255 / 0.5);
+// Each site's kilograms on its band, after the conversion.
+.sKg {
+  position: absolute;
+  top: var(--y);
+  left: 78%;
+  translate: -50% -50%;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 
-  > svg {
-    stroke: rgb(var(--red) / 0.8);
+  @include mq(1439) {
+    font-size: 15.5px;
   }
 }
 
-.path {
-  position: relative;
+// At least as tall as the two bands together, so neither shows behind it.
+.sOut {
+  position: absolute;
+  top: 48.4%;
+  right: 24px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 64px;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 9px;
-    left: 9px;
-    right: 9px;
-    height: 2px;
-    background: linear-gradient(90deg, rgb(var(--cyan)), rgb(var(--cyan) / 0.15));
-  }
-}
-
-.pathStep {
-  position: relative;
-  display: grid;
-  gap: 16px;
-  padding-right: 24px;
-
-  b {
-    font-size: 17px;
-    font-weight: 500;
-  }
-}
-
-.pathDot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: $navy;
-  box-shadow:
-    inset 0 0 0 2px rgb(var(--cyan)),
-    0 0 0 6px var(--c-night);
-
-  .pathStep[data-last] & {
-    background: rgb(var(--cyan) / 0.3);
-    box-shadow:
-      inset 0 0 0 2px rgb(var(--cyan) / 0.5),
-      0 0 0 6px var(--c-night);
-  }
-}
-
-// ---------- The related pages, as drawing sheets ----------
-.sheetHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 60px;
-  margin-bottom: 52px;
-
-  @include mq(991) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.sheetIntro {
-  justify-self: end;
-  max-width: 50ch;
-  font-size: calc(var(--fs-lead) * 0.82);
-  line-height: 1.62;
-  color: var(--c-text-2);
-
-  @include mq(991) {
-    justify-self: start;
-  }
-}
-
-.sheets {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.sheet {
-  position: relative;
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 12px;
-  height: 100%;
-  padding: 44px 40px 38px;
-  border-radius: 6px;
-  color: #ffffff;
-  background-color: $navy;
-  @include grid-paper(20px, 100px);
-  transition:
-    translate 0.5s $ease,
-    box-shadow 0.5s;
-  box-shadow: inset 0 0 0 1px rgb(var(--cyan) / 0.18);
+  align-content: center;
+  gap: 6px;
+  min-height: 41%;
+  width: calc(15% - 24px);
+  min-width: 158px;
+  padding: 24px 22px;
+  translate: 0 -50%;
+  border-radius: 16px;
+  font-size: 16px;
+  color: #4d5663;
+  background: #ffffff;
+  box-shadow: 0 0 60px -10px rgb(var(--cyan) / 0.6);
 
   b {
     font-family: var(--font-display);
-    font-size: 30px;
+    font-size: 49px;
     font-weight: 500;
-    letter-spacing: -0.02em;
+    line-height: 1;
+    letter-spacing: -0.055em;
+    color: #0b2745;
   }
 
-  &:hover {
-    translate: 0 -6px;
-    box-shadow:
-      inset 0 0 0 1px rgb(var(--cyan) / 0.5),
-      0 40px 80px -40px rgb(var(--cyan) / 0.4);
+  small {
+    font-size: 15px;
   }
 
-  &:focus-visible {
-    outline: 2px solid rgb(var(--cyan));
-    outline-offset: 4px;
+  @include mq(1439) {
+    padding: 18px 16px;
+    font-size: 14.5px;
+
+    b {
+      font-size: 38px;
+    }
+
+    small {
+      font-size: 14px;
+    }
   }
 }
 
-// Crop marks at the four corners.
-.crop {
+.sExc {
   position: absolute;
-  inset: 12px;
-  pointer-events: none;
-  background:
-    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 0 0 / 18px 1.5px,
-    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 0 0 / 1.5px 18px,
-    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 100% 0 / 18px 1.5px,
-    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 100% 0 / 1.5px 18px,
-    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 0 100% / 18px 1.5px,
-    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 0 100% / 1.5px 18px,
-    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 100% 100% / 18px 1.5px,
-    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 100% 100% / 1.5px 18px;
-  background-repeat: no-repeat;
-}
-
-.sheetIcon {
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  margin-bottom: 18px;
-  border: 1.5px dashed rgb(var(--cyan) / 0.6);
-  border-radius: 50%;
+  top: 84.8%;
+  left: 74.6%;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  font-size: 15.5px;
+  white-space: nowrap;
+  color: #ffd08f;
+  background: $navy;
+  box-shadow: inset 0 0 0 1px rgb(var(--amber) / 0.55);
 
   svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+  }
+
+  @include mq(1439) {
+    padding: 8px 13px;
+    font-size: 14px;
+  }
+}
+
+.under {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+@keyframes band-pulse {
+  from {
+    stroke-dashoffset: 7;
+    opacity: 1;
+  }
+
+  70%,
+  to {
+    stroke-dashoffset: -93;
+    opacity: 1;
+  }
+}
+
+@include motion {
+  .pulse {
+    animation: band-pulse 5.5s linear infinite;
+  }
+}
+
+// ---------- The plan ----------
+.plan {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgb(var(--cyan) / 0.5);
+  background-color: $navy;
+  @include grid-paper(24px, 120px);
+  box-shadow:
+    0 0 0 9px #050c1a,
+    0 0 0 10px rgb(var(--cyan) / 0.28),
+    0 50px 110px -60px rgb(var(--cyan) / 0.5);
+}
+
+.planHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: end;
+  gap: 60px;
+  padding: 48px 56px 0;
+
+  @include mq(1439) {
+    padding: 36px 36px 0;
+  }
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) 120px minmax(0, 1fr);
+  align-items: center;
+  padding: 44px 56px 52px;
+
+  @include mq(1439) {
+    grid-template-columns: minmax(0, 1.4fr) 72px minmax(0, 1fr);
+    padding: 34px 36px 38px;
+  }
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+.intake {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  margin-right: 44px;
+  padding: 12px 20px;
+  font-size: 16px;
+  color: #a9bdd6;
+  border: 1.5px solid rgb(var(--cyan) / 0.6);
+
+  b {
+    font-size: 19px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+
+  // Its line on to the machine.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 1.5px);
+    width: 44px;
+    border-top: 1.8px dashed rgb(var(--cyan));
+  }
+
+  [data-new] & {
+    color: #ffe0b3;
+    border: 1.5px dashed rgb(var(--amber));
+    background: rgb(var(--amber) / 0.08);
+
+    &::after {
+      border-color: rgb(var(--amber));
+    }
+  }
+
+  @include mq(1439) {
+    margin-right: 26px;
+    padding: 10px 14px;
+    font-size: 15px;
+
+    b {
+      font-size: 17px;
+    }
+
+    &::after {
+      width: 26px;
+    }
+  }
+}
+
+// A machine on the plan: a drawn part with crop marks, and a link to it in the marketplace.
+.part {
+  --m: 13px;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 17px 22px;
+  background:
+    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 0 0 / var(--m) 1.5px,
+    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 0 0 / 1.5px var(--m),
+    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 100% 0 / var(--m) 1.5px,
+    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 100% 0 / 1.5px var(--m),
+    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 0 100% / var(--m) 1.5px,
+    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 0 100% / 1.5px var(--m),
+    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 100% 100% / var(--m) 1.5px,
+    linear-gradient(rgb(var(--cyan)), rgb(var(--cyan))) 100% 100% / 1.5px var(--m),
+    rgb(12 33 66);
+  background-repeat: no-repeat;
+  transition: background-color 0.4s;
+
+  svg {
+    flex: none;
     width: 30px;
     height: 30px;
     fill: none;
     stroke: rgb(var(--cyan));
     stroke-width: 1.5;
   }
-}
 
-.sheetKind {
-  font-family: $mono;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgb(var(--cyan));
-}
-
-.sheetText {
-  font-size: 15px;
-  line-height: 1.5;
-  color: #b9c6d8;
-}
-
-.sheetGo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  font-size: 14.5px;
-  font-weight: 500;
-
-  svg {
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    transition: translate 0.4s $ease;
+  span {
+    font-size: 16px;
+    line-height: 1.42;
+    color: #b9c6d8;
   }
 
-  .sheet:hover & svg {
-    translate: 4px 0;
+  b {
+    display: block;
+    font-size: 19px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+
+  &:hover {
+    background-color: rgb(20 52 100);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgb(var(--cyan));
+    outline-offset: 3px;
+  }
+
+  @include mq(1439) {
+    gap: 13px;
+    padding: 14px 16px;
+
+    svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    span {
+      font-size: 14.5px;
+    }
+
+    b {
+      font-size: 17px;
+    }
+  }
+}
+
+.lines {
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: rgb(var(--cyan));
+    stroke-width: 1.8;
+    stroke-dasharray: 8 6;
+    vector-effect: non-scaling-stroke;
+
+    &[data-new] {
+      stroke: rgb(var(--amber));
+    }
+  }
+
+  @include mq(1199) {
+    display: none;
+  }
+}
+
+.shared {
+  position: relative;
+  display: grid;
+  gap: 34px;
+  padding: 34px 26px 28px;
+  border: 1.5px solid rgb(var(--cyan) / 0.6);
+
+  // Its name, set into the frame.
+  > p {
+    position: absolute;
+    top: 0;
+    left: 22px;
+    padding: 0 12px;
+    translate: 0 -50%;
+    font-size: 16px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: rgb(var(--cyan));
+    background: $navy;
+  }
+
+  // On from the first machine to the second.
+  .part + .part::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    height: 34px;
+    border-left: 1.8px dashed rgb(var(--cyan));
+  }
+
+  @include mq(1439) {
+    gap: 26px;
+    padding: 28px 18px 20px;
+
+    .part + .part::before {
+      height: 26px;
+    }
+  }
+}
+
+// The title block along the sheet's foot.
+.block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid rgb(var(--cyan) / 0.5);
+  background: rgb(5 12 26 / 0.72);
+
+  li + li {
+    border-left: 1.5px solid rgb(var(--cyan) / 0.5);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    height: 100%;
+    padding: 20px 28px;
+    transition: background 0.4s;
+
+    &:hover {
+      background: rgb(var(--cyan) / 0.12);
+
+      > svg:last-child {
+        translate: 4px 0;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgb(var(--cyan));
+      outline-offset: -4px;
+    }
+  }
+
+  svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: rgb(var(--cyan));
+    stroke-width: 1.5;
+
+    &:last-child {
+      width: 18px;
+      height: 18px;
+      stroke-width: 1.8;
+      transition: translate 0.3s;
+    }
+  }
+
+  span {
+    font-size: 15.5px;
+    line-height: 1.42;
+    color: #a9bdd6;
+  }
+
+  b {
+    display: block;
+    font-size: 17.5px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+
+  @include mq(1439) {
+    a {
+      gap: 14px;
+      padding: 16px 20px;
+    }
+
+    span {
+      font-size: 14.5px;
+    }
+  }
+
+  @include mq(1199) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@include motion {
+  .lines path {
+    animation: dash 1.4s linear infinite;
   }
 }

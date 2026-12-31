@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { FeaturePage, featureMeta } from "@/components/feature/FeaturePage";
-import { diScene, diFigs } from "@/components/feature/pages/DataIntegration";
-import { DiCategories, DiFits, DiHandoff } from "@/components/feature/pages/DiStory";
+import { diScene } from "@/components/feature/pages/DataIntegration";
+import { DiCategories, DiFits } from "@/components/feature/pages/DiStory";
 
-// Data Integration: SEO/02 Platform/02 Data Integration (draft copy, 14 October 2026).
-// Sections 2, 3 and 5 are drawn in their own designs (DiStory).
+// Data Integration: what you can connect, and how the platform fits together. (Removed 2026-12-31,
+// as repeats or advice: the source map, scheduling and monitoring, and the handoff brief.)
 export const metadata: Metadata = featureMeta("data-integration");
 
 export default function DataIntegrationPage() {
-  return <FeaturePage slug="data-integration" scene={diScene} figs={diFigs} own={{ 1: <DiFits />, 2: <DiCategories />, 4: <DiHandoff /> }} />;
+  return <FeaturePage slug="data-integration" scene={diScene} figs={[<DiCategories key="categories" />]} own={{ 1: <DiFits /> }} />;
 }

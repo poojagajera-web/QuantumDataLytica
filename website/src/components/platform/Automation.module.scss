@@ -1549,39 +1549,6 @@
   }
 }
 
-.statement {
-  max-width: 20ch;
-  margin: 120px auto 0;
-  text-align: center;
-  font-size: clamp(34px, 3.9vw, 76px);
-
-  // The gradient sits on each word (the words are split out), so each can dim on its own.
-  em {
-    background: none;
-    -webkit-text-fill-color: currentcolor;
-    padding: 0;
-    margin: 0;
-
-    > * {
-      padding: 0 0.07em 0.14em 0;
-      margin: 0 -0.07em -0.14em 0;
-      // One sweep per line, each word its stretch of it (--g0/--g1: lib/lineSweep, run by ScrubText).
-      background: linear-gradient(
-        100deg,
-        color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g0, 0%)),
-        color-mix(in oklab, rgb(var(--rgb-rich-100)), var(--c-rich-400) var(--g1, 100%))
-      );
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-  }
-
-  @include mq(767) {
-    margin-top: 84px;
-  }
-}
-
 // ---------- Tablets: the three panels stacked, each open ----------
 // Below 1200px the row has no room for an open panel beside two closed ones (scaled down, its
 // words fell under 8px), so each panel shows its words and, under them, its window: drawn at

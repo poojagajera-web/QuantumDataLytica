@@ -1,10 +1,9 @@
 import { FeatureWindow } from "../Window";
-import { Avatar, Bars, Board, Checks, Chip, curve, Dot, Icon, k, Label, Mini, Panel, Paper, Tag, v, Wires, type Tone } from "../Kit";
+import { Bars, Board, Chip, Dot, Icon, k, Label, Mini, Panel, v, Wires, type Tone } from "../Kit";
 import type { IconName } from "../icons";
-import c from "./Common.module.scss";
 import s from "./Monitoring.module.scss";
 
-// Real-Time Monitoring: the opening scene and the five section figures. All illustrative.
+// Real-Time Monitoring: the opening scene and the three section figures. All illustrative.
 
 type Run = [name: string, trigger: string, status: string, tone: Tone, time: string, start: string];
 
@@ -73,7 +72,7 @@ export const moScene = (
   </FeatureWindow>
 );
 
-// 1. Find the run that needs attention.
+// 1. Find the run that needs attention: a short list, and the failed run opened below it.
 const TRAIL: [IconName, string, string, Tone][] = [
   ["play", "Started", "06:42", "ok"],
   ["extract", "Extract", "Done", "ok"],
@@ -82,11 +81,11 @@ const TRAIL: [IconName, string, string, Tone][] = [
 ];
 
 const fig0 = (
-  <Board key="f0" w={920} h={580} label="Illustration: today's runs, with the failed supplier file import highlighted; its detail shows it started on time, finished extraction and stopped at the transform step, so the delivery was not reached.">
-    <Panel x={30} y={30} w={860} h={364} icon="list" title="Today's runs" chip="Live" tone="ok">
-      <RunRows runs={RUNS.slice(0, 5)} cols="short" hl={1} />
+  <Board key="f0" w={920} h={484} label="Illustration: three of today's runs, with the failed supplier file import highlighted; its detail shows it started on time, finished extraction and stopped at the transform step, so the delivery was not reached.">
+    <Panel x={30} y={30} w={860} h={264} icon="list" title="Today's runs" chip="Live" tone="ok">
+      <RunRows runs={RUNS.slice(0, 3)} cols="short" hl={1} />
     </Panel>
-    <Panel x={30} y={414} w={860} h={140} icon="alert" title="Supplier file import" chip="Needs attention" tone="fail" hl>
+    <Panel x={30} y={314} w={860} h={140} icon="alert" title="Supplier file import" chip="Needs attention" tone="fail" hl>
       <div className={s.trail}>
         {TRAIL.map(([icon, name, note, tone], i) => (
           <span key={name} className={s.stop} data-tone={tone}>
@@ -200,94 +199,4 @@ const fig2 = (
   </Board>
 );
 
-// 4. Connect monitoring to the operating routine.
-const CYCLE: [IconName, string, string, string][] = [
-  ["calendar", "Schedule", "Starts the run", "Every Monday · 07:00"],
-  ["play", "Run", "The steps run in order", "Extract → Deliver"],
-  ["pulse", "Monitor", "Status, history and alerts", "Alert on failure or slow run"],
-];
-
-const fig3 = (
-  <Board key="f3" w={1720} h={520} label="Illustration: the operating routine. A schedule starts the run, the steps run, monitoring records status and history and raises alerts, and a named owner checks the process and reviews alerts before the next run.">
-    <Wires
-      w={1720}
-      h={520}
-      lines={[
-        { d: curve(400, 230, 470, 230), tone: "accent", dur: 1.4 },
-        { d: curve(810, 230, 880, 230), tone: "accent", dur: 1.4, delay: 0.5 },
-        { d: curve(1220, 230, 1290, 230), tone: "accent", dur: 1.4, delay: 1 },
-        { d: "M1460 360C1460 470 1380 470 1300 470H420C320 470 230 470 230 360", tone: "ok", dashed: true, packets: 2, dur: 5 },
-      ]}
-    />
-    <Tag x={860} y={470} center tone="ok" icon="loop">
-      The agreed routine, every run
-    </Tag>
-    {CYCLE.map(([icon, name, line, note], i) => (
-      <Panel key={name} x={60 + i * 410} y={100} w={340} h={260} icon={icon} title={name}>
-        {i > 0 && <i className={k.portIn} />}
-        <i className={k.portOut} />
-        <p className={s.stage}>{line}</p>
-        {i === 0 && (
-          <span className={s.week}>
-            {["M", "T", "W", "T", "F", "S", "S"].map((d, j) => (
-              <i key={j} data-on={j === 0 ? "" : undefined}>
-                {d}
-              </i>
-            ))}
-          </span>
-        )}
-        {i === 1 && (
-          <span className={s.steps}>
-            {(["extract", "transform", "integrate", "report"] as IconName[]).map((icon, j) => (
-              <i key={icon} className={k.lit} data-lit={4} style={v({ "--i": j, "--slot": "0.9s" })}>
-                <Icon name={icon} />
-              </i>
-            ))}
-          </span>
-        )}
-        {i === 2 && <Bars values={[40, 44, 42, 46, 43, 90, 45, 41, 44, 100, 42, 45]} tones={{ 5: "warn", 9: "fail" }} h={54} gap={5} />}
-        <p className={s.stageNote}>{note}</p>
-      </Panel>
-    ))}
-    <Panel x={1290} y={100} w={340} h={260} icon="user" title="Owner" chip="Named" tone="ok" hl>
-      <i className={k.portIn} />
-      <div className={s.owners}>
-        <p>
-          <Avatar initials="OL" />
-          <span>
-            <b>Checks the process</b>
-            <small>Operations lead</small>
-          </span>
-        </p>
-        <p>
-          <Avatar initials="DA" tone="ok" />
-          <span>
-            <b>Reviews an alert</b>
-            <small>Data analyst</small>
-          </span>
-        </p>
-      </div>
-      <p className={s.stageNote}>Knows the intended output</p>
-    </Panel>
-  </Board>
-);
-
-// 5. Bring an operational question to the demo.
-const fig4 = (
-  <Board key="f4" w={920} h={560} label="Illustration: a card holding the question 'How will we know whether this job ran as expected?', answered by following one workflow from its start through its recorded status and history.">
-    <Paper x={130} y={56} w={660} h={448} rot={-1.5} stack>
-      <div className={c.briefTop}>
-        <span>Bring to the demo</span>
-        <span className={s.qTag}>Your workflow</span>
-      </div>
-      <p className={s.question}>How will we know whether this job ran as expected?</p>
-      <Checks light period={8} items={["Follow it from its start", "Read its recorded status", "Check its run history"]} />
-      <p className={c.briefFoot}>
-        Use a process that matters to your team <Icon name="arrow" />
-      </p>
-    </Paper>
-  </Board>
-);
-
-export const moFigs = [fig0, fig1, fig2, fig3, fig4] as const;
-
+export const moFigs = [fig0, fig1, fig2] as const;

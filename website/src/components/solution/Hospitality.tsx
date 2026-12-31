@@ -1,17 +1,18 @@
+import Link from "@/components/ui/SiteLink";
+import { More } from "@/components/ui/More";
 import { Reveal } from "@/components/ui/Reveal";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
-import { SOLUTIONS } from "@/content/solutions";
-import { Body, Eyebrow, Note, Title } from "./parts";
+import { HOTEL_MACHINES, SOLUTIONS, STORIES } from "@/content/solutions";
+import { Body, Title } from "./parts";
 import { SolutionHero } from "./Hero";
-import { Related } from "./Related";
-import { relatedCards } from "./relatedCards";
 import s from "./Hospitality.module.scss";
 
-// Hospitality (SEO/03 Solutions/01 Hospitality): property cards fanned in the opening, the two
-// hotel templates as large tiles, the Switchboard result as a before-and-after bar with what it
-// does not establish, the portfolio as moving rows of properties, and a bounded first workflow.
-// Every picture is illustrative: example properties and figures, not a customer's.
+// Hospitality (SEO/03 Solutions/01 Hospitality): a portfolio report in the opening, the two hotel
+// templates as live windows (each with the customer story behind it), the hotel systems the
+// marketplace's machines read as a front desk's key rack, and one night-time hotel with a window
+// for each of Hotel Switchboard's properties. The windows' rates, reviews and names are made up;
+// the systems are the marketplace's own.
 
 const p = SOLUTIONS.hospitality;
 
@@ -164,8 +165,7 @@ const ratePath = (pts: number[]) => pts.map((r, i) => `${i ? "L" : "M"}${rx(i)} 
 const rangePath = `${ratePath(SET_MAX)} ${SET_MIN.map((r, i) => `L${rx(i)} ${ry(r).toFixed(1)}`)
   .reverse()
   .join(" ")} Z`;
-// Marketplace machines that collect these (the old site's catalog); the template's own source
-// coverage is for the team to check, as the copy says.
+// Marketplace machines that collect these (content/catalog.ts).
 const RATE_SOURCES = ["Hotels.com", "Marriott.com", "IHG.com"];
 const REVIEW_SOURCES = ["Google", "Tripadvisor", "Expedia"];
 
@@ -187,27 +187,22 @@ const TOPICS: [string, number][] = [
 // The overall score over 30 days, rising (example).
 const TREND = [24, 22, 23, 19, 20, 16, 17, 13, 14, 10, 8].map((y, i) => `${i ? "L" : "M"}${i * 12} ${y}`).join(" ");
 
-const PORTFOLIO = ["Harbour View", "Old Town Suites", "Airport Lodge", "Riverside Inn", "Lakeside Resort", "Central Station Hotel", "Garden Court", "Hilltop Retreat"];
+// The hotel machines on the marketplace (content/catalog.ts), by what they read. Names as the
+// systems write them.
+const SYSTEMS: { icon: IconName; name: string; sub: string; tags: string[] }[] = [
+  { icon: "trend", name: "Room rates", sub: "What nearby hotels charge", tags: ["Booking.com", "Expedia", "Hotels.com", "Agoda", "Google Hotels", "Marriott.com", "IHG.com", "RateGain", "Lighthouse"] },
+  { icon: "integrate", name: "Channel managers", sub: "Bookings from every site", tags: ["STAAH", "SiteMinder", "AxisRooms", "Eglobe", "RezGain", "TravelClick", "Phobs", "AsiaTech", "Easeroom", "Exely"] },
+  { icon: "key", name: "Hotel systems (PMS)", sub: "Reservations and occupancy", tags: ["Choice", "HotelKey", "Cloudbeds", "SynXis", "Red Roof"] },
+  { icon: "score", name: "Guest reviews", sub: "What guests write", tags: ["Google", "Tripadvisor", "Expedia"] },
+];
+const BACK = ["Reservations", "Occupancy", "Room prices", "Invoices", "Guest folios"];
 
-// A bounded first workflow, drawn as a selected frame: what the team brings and the matches it
-// agrees sit inside the boundary; what needs a compatibility review sits outside it. The file
-// names and values are examples.
-const BRING: { icon: IconName; title: string; eg: string }[] = [
-  { icon: "file", title: "A sample source", eg: "bookings_june.csv" },
-  { icon: "report", title: "The report your team builds today", eg: "Weekly rate report" },
-  { icon: "target", title: "The decision it supports", eg: "Next week's rates" },
-];
-const AGREE: { title: string; from: string; to: string }[] = [
-  { title: "How properties match", from: "Harbour View Hotel", to: "HV-01" },
-  { title: "How dates match", from: "06/12/2026", to: "Jun 12" },
-  { title: "How other fields match", from: "Dbl Room", to: "Double" },
-];
-const REVIEW = ["PMS connections", "Occupancy models", "Specific booking channels"];
-// The three items' wires converging on the agreement (the lists are 256px tall: 3 × 76 + 2 × 14).
-const BRING_WIRES = ["M0 38 C44 38 40 128 84 128", "M0 128 H84", "M0 218 C44 218 40 128 84 128"];
+// One window for each of Hotel Switchboard's 160+ properties; how brightly each is lit comes
+// from a fixed rule, so server and browser agree.
+const WINDOWS = Array.from({ length: 160 }, (_, i) => ((i * 7919 + 13) % 97) / 97);
 
 export function HospitalityPage() {
-  const [s1, s2, s3, s4] = p.sections;
+  const [s1, s2, s3] = p.sections;
   return (
     <>
       {/* The shared opening, with a portfolio report filling in from rates and reviews. */}
@@ -219,10 +214,10 @@ export function HospitalityPage() {
         visual={<PortfolioBrief />}
       />
 
-      {/* Start with rates or guest feedback: each template as a live product window, its example
-          sources feeding its output (the copy: check source coverage and output with your team).
-          Not links: there are no template pages yet (user, 2026-12-18). */}
-      <section className={s.tplSec} data-header="dark">
+      {/* Start with rates or guest feedback: each template as a live product window, its sources
+          feeding its output, with the customer story behind it. The cards themselves are not
+          links: there are no template pages (user, 2026-12-18). */}
+      <section className={s.tplSec} data-header="dark" data-location="hospitality-templates">
         <div className="container">
           <div className={s.tplHead}>
             <Title t={s1.title} className={s.h2} />
@@ -237,8 +232,15 @@ export function HospitalityPage() {
                   Every day
                 </span>
               </span>
-              <b>Hotel Rate Intelligence</b>
-              <span className={s.tplLine}>Tracks competitor rates.</span>
+              <span className={s.tplName}>
+                <span>
+                  <h3>Hotel Rate Intelligence</h3>
+                  <span className={s.tplLine}>Your rate next to nearby hotels, day by day.</span>
+                </span>
+                <More href={STORIES.rates} location="hospitality-templates" size="sm">
+                  Read the story
+                </More>
+              </span>
 
               <span className={s.screen} aria-hidden="true">
                 <span className={s.screenBar}>
@@ -303,7 +305,7 @@ export function HospitalityPage() {
               </span>
 
               <span className={s.flow} aria-hidden="true">
-                <span className={s.flowLabel}>Example sources</span>
+                <span className={s.flowLabel}>Reads</span>
                 {RATE_SOURCES.map((x) => (
                   <span key={x} className={s.src}>
                     {x}
@@ -328,8 +330,15 @@ export function HospitalityPage() {
                   Across sites
                 </span>
               </span>
-              <b>Hotel Sentiment Analysis</b>
-              <span className={s.tplLine}>Scores guest reviews and helps identify trends.</span>
+              <span className={s.tplName}>
+                <span>
+                  <h3>Hotel Sentiment Analysis</h3>
+                  <span className={s.tplLine}>What guests praise, and what they complain about.</span>
+                </span>
+                <More href={STORIES.reviews} location="hospitality-templates" size="sm">
+                  Read the story
+                </More>
+              </span>
 
               <span className={s.screen} aria-hidden="true">
                 <span className={s.screenBar}>
@@ -392,7 +401,7 @@ export function HospitalityPage() {
               </span>
 
               <span className={s.flow} aria-hidden="true">
-                <span className={s.flowLabel}>Example sources</span>
+                <span className={s.flowLabel}>Reads</span>
                 {REVIEW_SOURCES.map((x) => (
                   <span key={x} className={s.src}>
                     {x}
@@ -413,212 +422,98 @@ export function HospitalityPage() {
         </div>
       </section>
 
-      {/* The Switchboard result: before and after, and what it does not establish. */}
-      <section className={s.proofSec} data-header="dark">
-        <div className={`container ${s.proofGrid}`}>
-          <div className={s.proofCopy}>
-            <Eyebrow>Case study · Hotel Switchboard</Eyebrow>
-            <Title t={s2.title} className={s.h2} />
-            <Body body={s2.body} />
-          </div>
-          <div className={s.costs} role="img" aria-label="Illustration: Hotel Switchboard's cloud costs before and after moving its data pipelines onto QuantumDataLytica, 51% lower across 160+ properties. The result does not establish savings from a rate-shopping template, sentiment analysis or a new hotel deployment.">
-            <span className={s.costLogo}>
-              <img src="/brand/apps/switchboard.svg" alt="" width={352} height={54} />
-            </span>
-            <div className={s.bars}>
-              <div className={s.bar}>
-                <span>Cloud costs before</span>
-                <i style={v({ "--w": "100%" })} />
-              </div>
-              <div className={s.bar} data-after="">
-                <span>After moving its data pipelines onto QuantumDataLytica</span>
-                <i style={v({ "--w": "49%" })} />
-                <b>51% lower</b>
-              </div>
+      {/* The hotel systems the ready-made machines read, hung like keys behind a front desk. */}
+      <section className={s.rackSec} data-header="dark" data-location="hospitality-systems">
+        <div className={s.rackStage} data-header="light">
+          <div className="container">
+            <div className={s.rackHead}>
+              <Title t={s2.title} className={s.h2} light />
+              <Body body={s2.body} light />
             </div>
-            <p className={s.costScope}>Across 160+ properties · a platform migration result</p>
-            <div className={s.notList}>
-              <span>Does not establish savings from</span>
-              {["a rate-shopping template", "sentiment analysis", "a new hotel deployment"].map((t) => (
-                <i key={t}>
-                  <Icon name="x" />
-                  {t}
-                </i>
+            <div className={s.rack}>
+              {SYSTEMS.map((x) => (
+                <div key={x.name} className={s.rail}>
+                  <h3 className={s.railName}>
+                    <Icon name={x.icon} />
+                    {x.name}
+                    <small>{x.sub}</small>
+                  </h3>
+                  <Reveal as="ul" className={s.keys} stagger={0.03} y={-18} rotateX={0}>
+                    {x.tags.map((n) => (
+                      <li key={n}>
+                        <span>{n}</span>
+                      </li>
+                    ))}
+                  </Reveal>
+                </div>
               ))}
+            </div>
+            <div className={s.desk}>
+              <p className={s.deskCount}>
+                <b>{HOTEL_MACHINES}</b> ready-made machines for hotels
+              </p>
+              <ul className={s.deskBack} aria-label="What comes back">
+                {BACK.map((x) => (
+                  <li key={x}>
+                    <Icon name="check" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+              <More href="/marketplace/" location="hospitality-systems" size="sm">
+                Browse the marketplace
+              </More>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Repeat across your portfolio: properties moving past in two rows. */}
-      <section className={s.loopSec} data-header="dark">
-        <div className="container">
-          <div className={s.loopHead}>
+      {/* Built once, run for every property: the three features in one line each, and the customer
+          who does it. */}
+      <section className={s.onceSec} data-header="dark" data-location="hospitality-related">
+        <div className={`container ${s.onceGrid}`}>
+          <div className={s.once}>
             <Title t={s3.title} className={s.h2} />
             <Body body={s3.body} />
-          </div>
-        </div>
-        <div className={s.lanes} role="img" aria-label="Illustration: a portfolio of example properties passing in two rows; QuantumLoop applies the same steps to each property, on a schedule, while monitoring follows progress.">
-          {[0, 1].map((r) => (
-            <div key={r} className={s.lane} data-rev={r ? "" : undefined}>
-              {[0, 1].map((dup) => (
-                <div key={dup} className={s.laneSet} aria-hidden={dup ? "true" : undefined}>
-                  {(r ? [...PORTFOLIO].reverse() : PORTFOLIO).map((n, i) => (
-                    <span key={n} className={s.chipCard}>
-                      <span className={s.propIcon}>
-                        <Icon name="pin" />
-                      </span>
-                      <b>{n}</b>
-                      <span className={s.stepDots}>
-                        {["Collect", "Match", "Compare"].map((t, k) => (
-                          <i key={t} data-on={(i + k + r) % 3 !== 2 ? "" : undefined}>
-                            {t}
-                          </i>
-                        ))}
-                      </span>
+            <ul className={s.ways}>
+              {p.more.map((x) => (
+                <li key={x.href}>
+                  <Link href={x.href}>
+                    <span className={s.wayIcon}>
+                      <Icon name={x.icon} />
                     </span>
-                  ))}
-                </div>
+                    <span>
+                      <b>{x.label}</b>
+                      <span>{x.text}</span>
+                    </span>
+                    <Icon name="arrow" />
+                  </Link>
+                </li>
               ))}
-            </div>
-          ))}
-          <div className={s.loopBadge}>
-            <span className={s.loopIcon}>
-              <Icon name="loop" />
-            </span>
-            <span>
-              <b>QuantumLoop</b>
-              <small>Same steps for each property</small>
-            </span>
-            <span className={s.loopMeta}>
-              <Icon name="calendar" /> Scheduled
-            </span>
-            <span className={s.loopMeta}>
-              <Icon name="pulse" /> Monitored
-            </span>
+            </ul>
           </div>
-        </div>
-      </section>
-
-      {/* A bounded first hotel workflow, on a light stage: bring and agree inside the boundary,
-          review outside it. */}
-      <section className={s.planSec} data-header="dark">
-        <div className={s.planStage} data-header="light">
-          <span className={s.planDots} aria-hidden="true" />
-          <div className="container">
-            <div className={s.planHead}>
-              <Title t={s4.title} className={s.h2} light />
-              <Body body={s4.body} light />
-            </div>
-
-            <Reveal className={s.scope} stagger={0.12} y={40} rotateX={0}>
-              <div className={s.bound}>
-                <span className={s.boundTag} aria-hidden="true">
-                  First workflow
+          <Reveal y={50} rotateX={0}>
+            <div className={s.hotel}>
+              <span className={s.windows} aria-hidden="true">
+                {WINDOWS.map((n, i) => (
+                  <i key={i} data-off={n < 0.2 ? "" : undefined} data-tw={n > 0.86 ? "" : undefined} style={v({ "--o": (0.35 + n * 0.65).toFixed(2), "--d": `${(n * -7).toFixed(1)}s` })} />
+                ))}
+              </span>
+              <div className={s.hotelFoot}>
+                <span className={s.hotelLogo}>
+                  <img src="/brand/apps/switchboard.svg" alt="Hotel Switchboard" width={352} height={54} />
                 </span>
-                <span className={s.handles} aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-
-                <div className={s.bring}>
-                  <p className={s.colHead}>
-                    <b>Bring</b>
-                    <small>From your team</small>
-                  </p>
-                  <ul className={s.colList}>
-                    {BRING.map((x) => (
-                      <li key={x.title} className={s.bringItem}>
-                        <span className={s.planIcon}>
-                          <Icon name={x.icon} />
-                        </span>
-                        <span>
-                          <b>{x.title}</b>
-                          <small aria-hidden="true">{x.eg}</small>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className={s.bringWires} aria-hidden="true">
-                  <svg viewBox="0 0 84 256">
-                    {BRING_WIRES.map((d) => (
-                      <path key={d} d={d} />
-                    ))}
-                  </svg>
-                  {BRING_WIRES.map((d, i) => (
-                    <i key={d} style={v({ "--path": `path("${d}")`, "--i": i })} />
-                  ))}
-                </div>
-
-                <div className={s.agree}>
-                  <p className={s.colHead}>
-                    <b>Agree</b>
-                    <small>Before a wider run</small>
-                    <span className={s.matchHead} aria-hidden="true">
-                      <span>In the source</span>
-                      <span>In your report</span>
-                    </span>
-                  </p>
-                  <ul className={`${s.colList} ${s.agreeCard}`}>
-                    {AGREE.map((x, i) => (
-                      <li key={x.title} className={s.match} style={v({ "--i": i })}>
-                        <span className={s.matchTitle}>
-                          <span className={s.matchTick}>
-                            <Icon name="check" />
-                          </span>
-                          {x.title}
-                        </span>
-                        <span className={s.pair} aria-hidden="true">
-                          <code>{x.from}</code>
-                          <i />
-                          <code>{x.to}</code>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* The boundary's edge: what is outside waits for a compatibility review. */}
-              <div className={s.gate} aria-hidden="true">
-                <span className={s.gateWire}>
-                  <i />
-                </span>
-                <span className={s.gateBadge}>
-                  <Icon name="shield" />
-                </span>
-              </div>
-
-              <div className={s.reviewSide}>
-                <p className={s.colHead}>
-                  <b>Review</b>
-                  <small>Not assumed</small>
+                <p>
+                  <b>72%</b> lower cloud costs across 160+ properties.
                 </p>
-                <ul className={s.colList}>
-                  {REVIEW.map((t) => (
-                    <li key={t} className={s.reviewItem}>
-                      <span className={s.planIcon} data-k="warn">
-                        <Icon name="alert" />
-                      </span>
-                      <b>{t}</b>
-                      <span className={s.reviewPill}>Needs review</span>
-                    </li>
-                  ))}
-                </ul>
+                <More href={STORIES.switchboard} location="hospitality-related" size="sm">
+                  Read the case study
+                </More>
               </div>
-            </Reveal>
-            <div className={s.planNote}>
-              <Note light>Illustration: example files, fields and values</Note>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
-
-      <Related title={p.related.title} intro={p.related.intro} cards={relatedCards(p.related.links)} location="hospitality-related" />
     </>
   );
 }

@@ -9,16 +9,15 @@ import { useLive } from "./useLive";
 import s from "./WdSections.module.scss";
 
 /**
- * The Workflow Designer page's later sections: the Templates Hub, and four tiles for the wider
- * platform (How it works and Quantum Machines are WdHow and WdMachines). The icon set is shared
- * with them.
- * The words are the page's final copy; the labels inside the drawings are illustrative.
+ * The Workflow Designer page's Templates section: the Templates Hub on the left, the words on the
+ * right. The icon set is shared with How it works (WdHow). The labels inside the drawing are
+ * illustrative.
  */
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 // ---------- Icons (24 × 24, stroked) ----------
-export const P = {
+const P = {
   db: (
     <>
       <ellipse cx="12" cy="6" rx="7" ry="2.8" />
@@ -48,12 +47,6 @@ export const P = {
       <path d="M4 7.5 12 12l8-4.5M12 12v9" />
     </>
   ),
-  template: (
-    <>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
-      <path d="M3.5 9.5h17M9.5 9.5v11" />
-    </>
-  ),
   clock: (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -62,15 +55,6 @@ export const P = {
   ),
   bolt: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />,
   link: <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />,
-  loop: <path d="M17 2.5 20 5.5l-3 3M4 11.5v-2a4 4 0 0 1 4-4h12M7 21.5l-3-3 3-3M20 12.5v2a4 4 0 0 1-4 4H4" />,
-  nest: (
-    <>
-      <rect x="3" y="3" width="18" height="18" rx="3.5" />
-      <rect x="8" y="8" width="8" height="8" rx="1.8" />
-    </>
-  ),
-  pulse: <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />,
-  braces: <path d="M9 4C7 4 6 5 6 7v2.2C6 10.8 5 12 3.5 12 5 12 6 13.2 6 14.8V17c0 2 1 3 3 3M15 4c2 0 3 1 3 3v2.2c0 1.6 1 2.8 2.5 2.8-1.5 0-2.5 1.2-2.5 2.8V17c0 2-1 3-3 3" />,
   check: <path d="M5 12.5 9.2 16.5 19 7" />,
   play: <path d="M8 5.5v13l10.5-6.5z" />,
   search: (
@@ -111,37 +95,7 @@ export function Icon({ name, className }: { name: IconName; className?: string }
   );
 }
 
-// ---------- The three sections ----------
-type BlockCopy = (typeof wd.blocks)[number];
-
-function BlockWords({ b }: { b: BlockCopy }) {
-  return (
-    <div className={s.blockText}>
-      <div className={s.blockHead}>
-        <Reveal>
-          <p className="kicker">{b.eyebrow}</p>
-        </Reveal>
-        <SplitHeading className={s.blockTitle}>
-          {b.title[0]} <em>{b.title[1]}</em>
-        </SplitHeading>
-      </div>
-      {b.body.map((p) => (
-        <Reveal key={p} delay={0.05} y={30} rotateX={0}>
-          <p className={s.para}>{p}</p>
-        </Reveal>
-      ))}
-      <Reveal className={s.links} delay={0.1} y={24} rotateX={0}>
-        {b.links.map((l) => (
-          <More key={l.href} href={l.href} location={`workflow-designer-${b.key}`}>
-            {l.label}
-          </More>
-        ))}
-      </Reveal>
-    </div>
-  );
-}
-
-// Templates: the two the copy names, in the Templates Hub, then adapted.
+// The two templates the copy names, in the Templates Hub, then adapted.
 const TEMPLATES: { name: string; tag: string; chain: (IconName | "gmail")[] }[] = [
   { name: "Hotel Rate Intelligence", tag: "Hospitality", chain: ["globe", "trend", "doc"] },
   { name: "HubSpot to Airtable to Gmail Sync", tag: "Sales & Ops", chain: ["users", "table", "gmail"] },
@@ -149,7 +103,7 @@ const TEMPLATES: { name: string; tag: string; chain: (IconName | "gmail")[] }[] 
 
 function TemplatesHub() {
   return (
-    <figure className={s.hub} data-io="top 78%" aria-hidden="true">
+    <figure className={s.hub} data-io="top 78%" data-header="light" aria-hidden="true">
       <div className={s.hubBar}>
         <img src="/brand/chart-mark-on-light.svg" width={22} height={22} alt="" />
         <b>Templates Hub</b>
@@ -191,173 +145,30 @@ function TemplatesHub() {
   );
 }
 
-function Block({ b, art, flip }: { b: BlockCopy; art: ReactNode; flip?: boolean }) {
-  return (
-    <div id={b.key} className={s.block} data-flip={flip ? "" : undefined}>
-      <BlockWords b={b} />
-      <div className={s.blockArt}>{art}</div>
-    </div>
-  );
-}
-
-// ---------- The wider platform: four tiles, each with a drawing ----------
-const LANES: { icon: IconName; marks: number[] }[] = [
-  { icon: "clock", marks: [8, 33, 58, 83] },
-  { icon: "bolt", marks: [21, 67] },
-  { icon: "link", marks: [46] },
-];
-
-function ArtSchedule() {
-  return (
-    <div className={s.lanes}>
-      {LANES.map((l) => (
-        <div key={l.icon} className={s.lane}>
-          <span className={s.laneIco}>
-            <Icon name={l.icon} />
-          </span>
-          <span className={s.laneTrack}>
-            {l.marks.map((m) => (
-              <i key={m} style={vars({ "--x": m })} />
-            ))}
-          </span>
-        </div>
-      ))}
-      <span className={s.sweep} />
-    </div>
-  );
-}
-
-function ArtLoop() {
-  const recs = Array.from({ length: 12 }, (_, k) => <i key={k} />);
-  return (
-    <div className={s.qloop}>
-      <svg viewBox="0 0 200 40" className={s.qloopArc} preserveAspectRatio="none" aria-hidden="true">
-        <path d="M150 36C150 10 128 6 100 6S50 10 50 36" />
-      </svg>
-      <span className={s.qloopHead} />
-      <div className={s.belt}>
-        <span className={s.beltIn}>
-          <span>{recs}</span>
-        </span>
-        <span className={s.qloopNode}>
-          <Icon name="loop" />
-        </span>
-        <span className={s.beltOut}>
-          <span>{recs}</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function ArtNested() {
-  return (
-    <div className={s.nest}>
-      <span className={s.nNode} style={vars({ "--k": 0 })}>
-        <Icon name="extract" />
-      </span>
-      <span className={s.nWire} />
-      <span className={s.nBox}>
-        <span className={s.nTab}>Workflow</span>
-        <span className={s.nSmall} style={vars({ "--k": 1 })} />
-        <span className={s.nWire} />
-        <span className={s.nSmall} style={vars({ "--k": 2 })} />
-      </span>
-      <span className={s.nWire} />
-      <span className={s.nNode} style={vars({ "--k": 3 })}>
-        <Icon name="doc" />
-      </span>
-    </div>
-  );
-}
-
-// A fortnight of runs; one failed.
-const RUNS = [52, 64, 48, 70, 58, 66, 74, 30, 62, 68, 56, 72, 60, 78];
-const FAIL = 7;
-
-function ArtMonitor() {
-  return (
-    <div className={s.mon}>
-      <div className={s.monBars}>
-        {RUNS.map((h, k) => (
-          <i key={k} style={vars({ "--h": h, "--k": k })} data-fail={k === FAIL ? "" : undefined} data-last={k === RUNS.length - 1 ? "" : undefined} />
-        ))}
-      </div>
-      <div className={s.monKey}>
-        <span>
-          <i data-s="ok" />
-          Succeeded
-        </span>
-        <span>
-          <i data-s="fail" />
-          Failed
-        </span>
-      </div>
-    </div>
-  );
-}
-
-const WIDER_ART: Record<string, ReactNode> = {
-  Scheduling: <ArtSchedule />,
-  QuantumLoop: <ArtLoop />,
-  "Nested workflows": <ArtNested />,
-  Monitoring: <ArtMonitor />,
-};
-
-function Wider({ b }: { b: Extract<BlockCopy, { items: unknown }> }) {
-  return (
-    <div id={b.key} className={s.wider}>
-      <div className={s.head}>
-        <div className={s.headText}>
-          <Reveal>
-            <p className="kicker">{b.eyebrow}</p>
-          </Reveal>
-          <SplitHeading className={s.blockTitle}>
-            {b.title[0]} <em>{b.title[1]}</em>
-          </SplitHeading>
-        </div>
-        <Reveal className={s.lead} delay={0.1}>
-          {b.body.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </Reveal>
-      </div>
-      <div className={s.tilesWrap} data-io="top 80%">
-        <Reveal as="ul" className={s.tiles} stagger={0.08} y={40} rotateX={0}>
-          {b.items.map((it) => (
-            <li key={it.title} className={s.tile}>
-              <div className={s.tileArt} aria-hidden="true">
-                {WIDER_ART[it.title]}
-              </div>
-              <h3 className={s.tileTitle}>{it.title}</h3>
-              <p className={s.tileLine}>{it.line}</p>
-              <More href={it.link.href} location={`workflow-designer-${b.key}`} className={s.tileMore} size="sm">
-                {it.link.label}
-              </More>
-            </li>
-          ))}
-        </Reveal>
-      </div>
-      <Reveal className={s.links} delay={0.1} y={24} rotateX={0}>
-        {b.links.map((l) => (
-          <More key={l.href} href={l.href} location={`workflow-designer-${b.key}`}>
-            {l.label}
-          </More>
-        ))}
-      </Reveal>
-    </div>
-  );
-}
-
-export function WdBlocks() {
+export function WdTemplates() {
   const root = useRef<HTMLElement>(null);
-  const [, start, repeat] = wd.blocks;
+  const c = wd.templates;
   useLive(root);
   return (
-    <section ref={root} className={`${s.section} ${s.blocks}`} data-header="dark">
-      <div className="container">
-        <Block b={start} art={<TemplatesHub />} flip />
-        <Wider b={repeat} />
+    <section ref={root} id="templates" className={s.section} data-header="dark">
+      <div className={`container ${s.row}`}>
+        <TemplatesHub />
+        <div className={s.text}>
+          <Reveal>
+            <p className="kicker">{c.eyebrow}</p>
+          </Reveal>
+          <SplitHeading className={s.title}>
+            {c.title[0]} <em>{c.title[1]}</em>
+          </SplitHeading>
+          <Reveal delay={0.05} y={30} rotateX={0}>
+            <p className={s.body}>{c.body}</p>
+          </Reveal>
+          <Reveal delay={0.1} y={24} rotateX={0}>
+            <More href={c.link.href} location="workflow-designer-templates">
+              {c.link.label}
+            </More>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

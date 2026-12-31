@@ -1,10 +1,9 @@
 import { FeatureWindow } from "../Window";
-import { At, Bars, Board, Chip, curve, Dot, Group, Icon, k, Label, Node, Panel, Tag, Tile, Toggle, v, vcurve, Wires } from "../Kit";
+import { Bars, curve, Dot, Icon, k, Label, Node, Panel, v, Wires } from "../Kit";
 import type { IconName } from "../icons";
-import c from "./Common.module.scss";
 import s from "./DataIntegration.module.scss";
 
-// Data Integration: the opening scene and the figures for sections 1 and 4. All illustrative.
+// Data Integration: the opening scene (the sections are drawn in DiStory). All illustrative.
 
 const SOURCES: [IconName, string, string][] = [
   ["db", "Orders database", "Database · transactions"],
@@ -80,131 +79,9 @@ export const diScene = (
         <span>E</span>
         <span>W</span>
       </div>
-      <p className={c.foot}>
+      <p className={s.foot}>
         <Dot tone="ok" /> Delivered to Operations
       </p>
     </Panel>
   </FeatureWindow>
 );
-
-// 1. Connect the source to the decision.
-const MAP_SRC: [IconName, string, string, string][] = [
-  ["app", "Business app", "Customer records", "Who the customers are"],
-  ["db", "Database", "Transactions", "What was sold"],
-  ["cloud", "Cloud storage", "Stored export", "This month's targets"],
-];
-
-const fig0 = (
-  <Board key="f0" w={920} h={560} label="Illustration: a source map. Records in a business app, transactions in a database and an export in cloud storage each connect, for a stated purpose, to a weekly report that informs a decision.">
-    <At x={40} y={36} w={840} className={c.mapBar}>
-      <span className={c.barIcon}>
-        <Icon name="target" />
-      </span>
-      <b>Source map</b>
-      <span className={c.barSub}>Weekly report</span>
-      <span className={c.barChips}>
-        <Chip tone="dim">3 sources</Chip>
-        <Chip>1 destination</Chip>
-      </span>
-    </At>
-    <Wires
-      w={920}
-      h={560}
-      lines={MAP_SRC.map((_, i) => ({ d: curve(290, 198 + i * 120, 600, 318), tone: "accent" as const, dur: 2.8, delay: i * 0.7 }))}
-    />
-    {MAP_SRC.map(([icon, name, sub], i) => (
-      <Node key={name} x={40} y={160 + i * 120} w={250} icon={icon} name={name} sub={sub} ports="out" />
-    ))}
-    {MAP_SRC.map(([, , , why], i) => (
-      <Tag key={why} x={445} y={[247, 318, 389][i]} center tone="dim">
-        {why}
-      </Tag>
-    ))}
-    <Panel x={600} y={213} w={280} h={210} icon="report" title="Weekly report" chip="Destination" tone="dim" hl>
-      <i className={k.portIn} />
-      <Bars values={[40, 62, 48, 75, 58, 88]} tones={{ 5: "accent" }} h={72} gap={8} />
-      <p className={c.foot}>
-        <Dot tone="ok" /> Ready for the Monday review
-      </p>
-    </Panel>
-    <Wires w={920} h={560} lines={[{ d: vcurve(740, 423, 740, 474), dashed: true, packets: 0 }]} />
-    <Tag x={740} y={488} center icon="target">
-      Decision · where to focus next
-    </Tag>
-  </Board>
-);
-
-// 4. Keep the process moving after setup.
-const fig3 = (
-  <Board key="f3" light w={1720} h={520} label="Illustration: a schedule starts the integration workflow every Monday at 07:00, and monitoring shows its live status, run history and alerts.">
-    <Wires
-      w={1720}
-      h={520}
-      lines={[
-        { d: curve(400, 260, 500, 260), tone: "accent", dur: 1.4 },
-        { d: curve(1220, 260, 1320, 260), tone: "accent", dur: 1.4, delay: 0.7 },
-        { d: curve(664, 260, 704, 260), tone: "accent", packets: 0 },
-        { d: curve(840, 260, 880, 260), tone: "accent", packets: 0 },
-        { d: curve(1016, 260, 1056, 260), tone: "accent", packets: 0 },
-      ]}
-    />
-    <Tag x={450} y={222} center tone="dim">
-      Starts the run
-    </Tag>
-    <Tag x={1270} y={222} center tone="dim">
-      Reports status
-    </Tag>
-
-    <Panel x={40} y={70} w={360} h={380} icon="calendar" title="Schedule" chip="On" tone="ok">
-      <i className={k.portOut} />
-      <div className={c.rule}>
-        <Icon name="clock" />
-        <span>
-          <b>Every Monday</b>
-          <small>at 07:00</small>
-        </span>
-      </div>
-      <div className={c.setting}>
-        <span>Starts automatically</span>
-        <Toggle />
-      </div>
-      <p className={c.small}>Next runs</p>
-      <ul className={c.next}>
-        {["Mon 14 Dec", "Mon 21 Dec", "Mon 28 Dec"].map((d) => (
-          <li key={d}>
-            <span>{d}</span>
-            <span className={k.mono}>07:00</span>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-
-    <Group x={500} y={150} w={720} h={220} kind="nest" label="Integration workflow" icon="canvas" />
-    <Tile x={528} y={198} w={136} icon="extract" name="Extract" sub="Pull the rows" lit={[0, 4, 1]} />
-    <Tile x={704} y={198} w={136} icon="transform" name="Transform" sub="Clean and shape" lit={[1, 4, 1]} />
-    <Tile x={880} y={198} w={136} icon="integrate" name="Integrate" sub="Join the sources" lit={[2, 4, 1]} />
-    <Tile x={1056} y={198} w={136} icon="report" name="Deliver" sub="Weekly report" lit={[3, 4, 1]} />
-
-    <Panel x={1320} y={70} w={360} h={380} icon="pulse" title="Monitoring" chip="Live" tone="ok">
-      <i className={k.portIn} />
-      <div className={c.status}>
-        <Dot tone="ok" />
-        <span>
-          <b>Last run succeeded</b>
-          <small>Mon 7 Dec · 07:04</small>
-        </span>
-      </div>
-      <p className={c.small}>Run history</p>
-      <Bars values={[52, 58, 50, 56, 61, 54, 57, 88, 55, 53, 59, 56]} tones={{ 7: "warn" }} h={84} gap={6} />
-      <div className={c.setting}>
-        <span>
-          <Icon name="bell" /> Failure and slow-run alerts
-        </span>
-        <Toggle />
-      </div>
-    </Panel>
-  </Board>
-);
-
-// Sections 2, 3 and 5 are drawn in their own designs (DiStory); only the opening and section 4 use figures.
-export const diFigs = [fig0, null, null, fig3] as const;

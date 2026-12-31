@@ -81,6 +81,7 @@ $gap: 14px;
   align-items: flex-start;
   min-width: 0;
   padding: 22px 24px 24px;
+  container-type: inline-size;
   overflow: hidden;
   color: var(--ink);
   transition:
@@ -212,7 +213,7 @@ $gap: 14px;
 }
 
 // The drawing sits in the box's top corner, left of the arrow (the sheet fills the wide box's
-// right side).
+// right side). The four boxes show it only when they are wide enough to keep it off the words.
 .art {
   position: absolute;
   top: 24px;
@@ -221,6 +222,12 @@ $gap: 14px;
   width: 168px;
   height: auto;
   overflow: visible;
+
+  .card:not([data-key="files"]) & {
+    @container (max-width: 544px) {
+      display: none;
+    }
+  }
 
   .card[data-key="files"] & {
     position: static;

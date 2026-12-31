@@ -46,7 +46,7 @@ export function Actions({ location }: { location: string }) {
 export function Title({ t, className, as, light }: { t: readonly [string, string]; className?: string; as?: "h1" | "h2" | "h3"; light?: boolean }) {
   return (
     <SplitHeading as={as} className={[s.title, className].filter(Boolean).join(" ")}>
-      <span className={s.first}>{t[0]}</span> <em data-light={light ? "" : undefined}>{t[1]}</em>
+      <span>{t[0]}</span> <em data-light={light ? "" : undefined}>{t[1]}</em>
     </SplitHeading>
   );
 }
@@ -91,15 +91,6 @@ export function Pills({ items, light }: { items: readonly string[]; light?: bool
         <li key={x}>{x}</li>
       ))}
     </ul>
-  );
-}
-
-/** A small uppercase label over a section (no numbers). */
-export function Eyebrow({ children, light }: { children: ReactNode; light?: boolean }) {
-  return (
-    <p className={s.eyebrow} data-light={light ? "" : undefined}>
-      {children}
-    </p>
   );
 }
 

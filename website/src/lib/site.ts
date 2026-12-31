@@ -124,7 +124,7 @@ export const MAIN_NAV: NavItem[] = [
     ],
     feature: {
       eyebrow: "Hotel Switchboard",
-      stat: "51%",
+      stat: "72%",
       label: "Lower cloud costs across 160+ properties.",
       href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
     },
@@ -147,7 +147,7 @@ export const MAIN_NAV: NavItem[] = [
     // Hotel Switchboard (user, 2026-12-18).
     feature: {
       eyebrow: "Hospitality · Hotel Switchboard",
-      stat: "51%",
+      stat: "72%",
       label: "Lower cloud costs across 160+ properties.",
       href: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
     },

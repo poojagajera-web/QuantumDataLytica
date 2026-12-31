@@ -24,9 +24,9 @@ export const vcurve = (x1: number, y1: number, x2: number, y2: number) => {
 };
 
 /** A figure drawn on a w × h stage, scaled to the width of its column. */
-export function Board({ w, h, label, children, light }: { w: number; h: number; label: string; children: ReactNode; light?: boolean }) {
+export function Board({ w, h, label, children }: { w: number; h: number; label: string; children: ReactNode }) {
   return (
-    <div className={s.board} data-light={light ? "" : undefined} style={v({ "--w": w, "--h": h })} role="img" aria-label={label}>
+    <div className={s.board} style={v({ "--w": w, "--h": h })} role="img" aria-label={label} data-header="dark">
       <div className={s.boardStage} aria-hidden="true">
         {children}
       </div>
@@ -245,7 +245,7 @@ export function Label({ x, y, w, children, align = "left" }: { x: number; y: num
   );
 }
 
-/** A frame round part of a workflow: a loop, a nested workflow or a zone. */
+/** A frame round part of a workflow: a loop or a nested workflow. */
 export function Group({
   x,
   y,
@@ -260,7 +260,7 @@ export function Group({
   y: number;
   w: number;
   h: number;
-  kind: "loop" | "nest" | "zone" | "lock";
+  kind: "loop" | "nest";
   label?: ReactNode;
   icon?: IconName;
   note?: ReactNode;
@@ -291,48 +291,6 @@ export function Bars({ values, tones, h = 90, gap = 6 }: { values: readonly numb
         <i key={i} data-tone={tones?.[i]} style={v({ height: `${b}%`, "--i": i })} />
       ))}
     </span>
-  );
-}
-
-/** A list that ticks itself off, item by item, then starts again. */
-export function Checks({ items, light, period = 7 }: { items: readonly ReactNode[]; light?: boolean; period?: number }) {
-  return (
-    <ul className={s.checks} data-light={light ? "" : undefined}>
-      {items.map((t, i) => (
-        <li key={i} style={v({ "--i": i, "--n": items.length, "--T": `${period}s` })}>
-          <span className={s.checkBox}>
-            <Icon name="check" />
-          </span>
-          <span>{t}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** A white sheet (a brief) laid on the dark board. */
-export function Paper({
-  x,
-  y,
-  w,
-  h,
-  rot = 0,
-  children,
-  stack,
-}: {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  rot?: number;
-  children: ReactNode;
-  stack?: boolean;
-}) {
-  return (
-    <div className={s.paperWrap} style={at(x, y, w, h, { rotate: `${rot}deg` })}>
-      {stack && <span className={s.paperUnder} />}
-      <div className={s.paper}>{children}</div>
-    </div>
   );
 }
 

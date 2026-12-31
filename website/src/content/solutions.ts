@@ -1,1261 +1,390 @@
-// The Solutions hub and the six industry pages, generated from SEO/03 Solutions/<page>/02 Content.md
-// and schema.jsonld (drafts: "Draft - independent QA pending" for the hub and Hospitality, "Draft -
-// input and QA pending" for the rest, 14 October 2026). The words are the documents' own; each H2
-// is split into two lines here (the second is the accent line, with a full stop added as on the
-// other pages). Visible FAQ answers are the FAQPage schema's text (checked when generated).
+import type { IconName } from "@/components/feature/icons";
+import { ALSO_FOUND_BY, CATALOG } from "./catalog";
+import { SHELVES } from "./marketplace";
+
+// The Solutions hub and the six industry pages. Addresses, titles, H1s and search descriptions
+// come from SEO/03 Solutions/<page> (14 October 2026). Since 2026-12-31 (user: product pages, no
+// repeats of the platform pages) the sections are short product sections, written from what the
+// site already holds: the marketplace's machines (catalog.ts), the customer stories
+// (pages/useCasePages.json) and the Fact Sheet. The wording is a draft for the user to approve.
+// Education and Manufacturing have no machine or story of their own, and say so. The page's
+// FAQPage data is made from the questions here (components/solution/SolutionPage.tsx).
 
 export type SolutionSlug = "hub" | "hospitality" | "healthcare" | "retail" | "financial-services" | "education" | "manufacturing";
+
+export type SolutionLink = { label: string; href: string; icon: IconName; text: string };
+
+type Section = { title: readonly [string, string]; body: readonly string[] };
 
 type Solution = {
   slug: SolutionSlug;
   name: string;
-  status: string;
   href: string;
   meta: { title: string; description: string };
   hero: { title: string; em: string; intro: string; highlights: readonly string[] };
-  /** Four sections; links in the body are written [text](href). */
-  sections: readonly { title: readonly [string, string]; body: readonly string[] }[];
-  /** The "Explore …" list: the related pages. */
-  related: { title: readonly [string, string]; intro: string; links: readonly { label: string; href: string; kind: string }[] };
-  faqTitle: string;
-  faq: readonly { question: string; answer: string }[];
-  cta: { title: string; body: string };
-  schema: Record<string, unknown>;
+  /** The page's own sections, in order. */
+  sections: readonly Section[];
+  /** Platform features the page uses, one line and a link each (the features have pages of their own). */
+  more: readonly SolutionLink[];
+  faqTitle: readonly [string, string];
+  /** `link` is a line of its own under the answer, so the answer matches the FAQPage data. */
+  faq: readonly { question: string; answer: string; link?: { label: string; href: string } }[];
 };
 
+// ---------- Counts, straight from the marketplace's list, so they cannot go stale ----------
+const HOTEL_SHELVES = ["Reservation", "Rateshop", "PMS Connection", "PMS Data"];
+export const HOTEL_MACHINES = CATALOG.filter(([, , cat]) => HOTEL_SHELVES.includes(SHELVES[cat].label)).length;
+// The machines that read or prepare a patient's dental insurance: the ones the marketplace's search
+// finds for "dental", which is where the Healthcare page's button leads.
+export const DENTAL_MACHINES = CATALOG.filter(([id, name, , , , blocks]) => [name, ALSO_FOUND_BY[id] ?? "", ...blocks.flat()].join(" ").toLowerCase().includes("dental")).length;
+
+// ---------- The customer stories these pages link to ----------
+export const STORIES = {
+  switchboard: "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
+  rates: "/use-cases/hotel-rate-shopping-automation/",
+  reviews: "/use-cases/hotel-review-sentiment-analysis/",
+  trials: "/use-cases/ivd-clinical-trial-data-automation/",
+  supermarket: "/use-cases/exitofresh-supermarket-success-story/",
+} as const;
+
 export const SOLUTIONS: Record<SolutionSlug, Solution> = {
-  "hub": {
-    "slug": "hub",
-    "name": "Solutions",
-    "status": "Draft - independent QA pending · 14 October 2026",
-    "href": "/solutions/",
-    "meta": {
-      "title": "Data pipeline solutions by industry | QDL",
-      "description": "Explore data pipeline solutions by industry with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo."
+  hub: {
+    slug: "hub",
+    name: "Solutions",
+    href: "/solutions/",
+    meta: {
+      title: "Data pipeline solutions by industry | QDL",
+      description: "Explore data pipeline solutions by industry with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
     },
-    "hero": {
-      "title": "Data pipeline solutions",
-      "em": "by industry",
-      "intro": "You need a data process that fits the decisions your team makes. Explore data pipeline solutions by industry, then choose one reporting or operational job to map in QuantumDataLytica.",
-      "highlights": [
-        "Hospitality",
-        "Healthcare",
-        "Retail",
-        "Financial services",
-        "Education",
-        "Manufacturing"
-      ]
+    hero: {
+      title: "Data pipeline solutions",
+      em: "by industry",
+      intro: "See how QuantumDataLytica fits your industry: the systems it reads, the checks it runs and the report your team gets.",
+      highlights: ["Hospitality", "Healthcare", "Retail", "Financial services", "Education", "Manufacturing"],
     },
-    "sections": [
+    sections: [
       {
-        "title": [
-          "Start with the decision,",
-          "then connect the data."
-        ],
-        "body": [
-          "Choose the report, handoff or exception your team needs to act on. Work backward to its source systems, preparation rules and destination. QuantumDataLytica gives you a visual Workflow Designer, reusable Quantum Machines and scheduling to turn that defined process into a repeatable workflow."
-        ]
+        title: ["Find your industry,", "see where to start."],
+        body: ["Each page shows one job from start to finish. A machine is one ready-made step, such as reading a booking system or sending an email."],
       },
       {
-        "title": [
-          "Choose the",
-          "business context."
-        ],
-        "body": [
-          "Hospitality teams can explore rate intelligence and guest sentiment. Healthcare teams can start with clinical data preparation.",
-          "Retail teams can map stock and sales reporting; financial services teams can define data preparation for risk review. Education and manufacturing pages outline reporting processes to assess with your team."
-        ]
+        title: ["lower cloud costs", "across 160+ properties."],
+        body: ["Hotel Switchboard moved its data pipelines onto QuantumDataLytica, and its cloud bill went from $3,000 to $850. That is one customer's result; yours depends on your workflows."],
       },
-      {
-        "title": [
-          "A platform result",
-          "from hospitality."
-        ],
-        "body": [
-          "Hotel Switchboard achieved 51% lower cloud costs across 160+ properties after moving its data pipelines onto QuantumDataLytica. This is a customer result for the platform. It is not a forecast for another business, an individual feature or any proposed industry workflow."
-        ]
-      },
-      {
-        "title": [
-          "Keep the operational",
-          "rules visible."
-        ],
-        "body": [
-          "Use the same discovery questions across industries: which sources are supported, what changes between runs, who checks the output and what happens when a run fails? The platform provides run history, live status and alerts. Your team still defines the meaning of the data and the action to take."
-        ]
-      }
     ],
-    "related": {
-      "title": [
-        "Explore data pipeline",
-        "solutions by industry."
-      ],
-      "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
-      "links": [
-        {
-          "label": "Hospitality",
-          "href": "/solutions/hospitality/",
-          "kind": "Industry"
-        },
-        {
-          "label": "Healthcare",
-          "href": "/solutions/healthcare/",
-          "kind": "Industry"
-        },
-        {
-          "label": "Retail & E-commerce",
-          "href": "/solutions/retail/",
-          "kind": "Industry"
-        },
-        {
-          "label": "Financial Services",
-          "href": "/solutions/financial-services/",
-          "kind": "Industry"
-        },
-        {
-          "label": "Education",
-          "href": "/solutions/education/",
-          "kind": "Industry"
-        },
-        {
-          "label": "Manufacturing",
-          "href": "/solutions/manufacturing/",
-          "kind": "Industry"
-        }
-      ]
-    },
-    "faqTitle": "Questions about this workflow",
-    "faq": [
+    more: [],
+    faqTitle: ["Common", "questions."],
+    faq: [
       {
-        "question": "How do we start with data pipeline solutions by industry?",
-        "answer": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
+        question: "My industry is not on the list. Can I still use it?",
+        answer: "Yes. The platform is not tied to one industry. You start from the systems or files you have today, and a developer can add a custom machine in Python for anything special.",
       },
       {
-        "question": "Do we need to write code?",
-        "answer": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
+        question: "Which industries have ready-made machines?",
+        answer: `Hospitality has the most, with ${HOTEL_MACHINES} machines for room rates, reservations and hotel systems. There are also machines for dental insurance checks, online shops, point of sale reports, invoices and exchange rates. Machines for databases, spreadsheets, files and email work in any industry.`,
+        link: { label: "Browse the marketplace", href: "/marketplace/" },
       },
       {
-        "question": "Can the workflow run automatically?",
-        "answer": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-      }
+        question: "What should we bring to a demo?",
+        answer: "One report or task your team repeats, the systems or files behind it, and an example of the result you want. Made-up examples are fine, so please leave sensitive data out. The demo takes 30 minutes.",
+      },
     ],
-    "cta": {
-      "title": "Map one useful data job",
-      "body": "Bring your source systems and desired output to a 30-minute demo. Discuss how the process could work with QuantumDataLytica."
-    },
-    "schema": {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/#webpage",
-          "url": "https://www.quantumdatalytica.com/solutions/",
-          "name": "Data pipeline solutions by industry | QDL",
-          "description": "Explore data pipeline solutions by industry with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
-          "inLanguage": "en-US",
-          "isPartOf": {
-            "@id": "https://www.quantumdatalytica.com/#website"
-          },
-          "about": {
-            "@id": "https://www.quantumdatalytica.com/#organization"
-          },
-          "breadcrumb": {
-            "@id": "https://www.quantumdatalytica.com/solutions/#breadcrumb"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://www.quantumdatalytica.com/solutions/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.quantumdatalytica.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Solutions Hub",
-              "item": "https://www.quantumdatalytica.com/solutions/"
-            }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "How do we start with data pipeline solutions by industry?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Do we need to write code?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can the workflow run automatically?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-              }
-            }
-          ]
-        }
-      ]
-    }
   },
-  "hospitality": {
-    "slug": "hospitality",
-    "name": "Hospitality",
-    "status": "Draft - independent QA pending · 14 October 2026",
-    "href": "/solutions/hospitality/",
-    "meta": {
-      "title": "Hotel data automation | QDL",
-      "description": "Explore hotel data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo."
+
+  hospitality: {
+    slug: "hospitality",
+    name: "Hospitality",
+    href: "/solutions/hospitality/",
+    meta: {
+      title: "Hotel data automation | QDL",
+      description: "Explore hotel data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
     },
-    "hero": {
-      "title": "Hotel",
-      "em": "data automation",
-      "intro": "Hotel data automation helps your team stop rebuilding the same information by hand. Use QuantumDataLytica to connect supported sources, prepare data and repeat the steps behind rate and guest-review work.",
-      "highlights": [
-        "Rate intelligence",
-        "Guest sentiment",
-        "Portfolio reporting"
-      ]
+    hero: {
+      title: "Hotel",
+      em: "data automation",
+      intro: "Stop rebuilding the same hotel reports by hand. QuantumDataLytica reads rates, reviews and reservations from the systems you already use and prepares one report for all your properties.",
+      highlights: ["Rate intelligence", "Guest sentiment", "Portfolio reporting"],
     },
-    "sections": [
+    sections: [
       {
-        "title": [
-          "Start with rates",
-          "or guest feedback."
-        ],
-        "body": [
-          "Hotel Rate Intelligence and Hotel Sentiment Analysis are ready-to-run starting points. The first tracks competitor rates; the second scores guest reviews and helps identify trends. Choose the job closest to your current process, then check its source coverage and output with your team."
-        ]
+        title: ["Start with rates", "or guest feedback."],
+        body: ["Two templates are ready to start from. One compares your rates with nearby hotels. The other scores what guests write about you."],
       },
       {
-        "title": [
-          "See the evidence in",
-          "its proper context."
-        ],
-        "body": [
-          "Hotel Switchboard achieved 51% lower cloud costs across 160+ properties after moving its data pipelines onto QuantumDataLytica. That result belongs to the wider platform migration. It does not establish the savings from a rate-shopping template, sentiment analysis or a new hotel deployment."
-        ]
+        title: ["Works with the hotel", "systems you have."],
+        body: ["Ready-made machines read the systems hotels use every day. You sign in with your own accounts, and the workflow puts the reports in one format."],
       },
       {
-        "title": [
-          "Repeat the process",
-          "across your portfolio."
-        ],
-        "body": [
-          "QuantumLoop repeats workflow steps across records, files or locations. A portfolio workflow could use that capability to prepare comparable information for several properties, subject to the available sources and agreed rules. Use scheduling to control when the process runs and monitoring to follow its progress."
-        ]
+        title: ["Built once,", "run for every property."],
+        body: ["Add a property to the list, and the same steps run for it too."],
       },
-      {
-        "title": [
-          "Choose a bounded",
-          "first hotel workflow."
-        ],
-        "body": [
-          "Bring a sample source, the report your team currently builds and the decision it supports. Agree how properties, dates and other fields should be matched before running a wider process. PMS connections, occupancy models and specific booking channels need a compatibility review; they are not assumed from the industry label."
-        ]
-      }
     ],
-    "related": {
-      "title": [
-        "Explore hotel",
-        "data automation."
-      ],
-      "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
-      "links": [
-        {
-          "label": "Hotel Switchboard",
-          "href": "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
-          "kind": "Case study"
-        },
-        {
-          "label": "QuantumLoop",
-          "href": "/platform/quantumloop/",
-          "kind": "Platform"
-        }
-      ]
-    },
-    "faqTitle": "Questions about this workflow",
-    "faq": [
-      {
-        "question": "How do we start with hotel data automation?",
-        "answer": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-      },
-      {
-        "question": "Do we need to write code?",
-        "answer": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-      },
-      {
-        "question": "Can the workflow run automatically?",
-        "answer": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-      }
+    more: [
+      { label: "QuantumLoop", href: "/platform/quantumloop/", icon: "loop", text: "Repeats the same steps for each property." },
+      { label: "Scheduling & Automation", href: "/platform/scheduling/", icon: "calendar", text: "Has the report ready before the morning meeting." },
+      { label: "Real-Time Monitoring", href: "/platform/monitoring/", icon: "bell", text: "Alerts you when a source does not answer." },
     ],
-    "cta": {
-      "title": "Map one useful data job",
-      "body": "Bring your source systems and desired output to a 30-minute demo. Discuss how the process could work with QuantumDataLytica."
-    },
-    "schema": {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/hospitality/#webpage",
-          "url": "https://www.quantumdatalytica.com/solutions/hospitality/",
-          "name": "Hotel data automation | QDL",
-          "description": "Explore hotel data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
-          "inLanguage": "en-US",
-          "isPartOf": {
-            "@id": "https://www.quantumdatalytica.com/#website"
-          },
-          "about": {
-            "@id": "https://www.quantumdatalytica.com/#organization"
-          },
-          "breadcrumb": {
-            "@id": "https://www.quantumdatalytica.com/solutions/hospitality/#breadcrumb"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://www.quantumdatalytica.com/solutions/hospitality/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.quantumdatalytica.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Industries",
-              "item": "https://www.quantumdatalytica.com/solutions/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "Hospitality",
-              "item": "https://www.quantumdatalytica.com/solutions/hospitality/"
-            }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/hospitality/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "How do we start with hotel data automation?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Do we need to write code?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can the workflow run automatically?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-              }
-            }
-          ]
-        }
-      ]
-    }
+    faqTitle: ["Hotel", "questions."],
+    faq: [
+      {
+        question: "What if our hotel system is not on the list?",
+        answer: "If it can export a file, email a report or offers an API, a workflow can often start from there. A developer can also build a custom machine for it in Python.",
+      },
+      {
+        question: "How often are the rates checked?",
+        answer: "As often as you set it. A workflow can run on a timetable, for example every morning, when something happens, such as a new file arriving, or after another workflow has finished.",
+      },
+      {
+        question: "Do we have to replace our hotel system?",
+        answer: "No. QuantumDataLytica reads from the systems you have and delivers the result where your team works: a spreadsheet, a database, cloud storage or an email.",
+      },
+    ],
   },
-  "healthcare": {
-    "slug": "healthcare",
-    "name": "Healthcare",
-    "status": "Draft - input and QA pending · 14 October 2026",
-    "href": "/solutions/healthcare/",
-    "meta": {
-      "title": "Healthcare data pipeline | QDL",
-      "description": "Explore healthcare data pipeline with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo."
+
+  healthcare: {
+    slug: "healthcare",
+    name: "Healthcare",
+    href: "/solutions/healthcare/",
+    meta: {
+      title: "Healthcare data pipeline | QDL",
+      description: "Explore healthcare data pipeline with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
     },
-    "hero": {
-      "title": "Healthcare",
-      "em": "data pipeline",
-      "intro": "A healthcare data pipeline brings a defined preparation process into view. QuantumDataLytica offers a Clinical Data Pipeline template and reusable data-processing steps so your team can assess how trial information reaches review.",
-      "highlights": [
-        "Clinical data preparation",
-        "Inspectable handoffs",
-        "Platform controls"
-      ]
+    hero: {
+      title: "Healthcare",
+      em: "data pipeline",
+      intro: "Bring clinical trial data together for review, and check a patient's dental insurance before the visit. QuantumDataLytica reads the systems you already use and prepares the result for your team.",
+      highlights: ["Clinical trial data", "Dental insurance checks", "Your data is not stored"],
     },
-    "sections": [
+    sections: [
       {
-        "title": [
-          "Start with the",
-          "Clinical Data Pipeline."
-        ],
-        "body": [
-          "The approved template brings trial data together and prepares it for review. Use it as a starting structure for the data job you need to perform. Confirm the actual source formats, cleaning rules and destination before treating it as a match for your study or laboratory process."
-        ]
+        title: ["From trial sites", "to one clean dataset."],
+        body: ["The Clinical Data Pipeline template brings trial data together from electronic forms, devices and manual records. It runs the checks you set and prepares one dataset for review."],
       },
       {
-        "title": [
-          "Keep data preparation separate",
-          "from clinical judgment."
-        ],
-        "body": [
-          "A workflow can extract, transform and combine information through Quantum Machines. Your qualified reviewers define acceptable data and interpret its meaning. A prepared dataset is an input to review; this page does not promise clinical decisions, treatment recommendations or automated validation of a study."
-        ]
+        title: ["Dental insurance,", "checked before the visit."],
+        body: [`${DENTAL_MACHINES} ready-made machines cover nine insurers. They sign in to the insurer's provider portal with your practice's own login and read each patient's eligibility, coverage and benefits.`],
       },
       {
-        "title": [
-          "Review controls against",
-          "your requirements."
-        ],
-        "body": [
-          "QuantumDataLytica has encryption in transit and at rest, role-based access controls and audit trails. Assess these controls alongside your access, retention, contractual and deployment requirements before using sensitive information. No certification or regulatory approval is implied by those platform capabilities."
-        ]
+        title: ["Patient data stays", "in your own systems."],
+        body: ["Each run reads the data from the source you connect and delivers the result where you choose. QuantumDataLytica does not keep a copy. It prepares data for your team and makes no clinical decisions."],
       },
-      {
-        "title": [
-          "Make the handoff",
-          "inspectable."
-        ],
-        "body": [
-          "Define who owns each source, which transformations are allowed and who receives the output. Build the sequence visually and use run history to investigate execution.",
-          "Patient-record connections, EHR coverage and study-specific validation need separate confirmation. A demo can use a representative, non-sensitive sample to explain the intended process."
-        ]
-      }
     ],
-    "related": {
-      "title": [
-        "Explore healthcare",
-        "data pipeline."
-      ],
-      "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
-      "links": [
-        {
-          "label": "Security & Compliance",
-          "href": "/platform/security/",
-          "kind": "Platform"
-        },
-        {
-          "label": "Workflow Designer",
-          "href": "/platform/workflow-designer/",
-          "kind": "Platform"
-        }
-      ]
-    },
-    "faqTitle": "Questions about this workflow",
-    "faq": [
-      {
-        "question": "How do we start with healthcare data pipeline?",
-        "answer": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-      },
-      {
-        "question": "Do we need to write code?",
-        "answer": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-      },
-      {
-        "question": "Can the workflow run automatically?",
-        "answer": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-      }
+    more: [
+      { label: "Security & Compliance", href: "/platform/security/", icon: "shield", text: "Encryption, access by role and an audit trail." },
+      { label: "Workflow Designer", href: "/platform/workflow-designer/", icon: "canvas", text: "Every step on one canvas your reviewers can read." },
+      { label: "Real-Time Monitoring", href: "/platform/monitoring/", icon: "pulse", text: "Live status, and an alert when a run fails." },
     ],
-    "cta": {
-      "title": "Map one useful data job",
-      "body": "Bring your source systems and desired output to a 30-minute demo. Discuss how the process could work with QuantumDataLytica."
-    },
-    "schema": {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/healthcare/#webpage",
-          "url": "https://www.quantumdatalytica.com/solutions/healthcare/",
-          "name": "Healthcare data pipeline | QDL",
-          "description": "Explore healthcare data pipeline with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
-          "inLanguage": "en-US",
-          "isPartOf": {
-            "@id": "https://www.quantumdatalytica.com/#website"
-          },
-          "about": {
-            "@id": "https://www.quantumdatalytica.com/#organization"
-          },
-          "breadcrumb": {
-            "@id": "https://www.quantumdatalytica.com/solutions/healthcare/#breadcrumb"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://www.quantumdatalytica.com/solutions/healthcare/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.quantumdatalytica.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Industries",
-              "item": "https://www.quantumdatalytica.com/solutions/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "Healthcare",
-              "item": "https://www.quantumdatalytica.com/solutions/healthcare/"
-            }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/healthcare/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "How do we start with healthcare data pipeline?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Do we need to write code?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can the workflow run automatically?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-              }
-            }
-          ]
-        }
-      ]
-    }
+    faqTitle: ["Healthcare", "questions."],
+    faq: [
+      {
+        question: "What does a dental insurance check bring back?",
+        answer: "The patient's eligibility, coverage and benefits, as the insurer's own portal shows them. For United Concordia it goes down to each procedure, and a second machine puts the result into a filled verification PDF.",
+      },
+      {
+        question: "Which Delta Dental plans can it check?",
+        answer: "There are machines for Delta Dental in New Jersey, Washington, Missouri, Virginia, Arkansas and Pennsylvania, and one for the Delta Dental provider portal itself.",
+        link: { label: "See the Delta Dental machines", href: "/marketplace/?q=delta" },
+      },
+      {
+        question: "Can it read our patient record system (EHR)?",
+        answer: "There is no ready-made EHR machine in the marketplace today. If your system can export a file or offers an API, a workflow can start from that, or a developer can build a custom machine in Python.",
+      },
+      {
+        question: "Can we see a demo without real patient data?",
+        answer: "Yes. A made-up file with the same columns as yours is enough, so please leave real patient records out.",
+      },
+    ],
   },
-  "retail": {
-    "slug": "retail",
-    "name": "Retail & E-commerce",
-    "status": "Draft - input and QA pending · 14 October 2026",
-    "href": "/solutions/retail/",
-    "meta": {
-      "title": "Retail data automation | QDL",
-      "description": "Explore retail data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo."
+
+  retail: {
+    slug: "retail",
+    name: "Retail & E-commerce",
+    href: "/solutions/retail/",
+    meta: {
+      title: "Retail data automation | QDL",
+      description: "Explore retail data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
     },
-    "hero": {
-      "title": "Retail",
-      "em": "data automation",
-      "intro": "Retail data automation starts with a reliable definition of the information your team needs. Map a stock or sales reporting process in QuantumDataLytica and assess the supported connections before expanding it across channels.",
-      "highlights": [
-        "Stock reporting",
-        "Sales reporting",
-        "Matching rules"
-      ]
+    hero: {
+      title: "Retail",
+      em: "data automation",
+      intro: "See stock and sales from your stores, your warehouse and your online shop in one report. QuantumDataLytica reads each system and matches the items for you.",
+      highlights: ["Stock reporting", "Sales reporting", "Matching rules"],
     },
-    "sections": [
+    sections: [
       {
-        "title": [
-          "Choose one stock",
-          "question to answer."
-        ],
-        "body": [
-          "A useful starting point is the information behind a stock review: which locations hold an item, when each source was updated and how products are identified. An illustrative workflow could collect supported exports, align identifiers and prepare a comparison for your operations team."
-        ]
+        title: ["One stock answer", "from every channel."],
+        body: ["Each system writes the same item its own way. You set the matching rules once, and your team gets one row per item and location."],
       },
       {
-        "title": [
-          "Keep matching",
-          "rules visible."
-        ],
-        "body": [
-          "Your team decides how items, locations and dates should match. Quantum Machines provide extraction and transformation steps, while Workflow Designer shows how those steps connect. Check the treatment of missing values and conflicting records using representative data before relying on the output for replenishment."
-        ]
+        title: ["Ready for the shop", "systems you run."],
+        body: ["Pick a ready-made machine, sign in with your own account and add it to your workflow."],
       },
-      {
-        "title": [
-          "Set a cadence your",
-          "sources can support."
-        ],
-        "body": [
-          "The platform can run workflows on a timetable, from events or after another workflow. The right cadence depends on your systems and available connections. Real-time inventory updates and write-back to commerce platforms require specific confirmation; they are not promised by this capability example."
-        ]
-      },
-      {
-        "title": [
-          "Expand after the",
-          "first output is useful."
-        ],
-        "body": [
-          "Start with one destination and a small group of sources. Once the result answers the agreed question, assess whether to repeat the process across files or locations with QuantumLoop. Monitoring shows execution status and failures, helping your team distinguish a source-data problem from a failed run."
-        ]
-      }
     ],
-    "related": {
-      "title": [
-        "Explore retail",
-        "data automation."
-      ],
-      "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
-      "links": [
-        {
-          "label": "Data Integration",
-          "href": "/platform/data-integration/",
-          "kind": "Platform"
-        },
-        {
-          "label": "Real-Time Monitoring",
-          "href": "/platform/monitoring/",
-          "kind": "Platform"
-        }
-      ]
-    },
-    "faqTitle": "Questions about this workflow",
-    "faq": [
-      {
-        "question": "How do we start with retail data automation?",
-        "answer": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-      },
-      {
-        "question": "Do we need to write code?",
-        "answer": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-      },
-      {
-        "question": "Can the workflow run automatically?",
-        "answer": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-      }
+    more: [
+      { label: "Data Integration", href: "/platform/data-integration/", icon: "integrate", text: "Files, databases and apps for everything else you use." },
+      { label: "Scheduling & Automation", href: "/platform/scheduling/", icon: "clock", text: "Runs every morning, or when a store's file arrives." },
+      { label: "Real-Time Monitoring", href: "/platform/monitoring/", icon: "bell", text: "Tells you which store's file is missing." },
     ],
-    "cta": {
-      "title": "Map one useful data job",
-      "body": "Bring your source systems and desired output to a 30-minute demo. Discuss how the process could work with QuantumDataLytica."
-    },
-    "schema": {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/retail/#webpage",
-          "url": "https://www.quantumdatalytica.com/solutions/retail/",
-          "name": "Retail data automation | QDL",
-          "description": "Explore retail data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
-          "inLanguage": "en-US",
-          "isPartOf": {
-            "@id": "https://www.quantumdatalytica.com/#website"
-          },
-          "about": {
-            "@id": "https://www.quantumdatalytica.com/#organization"
-          },
-          "breadcrumb": {
-            "@id": "https://www.quantumdatalytica.com/solutions/retail/#breadcrumb"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://www.quantumdatalytica.com/solutions/retail/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.quantumdatalytica.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Industries",
-              "item": "https://www.quantumdatalytica.com/solutions/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "Retail & E-commerce",
-              "item": "https://www.quantumdatalytica.com/solutions/retail/"
-            }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/retail/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "How do we start with retail data automation?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Do we need to write code?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can the workflow run automatically?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-              }
-            }
-          ]
-        }
-      ]
-    }
+    faqTitle: ["Retail", "questions."],
+    faq: [
+      {
+        question: "What happens to an item that does not match?",
+        answer: "You decide when you set the rules. For example, the workflow can put it on a list for someone to check, or leave it out of the report.",
+      },
+      {
+        question: "Is the stock report live?",
+        answer: "It is as fresh as its sources. A workflow can run on a timetable, when a new file arrives or after another workflow, and the report can show when each source was last updated.",
+      },
+      {
+        question: "Can it update our online shop too?",
+        answer: "Yes. The Shopify machine can create and update orders, products, customers and stock levels. The WooCommerce machine manages orders, products, customers and coupons. You pick the action for each step.",
+      },
+      {
+        question: "What if our point of sale is not in the marketplace?",
+        answer: "If it can export a daily file or offers an API, a workflow can start from that. A developer can also build a custom machine for it in Python.",
+      },
+    ],
   },
+
   "financial-services": {
-    "slug": "financial-services",
-    "name": "Financial Services",
-    "status": "Draft - input and QA pending · 14 October 2026",
-    "href": "/solutions/financial-services/",
-    "meta": {
-      "title": "Financial data pipeline automation | QDL",
-      "description": "Explore financial data pipeline automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo."
+    slug: "financial-services",
+    name: "Financial Services",
+    href: "/solutions/financial-services/",
+    meta: {
+      title: "Financial data pipeline automation | QDL",
+      description: "Explore financial data pipeline automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
     },
-    "hero": {
-      "title": "Financial data",
-      "em": "pipeline automation",
-      "intro": "Financial data pipeline automation can support a defined information-preparation process. Explore how QuantumDataLytica could collect supported sources, apply your rules and deliver data for review without making decisions on your behalf.",
-      "highlights": [
-        "Review preparation",
-        "Defined transformations",
-        "Run evidence"
-      ]
+    hero: {
+      title: "Financial data",
+      em: "pipeline automation",
+      intro: "Turn the files from every branch and system into one review pack. QuantumDataLytica reads them, brings dates and formats in line and delivers the pack to your analysts.",
+      highlights: ["Review packs", "Invoices", "Exchange rates"],
     },
-    "sections": [
+    sections: [
       {
-        "title": [
-          "Define the signal before",
-          "building the workflow."
-        ],
-        "body": [
-          "Begin with a specific review question and the fields needed to answer it. An illustrative process could bring selected source files together, standardize dates and prepare records for an analyst. The criteria for exceptions, escalation and approval remain decisions for your business."
-        ]
+        title: ["One record,", "step by step."],
+        body: ["Each step does one job on a canvas your team can read, so anyone can see how a number reached the report."],
       },
       {
-        "title": [
-          "Give each transformation",
-          "a defined purpose."
-        ],
-        "body": [
-          "Reusable Quantum Machines can extract, transform, integrate, analyze or score data. Connect the approved steps in Workflow Designer and document what each one contributes. A score is only as useful as its agreed meaning; this page does not claim an installed fraud model or validated risk methodology."
-        ]
+        title: ["Invoices and exchange rates,", "without the typing."],
+        body: ["Three ready-made machines take care of the work around the numbers."],
       },
-      {
-        "title": [
-          "Check controls before",
-          "handling sensitive information."
-        ],
-        "body": [
-          "Encryption, role-based access controls and audit trails are confirmed platform capabilities. Your security and compliance reviewers should assess their fit for the proposed process, including permissions and data handling. No financial regulatory approval, audit outcome or compliance guarantee is claimed."
-        ]
-      },
-      {
-        "title": [
-          "Use run evidence to",
-          "investigate data delivery."
-        ],
-        "body": [
-          "Scheduling defines when a workflow runs; monitoring shows live status, failures and run history. Agree how your team will respond to a missed run or unexpected output. Automated trading, payment execution and fraud prevention outcomes are outside this example; the proposed job is preparation for human review."
-        ]
-      }
     ],
-    "related": {
-      "title": [
-        "Explore financial data",
-        "pipeline automation."
-      ],
-      "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
-      "links": [
-        {
-          "label": "Security & Compliance",
-          "href": "/platform/security/",
-          "kind": "Platform"
-        },
-        {
-          "label": "Real-Time Monitoring",
-          "href": "/platform/monitoring/",
-          "kind": "Platform"
-        }
-      ]
-    },
-    "faqTitle": "Questions about this workflow",
-    "faq": [
-      {
-        "question": "How do we start with financial data pipeline automation?",
-        "answer": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-      },
-      {
-        "question": "Do we need to write code?",
-        "answer": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-      },
-      {
-        "question": "Can the workflow run automatically?",
-        "answer": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-      }
+    more: [
+      { label: "Security & Compliance", href: "/platform/security/", icon: "shield", text: "Access by role, encryption and an audit trail of every run and change." },
+      { label: "Real-Time Monitoring", href: "/platform/monitoring/", icon: "pulse", text: "Live status, alerts and the history of every run." },
+      { label: "Scheduling & Automation", href: "/platform/scheduling/", icon: "calendar", text: "The pack is prepared before the morning review." },
     ],
-    "cta": {
-      "title": "Map one useful data job",
-      "body": "Bring your source systems and desired output to a 30-minute demo. Discuss how the process could work with QuantumDataLytica."
-    },
-    "schema": {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/financial-services/#webpage",
-          "url": "https://www.quantumdatalytica.com/solutions/financial-services/",
-          "name": "Financial data pipeline automation | QDL",
-          "description": "Explore financial data pipeline automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
-          "inLanguage": "en-US",
-          "isPartOf": {
-            "@id": "https://www.quantumdatalytica.com/#website"
-          },
-          "about": {
-            "@id": "https://www.quantumdatalytica.com/#organization"
-          },
-          "breadcrumb": {
-            "@id": "https://www.quantumdatalytica.com/solutions/financial-services/#breadcrumb"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://www.quantumdatalytica.com/solutions/financial-services/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.quantumdatalytica.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Industries",
-              "item": "https://www.quantumdatalytica.com/solutions/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "Financial Services",
-              "item": "https://www.quantumdatalytica.com/solutions/financial-services/"
-            }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/financial-services/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "How do we start with financial data pipeline automation?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Do we need to write code?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can the workflow run automatically?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-              }
-            }
-          ]
-        }
-      ]
-    }
+    faqTitle: ["Finance", "questions."],
+    faq: [
+      {
+        question: "Can it bring together files from every branch?",
+        answer: "Yes. QuantumLoop repeats the same steps for each branch's file, so all branches end up in one report with the same columns, dates and formats.",
+        link: { label: "See how QuantumLoop works", href: "/platform/quantumloop/" },
+      },
+      {
+        question: "Which files can it read?",
+        answer: "CSV, Excel, JSON, text and PDF files, and images. The File To Data machine recognizes the type by itself. Databases and Google Sheets have machines of their own.",
+        link: { label: "See the File To Data machine", href: "/marketplace/?machine=359" },
+      },
+      {
+        question: "Does it approve payments or detect fraud?",
+        answer: "No. It collects, checks and prepares the data. Approvals, payments and fraud decisions stay with your team and your own systems.",
+      },
+    ],
   },
-  "education": {
-    "slug": "education",
-    "name": "Education",
-    "status": "Draft - input and QA pending · 14 October 2026",
-    "href": "/solutions/education/",
-    "meta": {
-      "title": "Education data automation | QDL",
-      "description": "Explore education data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo."
+
+  education: {
+    slug: "education",
+    name: "Education",
+    href: "/solutions/education/",
+    meta: {
+      title: "Education data automation | QDL",
+      description: "Explore education data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
     },
-    "hero": {
-      "title": "Education",
-      "em": "data automation",
-      "intro": "Education data automation can give your team a repeatable way to prepare operational reports. Assess how QuantumDataLytica could combine supported sources and apply agreed rules while keeping interpretation with the people responsible for students and programs.",
-      "highlights": [
-        "Operational reports",
-        "Agreed record rules",
-        "Approved handling"
-      ]
+    hero: {
+      title: "Education",
+      em: "data automation",
+      intro: "Build the reports your staff need every week from the lists you already export. You set the rules once, and each report is prepared the same way.",
+      highlights: ["Attendance reports", "Matched by student ID", "Every week"],
     },
-    "sections": [
+    sections: [
       {
-        "title": [
-          "Choose an operational",
-          "report your team understands."
-        ],
-        "body": [
-          "Start with a familiar process, such as preparing attendance or program participation data from supported files. Define the audience, reporting period and required fields. These are workflow examples to assess, not claims of installed student-information-system connections or proven education deployments."
-        ]
+        title: ["One attendance report", "from two lists."],
+        body: ["The attendance file shows who came. The enrollment list shows who should have come. The workflow matches them by student ID and builds the weekly report."],
       },
       {
-        "title": [
-          "Agree how records",
-          "should fit together."
-        ],
-        "body": [
-          "Your team needs consistent identifiers and clear rules for missing or conflicting records. Quantum Machines can provide extraction and transformation steps, and the visual canvas shows their order. Test the output against a known sample before using it in an operational reporting routine."
-        ]
+        title: ["Made with tools", "you can use today."],
+        body: ["There is no ready-made education machine yet. This example uses three machines that work for any team."],
       },
-      {
-        "title": [
-          "Keep sensitive data",
-          "within an approved process."
-        ],
-        "body": [
-          "Role-based access controls, encryption and audit trails are available at the platform level. Your institution must assess the proposed handling of student information against its own requirements. Do not include identifiable student records in an initial demo request; describe the process or use non-sensitive examples."
-        ]
-      },
-      {
-        "title": [
-          "Repeat useful preparation,",
-          "then review the result."
-        ],
-        "body": [
-          "Scheduling can run the workflow at the chosen cadence, while monitoring shows execution status and history. Your staff still interpret the report and decide what action is appropriate. This page does not promise personalized learning models, student predictions or improvements in educational outcomes."
-        ]
-      }
     ],
-    "related": {
-      "title": [
-        "Explore education",
-        "data automation."
-      ],
-      "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
-      "links": [
-        {
-          "label": "Data Integration",
-          "href": "/platform/data-integration/",
-          "kind": "Platform"
-        },
-        {
-          "label": "Scheduling & Automation",
-          "href": "/platform/scheduling/",
-          "kind": "Platform"
-        },
-        {
-          "label": "Security & Compliance",
-          "href": "/platform/security/",
-          "kind": "Platform"
-        }
-      ]
-    },
-    "faqTitle": "Questions about this workflow",
-    "faq": [
-      {
-        "question": "How do we start with education data automation?",
-        "answer": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-      },
-      {
-        "question": "Do we need to write code?",
-        "answer": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-      },
-      {
-        "question": "Can the workflow run automatically?",
-        "answer": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-      }
+    more: [
+      { label: "Data Integration", href: "/platform/data-integration/", icon: "integrate", text: "CSV, Excel, Google Sheets, databases and email." },
+      { label: "Scheduling & Automation", href: "/platform/scheduling/", icon: "calendar", text: "The report runs every Friday, without a reminder." },
+      { label: "Security & Compliance", href: "/platform/security/", icon: "shield", text: "Each person sees only what their role needs." },
     ],
-    "cta": {
-      "title": "Map one useful data job",
-      "body": "Bring your source systems and desired output to a 30-minute demo. Discuss how the process could work with QuantumDataLytica."
-    },
-    "schema": {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/education/#webpage",
-          "url": "https://www.quantumdatalytica.com/solutions/education/",
-          "name": "Education data automation | QDL",
-          "description": "Explore education data automation with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
-          "inLanguage": "en-US",
-          "isPartOf": {
-            "@id": "https://www.quantumdatalytica.com/#website"
-          },
-          "about": {
-            "@id": "https://www.quantumdatalytica.com/#organization"
-          },
-          "breadcrumb": {
-            "@id": "https://www.quantumdatalytica.com/solutions/education/#breadcrumb"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://www.quantumdatalytica.com/solutions/education/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.quantumdatalytica.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Industries",
-              "item": "https://www.quantumdatalytica.com/solutions/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "Education",
-              "item": "https://www.quantumdatalytica.com/solutions/education/"
-            }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/education/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "How do we start with education data automation?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Do we need to write code?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can the workflow run automatically?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-              }
-            }
-          ]
-        }
-      ]
-    }
+    faqTitle: ["Education", "questions."],
+    faq: [
+      {
+        question: "Does it connect to our student information system?",
+        answer: "There is no ready-made machine for one yet. You can start from the files your system exports, such as CSV or Excel, or from a shared Google Sheet. If your system offers an API, a developer can build a machine for it in Python.",
+      },
+      {
+        question: "What happens when a student is on only one list?",
+        answer: "You decide. The workflow can mark the record for someone to check, leave it out of the report or put it on a separate list.",
+      },
+      {
+        question: "Do you keep student records?",
+        answer: "No. The records stay in your own systems. Each run reads them from the source you connect and delivers the report where you choose. QuantumDataLytica does not keep a copy.",
+        link: { label: "Read about security", href: "/platform/security/" },
+      },
+    ],
   },
-  "manufacturing": {
-    "slug": "manufacturing",
-    "name": "Manufacturing",
-    "status": "Draft - input and QA pending · 14 October 2026",
-    "href": "/solutions/manufacturing/",
-    "meta": {
-      "title": "Manufacturing data pipeline | QDL",
-      "description": "Explore manufacturing data pipeline with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo."
+
+  manufacturing: {
+    slug: "manufacturing",
+    name: "Manufacturing",
+    href: "/solutions/manufacturing/",
+    meta: {
+      title: "Manufacturing data pipeline | QDL",
+      description: "Explore manufacturing data pipeline with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
     },
-    "hero": {
-      "title": "Manufacturing",
-      "em": "data pipeline",
-      "intro": "A manufacturing data pipeline can prepare information for a defined operational review. Assess how QuantumDataLytica could connect supported production, quality or supply-chain data and make the preparation steps repeatable.",
-      "highlights": [
-        "Production reporting",
-        "Repeat across sites",
-        "Execution evidence"
-      ]
+    hero: {
+      title: "Manufacturing",
+      em: "data pipeline",
+      intro: "Get one production report from all your sites, in the same units and for the same period. QuantumDataLytica reads each site's export and prepares the report.",
+      highlights: ["Production reports", "Same units", "Every site"],
     },
-    "sections": [
+    sections: [
       {
-        "title": [
-          "Start with a",
-          "production-reporting handoff."
-        ],
-        "body": [
-          "Choose a report that already has an owner and a clear purpose. An illustrative workflow could collect supported production exports, align site and period fields and prepare a dataset for review. Confirm the source connections before planning around any particular equipment or factory system."
-        ]
+        title: ["Every site's numbers", "in one report."],
+        body: ["One site counts in kilograms, another in pounds. The workflow converts the units, matches the product codes and sets aside the rows that do not fit, so your team checks only those."],
       },
       {
-        "title": [
-          "Show how the data",
-          "reaches the report."
-        ],
-        "body": [
-          "Workflow Designer displays the sequence of reusable Quantum Machines. Use extraction, integration and transformation steps to represent the actual preparation rules. Your team defines units, identifiers and exception treatment so the output can be checked against the source records."
-        ]
+        title: ["Add a site,", "keep the steps."],
+        body: ["This example is built from machines that work for any team. There is no ready-made machine for factory equipment yet."],
       },
-      {
-        "title": [
-          "Repeat shared",
-          "steps across sites."
-        ],
-        "body": [
-          "QuantumLoop can repeat steps across records, files or locations. Nested workflows allow a defined sequence to be reused within another process. These features can support a consistent preparation approach, subject to the sources and requirements at each site; they do not establish identical data quality across plants."
-        ]
-      },
-      {
-        "title": [
-          "Treat monitoring as",
-          "execution evidence."
-        ],
-        "body": [
-          "Monitoring shows workflow status, alerts and run history. It helps the data owner investigate a failed or slow run.",
-          "It is not a claim of machinery monitoring, predictive maintenance or safety control. Begin with reporting preparation, validate the result and agree responsibility before extending the workflow."
-        ]
-      }
     ],
-    "related": {
-      "title": [
-        "Explore manufacturing",
-        "data pipeline."
-      ],
-      "intro": "Choose the related page that matches the process you want to assess. Each page explains its own scope so you can keep the business question separate from connection and deployment details.",
-      "links": [
-        {
-          "label": "QuantumLoop",
-          "href": "/platform/quantumloop/",
-          "kind": "Platform"
-        },
-        {
-          "label": "Nested Workflows",
-          "href": "/platform/nested-workflows/",
-          "kind": "Platform"
-        },
-        {
-          "label": "Real-Time Monitoring",
-          "href": "/platform/monitoring/",
-          "kind": "Platform"
-        }
-      ]
-    },
-    "faqTitle": "Questions about this workflow",
-    "faq": [
-      {
-        "question": "How do we start with manufacturing data pipeline?",
-        "answer": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-      },
-      {
-        "question": "Do we need to write code?",
-        "answer": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-      },
-      {
-        "question": "Can the workflow run automatically?",
-        "answer": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-      }
+    more: [
+      { label: "QuantumLoop", href: "/platform/quantumloop/", icon: "loop", text: "Runs the same steps for each site." },
+      { label: "Nested Workflows", href: "/platform/nested-workflows/", icon: "nest", text: "Use the unit conversion in other reports." },
+      { label: "Real-Time Monitoring", href: "/platform/monitoring/", icon: "pulse", text: "Shows when a site's file has not arrived." },
     ],
-    "cta": {
-      "title": "Map one useful data job",
-      "body": "Bring your source systems and desired output to a 30-minute demo. Discuss how the process could work with QuantumDataLytica."
-    },
-    "schema": {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/manufacturing/#webpage",
-          "url": "https://www.quantumdatalytica.com/solutions/manufacturing/",
-          "name": "Manufacturing data pipeline | QDL",
-          "description": "Explore manufacturing data pipeline with QuantumDataLytica. Map your sources, review the workflow and discuss the right setup in a demo.",
-          "inLanguage": "en-US",
-          "isPartOf": {
-            "@id": "https://www.quantumdatalytica.com/#website"
-          },
-          "about": {
-            "@id": "https://www.quantumdatalytica.com/#organization"
-          },
-          "breadcrumb": {
-            "@id": "https://www.quantumdatalytica.com/solutions/manufacturing/#breadcrumb"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://www.quantumdatalytica.com/solutions/manufacturing/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.quantumdatalytica.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Industries",
-              "item": "https://www.quantumdatalytica.com/solutions/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "Manufacturing",
-              "item": "https://www.quantumdatalytica.com/solutions/manufacturing/"
-            }
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://www.quantumdatalytica.com/solutions/manufacturing/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "How do we start with manufacturing data pipeline?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Start with one repeatable data job and a representative output. In a QuantumDataLytica demo, describe the sources, preparation rules and person who uses the result. Check the supported connections and define how your team will validate the output before expanding the workflow to a wider process."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Do we need to write code?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "You can connect ready-made Quantum Machines visually in Workflow Designer without writing code. If the process needs a capability outside those blocks, a developer can build a custom machine in Python. The right approach depends on your source connections, preparation requirements and the output you need."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can the workflow run automatically?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. QuantumDataLytica can run workflows on a timetable, from an event or after another workflow finishes. The available source connection still determines how information enters the process. Agree the required cadence during setup, then use monitoring to follow execution status, failures and run history."
-              }
-            }
-          ]
-        }
-      ]
-    }
-  }
+    faqTitle: ["Manufacturing", "questions."],
+    faq: [
+      {
+        question: "Which sources can a production report use?",
+        answer: "Files such as CSV and Excel, databases such as MySQL, PostgreSQL and SQL Server, cloud storage, email attachments and supported APIs.",
+        link: { label: "See what you can connect", href: "/platform/data-integration/" },
+      },
+      {
+        question: "Where can the finished report go?",
+        answer: "Where your team already works: a spreadsheet, a database, cloud storage or an email. Your own dashboard can read it from there.",
+      },
+      {
+        question: "Does it monitor our machines?",
+        answer: "No. It works with the data your systems record. Monitoring in QuantumDataLytica watches the workflow itself: whether a run finished, and what failed.",
+      },
+    ],
+  },
 };

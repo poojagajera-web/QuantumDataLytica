@@ -62,7 +62,7 @@ function Card({ x, w, icon, name, sub }: { x: number; w: number; icon: IconName;
 export function SeDataStays() {
   const sec = dataStays;
   return (
-    <section className={`${sk.section} ${s.stays}`} data-header="dark">
+    <section className={sk.section} data-header="dark">
       <div className="container">
         <div className={sk.head}>
           <Title sec={sec} />

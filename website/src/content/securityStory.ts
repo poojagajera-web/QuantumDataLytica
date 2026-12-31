@@ -5,7 +5,7 @@
 export const dataStays = {
   title: ["Your data is not stored", "in QuantumDataLytica."] as const,
   body: [
-    "Your data stays in your own systems. Each run reads it from the source you connect, prepares it in the workflow and delivers the result to the destination you choose. QuantumDataLytica does not keep a copy, and encryption in transit protects the data on the way. See [data integration](/platform/data-integration/) for how sources and destinations connect.",
+    "Your data stays in your own systems. Each run reads it from the source you connect and delivers the result where you choose. QuantumDataLytica does not keep a copy.",
   ] as const,
   label:
     "Illustration: your data stays in your own systems. A workflow in QuantumDataLytica reads bookings from your source system, prepares them and delivers revenue by region to your finance dashboard, encrypted in transit. QuantumDataLytica's storage holds none of your data.",

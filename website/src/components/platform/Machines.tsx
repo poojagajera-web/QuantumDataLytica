@@ -152,7 +152,7 @@ export function Machines() {
                 </span>
                 <span className={s.hubLine}>{hub.line}</span>
               </span>
-              <span className={s.term} role="img" aria-label={c.termLabel}>
+              <span className={s.term} role="img" aria-label={c.termLabel} data-header="light">
                 <span className={s.termBar} aria-hidden="true">
                   <i />
                   <i />

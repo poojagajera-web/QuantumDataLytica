@@ -1,30 +1,22 @@
 import { FEATURES } from "@/content/features";
 import { Icon, type IconName } from "../icons";
-import { at, Body, k as sk, Stage, Title, vars, type Sec } from "../StoryKit";
+import { at, Body, k as sk, Stage, Title, type Sec } from "../StoryKit";
 import s from "./QlStory.module.scss";
 
 /**
- * QuantumLoop, sections 2–4 in their own designs (user, 2026-12-11: "re-generate this sections in
- * luxurious and premium way"); section 1 stays shared. The titles and paragraphs are the page's SEO
- * copy, word for word; the labels inside the drawings are illustrative. Each drawing is finished by
- * default (no JS, reduced motion); with motion it plays once in view. No client JS: CSS only.
- *   2. Where it helps: an orbit. The week's files wait on the left; a comet circles the ring once
- *      per file, lighting the three repeated steps, and each lap adds a row to one combined file.
- *   3. Build visually: an exploded view of three glass layers (Workflow Designer: the sequence;
- *      Quantum Machines: the tasks; QuantumLoop: the repetition) that part as the section arrives.
- *   4. Repetition and timing: a porcelain board. Scheduling (a timetable, weekdays at 07:00) starts
- *      the pipeline once a day; inside each run, QuantumLoop takes the same steps through six
- *      locations.
- *   (5. Review first was removed by the user, 2026-12-11; the page shows four sections.)
+ * QuantumLoop, the second section in its own design (user, 2026-12-11: "re-generate this sections
+ * in luxurious and premium way"): where it helps, as an orbit. The week's files wait on the left; a
+ * comet circles the ring once per file, lighting the three repeated steps, and each lap adds a row
+ * to one combined file. The labels inside the drawing are illustrative. It is finished by default
+ * (no JS, reduced motion); with motion it plays once in view. No client JS: CSS only.
  */
 
-const QL = FEATURES.quantumloop;
-const [, B, C, D] = QL.sections;
+const [, WHERE] = FEATURES.quantumloop.sections;
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 // =====================================================================================
-// 2. Where no code workflow loop automation helps.
+// Where no code workflow loop automation helps.
 // =====================================================================================
 const FILES = ["mon_rates.csv", "tue_rates.csv", "wed_rates.csv", "thu_rates.csv", "fri_rates.csv"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -195,241 +187,5 @@ function Where({ sec }: { sec: Sec }) {
   );
 }
 
-// =====================================================================================
-// 3. Build the repeated steps visually.
-// =====================================================================================
-// Three 520 × 320 planes, tilted (rotateX 55°, rotateZ −40°) and lifted 0, 150 and 300 px. In the
-// drawing (no perspective) a plane's right-hand corner lands at the scene centre + (302, −25.6) and
-// each 100 px of lift raises it 81.9 px; the callouts are lined up with those corners.
-const SCX = 330;
-const SCY = 470;
-const LIFT = [300, 150, 0];
-const cornerY = (z: number) => r1(SCY - 25.6 - 0.8192 * z);
-const CORNER_X = SCX + 302;
-const LAYERS: { id: string; name: string; role: string; icon: IconName }[] = [
-  { id: "loop", name: "QuantumLoop", role: "Supplies the repetition", icon: "loop" },
-  { id: "machines", name: "Quantum Machines", role: "Extraction, transformation or analysis tasks", icon: "machine" },
-  { id: "designer", name: "Workflow Designer", role: "Makes the sequence understandable", icon: "canvas" },
-];
-const MACHINES: { icon: IconName; name: string }[] = [
-  { icon: "extract", name: "Extract" },
-  { icon: "transform", name: "Transform" },
-  { icon: "analyse", name: "Analyze" },
-];
-
-function Visual({ sec }: { sec: Sec }) {
-  return (
-    <section className={`${sk.section} ${s.visual}`} data-header="dark">
-      <div className={`container ${sk.split} ${sk.flip}`}>
-        <Stage
-          w={1000}
-          h={720}
-          className={`${sk.canvas} ${s.layers}`}
-          label="Illustration: an exploded view of one repeated workflow in three layers. At the bottom, Workflow Designer holds the sequence: the week's files, then the repeated part, then a summary. Above it, Quantum Machines provide the tasks in the repeated part: extract, transform and analyze. On top, QuantumLoop supplies the repetition: the same machines run for each file."
-        >
-          <span className={s.glow} />
-          <div className={`${sk.at} ${s.scene}`} style={at(SCX - 260, SCY - 160, 520, 320)}>
-            {/* Workflow Designer: the sequence. */}
-            <div className={s.plane} data-p="designer" style={vars({ "--z": "0px" })}>
-              <span className={s.planeTag}>
-                <Icon name="canvas" /> Workflow Designer
-              </span>
-              <svg className={s.planeLines} viewBox="0 0 520 320">
-                <path d="M116 160H130M390 160H404" />
-              </svg>
-              <span className={s.node} style={at(24, 120, 92, 80)}>
-                <Icon name="cloud" />
-                Week&apos;s files
-              </span>
-              <span className={s.slot} style={at(130, 70, 260, 180)} />
-              <span className={s.node} style={at(404, 120, 92, 80)}>
-                <Icon name="report" />
-                Summary
-              </span>
-            </div>
-
-            {/* Quantum Machines: the tasks. */}
-            <div className={s.plane} data-p="machines" style={vars({ "--z": "150px" })}>
-              <svg className={s.planeLines} viewBox="0 0 520 320">
-                <path d="M204 158H226M294 158H316" />
-              </svg>
-              <span className={s.packet} />
-              {MACHINES.map((m, i) => (
-                <span key={m.name} className={s.machine} style={at(136 + i * 90, 124, 68, 68)}>
-                  <Icon name={m.icon} />
-                  <small>{m.name}</small>
-                </span>
-              ))}
-            </div>
-
-            {/* QuantumLoop: the repetition. */}
-            <div className={s.plane} data-p="loop" style={vars({ "--z": "300px" })}>
-              <span className={s.frame} style={at(130, 70, 260, 180)}>
-                <span className={s.frameTag}>
-                  <Icon name="loop" /> QuantumLoop
-                </span>
-                <span className={s.frameEach}>× each file</span>
-              </span>
-            </div>
-          </div>
-
-          {/* The callouts, flat, beside each layer's corner. */}
-          <svg className={`${sk.at} ${s.callLines}`} style={at(0, 0, 1000, 720)} viewBox="0 0 1000 720">
-            {LIFT.map((z) => (
-              <g key={z}>
-                <circle cx={CORNER_X} cy={cornerY(z)} r="4" />
-                <path d={`M${CORNER_X + 8} ${cornerY(z)}H704`} />
-              </g>
-            ))}
-          </svg>
-          {LAYERS.map((l, i) => (
-            <div key={l.id} className={`${sk.at} ${s.callout}`} data-k={i} style={at(716, cornerY(LIFT[i]) - 40, 264, 80)}>
-              <span className={s.callIcon}>
-                <Icon name={l.icon} />
-              </span>
-              <span>
-                <b>{l.name}</b>
-                <small>{l.role}</small>
-              </span>
-            </div>
-          ))}
-        </Stage>
-        <div className={sk.words}>
-          <Title sec={sec} />
-          <Body sec={sec} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// =====================================================================================
-// 4. Separate repetition from timing.
-// =====================================================================================
-const LOCATIONS = ["North", "South", "East", "West", "Central", "Coast"];
-const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const TRIGGERS: { icon: IconName; name: string }[] = [
-  { icon: "clock", name: "Timetable" },
-  { icon: "bolt", name: "Event" },
-  { icon: "link", name: "After a workflow" },
-];
-const LOOP_STEPS = ["Extract", "Clean", "Check"];
-
-function Timing({ sec }: { sec: Sec }) {
-  return (
-    <section className={`${sk.section} ${s.timing}`} data-header="dark">
-      <div className="container">
-        <div className={sk.head}>
-          <Title sec={sec} />
-          <div className={sk.headBody}>
-            <Body sec={sec} />
-          </div>
-        </div>
-        <Stage
-          w={1728}
-          h={560}
-          className={s.board}
-          io="top 78%"
-          extra={{ "data-header": "light" }}
-          label="Illustration: timing and repetition kept apart. Scheduling decides when the pipeline runs: a timetable starts it once each weekday at 07:00 (an event or another workflow finishing could start it instead). Inside each run, QuantumLoop decides which work repeats: the same three steps (extract, clean, check) run for each of six locations."
-        >
-          {/* Scheduling: when. */}
-          <div className={`${sk.at} ${s.card}`} style={at(40, 40, 560, 480)} />
-          <div className={`${sk.at} ${s.cardHead}`} style={at(72, 72, 500)}>
-            <span className={s.cardIcon}>
-              <Icon name="calendar" />
-            </span>
-            <span>
-              <b>Scheduling</b>
-              <small>Decides when the pipeline runs</small>
-            </span>
-          </div>
-          <span className={`${sk.at} ${s.label}`} style={at(72, 160)}>
-            Starts on
-          </span>
-          <div className={`${sk.at} ${s.segment}`} style={at(72, 186, 496, 50)}>
-            {TRIGGERS.map((t, i) => (
-              <span key={t.name} data-on={i === 0 ? "" : undefined}>
-                <Icon name={t.icon} />
-                {t.name}
-              </span>
-            ))}
-          </div>
-          <div className={`${sk.at} ${s.time}`} style={at(72, 262)}>
-            07:00
-            <small>every weekday</small>
-          </div>
-          <ul className={`${sk.at} ${s.week}`} style={at(72, 400, 496, 84)}>
-            {WEEK.map((d, i) => (
-              <li key={d} data-i={i} data-off={i > 4 ? "" : undefined}>
-                <b>{d}</b>
-                <small>{i > 4 ? "—" : "07:00"}</small>
-                <i>
-                  <Icon name="check" />
-                </i>
-              </li>
-            ))}
-          </ul>
-
-          {/* One start a day. */}
-          <svg className={`${sk.at} ${s.join}`} style={at(600, 250, 160, 60)} viewBox="0 0 160 60">
-            <path d="M0 30H150" />
-            <path d="M143 23l8 7-8 7" />
-          </svg>
-          <span className={`${sk.at} ${s.joinLabel}`} style={at(600, 244, 160)}>
-            Starts the run
-          </span>
-          <span className={`${sk.at} ${s.start}`} style={at(596, 275, 10, 10)} />
-
-          {/* QuantumLoop: which work repeats. */}
-          <div className={`${sk.at} ${s.card}`} style={at(760, 40, 928, 480)} />
-          <div className={`${sk.at} ${s.cardHead}`} style={at(792, 72, 600)}>
-            <span className={s.cardIcon} data-loop="">
-              <Icon name="loop" />
-            </span>
-            <span>
-              <b>QuantumLoop</b>
-              <small>Decides which work repeats</small>
-            </span>
-          </div>
-          <div className={`${sk.at} ${s.runTags}`} style={at(1330, 82, 326)}>
-            <span>
-              <Icon name="report" /> Daily location report
-            </span>
-          </div>
-          <div className={`${sk.at} ${s.loopFrame}`} style={at(792, 152, 864, 348)}>
-            <span className={s.loopTag}>
-              <Icon name="loop" /> × each location
-            </span>
-          </div>
-          <ul className={`${sk.at} ${s.rows}`} style={at(812, 178, 824)}>
-            {LOCATIONS.map((l, i) => (
-              <li key={l} data-i={i}>
-                <span className={s.loc}>
-                  <Icon name="pin" />
-                  {l}
-                </span>
-                {LOOP_STEPS.map((st, k) => (
-                  <span key={st} className={s.chip} data-k={k}>
-                    <i />
-                    {st}
-                  </span>
-                ))}
-                <span className={s.state}>
-                  <span className={s.wait}>Waiting</span>
-                  <span className={s.ok}>
-                    <Icon name="check" /> Done
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Stage>
-      </div>
-    </section>
-  );
-}
-
-export const QlWhere = () => <Where sec={B} />;
-export const QlVisual = () => <Visual sec={C} />;
-export const QlTiming = () => <Timing sec={D} />;
+// The page's second section, for FeatureStory’s `own`.
+export const QlWhere = () => <Where sec={WHERE} />;

@@ -18,7 +18,8 @@ const FIELD = Array.from({ length: COLS * ROWS }, (_, i) => {
 /**
  * Proof: a compact band (user, 2026-12-10: it was too big). The number on the left, what it means
  * beside it, the link on the right; under them the properties it was measured on, one small square
- * each. They light from the left as the number counts, as the band scrolls in.
+ * each. They light from the left as the number counts. The count runs once, by time, from the moment
+ * the number comes into view: tied to the scroll it could rest on 59% or 69%, which nobody achieved.
  * (Hotel Switchboard: approved in the fact sheet, 2026-10-14.)
  */
 export function Proof() {
@@ -35,9 +36,13 @@ export function Proof() {
       mm.add(MQ.motion, () => {
         const n = { v: 0 };
         num.textContent = "0";
-        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%", end: "top 40%", scrub: 0.8 } });
-        tl.to(n, { v: c.value, duration: 1, ease: "power1.out", onUpdate: () => (num.textContent = String(Math.round(n.v))) }, 0)
-          .fromTo(lit, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "none" }, 0);
+        const tl = gsap.timeline({ defaults: { duration: 1.6, ease: "power2.out" }, scrollTrigger: { trigger: num, start: "top 96%", once: true } });
+        tl.to(n, { v: c.value, onUpdate: () => (num.textContent = String(Math.round(n.v))) }, 0).fromTo(
+          lit,
+          { clipPath: "inset(0% 100% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)" },
+          0,
+        );
         return () => {
           num.textContent = String(c.value);
         };

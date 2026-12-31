@@ -63,7 +63,7 @@ export function Trust() {
           </Reveal>
         </div>
 
-        <div className={s.price} data-io="top 78%">
+        <div className={s.price} data-io="top 78%" data-header="light">
           <p className={s.priceKick}>{c.pricing.kicker}</p>
           <h3 className={s.priceTitle}>
             {c.pricing.title[0]} <em>{c.pricing.title[1]}</em>

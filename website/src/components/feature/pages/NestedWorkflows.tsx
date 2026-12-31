@@ -112,5 +112,5 @@ const fig0 = (
   </Board>
 );
 
-// Sections 2-5 are drawn in NwStory.
+// (The handoff section is drawn by NwStory.)
 export const nwFigs = [fig0] as const;

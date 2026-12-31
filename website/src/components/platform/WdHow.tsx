@@ -10,11 +10,12 @@ import { useLive } from "./useLive";
 import s from "./WdHow.module.scss";
 
 /**
- * Workflow Designer, how it works: the four steps (H3s) as four large cards that stack as the
+ * Workflow Designer, how it works: the three steps (H3s) as three large cards that stack as the
  * page scrolls. Each card sticks under the header a little lower than the one before; as the
  * next slides over it, it sinks back and dims, so the steps pile up into a deck. Each card has
- * its words on the left and, on the right, a working drawing of the step. The words are the
- * page's final copy; the labels inside the drawings are illustrative.
+ * its words on the left and, on the right, a working drawing of the step. The labels inside the
+ * drawings are illustrative. (A step about templates was the third of four until 2026-12-31: the
+ * Templates section below says it.)
  */
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
@@ -161,71 +162,7 @@ function ArtMachines() {
   );
 }
 
-// ---------- 03: a template, adapted once to your systems, then run again and again ----------
-const SLOTS: { slot: string; icon: IconName; system: string }[] = [
-  { slot: "Source", icon: "db", system: "Bookings database" },
-  { slot: "Prepare", icon: "transform", system: "Clean and merge" },
-  { slot: "Report", icon: "doc", system: "Weekly report" },
-];
-const RUNS = ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6", "Wk 7", "Wk 8"];
-
-function ArtRepeat() {
-  return (
-    <div className={s.board}>
-      <div className={`${s.box} ${s.tpl}`}>
-        <span className={s.cardHead}>
-          <Icon name="template" />
-          <b>Weekly report</b>
-          <span className={s.tag}>Template</span>
-        </span>
-        {SLOTS.map((r) => (
-          <span key={r.slot} className={s.tplRow}>
-            <em>{r.slot}</em>
-            <i />
-          </span>
-        ))}
-      </div>
-      <span className={s.adapt}>
-        <i />
-        <span>Adapt</span>
-      </span>
-      <div className={`${s.box} ${s.flow}`}>
-        <span className={s.cardHead}>
-          <Icon name="machine" />
-          <b>Weekly report</b>
-          <span className={s.once}>
-            <Icon name="check" />
-            Built once
-          </span>
-        </span>
-        {SLOTS.map((r, k) => (
-          <span key={r.slot} className={s.flowRow} data-k={k}>
-            <em>{r.slot}</em>
-            <span className={s.sys}>
-              <span className={s.tile}>
-                <Icon name={r.icon} />
-              </span>
-              {r.system}
-            </span>
-          </span>
-        ))}
-      </div>
-      <div className={`${s.box} ${s.runsStrip}`}>
-        <span className={s.label}>Reused on every run</span>
-        <span className={s.weeks}>
-          {RUNS.map((w, k) => (
-            <span key={w} className={s.week} style={vars({ "--k": k })}>
-              <Icon name="check" />
-              {w}
-            </span>
-          ))}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-// ---------- 04: on a schedule, and each run followed ----------
+// ---------- 03: on a schedule, and each run followed ----------
 const STEPS: { name: string; time: string }[] = [
   { name: "Extract data", time: "14s" },
   { name: "Transform", time: "22s" },
@@ -300,7 +237,6 @@ function ArtRuns() {
 const CARDS: { icon: IconName; kind: string; art: ReactNode; label: string }[] = [
   { icon: "db", kind: "Sources", art: <ArtSources />, label: "Illustration: four kinds of source connecting into one workflow" },
   { icon: "machine", kind: "Quantum Machines", art: <ArtMachines />, label: "Illustration: a machine dragged from the palette onto the canvas and wired into the chain" },
-  { icon: "template", kind: "Repeatable job", art: <ArtRepeat />, label: "Illustration: a template adapted to your systems once, then reused on every run" },
   { icon: "clock", kind: "Schedule & monitor", art: <ArtRuns />, label: "Illustration: a scheduled run moving through its steps, with the run history beside it" },
 ];
 

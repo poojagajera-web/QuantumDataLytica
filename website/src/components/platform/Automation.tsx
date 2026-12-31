@@ -4,7 +4,6 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNo
 import Link from "@/components/ui/SiteLink";
 import { ArrowIcon } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
-import { ScrubText } from "@/components/ui/ScrubText";
 import { Reveal } from "@/components/ui/Reveal";
 import { platform } from "@/content/platform";
 import { useLive } from "./useLive";
@@ -286,7 +285,6 @@ const PREVIEW: Record<Key, ReactNode> = {
  * open one is wide: its words on the left, and on the right a product window that plays what it
  * does. The panels step through by themselves (a bar fills along the open one's foot; pointing at
  * the row holds it), and pointing at a closed panel opens it. Each panel is the link to its page.
- * Then the claim, lit word by word.
  */
 export function Automation() {
   const root = useRef<HTMLElement>(null);
@@ -373,10 +371,6 @@ export function Automation() {
             );
           })}
         </ol>
-
-        <ScrubText className={`statement ${s.statement}`}>
-          {A.statement[0]} <em>{A.statement[1]}</em>
-        </ScrubText>
       </div>
     </section>
   );

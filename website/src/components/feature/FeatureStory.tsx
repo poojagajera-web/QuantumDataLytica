@@ -2,9 +2,10 @@
 
 import { Fragment, useRef, type ReactNode } from "react";
 import Link from "@/components/ui/SiteLink";
+import { More } from "@/components/ui/More";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitHeading } from "@/components/ui/SplitHeading";
-import type { Feature } from "@/content/features";
+import type { Feature, FeatureSection } from "@/content/features";
 import { useLive } from "@/components/platform/useLive";
 import s from "./FeatureStory.module.scss";
 
@@ -27,51 +28,63 @@ export function Rich({ text }: { text: string }) {
   return <p className={s.para}>{parts}</p>;
 }
 
-type Section = Feature["sections"][number];
-
-function Words({ sec, kicker, light }: { sec: Section; kicker?: string; light?: boolean }) {
+/** A section's paragraphs and, where it has one, its button. */
+export function Body({ sec }: { sec: FeatureSection }) {
   return (
-    <div className={s.words}>
-      {kicker && (
-        <Reveal>
-          <p className={`kicker ${light ? s.kickerLight : ""}`}>{kicker}</p>
-        </Reveal>
-      )}
-      <SplitHeading className={s.title}>
-        {sec.title[0]} <em>{sec.title[1]}</em>
-      </SplitHeading>
+    <>
       {sec.body.map((p) => (
         <Reveal key={p} delay={0.05} y={28} rotateX={0}>
           <Rich text={p} />
         </Reveal>
       ))}
+      {sec.link && (
+        <Reveal delay={0.1} y={24} rotateX={0} className={s.go}>
+          <More href={sec.link.href} location="feature-section">
+            {sec.link.label}
+          </More>
+        </Reveal>
+      )}
+    </>
+  );
+}
+
+function Words({ sec, kicker }: { sec: FeatureSection; kicker?: string }) {
+  return (
+    <div className={s.words}>
+      {kicker && (
+        <Reveal>
+          <p className={`kicker ${s.kickerLight}`}>{kicker}</p>
+        </Reveal>
+      )}
+      <SplitHeading className={s.title}>
+        {sec.title[0]} <em>{sec.title[1]}</em>
+      </SplitHeading>
+      <Body sec={sec} />
     </div>
   );
 }
 
-/** Sections 2–5 (by index 1–4) that a page draws in its own design; null leaves one out. */
-export type OwnSections = Partial<Record<1 | 2 | 3 | 4, ReactNode>>;
+/** Sections a page draws in its own design, by their place on the page (the first section is 0). */
+export type OwnSections = Record<number, ReactNode>;
 
 /**
- * A platform feature page's five sections, each with its figure: the first on a white stage,
- * then two split rows (the figure on alternate sides), one wide section (the words above a
- * full-width figure), and the last beside a figure of what to bring. Figures are drawn by the
- * page; this lays them out and marks each `data-in` as it scrolls into view. A page can draw
- * any of sections 2–5 itself (`own`); those take the shared section's place, inside this
- * root, so they get the same `data-live` and `data-in` marks.
+ * A platform feature page's sections: the first on a white stage, then one split row each (the
+ * figure on alternate sides). Figures are drawn by the page; this lays them out and marks each
+ * `data-in` as it scrolls into view. A page can draw any later section itself (`own`): it takes
+ * that place, or follows the last section, inside this root, so it gets the same `data-live` and
+ * `data-in` marks.
  */
-export function FeatureStory({ f, figs, own }: { f: Feature; figs: readonly ReactNode[]; own?: OwnSections }) {
+export function FeatureStory({ f, figs, own = {} }: { f: Feature; figs: readonly ReactNode[]; own?: OwnSections }) {
   const root = useRef<HTMLDivElement>(null);
-  const [a, b, c, d, e] = f.sections;
+  const [first] = f.sections;
+  const places = Math.max(f.sections.length, ...Object.keys(own).map((i) => Number(i) + 1));
   useLive(root);
-  // A section the page left out (given as null): nothing is drawn in its place.
-  const gone = (i: 1 | 2 | 3 | 4) => own?.[i] === null;
   return (
     <div ref={root} className={s.story}>
       <section className={s.first} data-header="dark">
         <div className="container">
-          <div className={s.stage}>
-            <Words sec={a} kicker={f.name} light />
+          <div className={s.stage} data-header="light">
+            <Words sec={first} kicker={f.name} />
             <div className={s.fig} data-io="top 80%">
               {figs[0]}
             </div>
@@ -79,53 +92,20 @@ export function FeatureStory({ f, figs, own }: { f: Feature; figs: readonly Reac
         </div>
       </section>
 
-      {[b, c].map((sec, i) => (
-        <Fragment key={sec.title[0]}>
-          {gone((i + 1) as 1 | 2) ? null : own?.[(i + 1) as 1 | 2] ?? (
-            <section className={s.row} data-flip={i === 1 ? "" : undefined} data-header="dark">
+      {Array.from({ length: places - 1 }, (_, n) => n + 1).map((i) => (
+        <Fragment key={i}>
+          {own[i] ?? (
+            <section className={s.row} data-flip={i % 2 === 0 ? "" : undefined} data-header="dark">
               <div className={`container ${s.split}`}>
-                <Words sec={sec} />
+                <Words sec={f.sections[i]} />
                 <div className={s.fig} data-io="top 80%">
-                  {figs[i + 1]}
+                  {figs[i]}
                 </div>
               </div>
             </section>
           )}
         </Fragment>
       ))}
-
-      {gone(3) ? null : own?.[3] ?? (
-        <section className={s.wide} data-header="dark">
-          <div className="container">
-            <div className={s.head}>
-              <SplitHeading className={s.title}>
-                {d.title[0]} <em>{d.title[1]}</em>
-              </SplitHeading>
-              <div className={s.headBody}>
-                {d.body.map((p) => (
-                  <Reveal key={p} delay={0.08} y={28} rotateX={0}>
-                    <Rich text={p} />
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-            <div className={s.fig} data-io="top 82%">
-              {figs[3]}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {gone(4) ? null : own?.[4] ?? (
-        <section className={`${s.row} ${s.last}`} data-header="dark">
-          <div className={`container ${s.split}`}>
-            <Words sec={e} />
-            <div className={s.fig} data-io="top 80%">
-              {figs[4]}
-            </div>
-          </div>
-        </section>
-      )}
     </div>
   );
 }

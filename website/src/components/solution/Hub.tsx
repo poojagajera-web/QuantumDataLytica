@@ -1,111 +1,92 @@
+import type { ReactNode } from "react";
 import Link from "@/components/ui/SiteLink";
+import { More } from "@/components/ui/More";
 import { Reveal } from "@/components/ui/Reveal";
-import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Icon, type IconName } from "@/components/feature/icons";
 import { v } from "@/components/feature/Kit";
-import { SOLUTIONS } from "@/content/solutions";
-import { Body, Eyebrow, Title } from "./parts";
+import { DENTAL_MACHINES, HOTEL_MACHINES, SOLUTIONS, STORIES, type SolutionSlug } from "@/content/solutions";
+import { Body, Note, Title } from "./parts";
 import { SolutionHero } from "./Hero";
-import { HubPicker, type Pick } from "./HubPicker";
+import { AnyPic, FlowPic, LedgerPic, PulsePic, RatesPic, StockPic, TermPic } from "./HubPics";
 import s from "./Hub.module.scss";
 
-// The Solutions hub (SEO/03 Solutions/00 Overview): an orbit of the six industries round the
-// platform, the decision chain worked backward, an industry picker, the one approved customer
-// result on a light band, the four discovery questions, and an index of the industry pages.
+// The Solutions hub: an orbit of the six industries round the platform, the six industries as
+// cards (what the job is, what it reads, and what the site can really show for it), and the one
+// approved customer result with its case study.
 
 const p = SOLUTIONS.hub;
 
-const PICKS: Pick[] = [
+type Card = {
+  slug: Exclude<SolutionSlug, "hub">;
+  icon: IconName;
+  /** The industry page's own accent. */
+  accent: string;
+  say: string;
+  reads: readonly string[];
+  /** What there is already: machines, stories, or an example only. */
+  has: string;
+  pic: ReactNode;
+};
+
+const CARDS: Card[] = [
   {
+    slug: "hospitality",
     icon: "pin",
-    name: "Hospitality",
-    href: "/solutions/hospitality/",
-    job: "Rate intelligence and guest sentiment",
-    verb: "Explore",
-    steps: [
-      ["globe", "Competitor rates"],
-      ["score", "Score reviews"],
-      ["report", "Portfolio report"],
-    ],
+    accent: "255 192 102",
+    say: "Compare your room rates with nearby hotels, and score what guests write about you.",
+    reads: ["Booking.com", "Expedia", "STAAH", "SiteMinder"],
+    has: `${HOTEL_MACHINES} ready-made machines and 3 customer stories`,
+    pic: <RatesPic />,
   },
   {
+    slug: "healthcare",
     icon: "pulse",
-    name: "Healthcare",
-    href: "/solutions/healthcare/",
-    job: "Clinical data preparation",
-    verb: "Start",
-    steps: [
-      ["file", "Trial data"],
-      ["transform", "Prepare"],
-      ["table", "Ready for review"],
-    ],
+    accent: "127 176 255",
+    say: "Bring trial data together for review, and check dental insurance before the visit.",
+    reads: ["Trial forms", "Delta Dental", "Cigna"],
+    has: `${DENTAL_MACHINES} dental machines and a customer story`,
+    pic: <PulsePic />,
   },
   {
+    slug: "retail",
     icon: "table",
-    name: "Retail & E-commerce",
-    href: "/solutions/retail/",
-    job: "Stock and sales reporting",
-    verb: "Map",
-    steps: [
-      ["sheet", "Stock exports"],
-      ["transform", "Align IDs"],
-      ["report", "Stock review"],
-    ],
+    accent: "94 234 212",
+    say: "One stock and sales report for every store and the online shop.",
+    reads: ["Shopify", "WooCommerce", "Point of sale"],
+    has: "4 shop machines and a customer story",
+    pic: <StockPic />,
   },
   {
+    slug: "financial-services",
     icon: "trend",
-    name: "Financial Services",
-    href: "/solutions/financial-services/",
-    job: "Data preparation for risk review",
-    verb: "Define",
-    steps: [
-      ["file", "Source files"],
-      ["transform", "Standardize"],
-      ["user", "Analyst review"],
-    ],
+    accent: "167 139 250",
+    say: "One review pack from every branch's files, and invoices created and sent for you.",
+    reads: ["CSV and Excel", "Google Sheets", "Gmail"],
+    has: "3 ready-made machines",
+    pic: <LedgerPic />,
   },
   {
+    slug: "education",
     icon: "users",
-    name: "Education",
-    href: "/solutions/education/",
-    job: "Reporting processes to assess with your team",
-    verb: "Assess",
-    steps: [
-      ["sheet", "Attendance files"],
-      ["integrate", "Agreed rules"],
-      ["report", "Operational report"],
-    ],
+    accent: "255 141 120",
+    say: "The weekly attendance report, built from the lists you already export.",
+    reads: ["CSV and Excel", "Google Sheets"],
+    has: "An example with 3 ready-made machines",
+    pic: <TermPic />,
   },
   {
+    slug: "manufacturing",
     icon: "machine",
-    name: "Manufacturing",
-    href: "/solutions/manufacturing/",
-    job: "Reporting processes to assess with your team",
-    verb: "Assess",
-    steps: [
-      ["file", "Production exports"],
-      ["integrate", "Site and period"],
-      ["report", "Production report"],
-    ],
+    accent: "125 211 252",
+    say: "Every site's production in one report, in the same units.",
+    reads: ["CSV and Excel", "SQL databases"],
+    has: "An example with 5 ready-made machines",
+    pic: <FlowPic />,
   },
-];
-
-const CHAIN: [IconName, string, string][] = [
-  ["db", "Source systems", "Where it starts"],
-  ["transform", "Preparation rules", "How it changes"],
-  ["report", "Destination", "Where it lands"],
-  ["target", "Decision", "What your team acts on"],
-];
-
-const QUESTIONS: { q: string; who: string; tone: "ask" | "platform" | "team"; a: string }[] = [
-  { q: "Which sources are supported?", who: "Ask first", tone: "ask", a: "Check each connection before you plan around it." },
-  { q: "What changes between runs?", who: "Ask first", tone: "ask", a: "New records, new files, changed fields." },
-  { q: "What happens when a run fails?", who: "The platform", tone: "platform", a: "Run history, live status and alerts." },
-  { q: "Who checks the output?", who: "Your team", tone: "team", a: "The meaning of the data and the action to take." },
 ];
 
 export function HubPage() {
-  const [s1, s2, s3, s4] = p.sections;
+  const [s1, s2] = p.sections;
   return (
     <>
       {/* The shared opening, with the six industries circling the platform in the picture box
@@ -121,9 +102,9 @@ export function HubPage() {
               <img src="/brand/chart-mark.svg" alt="" width={128} height={77} />
             </span>
             <ul className={s.spin} aria-label="Highlights">
-              {PICKS.map((it, i) => (
-                <li key={it.name} style={v({ "--a": `${i * 60 - 90}deg` })}>
-                  <Link href={it.href} className={s.planet}>
+              {CARDS.map((it, i) => (
+                <li key={it.slug} style={v({ "--a": `${i * 60 - 90}deg` })}>
+                  <Link href={SOLUTIONS[it.slug].href} className={s.planet}>
                     <span className={s.planetIcon}>
                       <Icon name={it.icon} />
                     </span>
@@ -136,135 +117,86 @@ export function HubPage() {
         }
       />
 
-      {/* Work backward from the decision. */}
-      <section className={s.chainSec} data-header="dark">
+      {/* The six industries, all in view at once, and a way on for everyone else. */}
+      <section className={s.industries} data-header="dark" data-location="solutions-industries">
         <div className="container">
-          <div className={s.centerHead}>
-            <Eyebrow>Where to start</Eyebrow>
+          <div className={s.head}>
             <Title t={s1.title} className={s.h2} />
+            <Body body={s1.body} />
           </div>
-          <div
-            className={s.chain}
-            role="img"
-            aria-label="Illustration: four blocks read from right to left, from the decision back to the destination, the preparation rules and the source systems; the workflow is then built forward from the sources to the decision."
-          >
-            <span className={s.back} aria-hidden="true">
-              <i />
-              Work backward
-            </span>
-            {CHAIN.map(([icon, name, sub], i) => (
-              <div key={name} className={s.link} data-last={i === 3 ? "" : undefined} style={v({ "--i": 3 - i })}>
-                <span className={s.linkIcon}>
-                  <Icon name={icon} />
-                </span>
-                <b>{name}</b>
-                <small>{sub}</small>
-              </div>
-            ))}
-            <span className={s.fwd} aria-hidden="true">
-              Build forward with Workflow Designer, Quantum Machines and scheduling
-              <i />
-            </span>
-          </div>
-          <Body body={s1.body} className={s.centerBody} />
-        </div>
-      </section>
-
-      {/* Choose the business context. */}
-      <section className={s.pickSec} data-header="dark">
-        <div className={`container ${s.pickGrid}`}>
-          <div className={s.pickCopy}>
-            <Title t={s2.title} className={s.h2} />
-            <Body body={s2.body} />
-          </div>
-          <HubPicker items={PICKS} />
-        </div>
-      </section>
-
-      {/* The one approved customer result, on a light band. */}
-      <section className={s.proofSec}>
-        <div className="container">
-          <div className={s.band} data-header="light">
-            <div className={s.bandNum} aria-hidden="true">
-              51<span>%</span>
-            </div>
-            <div className={s.bandCopy}>
-              <span className={s.bandLogo}>
-                <img src="/brand/apps/switchboard.svg" alt="Hotel Switchboard" width={352} height={54} />
-              </span>
-              <Title t={s3.title} className={s.h2} light />
-              <Body body={s3.body} light />
-              <ul className={s.bandStats}>
-                <li>
-                  <b>51%</b> lower cloud costs
-                </li>
-                <li>
-                  <b>160+</b> properties
-                </li>
-              </ul>
-            </div>
-            <div className={s.fine}>
-              <span>Not a forecast for</span>
-              {["another business", "an individual feature", "a proposed industry workflow"].map((t) => (
-                <i key={t}>{t}</i>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* The four discovery questions. */}
-      <section className={s.qSec} data-header="dark">
-        <div className={`container ${s.qGrid}`}>
-          <div className={s.qHead}>
-            <Title t={s4.title} className={s.h2} />
-            <Body body={s4.body} />
-          </div>
-          <Reveal className={s.qCards} stagger={0.08} y={36} rotateX={0}>
-            {QUESTIONS.map((x) => (
-              <div key={x.q} className={s.qCard} data-tone={x.tone}>
-                <span className={s.qMark} aria-hidden="true">
-                  ?
-                </span>
-                <p className={s.qText}>{x.q}</p>
-                <p className={s.qWho}>
-                  <b>{x.who}</b>
-                  {x.a}
-                </p>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* The industry pages, as an index. */}
-      <section className={s.indexSec} data-header="dark" data-location="solutions-related">
-        <div className="container">
-          <div className={s.indexHead}>
-            <SplitHeading className={s.h2}>
-              {p.related.title[0]} <em>{p.related.title[1]}</em>
-            </SplitHeading>
-            <p className={s.indexIntro}>{p.related.intro}</p>
-          </div>
-          <ul className={s.index}>
-            {p.related.links.map((l, i) => {
-              const page = Object.values(SOLUTIONS).find((x) => x.href === l.href);
-              return (
-                <li key={l.href}>
-                  <Link href={l.href} className={s.row}>
-                    <span className={s.rowIcon}>
-                      <Icon name={PICKS[i]?.icon ?? "arrow"} />
+          <Reveal className={s.cards} stagger={0.06} y={40} rotateX={0}>
+            {CARDS.map((c) => (
+              <div key={c.slug} data-wide={c.slug === "hospitality" ? "" : undefined}>
+                <Link href={SOLUTIONS[c.slug].href} className={s.card} style={v({ "--c": c.accent })}>
+                  {c.pic}
+                  <span className={s.cardText}>
+                    <span className={s.cardHead}>
+                      <span className={s.cardIcon}>
+                        <Icon name={c.icon} />
+                      </span>
+                      <h3>{SOLUTIONS[c.slug].name}</h3>
+                      <span className={s.cardGo}>
+                        <Icon name="arrow" />
+                      </span>
                     </span>
-                    <b>{l.label}</b>
-                    <span className={s.rowText}>{page?.hero.highlights.join(" · ")}</span>
-                    <span className={s.rowGo}>
+                    <span className={s.say}>{c.say}</span>
+                    <span className={s.reads}>
+                      {c.reads.map((x) => (
+                        <i key={x}>{x}</i>
+                      ))}
+                    </span>
+                    <span className={s.has}>{c.has}</span>
+                  </span>
+                </Link>
+              </div>
+            ))}
+            <div>
+              <Link href="/platform/data-integration/" className={s.card} data-any="" style={v({ "--c": "160 168 184" })}>
+                <AnyPic />
+                <span className={s.cardText}>
+                  <span className={s.cardHead}>
+                    <span className={s.cardIcon}>
+                      <Icon name="plus" />
+                    </span>
+                    <h3>Another industry</h3>
+                    <span className={s.cardGo}>
                       <Icon name="arrow" />
                     </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                  </span>
+                  <span className={s.say}>If your team repeats a data job, it can be a workflow. A file, a database or an app is enough to start.</span>
+                  <span className={s.has}>See what you can connect</span>
+                </span>
+              </Link>
+            </div>
+          </Reveal>
+          <div className={s.note}>
+            <Note>Illustration: the figures in the small pictures are made up</Note>
+          </div>
+        </div>
+      </section>
+
+      {/* The one approved customer result, once, with the way to its case study. */}
+      <section className={s.proofSec} data-header="dark" data-location="solutions-proof">
+        <div className="container">
+          <Reveal y={40} rotateX={0}>
+            <div className={s.band} data-header="light">
+              <h2 className={s.bandTitle}>
+                <span className={s.bandNum}>72%</span>{" "}
+                <span className={s.bandWords}>
+                  {s2.title[0]} <em>{s2.title[1]}</em>
+                </span>
+              </h2>
+              <div className={s.bandCopy}>
+                <span className={s.bandLogo}>
+                  <img src="/brand/apps/switchboard.svg" alt="Hotel Switchboard" width={352} height={54} />
+                </span>
+                <p>{s2.body[0]}</p>
+                <More href={STORIES.switchboard} location="solutions-proof" size="sm">
+                  Read the case study
+                </More>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
     </>

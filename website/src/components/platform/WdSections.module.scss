@@ -2,9 +2,6 @@
 @use "surfaces" as *;
 
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
-$mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
-$green: #5fe3a1;
-$red: #ff7d7d;
 
 .section {
   padding-top: var(--space-section);
@@ -21,147 +18,34 @@ $red: #ff7d7d;
   stroke-linejoin: round;
 }
 
-// A dark canvas with a dot grid that fades toward its edges.
-@mixin canvas($radius: 36px) {
-  position: relative;
-  isolation: isolate;
-  border-radius: $radius;
-  background:
-    radial-gradient(60% 70% at 50% 0%, rgb(var(--rgb-rich) / 0.09), transparent 72%),
-    #060607;
-  box-shadow:
-    inset 0 0 0 1px var(--line-night),
-    0 40px 80px -50px rgb(0 0 0 / 0.9);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background-image: radial-gradient(rgb(255 255 255 / 0.085) 1px, transparent 1.3px);
-    background-size: 22px 22px;
-    -webkit-mask-image: radial-gradient(85% 90% at 50% 35%, #000 25%, transparent 100%);
-    mask-image: radial-gradient(85% 90% at 50% 35%, #000 25%, transparent 100%);
-    pointer-events: none;
-  }
-}
-
-// The small dark screen that holds a drawing.
-@mixin screen {
-  position: relative;
+// The Templates Hub on the left, the words on the right (stacked, words first, below 1200px).
+.row {
   display: grid;
-  place-items: center;
-  align-self: stretch;
-  border-radius: 16px;
-  overflow: hidden;
-  background:
-    radial-gradient(70% 70% at 50% 40%, rgb(var(--rgb-rich) / 0.08), transparent 75%),
-    rgb(0 0 0 / 0.38);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
-}
-
-// A dark machine tile.
-@mixin tile($r: 12px) {
-  display: grid;
-  place-items: center;
-  border-radius: $r;
-  color: #ffffff;
-  background: linear-gradient(160deg, #2a3550, #151b2a);
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.35),
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    0 10px 20px -10px #000000;
-}
-
-// ---------- Heads: title on the left, the lead on the right ----------
-.head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 60px;
-  margin-bottom: 56px;
-
-  @include mq(991) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    margin-bottom: 40px;
-  }
-}
-
-.headText {
-  display: grid;
-  justify-items: start;
-  gap: 24px;
-}
-
-.lead {
-  max-width: 48ch;
-  justify-self: end;
-  font-size: calc(var(--fs-lead) * 0.86);
-  line-height: 1.55;
-  color: var(--c-text-2);
-  text-wrap: pretty;
-
-  @include mq(991) {
-    justify-self: start;
-  }
-}
-
-// ---------- The three sections ----------
-.blocks {
-  padding-bottom: 0;
-}
-
-.block {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   align-items: center;
   gap: clamp(48px, 6vw, 112px);
-  padding-bottom: calc(var(--space-section) * 0.9);
-  scroll-margin-top: 90px;
-
-  &[data-flip] {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-
-    .blockArt {
-      order: -1;
-    }
-  }
 
   @include mq(1199) {
-    &,
-    &[data-flip] {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    &[data-flip] .blockArt {
-      order: 0;
-    }
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.blockText {
+.text {
   display: grid;
   align-content: start;
   justify-items: start;
-  gap: 20px;
-}
-
-.blockHead {
-  display: grid;
-  justify-items: start;
   gap: 24px;
-  margin-bottom: 8px;
-}
 
-.blockTitle {
-  em {
-    display: block;
+  @include mq(1199) {
+    order: -1;
   }
 }
 
-.para {
+.title em {
+  display: block;
+}
+
+.body {
   max-width: 56ch;
   font-size: calc(var(--fs-lead) * 0.82);
   line-height: 1.6;
@@ -169,14 +53,7 @@ $red: #ff7d7d;
   text-wrap: pretty;
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 28px;
-  margin-top: 8px;
-}
-
-// Templates: the Templates Hub on a white stage.
+// The Templates Hub on a white stage.
 .hub {
   @include porcelain(32px);
   position: relative;
@@ -404,383 +281,6 @@ $red: #ff7d7d;
   }
 }
 
-// ---------- The wider platform: four tiles ----------
-.wider {
-  scroll-margin-top: 90px;
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @include mq(1439) {
-    gap: 14px;
-  }
-
-  @include mq(1199) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @include mq(575) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px 14px 24px;
-  @include graphite(26px);
-
-  @include mq(1439) {
-    padding: 12px 12px 22px;
-    border-radius: 22px;
-  }
-}
-
-.tileArt {
-  @include screen;
-  height: 158px;
-  margin-bottom: 10px;
-  padding: 14px 16px;
-}
-
-.tileTitle {
-  padding: 0 8px;
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--c-white);
-}
-
-.tileLine {
-  flex: 1;
-  padding: 0 8px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--c-text-2);
-  text-wrap: pretty;
-
-  @include mq(1439) {
-    font-size: 14px;
-  }
-}
-
-.tile .tileMore {
-  margin: 6px 8px 0;
-  white-space: nowrap;
-
-  // Four across on a narrow desktop: the longest link still on one line.
-  @include mq(1439) {
-    gap: 10px;
-    margin: 6px 4px 0;
-    font-size: 15px;
-  }
-}
-
-.wider .links {
-  margin-top: 36px;
-}
-
-// Scheduling: three ways to start a run, and the day sweeping past them.
-.lanes {
-  --ico: 26px;
-  --g: 12px;
-
-  position: relative;
-  display: grid;
-  gap: 14px;
-  width: 100%;
-}
-
-.lane {
-  display: grid;
-  grid-template-columns: var(--ico) minmax(0, 1fr);
-  align-items: center;
-  gap: var(--g);
-}
-
-.laneIco {
-  display: grid;
-  place-items: center;
-  width: var(--ico);
-  height: var(--ico);
-  border-radius: 8px;
-  color: var(--c-rich-300);
-  background: rgb(var(--rgb-rich) / 0.14);
-
-  .icon {
-    width: 14px;
-    height: 14px;
-  }
-}
-
-.laneTrack {
-  position: relative;
-  height: 2px;
-  background: rgb(255 255 255 / 0.1);
-
-  i {
-    position: absolute;
-    top: 50%;
-    left: calc(var(--x) * 1%);
-    width: 10px;
-    height: 10px;
-    margin: -5px 0 0 -5px;
-    border-radius: 3px;
-    background: var(--c-rich-400);
-    box-shadow: 0 0 8px rgb(var(--rgb-rich-400) / 0.7);
-    rotate: 45deg;
-  }
-}
-
-.sweep {
-  position: absolute;
-  inset: -8px 0 -8px calc(var(--ico) + var(--g));
-  overflow: hidden;
-  pointer-events: none;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-right: 1.5px solid rgb(var(--rgb-rich-300) / 0.9);
-    background: linear-gradient(90deg, transparent 55%, rgb(var(--rgb-rich) / 0.16));
-    transform: translateX(-100%);
-  }
-}
-
-// QuantumLoop: records through one step, round and round.
-.qloop {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  width: 100%;
-}
-
-// The arc's arrowhead, where it comes down again on the way in.
-.qloopHead {
-  position: absolute;
-  top: 26px;
-  left: calc(25% - 4.5px);
-  border-top: 7px solid rgb(var(--rgb-rich-300) / 0.8);
-  border-right: 4.5px solid transparent;
-  border-left: 4.5px solid transparent;
-}
-
-.qloopArc {
-  width: 100%;
-  height: 34px;
-  margin-bottom: -2px;
-  overflow: visible;
-
-  path {
-    fill: none;
-    stroke: rgb(var(--rgb-rich-300) / 0.6);
-    stroke-width: 1.5;
-    stroke-dasharray: 4 5;
-    vector-effect: non-scaling-stroke;
-  }
-}
-
-.belt {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-}
-
-.beltIn,
-.beltOut {
-  height: 12px;
-  overflow: hidden;
-
-  > span {
-    display: flex;
-    gap: 6px;
-    width: max-content;
-    margin-left: -16px;
-  }
-
-  i {
-    flex: none;
-    width: 10px;
-    height: 10px;
-    margin-top: 1px;
-    border-radius: 3px;
-    background: rgb(255 255 255 / 0.28);
-  }
-}
-
-.beltIn {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000000 45%);
-  mask-image: linear-gradient(90deg, transparent, #000000 45%);
-}
-
-.beltOut {
-  -webkit-mask-image: linear-gradient(90deg, #000000 55%, transparent);
-  mask-image: linear-gradient(90deg, #000000 55%, transparent);
-
-  i {
-    background: var(--c-rich-400);
-    box-shadow: 0 0 6px rgb(var(--rgb-rich-400) / 0.6);
-  }
-}
-
-.qloopNode {
-  @include tile(14px);
-  width: 48px;
-  height: 48px;
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--rgb-rich-400) / 0.45),
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    0 0 26px -4px rgb(var(--rgb-rich) / 0.65);
-
-  .icon {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-// Nested workflows: a workflow running as one step of another.
-.nest {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.nNode,
-.nSmall {
-  outline: 2px solid rgb(var(--rgb-rich-400) / 0);
-  outline-offset: 2px;
-}
-
-.nNode {
-  @include tile(11px);
-  flex: none;
-  width: 40px;
-  height: 40px;
-
-  .icon {
-    width: 18px;
-    height: 18px;
-  }
-
-  @include mq(1439) {
-    width: 34px;
-    height: 34px;
-  }
-}
-
-.nWire {
-  flex: 1 1 0;
-  min-width: 10px;
-  max-width: 44px;
-  height: 2px;
-  background: rgb(var(--rgb-rich-300) / 0.6);
-}
-
-.nBox {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  padding: 26px 14px 16px;
-  border: 1.5px dashed rgb(var(--rgb-rich-400) / 0.55);
-  border-radius: 14px;
-  background: rgb(var(--rgb-rich) / 0.07);
-
-  .nWire {
-    flex: none;
-    width: 16px;
-    min-width: 0;
-  }
-}
-
-.nTab {
-  position: absolute;
-  top: 6px;
-  left: 10px;
-  font-family: $mono;
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
-  color: var(--c-rich-300);
-}
-
-.nSmall {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
-}
-
-// Monitoring: a fortnight of runs, one failed.
-.mon {
-  display: grid;
-  gap: 14px;
-  width: 100%;
-}
-
-.monBars {
-  display: flex;
-  align-items: flex-end;
-  gap: 5px;
-  height: 84px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
-
-  i {
-    flex: 1;
-    height: calc(var(--h) * 1%);
-    border-radius: 3px 3px 1px 1px;
-    background: linear-gradient(180deg, rgb(var(--rgb-rich-400) / 0.9), rgb(var(--rgb-rich) / 0.3));
-    transform-origin: bottom;
-    transition: transform 0.7s $ease calc(var(--k) * 0.04s);
-  }
-
-  i[data-fail] {
-    background: linear-gradient(180deg, $red, rgb(255 125 125 / 0.25));
-  }
-
-  i[data-last] {
-    background: linear-gradient(180deg, #ffffff, rgb(var(--rgb-rich-300) / 0.45));
-  }
-}
-
-.monKey {
-  display: flex;
-  gap: 16px;
-  font-size: 11.5px;
-  color: var(--c-text-2);
-
-  span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: $green;
-  }
-
-  i[data-s="fail"] {
-    background: $red;
-  }
-}
-
 // ---------- Motion ----------
 // Everything above is the finished picture (no JS, reduced motion). With motion, useLive marks
 // the section live and each figure [data-in] once it is in view; the loops are parked off
@@ -804,46 +304,10 @@ $red: #ff7d7d;
       }
     }
   }
-
-  .tilesWrap:not([data-in]) .monBars i {
-    transform: scaleY(0);
-  }
 }
 
 [data-live] .hub[data-in] .tpl[data-pick] .tplStep {
   animation: ring 3s ease calc(2s + var(--j) * 0.5s) infinite;
-}
-
-[data-live] .tilesWrap[data-in] {
-  .sweep::before {
-    animation: sweep 5s linear infinite;
-  }
-
-  .laneTrack i {
-    animation: blip 5s ease calc(var(--x) * 0.05s) infinite;
-  }
-
-  .beltIn > span,
-  .beltOut > span {
-    animation: belt 0.9s linear infinite;
-  }
-
-  .qloopArc path {
-    animation: dashArc 1.2s linear infinite;
-  }
-
-  .qloopNode .icon {
-    animation: spin 8s linear infinite;
-  }
-
-  .nNode,
-  .nSmall {
-    animation: nlit 3s ease calc(var(--k) * 0.45s) infinite;
-  }
-
-  .monBars i[data-last] {
-    animation: pulse 2.4s ease-in-out 1.4s infinite;
-  }
 }
 
 @keyframes ring {
@@ -855,60 +319,5 @@ $red: #ff7d7d;
 
   10% {
     outline-color: rgb(var(--rgb-rich-600) / 0.7);
-  }
-}
-
-@keyframes sweep {
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes blip {
-  0% {
-    background: #ffffff;
-    scale: 1.6;
-  }
-
-  25%,
-  100% {
-    background: var(--c-rich-400);
-    scale: 1;
-  }
-}
-
-@keyframes belt {
-  to {
-    transform: translateX(16px);
-  }
-}
-
-@keyframes dashArc {
-  to {
-    stroke-dashoffset: -9;
-  }
-}
-
-@keyframes spin {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@keyframes nlit {
-  0%,
-  30%,
-  100% {
-    outline-color: rgb(var(--rgb-rich-400) / 0);
-  }
-
-  12% {
-    outline-color: rgb(var(--rgb-rich-400) / 0.85);
-  }
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.45;
   }
 }

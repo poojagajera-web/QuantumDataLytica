@@ -366,9 +366,9 @@
  {
   "path": "/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/",
   "key": "hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study",
-  "title": "How Hotel Switchboard Cut Cloud Costs by 51% and Scaled to 160+ Properties Using QuantumDataLytica",
-  "seoTitle": "How Hotel Switchboard Cut Cloud Costs by 51 Percent and Scaled to 160 Plus Properties with QuantumDataLytica",
-  "description": "See how Hotel Switchboard moved from a fragile AWS setup to QuantumDataLytica’s workflow platform, cut monthly cloud spend in half, boosted reliability to 99.99 percent, and gained the scale to support 160+ properties without DevOps overhead.",
+  "title": "How Hotel Switchboard Cut Cloud Costs by 72% and Scaled to 160+ Properties Using QuantumDataLytica",
+  "seoTitle": "How Hotel Switchboard Cut Cloud Costs by 72 Percent and Scaled to 160 Plus Properties with QuantumDataLytica",
+  "description": "See how Hotel Switchboard moved from a fragile AWS setup to QuantumDataLytica’s workflow platform, cut monthly cloud spend by 72 percent, boosted reliability to 99.99 percent, and gained the scale to support 160+ properties without DevOps overhead.",
   "date": "2025-12-01",
   "modified": "2025-12-01",
   "words": 2731,
@@ -411,7 +411,7 @@
      "The impact was immediate: monthly cloud spend dropped from ",
      {
       "b": [
-       "$5,390 to roughly $2,700"
+       "$3,000 to $850"
       ]
      },
      ", pipeline stability increased to ",
@@ -464,7 +464,7 @@
    },
    {
     "t": "img",
-    "src": "/images/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/02-the-challenge.jpg",
+    "src": "/images/use-cases/hotel-switchboard-cloud-cost-reduction-quantumdatalytica-case-study/02-the-challenge-850.jpg",
     "alt": "The Challenge",
     "w": 1120,
     "h": 768
@@ -487,7 +487,7 @@
      ". Monthly AWS spending had climbed to ",
      {
       "b": [
-       "$5,390"
+       "$3,000"
       ]
      },
      ", driven by high-memory EC2 instances, unpredictable compute spikes, and the constant need for additional storage and monitoring tools. Each new property increased load, cost, and risk."
@@ -1000,7 +1000,7 @@
      " Their monthly cloud spend dropped from ",
      {
       "b": [
-       "$5,390 to roughly $2,700, a 51% reduction"
+       "$3,000 to $850, a 72% reduction"
       ]
      },
      " achieved simply by eliminating EC2 instances, Lambda compute, CloudWatch logs, and custom orchestration scripts. These savings continue to compound as more properties are added."

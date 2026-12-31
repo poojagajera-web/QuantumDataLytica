@@ -1,9 +1,9 @@
 import { FeatureWindow } from "../Window";
-import { At, Board, Chip, curve, Group, Icon, k, Mini, Panel, Tag, Tile, Toggle, v, vcurve, Wires } from "../Kit";
+import { At, Board, Chip, Icon, k, Panel, Toggle, v, vcurve, Wires } from "../Kit";
 import type { IconName } from "../icons";
 import s from "./Scheduling.module.scss";
 
-// Scheduling & Automation: the opening scene and the figures for sections 1 and 4. All illustrative.
+// Scheduling & Automation: the opening scene and the first section's figure. All illustrative.
 
 const DAYS = ["Mon 7", "Tue 8", "Wed 9", "Thu 10", "Fri 11", "Sat 12", "Sun 13"];
 const X0 = 262;
@@ -125,48 +125,5 @@ const fig0 = (
   </Board>
 );
 
-// 4. Repeat items and reuse sequences where needed.
-const fig3 = (
-  <Board key="f3" light w={1720} h={520} label="Illustration: a schedule starts a weekly regional report every Monday at 07:00; inside it, QuantumLoop repeats steps for each region and a nested workflow reuses a report-preparation sequence.">
-    <Wires
-      w={1720}
-      h={520}
-      lines={[
-        { d: curve(340, 250, 440, 250), tone: "accent", dur: 1.4 },
-        { d: "M620 250H650", tone: "accent", packets: 0 },
-        { d: "M800 250H830", tone: "accent", packets: 0 },
-        { d: curve(980, 250, 1090, 250), tone: "accent", dur: 1.2, delay: 0.7 },
-        { d: "M1200 250H1220", tone: "accent", packets: 0 },
-        { d: "M1330 250H1350", tone: "accent", packets: 0 },
-        { d: curve(1460, 250, 1520, 250), tone: "accent", dur: 1, delay: 1.2 },
-      ]}
-    />
-    <Panel x={40} y={130} w={300} h={240} icon="calendar" title="Scheduling" chip="When" tone="ok">
-      <i className={k.portOut} />
-      <div className={s.big}>
-        <b>Every Monday</b>
-        <span className={k.mono}>07:00</span>
-      </div>
-      <p className={s.cap}>Starts the larger process</p>
-    </Panel>
-    <Group x={400} y={70} w={1280} h={390} kind="zone" label="Weekly regional report" icon="canvas" />
-    <Group x={440} y={150} w={580} h={200} kind="loop" label="QuantumLoop · for each region" icon="loop" note="× 6" />
-    <Mini x={470} y={226} w={150} icon="extract" name="Read region" />
-    <Mini x={650} y={226} w={150} icon="transform" name="Clean" />
-    <Mini x={830} y={226} w={150} icon="analyse" name="Summarize" />
-    <Group x={1060} y={150} w={430} h={200} kind="nest" label="Nested · Prepare report" icon="nest" />
-    <Mini x={1090} y={226} w={110} icon="integrate" name="Join" />
-    <Mini x={1220} y={226} w={110} icon="transform" name="Format" />
-    <Mini x={1350} y={226} w={110} icon="check" name="Check" />
-    <Tile x={1520} y={188} w={136} icon="report" name="Report" sub="Every Monday" ports="in" />
-    <Tag x={730} y={392} center tone="dim" icon="loop">
-      Repeats steps across items
-    </Tag>
-    <Tag x={1275} y={392} center tone="dim" icon="nest">
-      Reuses a sequence
-    </Tag>
-  </Board>
-);
-
-// Sections 2, 3 and 5 are drawn in their own designs (ScStory).
-export const scFigs = [fig0, null, null, fig3] as const;
+// The second section is drawn in its own design (ScStory).
+export const scFigs = [fig0] as const;

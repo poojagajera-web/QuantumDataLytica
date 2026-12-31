@@ -137,7 +137,7 @@ export function Integrations() {
 
       <div className={`container ${s.wrap}`}>
         <Reveal className={s.stage} y={60} rotateX={0}>
-          <div className={s.grid} data-io="top 80%">
+          <div className={s.grid} data-io="top 80%" data-header="light">
             {c.items.map((item) => (
               <Card key={item.key} item={item} title={c.machinesTitle} />
             ))}
@@ -159,7 +159,7 @@ export function Integrations() {
                 <i />
                 <i />
               </span>
-              <span className={s.core}>
+              <span className={s.core} data-header="dark">
                 <img src="/brand/chart-mark.svg" alt="" width={128} height={77} />
               </span>
               <span className={s.hubLabel}>{c.hubLabel}</span>

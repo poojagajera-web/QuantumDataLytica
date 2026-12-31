@@ -25,15 +25,23 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
 
-  // Match the header to the section underneath it.
+  // Match the header to what is underneath it (the nearest `data-header` area).
   const detectTheme = useCallback(() => {
     const el = header.current;
     if (!el) return;
     const y = el.offsetHeight / 2;
-    const stack = document.elementsFromPoint(window.innerWidth / 2, y);
-    const section = stack.find((node) => !el.contains(node) && node.closest("[data-header]"));
-    const next = (section?.closest("[data-header]") as HTMLElement | null)?.dataset.header;
-    setTheme(next === "light" ? "light" : "dark");
+    const under = (x: number): Theme => {
+      const area = document.elementsFromPoint(x, y).find((node) => !el.contains(node) && node.hasAttribute("data-header")) as HTMLElement | undefined;
+      return area?.dataset.header === "light" ? "light" : "dark";
+    };
+    setTheme(under(window.innerWidth / 2));
+    // A white card can have a dark drawing beside its words, so the logo, each menu word and
+    // Portal also read their own spot (`data-on`; the styles use it on wide screens only).
+    const parts = Array.from(el.querySelectorAll<HTMLElement>("[data-part]"), (part) => {
+      const box = part.getBoundingClientRect();
+      return { part, on: under(box.left + box.width / 2) };
+    });
+    for (const { part, on } of parts) if (part.dataset.on !== on) part.dataset.on = on;
   }, []);
 
   // Hit-testing forces layout, which is costly during scroll animations, so the theme
@@ -138,7 +146,7 @@ export function Header() {
         onMouseLeave={scheduleClose}
       >
         <div className={`container ${s.bar}`}>
-          <Link href="/" className={s.brand} aria-label={`${SITE.name} home`}>
+          <Link href="/" className={s.brand} data-part aria-label={`${SITE.name} home`}>
             {/* Two lockups cross-fade so the logo always has contrast. */}
             <img className={s.logoOnLight} src="/brand/logo.svg" alt="" width={327} height={35} />
             <img className={s.logoOnDark} src="/brand/logo-on-dark.svg" alt="" width={327} height={35} />
@@ -151,7 +159,7 @@ export function Header() {
                 if (!isGroup(item)) {
                   return (
                     <li key={item.label} onMouseEnter={() => setOpenMenu(null)}>
-                      <Link href={item.href} className={s.navLink} aria-current={pathname === item.href ? "page" : undefined} data-active={active || undefined}>
+                      <Link href={item.href} className={s.navLink} data-part aria-current={pathname === item.href ? "page" : undefined} data-active={active || undefined}>
                         {item.label}
                       </Link>
                     </li>
@@ -163,6 +171,7 @@ export function Header() {
                     <button
                       type="button"
                       className={s.navLink}
+                      data-part
                       aria-expanded={isOpen}
                       aria-controls={`mega-${item.label}`}
                       data-active={active || undefined}
@@ -182,6 +191,7 @@ export function Header() {
             <button
               type="button"
               className={s.portalBtn}
+              data-part
               data-portal-btn
               aria-expanded={portalOpen}
               aria-controls="portal-menu"

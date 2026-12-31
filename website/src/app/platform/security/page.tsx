@@ -3,11 +3,12 @@ import { FeaturePage, featureMeta } from "@/components/feature/FeaturePage";
 import { seScene, seFigs } from "@/components/feature/pages/Security";
 import { SeDataStays } from "@/components/feature/pages/SeStory";
 
-// Security & Compliance: SEO/02 Platform/08 Security & Compliance (draft copy, 14 October 2026).
+// Security & Compliance: roles, and a section of its own (user, 2026-12-11): your data is not stored
+// in QuantumDataLytica. (Removed 2026-12-31: encryption, which the opening already shows, and what to
+// bring to a review, a question in the FAQ now. The audit trail and the data path were hidden by the
+// user on 2026-12-11.)
 export const metadata: Metadata = featureMeta("security");
 
-// Sections 3 (Keep activity reviewable) and 4 (Map the complete data path) hidden by the user,
-// 2026-12-11 (null); in their place, a section of its own: your data is not stored in QuantumDataLytica.
 export default function SecurityPage() {
-  return <FeaturePage slug="security" scene={seScene} figs={seFigs} own={{ 2: null, 3: <SeDataStays /> }} />;
+  return <FeaturePage slug="security" scene={seScene} figs={seFigs} own={{ 1: <SeDataStays /> }} />;
 }
